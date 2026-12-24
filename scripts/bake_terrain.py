@@ -9,16 +9,22 @@ For every region in src/data/regions.json this writes
   <id>-*2.webp     again at twice the detail, for larger screens (not plain)
 and fills in each hut's altitude in src/data/huts.json.
 
-Needs: pip install numpy scipy pillow
-Elevation: Terrain Tiles on AWS (Mapzen; NZ data from LINZ).
+A region with "step": 2 is baked from half the detail, as it covers a lot of ground. One with "tiles" takes its
+forest, scrub, scree, ice and lakes from LINZ Topo50 polygons at that zoom, so it needs LINZ_KEY the first time.
+The first four ranges have neither: their ground cover is worked out from the shape of the land.
+
+Needs: pip install numpy scipy pillow mapbox-vector-tile
+Elevation: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Ground cover: LINZ, CC BY 4.0.
 """
 import concurrent.futures as cf
 import heapq
 import io
 import json
 import math
+import os
 import pathlib
 import sys
+import threading
 import urllib.request
 
 import numpy as np
@@ -37,7 +43,9 @@ def tile(zoom, x, y):
     f = CACHE / f"{zoom}_{x}_{y}.png"
     if not f.exists():
         with urllib.request.urlopen(URL.format(zoom, x, y), timeout=60) as r:
-            f.write_bytes(r.read())
+            part = f.with_suffix(f".{threading.get_ident()}.{os.getpid()}")
+            part.write_bytes(r.read())
+            part.rename(f)
     a = np.asarray(Image.open(io.BytesIO(f.read_bytes())).convert("RGB")).astype(np.float32)
     return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
 
@@ -53,7 +61,84 @@ def mosaic(zoom, x0, y0, w, h):
     return big[oy:oy + h, ox:ox + w]
 
 
+COVER = {"forest": 1, "scrub": 2, "mangrove": 2, "vineyard": 0, "ice": 3, "snow": 3, "scree": 4, "moraine": 4, "moraine_wall": 4, "rock": 4, "shingle": 5, "sand": 5, "gravel_pit": 5}
+LAKE = 6
+
+
+def cover(region, size):
+    """The Topo50 ground cover as a picture of COVER numbers, `size` = (w, h)."""
+    import mapbox_vector_tile
+    import linz
+    zoom = region["tiles"]
+    k = 2 ** (zoom - 12) / 256  # tiles for each zoom 12 pixel
+    sx, sy = size[0] / region["w"], size[1] / region["h"]
+    pic = Image.new("L", size, 0)
+    d = ImageDraw.Draw(pic)
+    todo = [(x, y) for x in range(int(region["x0"] * k), int((region["x0"] + region["w"] - 1) * k) + 1)
+            for y in range(int(region["y0"] * k), int((region["y0"] + region["h"] - 1) * k) + 1)]
+    for x, y in todo:
+        data = linz.fetch("topographic-v2", f"{zoom}/{x}/{y}", "pbf")
+        layers = mapbox_vector_tile.decode(data, default_options={"y_coord_down": True}) if data else {}
+        shapes = []
+        for f in layers.get("land", {}).get("features", []):
+            c = COVER.get(f["properties"].get("kind"))
+            if c:
+                shapes.append((c, f["geometry"]))
+        shapes.sort(key=lambda s: s[0])
+        shapes += [(LAKE, f["geometry"]) for f in layers.get("water_polygons", {}).get("features", []) if f["properties"].get("kind") in ("water", "river", "lake", "lagoon", "reservoir")]
+        # Each tile is drawn alone and pasted, so the overlap that tiles carry past their edges is cut off.
+        box = [round(((x / k) - region["x0"]) * sx), round(((y / k) - region["y0"]) * sy), round((((x + 1) / k) - region["x0"]) * sx), round((((y + 1) / k) - region["y0"]) * sy)]
+        w, h = box[2] - box[0], box[3] - box[1]
+        if not shapes or w < 1 or h < 1:
+            continue
+        one = Image.new("L", (w, h), 0)
+        draw = ImageDraw.Draw(one)
+        for c, g in shapes:
+            for poly in [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"] if g["type"] == "MultiPolygon" else []:
+                rings = [[(px / 4096 * w, py / 4096 * h) for px, py in ring] for ring in poly]
+                if len(rings) == 1:
+                    if len(rings[0]) > 2:
+                        draw.polygon(rings[0], fill=c)
+                    continue
+                mask = Image.new("1", (w, h), 0)
+                m = ImageDraw.Draw(mask)
+                for i, ring in enumerate(rings):
+                    if len(ring) > 2:
+                        m.polygon(ring, fill=0 if i else 1)
+                one.paste(c, (0, 0), mask)
+        pic.paste(one, (box[0], box[1]))
+    return np.asarray(pic)
+
+
+def ground(z, relief, noise, land, k, region):
+    """The colour of the ground from its real cover: farms, bush, scrub, tussock, rock and ice."""
+    h, w = z.shape
+    soft = lambda *kinds: np.clip(ndi.gaussian_filter(np.isin(land, kinds).astype(np.float32), 0.9 * k), 0, 1)
+    south = np.clip((-region["lat"] - 38) / 9, 0, 1)
+    tops = 1300 - 450 * south  # about where the bush gives out
+    col = np.broadcast_to(np.array([168, 176, 116], np.float32), (h, w, 3)).copy()  # paddocks
+    col = mix(col, [186, 162, 92], np.maximum(smooth(relief + noise * 40, 130, 330), smooth(z + noise * 60, 600, 900)))  # dry hills and tussock
+    col = mix(col, [150, 134, 116], smooth(z + noise * 110, tops + 650, tops + 1050))  # bare tops
+    col = mix(col, [108, 130, 74], soft(2) * 0.85)
+    col = mix(col, [146, 134, 120], soft(4) * 0.85)
+    col = mix(col, [196, 190, 172], soft(5))
+    bush = soft(1)
+    col = mix(col, mix(np.broadcast_to(np.array([70, 112, 66], np.float32), (h, w, 3)), [56, 92, 60], smooth(z + noise * 60, 400, 950)), bush)
+    return mix(col, [246, 247, 246], np.maximum(soft(3), smooth(z + noise * 140, tops + 1250, tops + 1650) * 0.9))
+
+
+kept = {}
+
+
 def drainage(z):
+    """The same land is painted several ways, so its rivers are only worked out once."""
+    key = (z.shape, float(z.sum()))
+    if key not in kept:
+        kept[key] = _drainage(z)
+    return kept[key]
+
+
+def _drainage(z):
     """Priority-flood from the edges; returns downstream cell and upstream area."""
     h, w = z.shape
     flat = z.ravel().tolist()
@@ -94,17 +179,16 @@ def smooth(a, lo, hi):
 
 
 def mix(a, b, t):
-    return a + (np.asarray(b, float) - a) * t[..., None]
+    return a + (np.asarray(b, np.float32) - a) * t[..., None].astype(np.float32)
 
 
-def paint(z, res, region):
+def paint(z, res, region, k):
     """Returns the (dawn, swiss) pictures."""
-    return [_paint(z, res, region, mist) for mist in (False, True)]
+    return [_paint(z, res, region, mist, k) for mist in (False, True)]
 
 
-def slope(z, res):
+def slope(z, res, k):
     """Ground facing for the moving sun, with the same exaggerated heights as the pictures."""
-    k = 2 if res < 20 else 1
     z = np.maximum(z, 0)
     gy, gx = np.gradient(ndi.gaussian_filter(z, 0.7) * 1.5, res)
     norm = np.sqrt(gx * gx + gy * gy + 1)
@@ -113,10 +197,9 @@ def slope(z, res):
     return np.dstack([128 - 127 * gx / norm, 128 - 127 * gy / norm, 255 * open_sky]).round().astype(np.uint8)
 
 
-def _paint(z, res, region, mist, light_it=True):
-    """`res` is metres per pixel; `k` keeps features the same size at either detail."""
+def _paint(z, res, region, mist, k, light_it=True):
+    """`res` is metres per pixel; `k`, 2 for the pictures with twice the detail, keeps features the same size at either detail."""
     h, w = z.shape
-    k = 2 if res < 20 else 1
     sea = ndi.binary_opening(z <= 0.3, iterations=2 * k)
     z = np.maximum(z, 0)
     gy, gx = np.gradient(ndi.gaussian_filter(z, 0.7) * 1.5, res)
@@ -142,6 +225,7 @@ def _paint(z, res, region, mist, light_it=True):
     noise = sum(ndi.zoom(rng.standard_normal((h // (n * k) + 2, w // (n * k) + 2)), n * k, order=1)[:h, :w] * g
                 for n, g in ((2, .35), (8, .35), (32, .3)))
 
+    land = cover(region, (w, h)) if "tiles" in region else None
     bush = smooth(relief + noise * 25, 110, 260)
     if region["id"] == "taranaki":  # the national park is a near-perfect circle of forest
         s = math.sin(math.radians(-39.2968))
@@ -157,6 +241,8 @@ def _paint(z, res, region, mist, light_it=True):
     if region["id"] == "taranaki":
         col = mix(col, [150, 128, 112], smooth(z + noise * 60, 1500, 1800))         # scoria
         col = mix(col, [250, 244, 236], smooth(z + noise * 90, 2150, 2380))         # summit snow
+    if land is not None:
+        col = ground(z, relief, noise, land, k, region)
     light = (sky * .52)[..., None] * np.array([.86, .98, 1.08]) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74])
     if light_it:
         col = col * light
@@ -193,10 +279,15 @@ def _paint(z, res, region, mist, light_it=True):
     water = mix(np.broadcast_to(np.array([150, 188, 184.]), (h, w, 3)).copy(), [94, 146, 156], depth)
     col = np.where(sea[..., None], water, col)
 
+    if land is not None:  # lakes and the beds of wide rivers
+        lake = land == LAKE
+        wet = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 0.7 * k), 0, 1)
+        col = mix(col, mix(np.broadcast_to(np.array([150, 188, 184], np.float32), (h, w, 3)), [94, 146, 156], smooth(ndi.distance_transform_edt(lake), 0, 14 * k)), wet)
+
     # Dissolve the borders into the dawn haze the page uses as its sky.
     yy, xx = np.mgrid[0:h, 0:w]
     edge = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy])
-    col = mix(col, HAZE, 1 - smooth(edge, 4 * k, 210 * k))
+    col = mix(col, HAZE, 1 - smooth(edge, 4 * k, 210 * k / region.get("step", 1)))
     return np.clip(col, 0, 255).astype(np.uint8)
 
 
@@ -209,22 +300,25 @@ def main():
     for r in regions:
         if only and r["id"] not in only:
             continue
-        w, h = r["w"], r["h"]
-        z = mosaic(12, r["x0"], r["y0"], w + 1, h + 1)
-        res = 40075016.686 * math.cos(math.radians(r["lat"])) / WORLD
+        step = r.get("step", 1)
+        zoom = 12 if step == 1 else 11
+        x0, y0, w, h = (r[k] // step for k in ("x0", "y0", "w", "h"))
+        z = mosaic(zoom, x0, y0, w + 1, h + 1)
+        res = 40075016.686 * math.cos(math.radians(r["lat"])) / WORLD * step
         grid = np.clip(ndi.gaussian_filter(z, 0.6)[::2, ::2], 0, None).round().astype(np.uint16)
         rgb = np.dstack([grid >> 8, grid & 255, np.zeros_like(grid)]).astype(np.uint8)
         Image.fromarray(rgb).save(OUT / f"{r['id']}-height.png")
-        fine = mosaic(13, r["x0"] * 2, r["y0"] * 2, w * 2, h * 2)
-        for size, grid_z, m, q in (("", z[:h, :w], res, 82), ("2", fine, res / 2, 74)):
-            for style, pic in zip(("dawn", "swiss"), paint(grid_z, m, r)):
+        fine = mosaic(zoom + 1, x0 * 2, y0 * 2, w * 2, h * 2)
+        for size, grid_z, m, q, k in (("", z[:h, :w], res, 82, 1), ("2", fine, res / 2, 74 if "tiles" not in r else 60, 2)):
+            for style, pic in zip(("dawn", "swiss"), paint(grid_z, m, r, k)):
                 Image.fromarray(pic).save(OUT / f"{r['id']}-{style}{size}.webp", quality=q, method=5)
-            Image.fromarray(slope(grid_z, m)).save(OUT / f"{r['id']}-slope{size}.webp", quality=q, method=5)
-        Image.fromarray(_paint(z[:h, :w], res, r, False, light_it=False)).save(OUT / f"{r['id']}-plain.webp", quality=84, method=5)
+            Image.fromarray(slope(grid_z, m, k)).save(OUT / f"{r['id']}-slope{size}.webp", quality=q, method=5)
+        Image.fromarray(_paint(z[:h, :w], res, r, False, 1, light_it=False)).save(OUT / f"{r['id']}-plain.webp", quality=84, method=5)
+        kept.clear()
         for hut in (x for x in huts if x["region"] == r["id"]):
             s = math.sin(math.radians(hut["lat"]))
-            px = (hut["lon"] + 180) / 360 * WORLD - r["x0"]
-            py = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - r["y0"]
+            px = ((hut["lon"] + 180) / 360 * WORLD - r["x0"]) / step
+            py = ((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - r["y0"]) / step
             hut["alt"] = int(round(float(ndi.map_coordinates(z, [[py], [px]], order=1)[0]), -1))
         print(r["id"], z.min(), z.max())
     if only:

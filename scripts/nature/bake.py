@@ -1,5 +1,5 @@
-# Turns what scan.py found into src/data/peaks.json and src/data/streams.json.
-import json,math,re
+# Puts what scan.py found into public/range/<region>.json, as "peaks" and "streams". Name regions to do just those.
+import json,math,re,sys
 import pathlib;R=str(pathlib.Path(__file__).resolve().parents[2])+'/';regs=json.load(open(R+'src/data/regions.json'));W=256*4096
 from PIL import Image
 import numpy as np
@@ -18,6 +18,7 @@ def simp(p,tol):
 land=json.load(open('/tmp/land.json'));water=json.load(open('/tmp/water.json'))
 peaks={};rivers={}
 for r in regs:
+    if sys.argv[1:] and r['id'] not in sys.argv[1:]: continue
     H=np.array(Image.open(R+f"public/terrain/{r['id']}-height.png").convert('RGB')).astype(int);H=H[...,0]*256+H[...,1];h,w=H.shape
     def alt(lon,lat,n=0):
         x,y=px(r,lon,lat);c,q=round(x/r['w']*(w-1)),round(y/r['h']*(h-1))
@@ -58,5 +59,9 @@ def pack(rv): # numbers as differences, so they stay short
     for k,c in rv:
         d=c[:2]+[c[i]-c[i-2] for i in range(2,len(c))];o.append([k]+d)
     return o
-json.dump(peaks,open(R+'src/data/peaks.json','w'),ensure_ascii=False,separators=(',',':'))
-json.dump({k:pack(v) for k,v in rivers.items()},open(R+'src/data/streams.json','w'),separators=(',',':'))
+for k in peaks:
+    p=R+f'public/range/{k}.json'
+    try: d=json.load(open(p))
+    except FileNotFoundError: d={}
+    d.update(streams=pack(rivers[k]),peaks=peaks[k])
+    open(p,'w').write(json.dumps(d,ensure_ascii=False,separators=(',',':'))+'\n')
