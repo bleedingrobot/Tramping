@@ -1,0 +1,112 @@
+// Keeps this device's record and the online copy the same, one hut, plan, tramp or leg time at a time.
+// Each item carries the time it was last changed, and the latest change wins. The record on the
+// device is always the one in use, so everything works offline and catches up later.
+import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
+
+const URL = import.meta.env?.VITE_SUPABASE_URL || '';
+const KEY = import.meta.env?.VITE_SUPABASE_KEY || '';
+export const canSync = !!(URL && KEY);
+export const account = { email: '', status: '' }; // status: '' | busy | ok | offline | error
+
+let client = null, changed = () => {}, hutIds = null, timer, running = null, again = false;
+
+function setStatus(s) { if (account.status !== s) { account.status = s; changed(false); } }
+
+/** What to fetch and what to send, given the change times on each side. */
+export function compare(local, remote) {
+  const there = new Map(remote.map((r) => [`${r.kind}/${r.id}`, r.edited]));
+  const fetch = remote.filter((r) => r.edited > (local[`${r.kind}/${r.id}`]?.[1] ?? -1));
+  const send = Object.keys(local).filter((k) => local[k][1] > (there.get(k) ?? -1));
+  return { fetch, send };
+}
+
+async function rows(query) {
+  const all = [];
+  for (let from = 0; ; from += 1000) { // the server answers at most 1,000 rows at a time
+    const { data, error } = await query().order('kind').order('id').range(from, from + 999);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < 1000) return all;
+  }
+}
+
+async function run() {
+  stampEdits();
+  const table = () => client.from('items');
+  const remote = await rows(() => table().select('kind,id,edited'));
+  const { fetch, send } = compare(state.sync, remote);
+
+  // Tramps hold whole GPS tracks, so they come one at a time; the rest is small enough to take together.
+  const got = [];
+  if (fetch.some((r) => r.kind !== 'tramp')) got.push(...await rows(() => table().select('*').neq('kind', 'tramp')));
+  for (const r of fetch.filter((x) => x.kind === 'tramp')) {
+    const { data, error } = await table().select('*').eq('kind', 'tramp').eq('id', r.id).maybeSingle();
+    if (error) throw error;
+    if (data) got.push(data);
+  }
+  stampEdits(); // something may have been changed here while those were on their way
+  const news = got.filter((r) => applyItem(r, hutIds)).length;
+  if (news) { await save(); changed(true); }
+
+  const here = itemsOf(state);
+  const out = send.map((key) => {
+    const cut = key.indexOf('/'), gone = !(key in here);
+    return { kind: key.slice(0, cut), id: key.slice(cut + 1), data: gone ? null : here[key], edited: state.sync[key][1], deleted: gone };
+  });
+  const small = out.filter((r) => r.kind !== 'tramp'), big = out.filter((r) => r.kind === 'tramp');
+  for (const batch of [...(small.length ? [small] : []), ...big.map((r) => [r])]) {
+    const { error } = await table().upsert(batch, { onConflict: 'user_id,kind,id' });
+    if (error) throw error;
+  }
+}
+
+export function syncNow() {
+  clearTimeout(timer);
+  if (!account.email) return Promise.resolve();
+  if (running) { again = true; return running; }
+  if (!navigator.onLine) { setStatus('offline'); return Promise.resolve(); }
+  setStatus('busy');
+  running = run().then(() => setStatus('ok'), (e) => {
+    console.warn('Sync failed', e);
+    setStatus(navigator.onLine ? 'error' : 'offline');
+  }).finally(() => { running = null; if (again) { again = false; syncSoon(); } });
+  return running;
+}
+export function syncSoon() {
+  if (!account.email) return;
+  clearTimeout(timer);
+  timer = setTimeout(syncNow, 2000);
+}
+
+/** Signs in from an emailed link or an earlier visit. onChange(recordChanged) is called when there is something to redraw. */
+export async function startSync(ids, onChange) {
+  if (!canSync) return '';
+  hutIds = ids;
+  changed = onChange;
+  const failed = new URLSearchParams(location.hash.slice(1)).get('error_code');
+  const { createClient } = await import('@supabase/supabase-js');
+  client = createClient(URL, KEY);
+  client.auth.onAuthStateChange((event, session) => {
+    const email = session?.user.email ?? '';
+    if (email === account.email) return;
+    account.email = email;
+    account.status = '';
+    changed(false);
+    if (email) setTimeout(syncNow); // calls made inside this callback would wait on it for ever
+  });
+  addEventListener('online', syncNow);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  if (!failed) return '';
+  history.replaceState(null, '', location.pathname);
+  return 'That sign-in link has expired or was already used. Ask for a new one.';
+}
+
+export async function sendLink(email) {
+  if (!client) throw new Error('Sign-in needs a connection. Try again when you are online.');
+  const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/` } });
+  if (!error) return;
+  if (error.status === 429) throw new Error('Too many sign-in emails were sent. Wait an hour, then try again.');
+  if (error.code === 'email_address_not_authorized') throw new Error('This site can only email the address used for its Supabase account.');
+  throw new Error('The sign-in email was not sent. Check the address and your connection.');
+}
+export const signOut = () => client.auth.signOut({ scope: 'local' });

@@ -13,6 +13,7 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
+import { canSync, account, startSync, syncNow, syncSoon, sendLink, signOut } from './sync.js';
 import { state, load, save, seed, backup, restore, newId } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +37,7 @@ const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
 
 function keep() {
   save().catch(() => toast('Not saved', 'This browser is blocking storage, so changes will be lost.'));
+  syncSoon();
 }
 let toastTimer;
 function toast(title, text = '') {
@@ -261,8 +263,24 @@ function garminView() {
   return `${ui.msg}<p>Add a tramp from your watch and any hut you passed is bagged with the date.</p>
     <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
     <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
-    <h3>Backup</h3><p>Your huts, plans and tramps are kept in this browser only. Save a backup to move them to another device.</p>
+    ${canSync ? `<h3>Phone and computer</h3><div id="account">${accountView()}</div>` : ''}
+    <h3>Backup</h3><p>${canSync ? 'Save a copy of your huts, plans and tramps as a file.' : 'Your huts, plans and tramps are kept in this browser only. Save a backup to move them to another device.'}</p>
     <button class="alt" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button>`;
+}
+const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
+function accountView() {
+  if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
+  if (ui.sent) return `<div class="msg" role="status"><p>Check ${esc(ui.sent)} for a sign-in link, and open it on this device.</p></div><button class="link" data-resend>Use another address</button>`;
+  return `<p>Sign in on each device and your huts, plans and tramps stay the same on all of them.</p>
+    <form id="signin"><label for="email">Email</label><input type="email" id="email" autocomplete="email" required><button class="alt">Email me a sign-in link</button></form>`;
+}
+function synced(recordChanged) {
+  if ($('account')) $('account').innerHTML = accountView();
+  if (!recordChanged) return;
+  const { plan, tramp } = ui.open ?? {};
+  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
+  if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
+  else map?.paintHuts(isBagged, ui.open?.hut?.id ?? null);
 }
 async function addFiles(files) {
   const recs = [], notes = [];
@@ -387,6 +405,9 @@ $('panel').addEventListener('click', async (e) => {
   if (d.planto) return createPlan(byId(huts, d.planto));
   if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return map?.frame(t.points); }
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('sync' in d) return syncNow();
+  if ('signout' in d) return signOut();
+  if ('resend' in d) { ui.sent = ''; return synced(false); }
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
   if ('deltramp' in d) {
@@ -439,6 +460,12 @@ $('panel').addEventListener('change', (e) => {
     if (+el.value > 0) state.times[k] = +el.value; else delete state.times[k];
     keep(); draw();
   }
+});
+$('panel').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim(), b = e.target.querySelector('button');
+  b.disabled = true;
+  try { await sendLink(email); ui.sent = email; synced(false); } catch (err) { b.disabled = false; toast('Not sent', err.message); }
 });
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
@@ -494,6 +521,7 @@ async function start() {
   if (seed(record, hutIds)) save().catch(() => {});
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
   draw();
+  startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   try {
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: (h) => { go({ hut: h }, 'huts'); map.focus(h.lat, h.lon); } });
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }

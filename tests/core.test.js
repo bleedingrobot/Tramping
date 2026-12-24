@@ -110,3 +110,43 @@ test('the starting record loads once and does not bring removed huts back', () =
   assert.equal(n('tararua'), 34);
   assert.ok(!('seeded' in JSON.parse(store.backup())));
 });
+
+test('changes on two devices meet, and the latest wins', async () => {
+  const { compare } = await import('../src/sync.js');
+  const ids = new Set(huts.map((h) => h.id)), s = store.state, k = (h) => `visit/${h.id}`;
+  s.visits = { [A.id]: { date: '2026-01-01', note: '' } }; s.plans = []; s.tramps = []; s.times = {}; s.sync = {};
+  store.stampEdits(100);
+  store.stampEdits(200);
+  assert.equal(s.sync[k(A)][1], 100, 'an unchanged hut keeps its time');
+  const row = (h, edited, data, deleted = false) => ({ kind: 'visit', id: h.id, edited, data, deleted });
+  assert.equal(store.applyItem(row(A, 50, { date: '2001-01-01' }), ids), false);
+  assert.equal(store.applyItem(row(A, 150, { note: 'wet', date: '2026-01-02' }), ids), true);
+  assert.deepEqual(s.visits[A.id], { date: '2026-01-02', note: 'wet' });
+  store.stampEdits(300);
+  assert.equal(s.sync[k(A)][1], 150, 'taking in a change is not itself a change');
+  delete s.visits[A.id];
+  store.stampEdits(400);
+  assert.deepEqual(s.sync[k(A)], ['', 400]);
+  const { fetch, send } = compare(s.sync, [{ kind: 'visit', id: A.id, edited: 150 }, { kind: 'visit', id: B.id, edited: 1 }]);
+  assert.deepEqual([fetch.map((r) => r.id), send], [[B.id], [k(A)]]);
+  assert.equal(store.applyItem(row(B, 500, null, true), ids), true);
+  assert.equal(store.applyItem({ kind: 'plan', id: 'q', edited: 9, data: { id: 'q', name: 'Loop', days: [] } }, ids), true);
+  const plan = s.plans[0];
+  store.applyItem({ kind: 'plan', id: 'q', edited: 10, data: { id: 'q', name: 'Loop 2', days: [] } }, ids);
+  assert.equal(plan.name, 'Loop 2', 'an open plan is updated in place');
+  assert.equal(store.applyItem(row({ id: 'nope' }, 9, {}), ids), false);
+});
+
+test('a browser from before syncing sends its real changes, not the starting record', () => {
+  const ids = new Set(huts.map((h) => h.id)), s = store.state;
+  const record = JSON.parse(readFileSync(new URL('../src/data/record.json', import.meta.url)));
+  Object.assign(s, { visits: {}, plans: [], tramps: [], times: {}, seeded: false, sync: null });
+  store.seed(record, ids);
+  assert.ok(Object.values(s.sync).every((x) => x[1] === 0));
+  s.sync = null;
+  delete s.visits['tararua/alpha-hut'];
+  assert.equal(store.seed(record, ids), true);
+  const edited = Object.entries(s.sync).filter(([, x]) => x[1] > 0);
+  assert.deepEqual(edited.map(([k, x]) => [k, x[0]]), [['visit/tararua/alpha-hut', '']]);
+  assert.ok(!('sync' in JSON.parse(store.backup())));
+});

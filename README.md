@@ -10,6 +10,10 @@ The Look menu switches the map between dawn, Swiss mist and bright sun, and turn
 
 Records are kept in the browser (IndexedDB). Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
 
+## Syncing
+
+`src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. It is off, and hidden, unless `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) are set when the site is built. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
 ## Run it
 
 ```
