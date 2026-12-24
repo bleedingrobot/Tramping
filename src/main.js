@@ -36,6 +36,7 @@ import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
 import { buildNetwork, findWay, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
+import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
 import { createAlbum } from './album.js';
@@ -124,6 +125,7 @@ function toggleBag(hut) {
 
 // ---- Panel ---------------------------------------------------------------
 function draw() {
+  recolour();
   const country = !!ui.open?.areas, list = country ? huts : inRegion(), n = list.filter((h) => isBagged(h.id)).length;
   $('title').innerHTML = `<button data-areas aria-expanded="${country}" aria-label="${country ? `Back to ${areaName(ui.region)}` : `${areaName(ui.region)}. Choose another area`}">${country ? 'New Zealand' : areaName(ui.region)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('n').textContent = n;
@@ -132,7 +134,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -158,7 +160,9 @@ function drawLines() {
   if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
   else if (openPlan()) show('showPlan', planLines(openPlan()));
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
-  else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
+  else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
+  else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points), look.tracks && look.walked);
+  topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish));
 }
 
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -321,7 +325,7 @@ function hutList() {
   return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this area in lines</button>` : ''}
-    ${yearButton()}${badgeButton()}
+    ${walkedButton()}${yearButton()}${badgeButton()}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 /** DOC's list of what a hut has, as a sentence. */
@@ -790,25 +794,92 @@ const once = (list) => {
   return list.filter((r) => { const m = r.points[r.points.length >> 1]; return !order.slice(0, order.indexOf(r.region)).some((id) => onMap(id, m[0], m[1])); });
 };
 function drawRoutes() {
-  map?.setRoutes(look.tracks ? routes : []);
-  topo?.setRoutes(look.tracks ? once(routes) : []);
+  painted = recordings();
+  const list = !look.tracks ? [] : !look.walked ? routes : routes.map((r) => {
+    const { done, todo } = walkedOf(networks[r.region], painted).lines[r.line];
+    return done.length ? { ...r, done, todo, label: `${r.label}<br><b>${todo.length ? 'You have walked part of this' : 'You have walked this'}</b>` } : r;
+  });
+  map?.setRoutes(list);
+  topo?.setRoutes(once(list));
+}
+// ---- Every track walked --------------------------------------------------
+const recordings = () => state.tramps.map((t) => t.points);
+let painted = []; // the recordings the coloured tracks on the maps were worked out from
+/** Colours the maps in again if a tramp has come or gone. */
+async function recolour() {
+  const now = recordings();
+  if (now.length === painted.length && now.every((p, i) => p === painted[i])) return;
+  painted = now;
+  for (const net of Object.values(networks)) await warm(net, now);
+  if (painted !== now) return; // it changed again meanwhile
+  drawRoutes();
+  tellWalked();
+}
+const kms = (n) => (n > 0 && n < 9.95 ? n.toFixed(1) : Math.round(n).toLocaleString('en-NZ'));
+const walkedSay = () => { const w = networks[ui.region] && walkedOf(networks[ui.region], recordings()); return w ? `${percent(w.done, w.km)}% of ${areaName(ui.region)}` : ''; };
+const walkedButton = () => (state.tramps.length ? `<button class="lines" data-walked><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 21c9 0 5-9 13-9s4 8 12 6 4-13 17-15M3 21h.01M45 3h.01"/></svg><span>Tracks walked<small id="walkedsay">${esc(walkedSay())}</small></span></button>` : '');
+const tellWalked = () => { if ($('walkedsay')) $('walkedsay').textContent = walkedSay(); };
+/** What is still to walk of a named track, or all of it once it is done, as lines for the maps. */
+function leftOf(name) {
+  const net = networks[ui.region], w = net && walkedOf(net, recordings()), t = w?.names.find((x) => x.name === name);
+  if (!t) return [];
+  const left = t.parts.flatMap((i) => w.lines[i].todo.map((points) => ({ points, formed: isFormed(net.lines[i].kind), unofficial: false })));
+  return [{ way: { parts: left.length ? left : t.parts.map((i) => ({ points: net.lines[i].points, formed: true })) }, tint: left.length ? '#2f86e0' : '#f2622e' }];
+}
+async function openWalked() {
+  go({ walked: true }, 'tramps');
+  for (const id of new Set(state.tramps.map((t) => t.region))) if (REGIONS.some((r) => r.id === id)) await need(id).catch(() => {});
+  if (ui.open?.walked) { ui.open.asked = true; redrawHere(); }
+}
+function walkedView() {
+  const net = networks[ui.region], all = recordings(), back = '<button class="back" data-back>Done</button>', title = `<h2>Tracks walked in ${esc(areaName(ui.region))}</h2>`;
+  const meter = (done, km) => `<span class="meter"><i style="width:${percent(done, km)}%"></i></span>`;
+  const others = REGIONS.filter((r) => r.id !== ui.region && state.tramps.some((t) => t.region === r.id)).map((r) => {
+    const w = networks[r.id] && walkedOf(networks[r.id], all);
+    return `<li><button class="walk" data-region="${r.id}"><strong>${esc(r.name)}</strong><b>${w ? `${percent(w.done, w.km)}%` : ''}</b>${w ? meter(w.done, w.km) : ''}<small>${w ? `${kms(w.done)} of ${kms(w.km)} km` : ui.open.asked ? 'The tracks here are not saved on this device' : 'Loading…'}</small></button></li>`;
+  }).join('');
+  const rest = others ? `<h3>Your other areas</h3><ul>${others}</ul>` : '';
+  if (!net) return `${back}${title}<p>${ui.open.asked ? 'The tracks here are not saved on this device. Open this page again when you have reception.' : 'The tracks are still loading.'}</p>${rest}`;
+  const w = walkedOf(net, all), left = (t) => t.km - t.done, isDone = (t) => percent(t.done, t.km) === 100;
+  const row = (t) => `<li><button class="walk" data-track="${esc(t.name)}" aria-pressed="${ui.open.track === t.name}"><strong>${esc(t.name)}</strong><b>${isDone(t) ? 'Done' : `${kms(left(t))} km to go`}</b>${t.done && !isDone(t) ? meter(t.done, t.km) : ''}<small>${t.done && !isDone(t) ? `${kms(t.done)} of ${kms(t.km)} km` : isDone(t) ? `${kms(t.km)} km` : 'Not started'}</small></button></li>`;
+  const list = (head, some) => (some.length ? `<h3>${head}</h3><ul>${some.map(row).join('')}</ul>` : '');
+  const named = w.names.reduce((n, t) => [n[0] + t.done, n[1] + t.km], [0, 0]);
+  return `${back}${title}
+    <div class="won"><b>${percent(w.done, w.km)}%</b><span>${kms(w.done)} of ${kms(w.km)} km</span></div>${meter(w.done, w.km)}
+    <p><small>${look.tracks && look.walked ? 'Orange on the map is walked.' : 'Turn on the tracks and their colouring in the Look menu to see them on the map.'} It comes from your recorded tramps, so walks without a recording are not counted.${w.extra >= 0.1 ? ` You have also walked ${kms(w.extra)} km of unofficial or closed tracks, which are left out of the total.` : ''}</small></p>
+    ${w.names.length ? '<p><small>Tap a track to see it on the map, with what is left in blue.</small></p>' : ''}
+    ${list('Partly walked', w.names.filter((t) => t.done && !isDone(t)).sort((a, b) => left(a) - left(b)))}
+    ${list('Still to walk', w.names.filter((t) => !t.done).sort((a, b) => a.name.localeCompare(b.name, 'en-NZ')))}
+    ${list('Walked end to end', w.names.filter(isDone).sort((a, b) => b.km - a.km))}
+    ${w.km - named[1] > 0.1 ? `<p><small>Another ${kms(w.km - named[1])} km of tracks have no name on the map. You have walked ${kms(w.done - named[0])} km of them.</small></p>` : ''}
+    ${rest}`;
+}
+/** Track this tramp was the first to cover, for its page. */
+function newTrack(t) {
+  const net = networks[t.region];
+  if (!net) return '';
+  const km = newKm(net, t.points, state.tramps.filter((x) => x !== t && x.date && t.date && x.date < t.date).map((x) => x.points));
+  return km >= 0.1 ? `<p><strong>${kms(km)} km of it was track you had not recorded before.</strong></p>` : '';
 }
 const loading = new Map(); // area -> a promise of its tracks
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
 function need(id) {
   if (!loading.has(id)) {
-    const job = loadRange(id).then((file) => {
-      const net = networks[id] = buildNetwork(file);
+    const job = loadRange(id).then(async (file) => {
+      const net = buildNetwork(file);
+      await warm(net, recordings());
+      networks[id] = net;
       places.push(...roadPlaces(net, id, inRegion(id), places));
       ends.learn(id, file.access);
-      routes.push(...net.lines.map((e) => ({
-        region: id, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
+      routes.push(...net.lines.map((e, line) => ({
+        region: id, line, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
         label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
       })));
       drawRoutes();
       drawEnds();
+      tellWalked();
       const open = ui.open;
-      if ((open?.hut || open?.ends || open?.end || open?.next || open?.finish || openPlan()) && !$('body').contains(document.activeElement)) { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } else listPlaces(openPlan()?.region ?? ui.region);
+      if ((open?.hut || open?.walked || open?.tramp || open?.ends || open?.end || open?.next || open?.finish || openPlan()) && !$('body').contains(document.activeElement)) { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } else listPlaces(openPlan()?.region ?? ui.region);
       drawLines();
     });
     loading.set(id, job);
@@ -863,13 +934,14 @@ function trampCard(t) {
 }
 function trampList() {
   const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
-  return yearButton() + (mine.map(trampCard).join('') || '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>');
+  return walkedButton() + yearButton() + (mine.map(trampCard).join('') || '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>');
 }
 function trampView(t) {
   const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
   const max = Math.max(0.1, ...legs.map((l) => Math.max(l.hours, state.times[legKey(l.from, l.to)] || 0)));
   return `<button class="back" data-back>All tramps</button><h2>${esc(t.name)}</h2><small>${esc(when(t.date))}</small>
     <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
+    ${newTrack(t)}
     <div class="pick"><button class="go" data-fly>Fly this tramp</button><button class="alt" data-film>Make a video</button></div>
     <button class="alt" data-story>${t.story ? 'The story of this tramp' : 'Tell the story of this tramp'}${share.find('story', t.id) ? ': link is on' : ''}</button>
     ${album.trampPhotos(t)}
@@ -1195,8 +1267,15 @@ $('panel').addEventListener('click', async (e) => {
   if (album.press(b) || pins.press(b)) return;
   if (d.badge) return go({ badge: d.badge });
   if ('badges' in d) return go({ badges: true });
+  if ('walked' in d) return openWalked();
+  if (d.track) {
+    ui.open.track = d.track;
+    redrawHere(); drawLines();
+    const pts = leftOf(d.track).flatMap((l) => l.way.parts.flatMap((p) => p.points));
+    return pts.length && show('frame', pts);
+  }
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
-  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.ends && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
+  if (d.region) { if (d.region !== ui.region) { if (ui.open?.walked) { ui.open = { walked: true, asked: ui.open.asked }; $('body').scrollTop = 0; } else if (!ui.open?.next && !ui.open?.ends && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) return openHut(byId(huts, d.hut));
   if ('areas' in d) { go(ui.open?.areas ? null : { areas: true }); if (innerWidth <= 760) snap(stops()[ui.open ? 2 : 1]); return; }
@@ -1208,7 +1287,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'ends') drawEnds(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
