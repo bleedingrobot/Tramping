@@ -112,7 +112,9 @@ test('files are told apart by area', () => {
 });
 
 test('topo maps saved before areas had their own editions still count as saved', async () => {
-  const { split } = await import('../src/packs.js');
+  const { split, packsAt } = await import('../src/packs.js');
+  assert.equal(packsAt(8, 252, 160)[0], 'nz'); // far out, one pack has it all
+  assert.deepEqual(packsAt(12, 4037, 2504), ['nz-between']); // farmland south of Auckland
   assert.deepEqual(split({ version: 'a', prefix: 'a/', ranges: { tararua: { parts: [3, 4] } }, index: { tararua: { '9/1/1': [0, 0, 3] } } }),
     { tararua: { v: 'a', parts: [3, 4], prefix: 'a/', index: { '9/1/1': [0, 0, 3] } } });
 });

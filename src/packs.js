@@ -1,6 +1,7 @@
 // Topo map tiles, packed into a few files for each area. An area saved on this device works with no
 // reception; until then single tiles are read out of the same files over the network.
 // /topo/index.json: {ranges: {id: {v, parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
+// Beside the areas are "nz" and "nz-between", the map under and between them (scripts/pack_country.py).
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
 import { REGIONS } from './geo.js';
 
@@ -55,8 +56,13 @@ export function areasAt(z, x, y) {
   const k = 256 * 2 ** (12 - z);
   return REGIONS.filter((r) => x * k < r.x0 + r.w && (x + 1) * k > r.x0 && y * k < r.y0 + r.h && (y + 1) * k > r.y0).map((r) => r.id);
 }
+/** The packs that may hold a tile, best first. "nz" is the whole country out to zoom 10, and "nz-between" is closer in, where no area reaches. */
+export function packsAt(z, x, y) {
+  const areas = areasAt(z, x, y);
+  return z <= 10 ? ['nz', ...areas] : [...areas, 'nz-between'];
+}
 export async function tile(key, signal) {
-  const near = areasAt(...key.split('/').map(Number));
+  const near = packsAt(...key.split('/').map(Number));
   for (const id of near) {
     const h = held[id], t = h?.index[key];
     if (t && h.blobs[t[0]]) return h.blobs[t[0]].slice(t[1], t[1] + t[2], 'image/webp');

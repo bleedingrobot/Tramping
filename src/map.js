@@ -698,6 +698,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (!filming && !fly && document.body.classList.contains('topo')) { dirty = true; return; } // out of sight under the topo map
     if (!region || !ground) { if (dirty) { renderer.render(scene, camera); dirty = false; } return; }
     if (fly) { if (fly.playing) tickFly(dt); }
     else if (drift) tickTour(dt);
