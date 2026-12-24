@@ -375,3 +375,17 @@ test('Garmin activities are matched to tramps already here and likely ones are t
   const got = sortOut([a(1, '2026-01-02T00:00:05', 'hiking'), a(2, '2026-01-02T22:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(4, '2026-02-02T00:00:00', 'mountain_biking'), a(5, '2026-02-03T00:00:00', 'walking', 0.1), a(6, '2026-02-04T00:00:00', 'hiking', 5), { activityId: 8, startTimeGMT: '2026-02-05T00:00:00', type: 'indoor_cycling' }], tramps, [h]);
   assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
 });
+
+test('routes only OpenStreetMap has join up with the tracks and are counted as unofficial', async () => {
+  const { buildNetwork, findWay } = await import('../src/network.js');
+  const net = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/tararua.json', import.meta.url)))), id = (n) => hut(n).id;
+  for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Arete Hut', 'Tarn Ridge Hut'], ['Tarn Ridge Hut', 'Jumbo Hut']]) {
+    const way = findWay(net, id(a), id(b));
+    assert.ok(way && way.km < 15 && way.osmKm > 1 && way.osmKm <= way.routeKm + 0.01, `${a} to ${b}: ${way?.km} km`);
+    assert.ok(way.parts.some((p) => p.osm && !p.formed));
+  }
+  const west = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/taranaki.json', import.meta.url))));
+  assert.ok(!(findWay(west, id('Holly Hut'), id('Syme Hut'))?.top[2] > 2000)); // not over the summit
+  const kept = findWay(net, id('Atiwhakatu Hut'), id('Holdsworth Lodge'));
+  assert.equal(kept.osmKm, 0);
+});

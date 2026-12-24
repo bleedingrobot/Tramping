@@ -1,6 +1,7 @@
-"""Builds the walking track network for the four ranges from LINZ Topo50 track lines.
+"""Builds the walking track network for the four ranges from LINZ Topo50 track lines,
+and adds the routes that only OpenStreetMap has.
 
-  pip install numpy pillow mapbox-vector-tile
+  pip install numpy pillow mapbox-vector-tile pyarrow
   LINZ_KEY=... python scripts/bake_tracks.py
 
 Writes src/data/tracks/<range>.json: {"places": {hut or road end id: node}, "edges": [{a, b, kind,
@@ -8,8 +9,8 @@ name, km, up, down, top, line}], "roads": {node: road name}}, where line is an e
 and top is its highest point as [lat, lon, metres].
 "roads" lists the nodes where a track meets a public road, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
-vehicle, closed. The key is the free one https://basemaps.linz.govt.nz gives each visitor.
-Track lines: LINZ, CC BY 4.0.
+vehicle, closed, osm (only in OpenStreetMap, so unofficial). The key is the free one https://basemaps.linz.govt.nz gives each visitor.
+Track lines: LINZ, CC BY 4.0, and OpenStreetMap contributors, ODbL 1.0. The files as a whole are under the ODbL.
 """
 import collections
 import concurrent.futures as cf
@@ -23,6 +24,7 @@ import numpy as np
 from PIL import Image
 
 import linz
+import osm
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/data/tracks'
@@ -239,7 +241,7 @@ def network(lines, roads, spots):
     for a, b, _, _, _ in edges:
         group[root(a)] = root(b)
     huts = list(spots.values())
-    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
+    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if e[2] != 'osm' and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
     edges = [e for e in edges if root(e[0]) in useful]
     left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
     starts = {n: r for n, r in starts.items() if n in left}
@@ -319,6 +321,14 @@ def unit(lat, lon):
     return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
 
 
+def box(region):
+    """A range as (west, south, east, north)."""
+    k = 2 ** (Z - 12) / 256 * EXTENT
+    north, west = latlon((region['x0'] * k, region['y0'] * k))
+    south, east = latlon(((region['x0'] + region['w']) * k, (region['y0'] + region['h']) * k))
+    return west, south, east, north
+
+
 def encode(points):
     out, was = [], (0, 0)
     for p in points:
@@ -336,8 +346,12 @@ def encode(points):
 def main():
     places = load('huts.json') + load('roadends.json')
     OUT.mkdir(exist_ok=True)
-    for region in load('regions.json'):
+    regions = load('regions.json')
+    extra = osm.fetch({r['id']: box(r) for r in regions})
+    for region in regions:
         (lines, roads), height = read_lines(region), heights(region)
+        paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
+        lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT)
         spots = {p['id']: unit(p['lat'], p['lon']) for p in places if p['region'] == region['id']}
         edges, at, starts = network(lines, roads, spots)
         out = []

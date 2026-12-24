@@ -429,7 +429,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     if (!region) return;
     const color = sunny.value ? 0x1b3f8f : 0xffe9b8, dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way } of legs) {
-      if (way) for (const p of way.parts) addLine(trace(p.points), { color, linewidth: 4, depthTest: false, ...(p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
+      if (way) for (const p of way.parts) addLine(trace(p.points), { color, linewidth: 4, depthTest: false, ...(p.osm ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
       else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color, linewidth: 2, depthTest: false, ...dash });
     }
   }
@@ -448,23 +448,24 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     });
     return out;
   }
-  /** routes: [{region, points, formed}]. Formed tracks and routes are each drawn in one go. */
+  /** routes: [{region, points, formed, osm}]. Formed tracks, routes and unofficial routes are each drawn in one go. */
   function setRoutes(list) { routes = list; drawPaths(); }
   function drawPaths() {
     paths.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     paths = [];
     dirty = true;
     if (!region || !height) return;
-    for (const formed of [true, false]) {
+    for (const kind of ['track', 'route', 'osm']) {
+      const formed = kind === 'track', osm = kind === 'osm';
       const xyz = [];
       for (const r of routes) {
-        if (r.region !== region.id || r.formed !== formed) continue;
+        if (r.region !== region.id || r.formed !== formed || !!r.osm !== osm) continue;
         const vs = trace(r.points, 25);
         for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
       }
       if (!xyz.length) continue;
       const g = new LineSegmentsGeometry().setPositions(xyz);
-      const l = new LineSegments2(g, new LineMaterial({ color: pathColour(), transparent: true, fog: false, linewidth: formed ? 1.8 : 1.5, opacity: 0.85, dashed: !formed, dashSize: 110, gapSize: 90 }));
+      const l = new LineSegments2(g, new LineMaterial({ color: pathColour(), transparent: true, fog: false, linewidth: formed ? 1.8 : 1.5, opacity: 0.85, dashed: !formed, dashSize: osm ? 35 : 110, gapSize: 90 }));
       l.material.resolution.set(view.w, view.h);
       l.computeLineDistances();
       l.frustumCulled = false;
