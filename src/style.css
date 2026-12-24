@@ -140,6 +140,11 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 .lines{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0;background:none;border:0;border-bottom:1px solid var(--rule);cursor:pointer;font:600 18px var(--h);text-align:left}.lines:hover{text-decoration:underline}.lines svg{width:44px;fill:none;stroke:var(--dim);stroke-width:1.4;stroke-linejoin:round}
 #sheet{width:100%;height:auto;margin:14px 0;border-radius:3px}
 
+/* Your tramping year */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cards{display:flex;gap:14px;margin:14px -20px 0;padding:0 20px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px}
+.cards figure{flex:0 0 min(300px,82%);margin:0;scroll-snap-align:start}.cards canvas{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 0 0 1px var(--rule)}.cards .go{width:100%;margin-top:10px}
+
 /* Sun and weather */
 #skybar{position:fixed;z-index:1;left:calc(var(--sheet) + 16px);top:16px;width:min(430px,calc(100vw - var(--sheet) - 92px));padding:12px 14px;border-radius:6px;background:var(--bush);box-shadow:0 4px 18px #0005}
 #skybar[hidden],#tools [hidden],.topo #skybar,.fly #skybar,.placing #skybar,.topo #sun{display:none}
