@@ -26,6 +26,14 @@ export function weigh(days, start) {
   if (out.some((d) => !d)) return null;
   return { days: out, grade: Math.max(...out.map((d) => d.grade)), rough: out.reduce((n, d) => n + d.gust + 2 * d.rain, 0) / out.length };
 }
+/**
+ * An area's square in the table: the best weather any of its trips has from a start day, or null.
+ * An area with no trip to show goes by the weather at one place in it, list, for as many days as the trip would take.
+ */
+export function gradeFrom(trips, list, nights, start) {
+  const grades = (trips.length ? trips.map((x) => x.days) : [Array(nights + 1).fill(list)]).map((days) => weigh(days, start)?.grade).filter((g) => g !== undefined);
+  return grades.length ? Math.min(...grades) : null;
+}
 /** The best trips for a start day, no more than two from any area. ideas: [{ region, t, days }]. */
 export function bestTrips(ideas, start, count = 6) {
   const all = ideas.map((x) => ({ ...x, wx: weigh(x.days, start) })).filter((x) => x.wx);
@@ -38,7 +46,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
   let areas = keptAreas().length && keptAreas().length <= 8 ? keptAreas() : HOME;
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) areas = saved.filter((id) => REGIONS.some((r) => r.id === id)); } catch { /* storage blocked */ }
   let start = '', choosing = false, busy = '', weather = null, lost = [], shown = [], turn = 0;
-  let made = { key: '', ideas: [] };
+  let made = { key: '', ideas: [], spare: new Map() };
   const nameOf = (id) => REGIONS.find((r) => r.id === id).name;
   const today = () => isoDay(new Date());
 
@@ -64,7 +72,8 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
       return read.get(k);
     };
     made = { key, ideas: areas.filter((id) => networks[id]).flatMap((region) => suggestTrips(networks[region], { huts: inRegion(region).filter((h) => !isShut(h)), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: p, count: IDEAS })
-      .map((t) => ({ region, t, days: dayTops(t, hutOf).map((pt) => daysAt(region, pt)) }))) };
+      .map((t) => ({ region, t, days: dayTops(t, hutOf).map((pt) => daysAt(region, pt)) }))), spare: new Map() };
+    for (const id of areas) if (!made.ideas.some((x) => x.region === id)) { const at = inRegion(id).reduce((a, b) => (b.alt > a.alt ? b : a)), list = daysAt(id, at); if (list) made.spare.set(id, { at, list }); }
     return made.ideas;
   }
 
@@ -73,7 +82,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
   const lastStart = () => later(today(), DAYS_AHEAD - 1 - trip.nights);
   /** The best weather among an area's trips for each start day, as a table with a button for each day. */
   function table(all) {
-    const cell = (id, date) => { const g = all.filter((x) => x.region === id).map((x) => weigh(x.days, date)).filter(Boolean).map((w) => w.grade); return g.length ? Math.min(...g) : null; };
+    const cell = (id, date) => gradeFrom(all.filter((x) => x.region === id), made.spare.get(id)?.list, trip.nights, date);
     const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => later(today(), i));
     return `<div class="compare"><div class="names" aria-hidden="true"><span></span>${areas.map((id) => `<span>${esc(nameOf(id))}</span>`).join('')}</div><div class="cols" tabindex="0" role="group" aria-label="First day of the trip">${dates.map((date) => {
       const grades = areas.map((id) => cell(id, date)), off = date > lastStart(), wd = day(date, { weekday: 'short' });
@@ -107,7 +116,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
     return `<button class="back" data-back>All plans</button><h2>Where this weekend?</h2>
       ${busy ? `<div class="msg" role="status"><p>${busy}</p></div>` : ''}
       ${weather && areas.length ? table(all) : ''}
-      ${weather?.at ? `<p><small>The best weather for a trip to a new hut, by its first day. Forecast fetched ${ago(weather.at)}.${old ? ` <b>That is old, so trust it less.</b>` : ''}</small></p>` : ''}
+      ${weather?.at ? `<p><small>The best weather for a trip to a new hut, by its first day. Forecast fetched ${ago(weather.at)}.${old ? ` <b>That is old, so trust it less.</b>` : ''}${[...made.spare].filter(([id]) => networks[id]).map(([id, { at }]) => ` No trip to a new hut fits in ${esc(nameOf(id))}, so its row is the weather at ${esc(at.name)}.`).join('')}</small></p>` : ''}
       ${lost.length ? `<div class="msg"><p>The tracks for ${list(lost)} are not on this device. Open this page again when you have reception.</p></div>` : ''}
       ${blind.length && !busy ? `<div class="msg"><p>The forecast for ${list(blind)} did not arrive, and none is saved on this device. Try again when you have reception.</p><p><button class="link" style="color:inherit" data-whereagain>Try again</button></p></div>` : ''}
       ${better ? `<button class="swap" data-wherestart="${better.d}">${badge(better.grade)}<span><b>${day(better.d, { weekday: 'long', day: 'numeric', month: 'short' })} is better</b><small>Tap to see trips that start then</small></span></button>` : ''}

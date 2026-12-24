@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fewestTrips, finishArea, joined } from '../src/finish.js';
-import { bestTrips, weekendFrom, weigh } from '../src/where.js';
+import { bestTrips, gradeFrom, weekendFrom, weigh } from '../src/where.js';
 import { dayTops } from '../src/suggest.js';
 import { buildNetwork, roadPlaces } from '../src/network.js';
 import { REGIONS } from '../src/geo.js';
@@ -69,4 +69,13 @@ test('a trip is judged on its worst day, and good weather beats more huts', () =
 test('the weather is read at the highest place of each day', () => {
   const hut = { lat: 1, lon: 2, alt: 900 }, tops = dayTops({ days: [{ to: 'h', top: [3, 4, 1400] }, { to: 'h', top: [3, 4, 600] }, { to: null, top: [3, 4, 600] }, { to: 'h', top: null }] }, () => hut);
   assert.deepEqual(tops.map((p) => p.alt), [1400, 900, 600, 900]);
+});
+
+test('an area with no trip to a new hut still shows its weather', () => {
+  const list = [0, 0, 2].map((grade, i) => ({ date: `2026-12-${26 + i}`, grade, gust: 20, rain: 0 }));
+  assert.equal(gradeFrom([], list, 1, '2026-12-26'), 0);
+  assert.equal(gradeFrom([], list, 1, '2026-12-27'), 2);
+  assert.equal(gradeFrom([], list, 1, '2026-12-28'), null);
+  assert.equal(gradeFrom([], undefined, 1, '2026-12-26'), null);
+  assert.equal(gradeFrom([{ days: [list] }, { days: [list.map((d) => ({ ...d, grade: 1 }))] }], undefined, 0, '2026-12-28'), 1); // its trips count when it has any
 });
