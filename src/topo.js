@@ -41,7 +41,7 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -61,38 +61,19 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
   };
 
   // ---- Position ----------------------------------------------------------
-  let watch = null, follow = false, here = null, dot = null, ring = null;
-  const tell = (error = '') => onGps({ on: watch !== null, follow, error });
-  function place({ coords: c }) {
-    here = [c.latitude, c.longitude];
+  let dot = null, ring = null;
+  /** Shows where this device is, or stops showing it. With `follow` the map keeps to it, and with `go` it closes in on it. */
+  function setHere(fix, follow = false, go = false) {
+    if (!fix) { dot?.remove(); ring?.remove(); dot = ring = null; return; }
+    const at = [fix.lat, fix.lon];
     if (!dot) {
-      ring = L.circle(here, { radius: c.accuracy, color: '#1769d2', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
-      dot = L.marker(here, { icon: L.divIcon({ className: 'me', html: '<i></i>', iconSize: [22, 22] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
-      if (follow) centre(here, Math.max(map.getZoom(), 14));
-    } else {
-      ring.setLatLng(here).setRadius(c.accuracy);
-      dot.setLatLng(here);
-      if (follow) centre(here);
-    }
-    const moving = c.speed > 0.5 && Number.isFinite(c.heading), el = dot.getElement();
-    el.classList.toggle('moving', moving);
-    if (moving) el.firstChild.style.transform = `rotate(${c.heading}deg)`;
-  }
-  function stopGps() {
-    if (watch !== null) navigator.geolocation.clearWatch(watch);
-    dot?.remove(); ring?.remove();
-    watch = dot = ring = here = null; follow = false;
-    tell();
-  }
-  function gps() {
-    if (watch !== null && follow) return stopGps();
-    follow = true;
-    if (watch !== null) { if (here) centre(here, Math.max(map.getZoom(), 14)); return tell(); }
-    if (!navigator.geolocation) { follow = false; return tell('This browser cannot give its position.'); }
-    watch = navigator.geolocation.watchPosition(place, (e) => {
-      if (e.code === e.PERMISSION_DENIED) { stopGps(); tell('Allow location for this site in your browser settings, then try again.'); } else if (!here) tell('No position yet. It can take a few minutes under trees or in a valley.');
-    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
-    tell();
+      ring = L.circle(at, { radius: fix.accuracy, color: '#1769d2', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
+      dot = L.marker(at, { icon: L.divIcon({ className: 'me', html: '<i></i>', iconSize: [22, 22] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
+    } else { ring.setLatLng(at).setRadius(fix.accuracy); dot.setLatLng(at); }
+    if (go) centre(at, Math.max(map.getZoom(), 14)); else if (follow) centre(at);
+    const el = dot.getElement();
+    el.classList.toggle('moving', fix.heading !== null);
+    if (fix.heading !== null) el.firstChild.style.transform = `rotate(${fix.heading}deg)`;
   }
   // ---- Huts --------------------------------------------------------------
   let all = [], paint = { isBagged: () => false, openId: null };
@@ -150,7 +131,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
   const size = () => { box.classList.toggle('far', map.getZoom() < 11.5); box.classList.toggle('farther', map.getZoom() < 8.5); };
   map.on('zoomend', size);
   size();
-  map.on('dragstart', () => { if (follow) { follow = false; tell(); } });
+  map.on('dragstart', () => onDrag());
 
   return {
     setHuts(huts) { all = huts; drawHuts(); },
@@ -183,6 +164,6 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
     resize: () => map.invalidateSize({ animate: false }),
-    gps, stopGps,
+    setHere,
   };
 }

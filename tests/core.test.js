@@ -12,7 +12,7 @@ registerHooks({
 });
 const { readRecording, joinDays, thin } = await import('../src/tracks.js');
 const { legsOf, measure, findPlace, planTotals, planHuts } = await import('../src/analyse.js');
-const { distance, regionOf, REGIONS } = await import('../src/geo.js');
+const { distance, nextArea, regionOf, REGIONS } = await import('../src/geo.js');
 const { HOME, areaOf } = await import('../src/areas.js');
 const store = await import('../src/store.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
@@ -461,4 +461,14 @@ test('the 3D land beyond the areas has every picture it lists and lies under eve
     assert.ok(a.x0 / 4 >= grid.x0 && a.y0 / 4 >= grid.y0, a.id);
     assert.ok((a.x0 + a.w) / 4 <= grid.x0 + grid.cols * grid.side && (a.y0 + a.h) / 4 <= grid.y0 + grid.rows * grid.side, a.id);
   }
+});
+
+test('scrolling out of an area goes to the one under the view, and never wanders off down the country', () => {
+  const areas = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'far' }], rooms = { a: -20000, b: 9000, c: 3000, far: -300000 }, room = (x) => rooms[x.id];
+  assert.equal(nextArea(areas, 'a', room).id, 'b');
+  assert.equal(nextArea(areas, 'a', room, (id) => id === 'b').id, 'c');
+  assert.equal(nextArea(areas, 'b', room), null);
+  rooms.a = -90000; rooms.b = -30000; rooms.c = -40000; // between areas
+  assert.equal(nextArea(areas, 'a', room).id, 'b');
+  assert.equal(nextArea(areas, 'a', room, (id) => id === 'b'), null); // it waits for the nearest one
 });
