@@ -123,7 +123,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
   }
   /** The warnings alone, in plain words, for a trip sheet. */
   const words = (legs, n) => routesOn(all(), legs).filter(against).map((x) => say(x, n));
-  const atHut = (h) => { const on = all().filter((r) => [r.points[0], r.points.at(-1)].some((p) => distance(p[0], p[1], h.lat, h.lon) < 200)); return on.length ? `<h3>Guided routes from here</h3>${on.map(row).join('')}` : ''; };
+  const atHut = (h) => { const on = all().filter((r) => [r.points[0], r.points.at(-1)].some((p) => distance(p[0], p[1], h.lat, h.lon) < 200)); return on.length ? `<h3>Guided routes to or from here</h3>${on.map(row).join('')}` : ''; };
   const label = (r) => `<b>${esc(r.name)}</b><br>${r.way ? WAYS[r.way][0] : 'Notes go the way of the arrows'}${r.rough ? '<br>The line is approximate' : ''}<br><button class="popgo" data-groute="${r.id}">Read the guide</button>`;
   return { all, list, find, places, endNames, button, page, view, edit, add, press, onPlan, words, atHut, label, whole: (from, to, region) => wholeWay(list(region), from, to) };
 }
