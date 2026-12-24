@@ -1,4 +1,4 @@
-{"places":{"aorangi/kawakawa-hut": 480, "aorangi/mangatoetoe-hut": 425, "aorangi/pararaki-hut": 505, "aorangi/sutherlands-hut": 531, "aorangi/washpool-hut": 476},"edges":[
+{"places":{"aorangi/kawakawa-hut": 480, "aorangi/mangatoetoe-hut": 425, "aorangi/pararaki-hut": 505, "aorangi/sutherlands-hut": 531, "aorangi/washpool-hut": 476, "aorangi/putangirua": 211, "aorangi/te-kopi": 207, "aorangi/washpool-stream": 159, "aorangi/mangatoetoe-stream": 433, "aorangi/haurangi-road": 557},"edges":[
 {"a":209,"b":207,"kind":"vehicle","name":"","km":0.76,"up":0,"down":106,"top":[-41.4438,175.222,120],"line":"nn}{Fg`nl`@WxB_@f@WpAk@j@ObBqAdAG`@NL|CBdAYdAB`Ae@h@Ff@x@g@`@Q^Eh@s@t@q@xAu@h@Yv@"},
 {"a":202,"b":209,"kind":"vehicle","name":"","km":0.33,"up":0,"down":11,"top":[-41.4425,175.2255,136],"line":"zf}{Fcvnl`@vDxNz@`E"},
 {"a":211,"b":212,"kind":"track","name":"Pinnacles Track","km":0.53,"up":22,"down":0,"top":[-41.4509,175.2316,46],"line":"lv~{Fkxnl`@Nu@C}AVkCHgDTe@^{BRuCTsAr@iAHsAs@aBBq@"},

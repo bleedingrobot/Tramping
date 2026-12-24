@@ -1,6 +1,6 @@
 // A travel poster for each range, finished with the list of its huts.
-import huts from '../data/huts.json';
-import regions from '../data/regions.json';
+import huts from '../data/huts.json' with { type: 'json' };
+import regions from '../data/regions.json' with { type: 'json' };
 import bold from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
 import semi from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
 import semiExt from '@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-600-normal.woff2?url';

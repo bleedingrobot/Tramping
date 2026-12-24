@@ -1,5 +1,5 @@
 // A postage-style stamp for each hut: its own painting in a perforated frame, cancelled in hut orange once it is bagged.
-import regions from '../data/regions.json';
+import regions from '../data/regions.json' with { type: 'json' };
 
 export const ART = `${import.meta.env?.BASE_URL ?? '/'}art/`;
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

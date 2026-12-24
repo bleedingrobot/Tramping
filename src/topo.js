@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { REGIONS } from './geo.js';
 import { tile } from './packs.js';
 import { gather } from './near.js';
+import { SIGN } from './roadends.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15;
@@ -23,7 +24,7 @@ const TopoLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onPick, onGps, onPhotos, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onPhotos, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 9, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: 9, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -78,6 +79,7 @@ export function createTopo({ box, panel, icon, onPick, onGps, onPhotos, setThumb
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
+  const signs = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
   function drawPhotos() {
     prints.clearLayers();
@@ -97,6 +99,10 @@ export function createTopo({ box, panel, icon, onPick, onGps, onPhotos, setThumb
   return {
     setHuts(huts) {
       for (const h of huts) marks.set(h.id, L.marker([h.lat, h.lon], { title: h.name, alt: h.name, icon: L.divIcon({ className: 'hutpin', html: icon(false), iconSize: [30, 30] }) }).on('click', () => onPick(h)).addTo(map));
+    },
+    setEnds(ends) {
+      signs.clearLayers();
+      for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
     },
     paintHuts(isBagged, openId) {
       for (const [id, m] of marks) {
