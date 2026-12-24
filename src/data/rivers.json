@@ -1,0 +1,15 @@
+[
+  {"site": "Waiohine River at Gorge", "name": "Waiohine", "lat": -41.0164, "lon": 175.4001, "usual": 10.97, "up": 26.81, "high": 81.49},
+  {"site": "Otaki River at Pukehinau", "name": "Ōtaki", "lat": -40.822, "lon": 175.1996, "usual": 15.7, "up": 34.37, "high": 101.09},
+  {"site": "Tauherenikau at Gorge", "name": "Tauherenikau", "lat": -41.0681, "lon": 175.3574, "usual": 4.63, "up": 10.21, "high": 26.37},
+  {"site": "Waingawa River at Kaituna", "name": "Waingawa", "lat": -40.8867, "lon": 175.5229, "usual": 4.35, "up": 10.62, "high": 31.96},
+  {"site": "Ruamahanga River at Mt Bruce", "name": "Ruamāhanga", "lat": -40.7546, "lon": 175.598, "usual": 3.77, "up": 9.81, "high": 33.81},
+  {"site": "Hutt River at Kaitoke", "name": "Hutt", "lat": -41.051, "lon": 175.1912, "usual": 4.07, "up": 10.01, "high": 28.28},
+  {"site": "Waikanae River at Water Treatment Plant", "name": "Waikanae", "lat": -40.8881, "lon": 175.0727, "usual": 2.87, "up": 5.92, "high": 15.27},
+  {"site": "Mangatarere River at Gorge", "name": "Mangatārere", "lat": -40.935, "lon": 175.5119, "usual": 0.77, "up": 1.75, "high": 5.74},
+  {"site": "Waipoua River at Mikimiki Bridge", "name": "Waipoua", "lat": -40.8452, "lon": 175.6174, "usual": 1.66, "up": 3.78, "high": 11.4},
+  {"site": "Waitohu Stream at Water Supply Intake", "name": "Waitohu", "lat": -40.7667, "lon": 175.2142, "usual": 0.55, "up": 1.06, "high": 3.01},
+  {"site": "Pakuratahi River at Truss Bridge", "name": "Pakuratahi", "lat": -41.1241, "lon": 175.1896, "usual": 0.8, "up": 1.96, "high": 7.2},
+  {"site": "Huangarua at Hautotara", "name": "Huangarua", "lat": -41.2964, "lon": 175.4749, "usual": 1.03, "up": 2.57, "high": 13.13},
+  {"site": "Turanganui River at Te Rata Rd Bridge", "name": "Tūranganui", "lat": -41.3776, "lon": 175.2114, "usual": 0.51, "up": 1.9, "high": 4.7}
+]

@@ -4,7 +4,8 @@
   LINZ_KEY=... python scripts/bake_tracks.py
 
 Writes src/data/tracks/<range>.json: {"places": {hut or road end id: node}, "edges": [{a, b, kind,
-name, km, up, down, line}], "roads": {node: road name}}, where line is an encoded polyline (5 decimals) from node a to node b.
+name, km, up, down, top, line}], "roads": {node: road name}}, where line is an encoded polyline (5 decimals) from node a to node b
+and top is its highest point as [lat, lon, metres].
 "roads" lists the nodes where a track meets a public road, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
 vehicle, closed. The key is the free one https://basemaps.linz.govt.nz gives each visitor.
@@ -343,7 +344,8 @@ def main():
         for a, b, kind, name, pts in edges:
             km = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT / 1000
             up, down = climb(pts, height)
-            out.append({'a': a, 'b': b, 'kind': kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
+            peak = max(pts, key=height)
+            out.append({'a': a, 'b': b, 'kind': kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'top': [round(v, 4) for v in latlon(peak)] + [round(height(peak))], 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
         text = '{"places":' + json.dumps(at) + ',"edges":[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out) + '\n],"roads":' + json.dumps(starts, ensure_ascii=False) + '}\n'
         (OUT / f"{region['id']}.json").write_text(text)
         kinds = collections.Counter()
