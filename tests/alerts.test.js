@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAlerts, follows, gather, isClosure } from '../src/alerts.js';
+import { closedNow, createAlerts, follows, gather, isClosure } from '../src/alerts.js';
 import huts from '../src/data/huts.json' with { type: 'json' };
 import { createDocHandler, plainText, readAlerts, readLines } from '../supabase/functions/doc-alerts/handler.js';
 
@@ -74,6 +74,11 @@ test('closures are told from other alerts', () => {
   const [a, b] = gather([{ name: 'A', alerts: [{ title: 'Slip', text: '' }] }, { name: 'A', alerts: [{ title: 'Closed', text: 'x' }] }, { name: 'B', alerts: [{ title: 'Closed', text: 'x' }] }]);
   assert.deepEqual([a.title, a.on, b.title], ['Closed', ['A', 'B'], 'Slip']);
 });
+test('trips skip only huts that are closed now', () => {
+  const now = (title) => closedNow({ title });
+  for (const t of ['Tauanui Hut closed', 'Jam Hut temporary closure', 'Hut closed until 5 May']) assert.ok(now(t), t);
+  for (const t of ['Tarn Ridge Hut unsafe', 'Kelly Knight Hut Track closed', 'Access from Cape Palliser Road to Washpool Hut closed', 'Kahutara Bivvy closed for repairs 11-17 January', 'Hope Arm Hut closed for repairs 15 to 18 January 2027', 'Jervois Hut fireplace closed']) assert.ok(!now(t), t);
+});
 test('a track alert is for a plan that walks the track, not one that crosses it', () => {
   const along = [[-40.8, 175.4], [-40.8, 175.42]], across = [[-40.79, 175.41], [-40.81, 175.41]];
   assert.ok(follows(along, [[[-40.8005, 175.405], [-40.8005, 175.415]]]));
@@ -92,6 +97,7 @@ test('alerts reach the hut, the plan and the area, and nothing in them can put c
   const leg = { from: powell, to: jumbo, way: { parts: [{ points: [[powell.lat, powell.lon], [jumbo.lat, jumbo.lon]] }] } };
   assert.deepEqual(alerts.onPlan([leg]).map((a) => a.title), ['Hut closed', 'Slip']);
   assert.deepEqual(alerts.onPlan([{ from: null, to: powell, way: null }]).map((a) => a.title), ['Hut closed'], 'a plan with only its hut filled in');
+  assert.ok(alerts.shut(powell) && !alerts.shut(jumbo));
   assert.equal(alerts.count('tararua'), 2); assert.equal(alerts.count('fiordland'), 0);
   const kiwi = huts.find((h) => h.region === 'fiordland');
   assert.match(alerts.atHut(kiwi), /None for this hut/);
