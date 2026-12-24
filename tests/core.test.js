@@ -318,7 +318,6 @@ function zipMany(files) {
 // ---- Garmin link ----------------------------------------------------------
 const { createHandler } = await import('../supabase/functions/garmin/handler.js');
 const { sortOut, utc } = await import('../src/garmin.js');
-const { boxOf, REGIONS } = await import('../src/geo.js');
 
 function standIn({ status = 200, activities = [], hours = 24 } = {}) {
   const rows = new Map(), calls = [], good = new Set(), at = 1.8e12;
@@ -338,15 +337,14 @@ function standIn({ status = 200, activities = [], hours = 24 } = {}) {
 }
 test('the Garmin function keeps each key to its owner and never gives it back', async () => {
   const s = standIn({ activities: [{ activityId: 7, activityName: 'Walk', startTimeGMT: 'x', activityType: { typeKey: 'hiking' }, ownerId: 99 }] });
-  const box = boxOf(REGIONS[0]);
   assert.deepEqual(await s.call({ do: 'status' }, null), [401, { error: 'signed-out' }]);
   assert.deepEqual(await s.call({ do: 'link', key: 'wrong-key-1' }), [422, { error: 'bad-key' }]);
   assert.deepEqual(await s.call({ do: 'link', key: 'two\nlines-long' }), [422, { error: 'bad-key' }]);
   assert.equal(s.rows.size, 0);
   assert.deepEqual(await s.call({ do: 'link', key: ' good-key-1 ' }), [200, { linked: true }]);
   assert.deepEqual(await s.call({ do: 'status' }), [200, { linked: true }]);
-  assert.deepEqual(await s.call({ do: 'list', box }, 'b'), [404, { error: 'not-linked' }]);
-  const [code, page] = await s.call({ do: 'list', box });
+  assert.deepEqual(await s.call({ do: 'list' }, 'b'), [404, { error: 'not-linked' }]);
+  const [code, page] = await s.call({ do: 'list' });
   assert.equal(code, 200);
   assert.equal(page.activities[0].type, 'hiking');
   assert.ok(!JSON.stringify(page).includes('99'));
@@ -357,29 +355,23 @@ test('the Garmin function keeps each key to its owner and never gives it back', 
   assert.equal(s.rows.size, 0);
 });
 test('the Garmin function renews a token that is refused or nearly over', async () => {
-  const s = standIn(), box = boxOf(REGIONS[0]);
+  const s = standIn();
   await s.call({ do: 'link', key: 'good-key-1' });
   s.good.clear();
-  assert.equal((await s.call({ do: 'list', box }))[0], 200);
+  assert.equal((await s.call({ do: 'list' }))[0], 200);
   assert.equal(s.calls.filter((c) => c[0] === 'POST').length, 2);
   const short = standIn({ hours: 0.5 });
   await short.call({ do: 'link', key: 'good-key-1' });
-  await short.call({ do: 'list', box });
+  await short.call({ do: 'list' });
   assert.equal(short.calls.filter((c) => c[0] === 'POST').length, 2);
   const busy = standIn({ status: 429 });
   await busy.call({ do: 'link', key: 'good-key-1' });
-  assert.deepEqual(await busy.call({ do: 'list', box }), [429, { error: 'garmin-busy' }]);
+  assert.deepEqual(await busy.call({ do: 'list' }), [429, { error: 'garmin-busy' }]);
 });
 test('Garmin activities are matched to tramps already here and likely ones are ticked', () => {
   assert.equal(utc('2026-12-24T01:00:00.031'), utc('2026-12-24 01:00:00') + 0.031);
   const h = hut('Powell Hut'), a = (activityId, startTimeGMT, type, far = 0) => ({ activityId, startTimeGMT, type, activityName: 'x', startLatitude: h.lat + far, startLongitude: h.lon });
   const day = utc('2026-01-02T00:00:00'), tramps = [{ points: [[0, 0, 0, day], [0, 0, 0, day + 90000]] }];
-  const got = sortOut([a(1, '2026-01-02T00:00:05', 'hiking'), a(2, '2026-01-02T22:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(4, '2026-02-02T00:00:00', 'mountain_biking'), a(5, '2026-02-03T00:00:00', 'walking', 0.1)], tramps, [h]);
+  const got = sortOut([a(1, '2026-01-02T00:00:05', 'hiking'), a(2, '2026-01-02T22:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(4, '2026-02-02T00:00:00', 'mountain_biking'), a(5, '2026-02-03T00:00:00', 'walking', 0.1), a(6, '2026-02-04T00:00:00', 'hiking', 5), { activityId: 8, startTimeGMT: '2026-02-05T00:00:00', type: 'indoor_cycling' }], tramps, [h]);
   assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
-});
-test('each range has a box that holds its huts', () => {
-  for (const r of REGIONS) {
-    const [n, s, e, w] = boxOf(r);
-    for (const h of huts.filter((x) => x.region === r.id)) assert.ok(h.lat < n && h.lat > s && h.lon < e && h.lon > w, h.name);
-  }
 });
