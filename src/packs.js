@@ -1,5 +1,5 @@
 // Topo map tiles, packed into a few files for each area. An area saved on this device works with no
-// reception; until then single tiles are read out of the same files over the network.
+// reception; until then single tiles are read out of the same files over the network, and src/seen.js holds on to them.
 // /topo/index.json: {ranges: {id: {v, parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
 // Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
 // and one for each sheet between the hut areas (scripts/pack_gaps.py).
@@ -7,6 +7,7 @@
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
 import { GAPS, REGIONS } from './geo.js';
 import { oldPacks, oldTile } from './old.js';
+import { dropSeen, getSeen, openSeen, putSeen } from './seen.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
 let db = null, live = {}; // live: the newest edition of each area, { v, parts }
@@ -29,6 +30,7 @@ async function remember() { await wait(store('readwrite').put({ held: Object.fro
 
 /** Looks up what is saved, and what there is to save. Returns false if there are no topo maps. */
 export async function openPacks() {
+  await openSeen();
   try {
     const req = indexedDB.open('tramping-topo', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('files');
@@ -51,9 +53,26 @@ export async function openPacks() {
 }
 
 const listOf = (id) => {
-  if (!indexes.has(id)) { const job = getJson(`${id}.json?v=${live[id].v}`); indexes.set(id, job); job.catch(() => indexes.delete(id)); }
+  if (!indexes.has(id)) { const job = readList(id, live[id].v); indexes.set(id, job); job.catch(() => indexes.delete(id)); }
   return indexes.get(id);
 };
+async function readList(id, v) { // kept with the tiles, to tell without reception which pack a tile is in
+  const had = await getSeen(`${id}/list`);
+  if (had?.v === v) return JSON.parse(await had.blob.text());
+  const list = await getJson(`${id}.json?v=${v}`);
+  putSeen(`${id}/list`, new Blob([JSON.stringify(list)]), v);
+  return list;
+}
+/** A tile from the live edition of an area not saved here, or null if that has none. */
+async function fetchTile(id, key, signal) {
+  const { v } = live[id], t = (await listOf(id))[key];
+  if (!t) return null;
+  const [part, start, length] = t, r = await fetch(file(id, part, v), { headers: { Range: `bytes=${start}-${start + length - 1}` }, signal });
+  if (r.status !== 206) { r.body?.cancel(); throw new Error(`Tile ${key}: ${r.status}`); }
+  const blob = new Blob([await r.arrayBuffer()], { type: 'image/webp' });
+  putSeen(`${id}/${key}`, blob, v);
+  return blob;
+}
 /** The areas whose map can hold a tile, then the sheets between them. */
 export function areasAt(z, x, y) {
   const k = 256 * 2 ** (12 - z);
@@ -74,15 +93,21 @@ export async function tile(key, signal, year = null) {
   let missed = null;
   for (const id of near) {
     if (!live[id]) continue;
-    let t;
-    try { t = (await listOf(id))[key]; } catch (e) { missed = e; continue; }
-    if (!t) continue;
-    const [part, start, length] = t, r = await fetch(file(id, part, live[id].v), { headers: { Range: `bytes=${start}-${start + length - 1}` }, signal });
-    if (r.status !== 206) { r.body?.cancel(); throw new Error(`Tile ${key}: ${r.status}`); }
-    return new Blob([await r.arrayBuffer()], { type: 'image/webp' });
+    const had = await getSeen(`${id}/${key}`);
+    if (had?.v === live[id].v) return had.blob;
+    let blob = fetchTile(id, key, signal);
+    // A tile of an older edition stands in when the new one can't be had, or is slow to come.
+    if (had) blob = Promise.race([blob.catch(() => had.blob), new Promise((ok) => setTimeout(ok, 4000, had.blob))]);
+    try { blob = await blob; } catch (e) { if (signal?.aborted) throw e; missed = e; continue; }
+    if (blob) return blob;
   }
   if (missed) throw missed;
-  return year && !near.some((id) => live[id] || held[id]) ? oldTile(year, key, signal) : null;
+  if (!year || near.some((id) => live[id] || held[id])) return null;
+  const name = `mapspast/${year}/${key}`, had = await getSeen(name);
+  if (had) return had.blob;
+  const blob = await oldTile(year, key, signal);
+  if (blob) putSeen(name, blob, 1);
+  return blob;
 }
 
 /** The areas whose old maps are packed. */
@@ -114,7 +139,8 @@ export async function saveAll(onProgress, ids) {
     if (old?.size === size) return old;
     const res = await fetch(file(id, i, v), { signal: stop.signal }), blob = res.ok ? await res.blob() : null;
     if (blob?.size !== size) throw new Error(`${id}/${i} arrived incomplete`);
-    await wait(store('readwrite').put(blob, slot(id, i, prefix)));
+    const put = () => wait(store('readwrite').put(blob, slot(id, i, prefix)));
+    await put().catch(async () => { await dropSeen(); await put(); }); // an area someone chose to keep comes before what was only looked at
     return blob;
   };
   try {
@@ -129,6 +155,7 @@ export async function saveAll(onProgress, ids) {
           h.blobs[i] = await get(id, i, h.parts[i], h.v, h.prefix);
           onProgress();
         }
+        if (whole(h)) await dropSeen(id); // they are all in the area now
       } else { // a newer edition takes over once all of it is here
         const next = { ...now, prefix: `${now.v}/`, index: await getJson(`${id}.json?v=${now.v}`), blobs: [] }, old = held[id];
         for (const [i, size] of next.parts.entries()) next.blobs.push(await get(id, i, size, next.v, next.prefix));
@@ -140,8 +167,9 @@ export async function saveAll(onProgress, ids) {
     }
   } finally { stop = null; onProgress(); }
 }
-/** Takes an area's maps off this device. */
+/** Takes an area's maps off this device, with any tiles of it that were only looked at. */
 export async function dropArea(id) {
+  await dropSeen(id);
   const h = held[id];
   if (!h || !db) return;
   delete held[id];

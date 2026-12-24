@@ -35,7 +35,7 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
     ${mine.length ? `<div class="mine" role="group" aria-label="Your areas">${mine.map((r) => `<button data-area="${r.id}" aria-pressed="${r.id === here}">${esc(r.name)}</button>`).join('')}</div>` : ''}
     <p>Tap the map, or pick from the list below it.</p>
     <button id="nzmap" class="nz" aria-label="Map of New Zealand. Tap an area to go there."><img src="${NATIONAL}" width="1120" height="1585" alt=""><svg viewBox="0 0 ${BOX.w} ${BOX.h}" aria-hidden="true">${dots('todo', huts.filter((h) => !isBagged(h.id)))}${dots('done', huts.filter((h) => isBagged(h.id)))}</svg></button>
-    <p><small>The button beside each area keeps its maps, tracks and paintings on this device, for when there is no reception.</small></p>
+    <p><small>The button beside each area keeps its maps, tracks and paintings on this device, for when there is no reception. In other areas, only the parts of the topo map you have looked at stay here.</small></p>
     ${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}
     <h3>North Island</h3><ul class="areas">${island(false)}</ul>
     <h3>South Island and Rakiura</h3><ul class="areas">${island(true)}</ul>

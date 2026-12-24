@@ -70,6 +70,7 @@ import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './hom
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
 import { createShare } from './share.js';
 import { bookPages, drawPages, storyPages } from './yearbook.js';
+import { LIMIT, dropSeen, seenSize } from './seen.js';
 import { drawWay } from './waymap.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1297,7 +1298,8 @@ async function openHut(h) {
 const pickHut = (h) => { if (placer.isPlacing()) return placer.choose(h); go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
 const megabytes = (n) => (n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`);
 let saveTrouble = '';
-function topoSaveView() {
+const topoSaveView = () => topoKept() + (seenSize() < 5e5 ? '' : `<p>Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. When that passes ${megabytes(LIMIT)}, the parts you looked at longest ago go first.</p><button class="link" data-toposeen>Clear it</button>`);
+function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
   if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptSheets()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
@@ -1619,6 +1621,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.night) { const [id, day] = d.night.split(','); return night.open(byId(huts, id), day); }
   if ('toposave' in d) return saveTopo();
   if ('topopause' in d) return packs.pauseSaving();
+  if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
   if ('sync' in d) return syncNow();
   if ('signout' in d) return signOut();

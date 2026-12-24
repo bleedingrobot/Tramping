@@ -116,7 +116,7 @@ An optional layer, off until it is switched on in the Look menu or from the Plan
 
 ## Offline and topo maps
 
-`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. That page can also save the whole country.
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps up to 150 MB of topo tiles, today's and MapsPast's, letting go of the longest unseen first. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country.
 
 `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes. The home ranges go to zoom 15; the others stop at 14, near huts and tracks, and are enlarged from there. Under and between the areas lies a map of the whole country to zoom 12, which every device saves along with its areas.
 

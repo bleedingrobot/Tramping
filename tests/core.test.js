@@ -522,3 +522,11 @@ test('the map sheets between the hut areas have their files, hold no hut areas a
   }
   assert.equal(regionOf([[-36.85, 174.76]]), null); // Auckland is on a sheet, and still in no hut area
 });
+
+test('topo tiles that were only looked at go longest unseen first, and no more than needed', async () => {
+  const { oldest } = await import('../src/seen.js');
+  const list = new Map([['new', { size: 40, at: 3 }], ['oldest', { size: 40, at: 1 }], ['older', { size: 40, at: 2 }]]);
+  assert.deepEqual(oldest(list, 120), []);
+  assert.deepEqual(oldest(list, 80), ['oldest']);
+  assert.deepEqual(oldest(list, 70), ['oldest', 'older']);
+});
