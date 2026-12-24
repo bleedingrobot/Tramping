@@ -13,6 +13,7 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
+import { createAround } from './look/around.js';
 import { createSkyBar } from './look/skybar.js';
 import { holdForNames } from './look/tips.js';
 import { createSaver } from './look/saver.js';
@@ -218,7 +219,7 @@ function hutView(h) {
   const v = state.visits[h.id];
   const plans = state.plans.filter((p) => planHuts(p, huts).some((x) => x.hut === h));
   const tramps = state.tramps.filter((t) => t.region === h.region && visitsOf(t).some((x) => x.hut === h));
-  const sky = look.skyline ? '<section id="skyline"><h3>The view from here</h3><div class="view"></div><small>Drawing the view…</small></section>' : '';
+  const sky = look.skyline ? '<section id="skyline"><h3>The view from here</h3><div class="view"></div><small>Drawing the view…</small></section>' : '', stand = look.around ? '<button class="alt" data-around>Look around from here</button>' : '';
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
     ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
@@ -228,7 +229,7 @@ function hutView(h) {
       <label id="v-cond">What shape was the hut in?</label><div class="seg" role="group" aria-labelledby="v-cond">${CONDITIONS.map((c) => `<button data-condition="${c}" aria-pressed="${v.condition === c}">${SHAPE[c]}</button>`).join('')}</div>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
-    ${sky}
+    ${sky}${stand}
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
@@ -728,6 +729,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.planto) return createPlan(byId(huts, d.planto));
   if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('around' in d) return around.open(ui.open.hut);
   if ('toposave' in d) return saveTopo();
   if ('topopause' in d) return packs.pauseSaving();
   if (d.garmin) return garmin.click(d.garmin);
@@ -876,13 +878,17 @@ const saver = createSaver({
 });
 let wasFlat = false; // the topo map was open, so go back to it afterwards
 async function playSaver(byHand = false) {
-  if (saver.on || flying) return;
+  if (saver.on || flying || around.on) return;
   wasFlat = document.body.classList.contains('topo');
   if (wasFlat) await setTopo(false);
   document.body.classList.add('saving');
   map?.resize();
   saver.start(byHand);
 }
+// ---- What am I looking at? -------------------------------------------------
+const around = createAround({ box: $('around'), huts, isBagged, onHut: (h) => pickHut(h) });
+$('around-me').onclick = () => around.open();
+
 $('play-saver').onclick = () => playSaver(true);
 let touched = Date.now();
 for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
