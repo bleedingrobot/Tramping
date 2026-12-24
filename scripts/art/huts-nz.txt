@@ -1,0 +1,361 @@
+# DOC asset id | name | the hut, as seen in DOC's photos | where it stands
+100073976|Kaiaraara Hut|long pale green lodge with a flat roof, full-width timber deck and maroon railings, big windows, steps in front|bright lawn, bush close behind
+100086125|Mt Heale Hut|dark green gabled hut with a high wide timber deck and railings on tall posts|ridge top above forested ranges, sea and islands far off
+100056174|Daly's Clearing Hut|sky blue weatherboard hut with a cream low roof, long red-posted veranda, red door, red steps|open lawn, bush behind
+100072925|Hurunui Hut|small upright silver corrugated iron hut, steep gable roof, one wide-open faded red door, leaning rusty chimney at the back|small grassy clearing in bush
+100057084|Kauritatahi Hut|low silver corrugated iron hut with a long pale iron gable roof|flax and tussock on a high bush edge, wide green plains far below
+100057086|Mangamuka Hut|tiny dark brown gabled hut almost hidden|clearing deep in tree ferns and scrub
+100056979|Motutapere Hut|dark red-brown hut with a grey corrugated gable roof and a tall plain door in the gable end|grass and flax in thick bush
+100056832|Te Rereatukahia Hut|cream weatherboard hut with a dark blue-grey roof, wide porch framed in bright yellow posts, silver flue, picnic table|mown grass, bush hills
+100132129|Te Whare Okioki|modern brown corrugated iron hut with a flat pale roof, recessed glass-fronted porch and white steps|gravel path, boulders, tall bush behind
+100039054|Waitawheta Hut|long cream weatherboard lodge, dark grey gable roof, full-length veranda with white posts, smoke from the chimney|wide lawn beside forest
+100034565|Ahuriri Base Hut|small white hut with a bright red gable roof|gravel clearing in front of tall dark forest
+100060564|Hagens Hut|small pale pinkish-grey hut, bright pink-red low roof, tall white chimney on the left end, lean-to on the right|grass flat, dark beech forest
+100059543|Hideaway Hut|small old silver corrugated iron hut with a rusty hipped roof and narrow plank door|golden tussock, dark scrub hillside
+100060563|Shamrock Hut|small white hut with a glassed-in porch and a low roof|grass clearing at the edge of dark beech forest
+100044463|Snowy Gorge Hut|tiny cream hut with a red gable roof|dry stony tussock basin, bare scree mountain behind
+100034566|Top Hut|small pinkish-tan hut on low piles, bright pink-red gable roof, one blue-framed window|green grass, silvery beech trees
+100088813|Ball Hut|tiny bright red box hut|wide golden tussock flat, big mountains and blue sky
+100075440|Barron Saddle Hut|round-roofed blue-grey corrugated iron barrel hut, arched end wall with a door and small window|snowy alpine saddle, sharp snow peaks behind
+100062671|Copland Shelter|round barrel-shaped silver corrugated iron hut, circular end wall with a centre door and two square windows|bare grey rock and snow peaks
+100065477|Eade Memorial Hut|steel blue corrugated iron hut with a low ribbed roof partly under snow|snow and rock high on a mountain
+100075442|Empress Hut|dark red hut with a rounded roof, standing on a steel frame with a small walkway|glacier snow below a glowing rocky peak
+100043243|Godley Hut|small bright green flat-sided hut with a low green gable roof|rocky moraine ledge, grey scree slope behind
+100063445|Hooker Hut|dark green hut with a bright red corrugated roof, red door frame and red window, timber deck|alpine tussock valley, orange dawn sky
+100075296|Kelman Hut|pale silver blue hut on a steel frame perched on a rock rib|huge white snowfields and glacier below
+100075445|Liebig Hut|maroon corrugated iron hut with a steep gable roof and a dark door in the gable end|golden tussock flat, snowy mountains behind
+100040842|Mueller Hut|long low deep red hut on a raised platform, red roof|bare red-brown rocky ridge, ice-covered mountain behind
+100039037|Plateau Hut|dark red hut with a low red roof|rock outcrop in the middle of a wide white glacier plateau, snow peaks
+100063446|Sefton Bivouac|small bright orange-red hut like a tent, steep roof almost to the ground|flat boulder field, grey mountains
+100075444|Tasman Saddle Hut|bright orange-red hut with a sloping roof and aerials on top|sharp rock ridge above a snowy glacier
+100063006|Anti Crow Hut|cream hut with a red hipped roof and wide wraparound veranda on natural timber posts|gravel clearing, tall green beech forest
+100064754|Barker Hut|small red hut|bare rock knoll in a cirque of huge dark rock faces with thin snow gullies
+100062578|Bealey Spur Hut|small dark green corrugated iron hut with a tall green chimney on the left end|golden tussock clearing on a spur, beech trees beside it
+100000034|Bull Creek Hut|small grey-green hut, broad square rusty chimney at the left, silver roof, open lean-to|dusting of snow, dark hills
+100043375|Candlesticks Bivvy|small grey-green hut with an orange-pink gable roof and plank door in the middle|tussock flat, misty forested mountains
+100062738|Carrington Hut|long dusky plum weatherboard hut, dark blue-grey roof with a little gable over the entrance|river flat grass, beech forest behind
+100133716|Casey Hut|cream hut with a red roof and wide natural timber porch and deck on piles|clearing below green bush, blue sky
+100059868|Crow Hut|pale grey corrugated iron hut, red gable roof, timber veranda along the side, dark windows|tall golden tussock, steep valley
+100081794|East Hawdon Bivvy|tiny upright silver-blue corrugated iron bivvy, red gable roof, blue door in the gable end, wooden steps|bush edge and grassy slope
+100061494|Edwards Hut|low grey hut with a flat gable roof seen across the grass|golden alpine tussock with small tarns, dark green mountainside
+100063470|Goat Pass Hut|small grey hut with a pale roof|misty tussock and scrub pass between steep dark mountainsides
+100038137|Hawdon Hut|large cream hut with a grey roof, raised timber deck with railings and stairs|stony grass bank, beech forest behind
+100075782|Minchin Bivvy|small dark grey-black hut with a plain gable roof, half sunk in grass|tall golden grass, steep forested valley
+100061497|Mingha Bivvy|tiny bright orange hut with a curved top beside a tall silver corrugated chimney|sunny clearing in mountain beech
+100064755|Park Morpeth Hut|long bright red corrugated iron hut with a red gable roof, one white-framed window, green water tank|golden grass flat, dark bushy hill
+100030269|Poulter Bivvy|small pale blue-grey corrugated iron hut with a red gable roof and blue door|alpine shrubs, sunlit rocky peaks behind
+100059856|Poulter Hut|cream hut with a low red roof and full-width timber deck with steps|wide golden grass valley, steep green mountains
+100034584|Ranger Bivvy|small plain grey flat-sided hut with a dark teal gable roof and one square window|grassy bank, light scrub
+100030268|Sudden Valley Bivvy|small pale blue corrugated iron hut with a magenta-red gable roof|grass at the edge of dark beech forest
+100075781|Trust/poulter Hut|pale grey hut with a faded purple-red roof and tall corrugated iron chimney at the right end|shafts of sun in tall beech forest
+100075783|Upper Deception Hut|bright green hut with a pale corrugated roof, white plank door and a tall dark red tapering chimney at the right end|lush bush clearing
+100059955|Waimakariri Falls Hut|small dark red hut with a low red roof|golden tussock basin below huge scree mountains
+100034581|Worsley Bivvy|small A-frame hut, steep dark red corrugated roof running down to the ground on both sides|dry grass clearing, misty beech forest
+100034981|Packhorse Hut|sturdy old stone hut with a brown-red gable roof and small windows|sunny green tussock saddle, round hills
+100102907|Rod Donald Hut|modern dark green-grey hut with a slanted roof, covered deck and bench|lawn terrace, bushy hillside
+100130661|Ōtamahua Hut|white weatherboard hut with a green roof, long veranda, bright red posts, doors and window frames, wide timber deck|clearing below bush, deep blue sky
+100064753|Avoca Hut|small old hut with a steep rusty orange gable end, grey walls, tall thin black flue|green beech clearing, grey rocky mountain behind
+100061447|Back Basins Hide|tiny upright dark green box hut with a sloping roof and deer antlers on the wall|rocky scrub high on a mountain
+100034518|Basins Hut|cream corrugated iron hut with a long rusty red roof, open porch at the left, tall silver flue|dry grass, bushy hillside
+100062737|Bealey Hut|small teal-green hut with a green gable roof and pale door in the gable end|leaf-strewn clearing in tall beech forest
+100060889|Cass Saddle Hut|small narrow brown-green corrugated iron hut with a steep gable, pale door and wooden steps|dappled light in slender beech trees
+100063461|Hamilton Hut|dark red board and batten hut with a green roof, white-framed windows, broad covered porch and black water tank|timber deck, sunny forest clearing
+100035121|Lagoon Saddle A Frame|A-frame hut, steep orange-red roof right to the ground on both sides, dark triangular end wall with a door|golden tussock clearing, green beech hillside
+100034550|Lagoon Saddle Hut|small upright silver corrugated iron hut with a plain gable roof|mossy grass inside beech forest
+100034519|Moa Stream Hut|small olive brown hut with a red and white roof and a broad tall timber chimney in the middle of the long wall|grass clearing, dense dark forest
+100035123|Old Basins Hut|old white and rust corrugated iron hut with a rusty gable roof and one tall window|dry grass, eroded bank behind
+100059544|Unknown Stream Hut|small brick-red hut with a faded iron roof, tall pale green corrugated chimney at the left end, white window|grass flat beside a wide riverbed
+100034520|Urquhart's Hut|blue-grey hut with a dark red end wall, faded pink-red gable roof, white-framed windows|long green grass, forested hill
+100059545|Weka Burnet Bivvy|tiny cream bivvy with a dark door|bright green bush below a rocky hilltop, blue sky
+100061488|West Harper Hut|small pale grey hut with a purple-red roof, narrow chimney at the left end|wide grass clearing, dark forest behind
+100094105|Green Point Hut|plain pale grey corrugated iron hut with a high gable, faded red door and small window|dusty dry terrace, bare mountainside
+100094109|Jollie Hut|dark slate grey weatherboard hut with a steep grey-brown gable roof and porch|green lawn under willow trees
+100039155|Middle Gorge Hut|small cream hut with a bright red corrugated roof and red door|dry golden tussock hillside, snow on the tops
+100030126|A Frame Hut|tall narrow A-frame hut clad in pale silver iron to the ground, cream door and one window|brown tussock hills
+100040276|Boundary Creek Hut|small old corrugated iron hut with a rusty red patched roof and chimney at the left end|broad golden tussock hillside
+100060749|Cameron Hut|small dark green hut with a green gable roof, white windows and a bright pink-purple door|stony alpine grass, large scree mountain
+100030125|Comyns Hut|dark blue-grey corrugated iron hut with a low roof, chimney at the left end|snow-covered hills under a cold blue light
+100101767|Cookies Hut|silver corrugated iron hut with a long lean-to roof, orange-yellow door, white window|brown grass, scrubby hill
+100030128|Double Hut|pair of joined pale corrugated iron gables side by side, small windows|dry grass, brown hillside
+100030127|Manuka Hut|small silver corrugated iron hut with a red and grey roof|stony river edge, dark scrubby hillside
+100061482|Pinnacles Hut|two-storey old white weatherboard hut with wide open verandas on both floors, grey roof|tussock slope below rocky mountains
+100040275|Potts Hut|small old silver corrugated iron hut with a lean-to|open tussock terrace above a braided river, snowy mountains far behind
+100040277|Top Hut|small lone silver corrugated iron hut|huge open golden valley, snow-capped mountains under heavy cloud
+100084247|Tribulation Hut|small grey corrugated iron hut with a rusty red roof, cream door, white four-pane window|sunny golden grass
+100062554|Woolshed Creek Hut|brown timber hut with a dark gable roof and long veranda|snowy tussock hillside
+100075583|Stony Stream Bivvy|small bright yellow-orange hut with a very tall narrow orange chimney at the left end|sunny grass at the forest edge
+100031288|Tutu Hut|plain brown-orange flat-sided hut with a pale gable roof edge and dark open doorway|long grass, dark forest
+100041790|Pearson Hut|old blue-grey corrugated iron hut with a brown weathered plank door and small window|dry hillside
+100064756|Benmore Hut|bright orange hut shaped like a wide tent, low steep roof, dark doorway in the triangular end|mown grass, tall beech trees
+100059546|Broken River Hut|pale green hut with a grey-green gable roof and dark chimney at the right end|green meadow, pale eroded cliffs behind
+100063294|Camerons Hut|grey corrugated iron hut with a green gable roof and dark square chimney at the left end|open grass flat, long blue mountains
+100059864|Carlyle Hut|long low dark red hut with a flat roof, white door and white-framed windows, red chimney|bright green grass, forest behind
+100062866|Cold Stream Hut|small pale grey-green hut with a dark red gable roof and small chimney|lawn beside golden-green beech trees
+100038295|Devils Den Bivvy|tiny cream bivvy with a red-trimmed gable roof and blue door in the gable end, small deck|bright alpine shrubs, green rugged mountain basin
+100075586|Doubtful Hut|small bright red hut with a white roof and white window|sloping grass clearing, forested valley with mist
+100075587|Doubtless Hut|pale grey-green hut with a pink-red gable roof and a tall tapering cream chimney at the right end|clearing in dark beech forest
+100062865|Gabriel Hut|small green-grey hut with a tall square pale green chimney beside a dark door|short grass, slender beech trees
+100060797|Glenrae Hut|plain brown hut with a pale green gable roof, open doorway in the gable end, on low piles|gravelly clearing, dark forest
+100063295|Harper Pass Bivvy|tiny vivid orange-red bivvy with a rounded gable roof and a white door swung open|dense alpine scrub
+100062861|Hope Halfway Hut|dark olive-brown board and batten hut with a high grey gable roof|forest clearing with a wood heap
+100062598|Hope Kiwi Lodge|long cream and brown lodge with a low sloping roof, deep porch, tall flue|sunny lawn, forested hills
+100062597|Hurunui Hut|olive green board and batten hut with a pale gable roof, wide veranda, large dark water tank|dry grass, beech trees, misty mountain
+100062596|Hurunui No. 3 Hut|dark grey-green hut with a red-orange low gable roof and lean-to|golden tussock flat, single dark tree and forest, blue sky
+100062864|Jolliebrook Hut|long cream hut made of three joined parts with low red roofs, red door, white windows|dry clearing, tall dark forest
+100062871|Lake Man Bivvy|small bright pink-red bivvy with a pale pink roof|flax and thick green scrub
+100062870|Lucretia Hut|small dark red hut with a cream roof and tall thin red chimney at the right end|long pale grass, dark beech forest
+100075589|Mackenzie Bivvy (East Branch)|small grey-green hut with a pink-red gable roof and a tall narrow chimney at the left|grass clearing, lush light green bush
+100063293|Mackenzie Hut|small white-grey hut with a gable roof, blue door in the gable end, thin flue|scrubby clearing, golden-green beech
+100075329|Nina Hut|cream hut with a grey sloping roof, small veranda and wide windows|tall golden grass and shrubs, blue sky and hills
+100063298|North Esk Hut (Dilapidated)|small rusty brown corrugated iron hut with a leaning wide rusty chimney at the left end|grass clearing with bare old tree roots
+100075588|St Jacob's Hut|long pale green hut with a dark green gable roof and orange-red window frames, on low piles|long grass, dense dark forest
+100031289|Steyning Hut|mustard-brown hut with a grey gable roof and white window|dim green clearing in deep forest
+100063296|Three Mile Stream Hut|cream board and batten hut with three joined parts, grey-green low roof, white windows, central porch|green grass, forest behind
+100063057|Top Hope Hut|cream-green hut with a bright red gable roof, dark open doorway in the gable end|grassy river flat, long green mountains
+100063490|Upper Nina Bivvy|small grey-green hut with a red-edged roof, white door and broad pale chimney at the left|tussock and scrub, bare trees
+100075590|Upper South Branch Hurunui Hut|small bright orange box hut with a low roof and small square chimney at the left end|vivid green mossy clearing in beech forest
+100034583|Ant Stream Bivvy|small dark grey hut with a rusty orange roof and a tall black tapering chimney at the left end|golden grassy slope, dark forest
+100034515|Ant Stream Hut|old pale green sheet-iron hut with a silver roof and wide green chimney beside the open door in the gable end|sunny grass clearing
+100034582|Esk Bivvy|small bright orange box hut with a flat orange gable roof and one dark window|dark alpine scrub, misty mountains
+100034523|Lochinvar Hut|pale mint green hut with a pinkish gable roof, tall silver flue, red base boards|bright green grass, light beech forest
+100059548|Turnbull Bivvy|small bright orange hut with a very tall square orange chimney at the left end|grass clearing, dark beech forest
+100034980|Bob's Camp Bivvy|small black round-topped corrugated iron bivvy like half a barrel, pale end wall with a door|bare forest floor, misty beech trees
+100034978|Pinchgut Hut|small olive-brown hut with a bright red gable roof|dry golden clearing, beech forest, blue sky
+100039154|Otamatapaio Hut|white weatherboard hut with a pale pink-red roof, red door under a small timber porch|dry tussock hills
+100034979|Black Hill Hut|small blue-grey hut with a red-edged gable roof, one white window, thin flue|tussock clearing, dark beech forest
+100059804|Lower Salmon Creek Bivvy|tiny round-topped bivvy, arched white end wall with a white door, curved bright red roof wrapping down the sides|bare ground at the forest edge
+100034521|Puketeraki Bivvy|very small old rusty brown bivvy with a yellowish gable roof|golden grass, dark trees and brown hills
+100061399|Wharfedale Hut|brown timber hut with a dark blue gable roof reaching over a deep front porch, dark door in the middle|sunny snow-dusted clearing, distant blue hills
+100059802|Tarn Hut|small dark grey hut with a red gable roof and square chimney at the left end|open brown tussock tops beside a small blue tarn
+100059803|Youngman Stream Hut|small cream hut with a pink-red roof and tall narrow chimney|pale grassy clearing, grey-green forest
+100061485|Canyon Creek Bivvy|small cream-white flat-sided bivvy with a dark gable roof edge and plain door|dark scrub all round
+100043236|Carney's Bivvy No. 1|small bright white bivvy with a dark gable roof edge and white plank door|stony riverbank and dark bush
+100043237|Carney's Bivvy No. 2|small pale grey bivvy with a black iron gable roof and grey door|dark bushy bank
+100043238|Curtis Memorial Hut|white boxy hut with a low roof, tall chimney at the left end, small lean-to|river stones, bush and scree slopes
+100062414|Evans Hut|pale grey corrugated iron hut with a dark green gable roof, wide dark window and open side porch|green bush edge
+100065471|Forbes Bivvy|tiny white hut with a dark square chimney at the left end|grassy bank, scrubby valley and clouds
+100083032|Growler Hut|low white hut with a dark-edged pale iron roof and wide covered porch with railings|dry stony terrace, dark hillside
+100065474|Lauper Biv|small white bivvy with a grey gable roof and one small window|long golden-green grass, bush
+100060522|Lawrence Bivvy|small vivid orange hut with an orange gable roof|dark tussock flat, big scree mountains, clouds
+100062416|Lawrence Hut|small white hut with a dark gable roof and water tank|golden grass terrace under a huge folded green-brown mountain
+100134889|Lyell Hut|dark red corrugated iron hut, red and white striped roof, bright yellow door under a small porch, tall red chimney at the left end|green grass below a steep hill
+100060746|Mathias Hut|cream hut with a dark roof and full-width veranda with white posts|green meadow, bushy hillside
+100065473|Mccoy Hut|plain white hut with a high gable roof, dark open doorway in the gable end, thin flue|shrubs, misty mountains
+100065470|Mistake Flat Hut|white hut with a dark-edged gable roof and dark doorway in the gable end|grass flat, wide grey riverbed and scree mountains
+100065472|Murphy's Bivvy|tiny white bivvy with a wide dark chimney at the right side|sunlit scrub valley, bright blue sky
+100062415|Reischek Hut|cream weatherboard hut with a silver roof, sunny porch, white windows and water tank|garden-like green bush clearing
+100043235|St Winifreds Hut|sky-blue corrugated iron hut with a rusty pinkish roof and a wide white many-paned window|green shrubs
+100122736|Veil Biv|small white bivvy with a dark-edged gable roof and small step|grass and shrubs below big rocky mountains
+100062417|Watchdog Hut|white hut with a pale gable roof, tall dark doorway in the gable end, black water tank|scrubby hillside
+100060745|West Mathias Bivvy|small white hut with a dark-edged roof, dark door and very tall dark chimney at the left|sunny grass, thick bush
+100060647|Baikie Hut|small cream weatherboard hut with a red roof edge, red door and tall thin flue at the left|flat grassland, long pale hills
+100060561|Brodrick Hut|cream hut with a bright red gable roof, dark windows and pale green water tank|dark beech forest behind
+100060560|Cullers Hut|low white hut with a wide gable, one window, rusty chimney at the left and dark lean-to on the right|grass flat, forested hill
+100044464|Dasler Biv|tiny bright orange-red bivvy with a white door and a tapering orange chimney beside it|rocky ground in beech forest
+100034563|Dodger Hut|cream hut with a bright red gable roof and green water tank|golden grass terrace, beech trees, blue hills
+100059540|Elcho Hut|small tan hut with a red-edged gable roof and small window high in the gable|golden grass beside a broad grey riverbed
+100065479|Erceg Hut|white hut with a red gable roof and dark doorway in the gable end|green scrub in a steep valley
+100060566|Grough Hut|tiny cream hut with a red roof and open front shelter|sunny gravel in light green beech trees
+100034564|Huxley Forks Hut|honey-brown timber hut with a pink-red gable roof reaching over an open end porch|gravel river flat, forest
+100060565|Kennedy Memorial Hut|cream hut with a red roof, end porch with timber posts, red door and silver water tank|clearing in beech forest, mountains behind
+100060920|Maitland Hut|small old grey hut with a red-edged roof and tall leaning pale timber chimney at the right end|tussock flat, long green-brown mountain
+100075307|Monument Hut|white corrugated iron hut with a red gable edge, dark doorway in the gable end, white chimney with red base|dark forest edge
+100038673|Officers Hut|small white hut with a pink-red gable roof and glass-paned door in the gable end|grey-green river flat, forested hills
+100034567|Reardon Hut|small white weatherboard hut with a bright pink-red roof and one window|dry grass clearing, dark scrub
+100065478|Red Hut|bright red weatherboard hut, red gable roof, white-framed windows and bright red door edged in white|green grass, dark forest
+100034569|South Temple Hut|cream hut with a red low roof and side veranda, tall silver flue and tank at the left|grass, dark beech forest
+100090113|Anne Hut|large modern cream hut with red-edged gable roofs and broad wooden steps across the front|gravel clearing, blue sky and hills
+100063246|Boyle Flat Hut|long blue-grey hut with a low pinkish roof, sunny glassed-in porch and picnic tables|frosty grass, forested hills
+100063065|Christopher (Ada) Cullers Hut|small dark olive green hut with a plain gable roof|bright green river flat, snowy mountains
+100063066|Christopher Hut|red and grey hut with a flat pink roof, long open veranda, two red doors|grass clearing below beech forest
+100075584|Jervois Hut|small bright yellow hut with a yellow gable roof and one narrow dark window high in the end|dry grass, dark forest
+100062868|Lake Guyon Hut|small white hut with a pale green gable roof|pale dry grass flat, grey-green forest
+100037700|Magdalen Hut|cream hut with a dark red gable roof, front porch, deck and water tank|bright green meadow, forested mountains
+100085931|Pool Hut|dark green hut with a pale green iron gable roof and old weathered door|dry grass, beech forest
+100063076|Rokeby Hut|small plain cream hut with a grey iron roof and stone-dark chimney|dry tussock valley and beech forest
+100083563|Scotties Hut|old silver corrugated iron hut with a steep gable, brown plank door, rusty flue and low glassed lean-to|golden shrubs, brown hills
+100122465|Waiau Hut|cream hut with a red gable roof and timber deck|green clearing, dark forest
+100060645|Camp Stream Hut|small dark red-brown timber hut with a rusty gable roof and small white window|golden tussock with patches of snow, scree hills
+100083243|Crooked Spur Hut|old silver corrugated iron hut with a rusty patched roof, rusty red door and stub chimney|dark golden tussock hillside
+100083034|Dog Kennel Bivvy|very small patched silver corrugated iron hut with a dark doorway|dusty clearing at the beech forest edge
+100060644|Macaulay Hut|long low stone-walled hut with a dark roof and full-length veranda on timber posts|golden tussock valley, boulders
+100057624|Red Stag Hut|small grey-brown hut with a steep red gable roof and white window|bright green shrubs, bare mountains
+100083033|Royal Hut|old grey corrugated iron hut with a rusty white roof, dark doorway and small red-framed window|short grass, round brown hill
+100094217|South Opuha Hut|dark brown-black hut with a steep gable and side veranda with orange-toned posts|green tussock valley, rocky hill
+100062543|Spurs Hut|small dark grey corrugated iron hut with two low gables|wide pale tussock slopes
+100083035|Stone Hut|pale blue corrugated iron hut with a rusty white roof and rough stone wall at the left end|grass, rocky hillside
+100030272|Zekes Hut|tan hut with a red-edged gable roof, high front porch, silver flue|dark timber steps, golden bush at sunset
+100056200|Boyd Hut|long low dark brown hut with solar panels along its roof and firewood under the porch|golden tussock flat, forested hills
+100055906|Cascade Hut|pale grey hut with a bright blue roof and open front porch|gravel and shady light green beech forest
+100056797|Oamaru Hut|small low pale hut with a flat roof half hidden|golden shrubs and tall russet forest, deep blue sky
+100056298|Waipakihi Hut|long pale cream hut with a low roof, wide windows and raised deck|reddish tussock, dark hills
+100044544|Ten Man Hut|dark green hut with a pale green low roof and recessed entry|red-tinged grass, bush edge
+100072710|Blyth Hut|deep red weatherboard hut with a blue-grey gable roof, white-framed windows|mountain shrubs and blue sky
+100056212|Mangaehuehu Hut|grey-brown hut with a low wide gable roof|open golden tussock, very wide blue sky and far plains
+100000537|Mangatepopo Hut|low white hut with a pale roof|red and gold tussock plain, big volcano in cloud with a faint rainbow
+100072934|Mangaturuturu Hut|cream weatherboard hut with a grey gable roof and wide white many-paned window|rocky golden clearing, mountain beech
+100073019|Oturere Hut|long grey hut with a low blue-grey roof and two green water tanks|golden tussock and dark lava rock, snowy volcano
+100072706|Rangipo Hut|brown hut with a low gable roof|dark rocky volcanic slope at sunset, endless golden plains
+100081242|Waihohonu Hut|wide modern pale grey hut with a dark roof and many windows|golden tussock and shrubs, forested hills
+100056292|Whakapapaiti Hut|brown-grey hut with a wide hipped roof patched with snow, dark porch|snowy tussock and boardwalk
+100041250|Whangaehu Hut|small pale grey hut with a gable roof and dark door in the gable end|deep white snow, dark rocky snow-streaked volcano ridge
+100083011|Crosbies Hut|modern grey hut with a slanting roof, broad timber deck and a slatted red-brown timber screen at one end|sunny lawn, blue sky
+100043353|Pinnacles Hut|large two-storey bright blue lodge with a white gable, high decks and railings|thick green bush, blue sky
+100072735|Kotepato Hut|small cream and grey hut with an open timber porch|huge tree fern fronds, sunny bush
+100054961|Nikau Flat Hut|small teal-green hut with a gable roof, bright doorway and tall blue corrugated chimney at the right end|green lawn, tall tree ferns
+100072191|Pakihi Hut|small dark hut with a pale blue roof and porch|tiny mown lawn in a wide hillside of tree ferns and bush
+100054965|Te Waiti Hut|long low dark hut with a flat pale roof and full-length open veranda|bright grass, dark forest
+100065466|Mangakirikiri Hut|bright green hut with a pale roof, timber porch and bench|sunny clearing, bush and tree ferns
+100040519|Mangaotane Hut (Mcmillans)|small pale green hut with a silver roof|bush-filled valley, tall dark native trees, blue ranges
+100065467|Oronui Hut|pale mint green corrugated iron hut with a timber porch and white window|misty grey bush clearing
+100033502|Marauiti Hut|long low cream hut|grassy flat beside a calm river, dark green forest
+100035208|Panekire Hut|large timber-brown hut with a high arched gable roof over a broad deck|sunset light on golden trees
+100073082|Sandy Bay Hut|long pale cream hut with a low sloping blue-grey roof and long porch|grass clearing, tall forest
+100033506|Te Totara Hut|small green hut with a tall silver corrugated chimney at the left end|grassy hillock, misty bush
+100043530|Waiharuru Hut|large dark green lodge with a green gable roof and wide verandas on posts|bright lawn, bush-clad hill
+100055336|Waiopaoa Hut|long pale green hut with a blue roof, long veranda and red deck railings|open lawn, bush hillside
+100056231|Kahunui Hut|bright red-orange hut with a red roof and broad red chimney in the middle, blue smoke rising|dark forest clearing
+100072193|Koranga Forks Hut|small pale grey hut with a blue-grey roof and timber porch end|wide grass clearing, misty bush and tree ferns
+100072192|Tawa Hut|white hut with a green gable roof and a timber porch on the end|lawn, dark bush
+100042461|Upper Matakuhia Hut|small golden cream corrugated iron hut with a pale roof and square chimney at the left end|sunlit golden grass, dark forest
+100073399|Central Te Hoe Hut|long sage green hut with a pale green roof, full-width veranda, bright red door and white windows|green grass, misty forest
+100057250|Central Whirinaki Hut|long low brown hut with a wide veranda, blue smoke from the chimney|grass clearing, tree ferns, tall misty forest
+100056127|Mangakahika Hut|sage green hut with a pale green roof, veranda and bright red door, tall silver flue|snow on the ground, dark forest
+100056129|Mangamate Hut|long sage green hut with a flat roof, bright red door, water tank and big chimney|sunny green clearing, golden bush
+100056872|Moerangi Hut|long green hut with a low brown-edged roof, bright red-orange door and side veranda|sunny grass, thick bush
+100055339|Okui Hut|sage green hut with a silver gable roof, corner porch and white windows|bright green lawn, bare trees and forest
+100056871|Rogers Hut (Te Wairoa)|historic squat orange-brown slab timber hut with a rusty orange hipped roof spreading over a wide veranda|bright lawn, dark tall forest
+100033953|Skips Hut (Whangatawhia)|small sage green hut with a gable roof, white window and raised timber porch|green clearing, tall native forest
+100056619|Upper Te Hoe Hut|small pale grey hut|high grassy terrace in thick bush, tall trees
+100073680|Upper Whirinaki Hut|cream hut with a silver roof, wide wraparound veranda on dark red posts, bright red door and firewood stack|gravel clearing, forest
+100058315|West Arm Hut|cream hut with a high gable roof on tall dark piles, stairs up to the white door|sunny grass, dark forest
+100061869|Back Valley Hut|small brown-green hut with a grey gable roof|long golden grass, beech trees
+100054490|Big Bay Hut|mustard-brown timber hut with a pale blue roof and cream end|dark grass near the coast, green hills
+100059095|Borland Bivvy|tiny A-frame bivvy, steep green-cream corrugated walls to the ground, dark green door in the triangular end|sunny bush edge
+100058413|Caroline Hut|cream corrugated iron hut with a curved barrel roof, on tall wooden piles|ferny slope in dark forest
+100071868|Caswell Sound Hut|small old silver-blue corrugated iron hut with a rusty red roof and rusty chimney at the left|damp dark bush beside a fiord
+100074877|Clark Hut|very old hut of split grey timber slabs with a rusty red iron roof, red chimney at the left and a leaning lean-to|bright bush clearing
+100074649|Clark Hut - A Frame|dark grey iron A-frame hut, steep roof to the ground, white entrance porch on the side|golden tussock flat, blue hills and lake
+100065076|Clinton Hut|long brown board hut with a grey-blue low roof and porch at the right end|sunlit scrub, misty bush-clad mountain
+100058225|Demon Trail Hut|cream hut with a grey gable roof and full-width veranda|mown clearing in rich green rainforest
+100058912|Dumpling Hut|long tan hut with a slatted pale roof over a red deck|lawn under tall dark beech forest, mountain behind
+100034171|Eel Creek Hut|small old A-frame hut, steep grey weathered roof to the ground on both sides, timber porch|mossy dark green grass in thick bush
+100074675|Freeman Burn Hut|bright red-orange corrugated iron hut with a silver roof, white-framed tall window, white door, timber lean-to porch at the left|stony clearing, green beech forest
+100058625|George Sound Hut|cream corrugated iron hut with a low silver roof, wide window and small deck|dense rainforest
+100043654|Glaisnock Hut|olive green hut with a wide shallow gable roof and front veranda with railings|sunlit clearing with a path, dark bush
+100074443|Green Lake Hut|cream hut with a grey gable roof and long porch|golden tussock, dark lake and snow-capped mountain behind
+100058723|Halfway Hut|cream board and batten hut with a wide shallow gable roof and recessed porch|mossy green clearing with a small boardwalk, forest
+100059099|Hauroko Burn Hut|olive-cream board and batten hut with a flat silver roof and timber deck at the left|bright green lawn, tall bush, blue sky
+100043681|Hidden Falls Hut|long tan board and batten hut with a low roof, raised deck, railings and wide wooden steps|gravel clearing under bushy mountainside
+100038504|Hokuri Hut|cream hut with a low grey roof and railed deck at the left|bright grass by a lake, tall native trees and tree ferns
+100074713|Hope Arm Hut|small pinkish-brown board hut with a very wide shallow gable roof, recessed doorway|pale clearing in tall slender beech forest
+100055189|Iris Burn Hut|cream two-part hut, one high dark gabled roof beside a long low wing with a veranda|clearing under tall beech and misty mountains
+100035146|Junction Burn Hut|cream board and batten hut on piles, wide shallow gable roof, recessed porch with small steps|sunny bush edge
+100044686|Kaipo Hut|long low dark green hut with a wide row of windows and a flat pale roof|long grass, misty forest
+100058195|Kintail Hut|cream hut with a slatted timber pergola porch on thick posts and pale green round water tank|sunny grass, dark bush
+100000822|Lake Alabaster Hut|large tan hut with a low gable roof and wide railed deck with steps|lawn, misty bush-clad mountain
+100058644|Lake Hankinson Hut|old mustard-yellow board hut with a gable roof, dark green window frames, small lean-to at the left|bright green ferns, thick bush
+100058875|Lake Mackenzie Hut|cream two-storey hut with a steep grey roof beside a low hut|garden of brown and green ferns, misty beech forest
+100000062|Lake Poteriteri Hut|small tan hut with a tall chimney|edge of dark forest above a wide pebble lake beach
+100059096|Lake Roe Hut|small cream hut with a gable roof and porch|wide golden bog clearing, forest and a rocky green mountain
+100058632|Lake Thomson Hut|plain blue-grey weatherboard hut with a low gable roof|high clearing above a misty lake, green shrubs
+100057908|Loch Maree Hut|olive-cream board hut with a wide slatted timber porch|golden grass clearing, misty mountains
+100033374|Luxmore Hut|large dark brown and tan hut with a wide sunlit timber deck|golden tussock mountainside high above a sea of white cloud, jagged blue mountains
+100043653|Martins Bay Hut|low cream hut with a long pale roof almost hidden by bush|green lawn, thick coastal forest
+100035152|Mckerrow Island Hut|cream board hut on piles with a porch, wooden steps and water tank on a stand|bright green grass, forest and steep snowy mountains
+100133953|Mintaro Hut|large modern tan hut with a dark ribbed roof, tall gable windows and long railed timber walkway|forest clearing, dark beech trees
+100062081|Monowai Hut|plain long grey-green board hut with a low gable roof|shrubs and forest
+100055524|Moturau Hut|long cream hut with a high railed deck and slatted timber pergola|dark beech forest, lakeside
+100064964|North Borland Hut|small old silver corrugated iron hut with a flat sloping roof, brown plank door between two small windows|tussock and dark forest
+100058074|Olivine Hut|grey-blue hut with a pale blue-grey gable roof, wide front veranda with crossed timber rails|flax beside it, dark forest
+100058615|Port Craig School Hut|historic dark red weatherboard schoolhouse with a silver roof, brick chimney and tall white many-paned windows|mown lawn, coastal bush
+100081177|Rodger Inlet Hut|brown hut standing high on tall timber piles with a deck and long stairs|golden shrubs beside a lake, dark trees
+100058417|Rodger Inlet Hut (Historic)|tiny historic dark brown log-sided hut with a steep gable and grey plank door|dark forest
+100054155|Shallow Bay Hut|small tan board hut with a wide shallow gable roof, door and one window|brown leaf-covered forest clearing, golden light
+100082661|Slaughterburn Hut|grey-green board hut with a white-posted porch|boardwalk, grass and tree ferns
+100057899|Supper Cove Hut|low grey-green hut with a flat roof and timber deck|sunlit ferns above a dark fiord with steep mountains
+100062000|Te Oneroa A-Frame Hut|tall narrow A-frame hut, dark green steep sides to the ground, green door high in the triangular end|scrub and tree fern hillside
+100074899|Teal Bay Hut|cream board and batten hut with a grey gable roof and recessed front porch|mown grass, bush and rocky hill
+100058155|The Gut Hut|boxy grey-green hut with a nearly flat roof and white windows|bright flowering shrubs, thick coastal bush
+100057665|Upper Spey Hut|small pale grey hut with a blue-grey gable roof and wide timber front deck|mossy clearing, sunny beech forest
+100058861|Wairaurahiri Hut|long cream hut with a low dark roof and a row of windows|green grass, dark coastal forest, blue sky
+100058859|Waitutu Hut|long low cream hut with a white-posted veranda|wide bright lawn, coastal bush
+100038202|Westies Hut|small silver corrugated iron hut and dark shed tucked under a huge overhanging rock|sandy floor of a sea cave, ferny cliffs
+100071870|Worsley Hut|small dark green hut with a low roof|shore of a mirror-still lake, forested headland, blue mountains
+100037975|Deas Cove Hut|low brown and cream hut with a flat grey roof and long timber deck with ramp|bright gravel clearing, dark coastal forest by a fiord
+100072296|Iron Whare|tiny grey corrugated iron shelter with a gable roof|open scrubby clearing, slender trees
+100033737|Back Ridge Bivouac|small bright orange bivvy with a yellow-orange gable roof, white base boards and pale door in the orange-red gable end|bare ground, mountain beech
+100033715|Back Ridge Hut|small orange corrugated iron hut with an orange gable roof and one white-framed window|golden tussock, dark forest
+100054634|Ballard Hut|bright orange-yellow gabled hut with a dark open doorway in the gable end|grass at the edge of mountain beech
+100055180|Black Birch Bivouac|small red-orange bivvy on piles with a rounded gable and old dark wooden door|pale sunny cliff and bush
+100033712|Cameron Hut|bright orange-red hut with a pale roof and tapering orange chimney at the right end, blue smoke|grassy clearing, manuka
+100055373|Dominie Hut|small orange hut|high windy ridge of golden tussock, wide hazy plains far below
+100054631|Harkness Hut|orange hut with a wide flat-roofed timber porch and benches|sunny grass clearing, bush hill
+100041021|History Of Manson Hut|historic hut of silvery grey split timber slabs with a grey shingle gable roof|short pale grass, manuka and forest
+100072291|Kaweka Flats Bivvy|small plain orange-brown box bivvy on piles with a flat gable roof|open mown flat, dark manuka, grey sky
+100033711|Kiwi Mouth Hut|bright orange gabled hut with a dark doorway in the gable end and orange chimney at the right side|grassy river flat, dark bush
+100055182|Kiwi Saddle Hut|dark green-grey hut with a red-trimmed high gable, white porch posts and silver flue|clearing in mountain beech
+100033707|Mackintosh Hut|long bright orange hut with a pale orange roof and long side veranda|mown grass, dark forest
+100073073|Makahu Saddle Hut|small bright orange corrugated iron hut with an orange gable roof and dark doorway in the gable end|mossy grass, tall native trees
+100055177|Makino Hut|bright orange gabled hut with a pale-roofed front porch on white posts|green clearing, misty bush
+100054632|Mangatainoka Hut|dark green hut with a pale green iron roof and small covered porch|deep shade in forest
+100054630|Mangaturutu Hut|bright yellow-orange hut with a pale roof, on low piles, dark doorway in the end|bare clearing, forest
+100054635|Manson Bivvy|small orange-brown bivvy with a pale iron roof, white door and blue barrel beside it|sunny clearing, dark forest
+100054583|Manson Hut|long orange and yellow hut with a pinkish roof and white-posted open porch at the left|green grass, dark forest
+100073234|Middle Hill Hut|orange hut with a yellow-orange roof, broad ribbed orange chimney in front and long covered walkway|tussock clearing, manuka
+100033709|Ngaawapurua Hut|pale mint green hut with a pale roof, wide deep porch on posts|green lawn, dark forest
+100055374|Omarukokere Bivvy|open-fronted brown corrugated iron shelter with a gable roof|bare ground, bush
+100033710|Otutu Hut|bright red-orange hut with an orange lean-to and a very long flat porch roof at the left|clearing in dark beech
+100033736|Rocks Ahead Bivouac|small pale orange bivvy with a rounded gable roof and dark doorway in the end|misty forest clearing
+100055415|Rocks Ahead Hut|bright yellow-orange hut with a broad gable end, brown door in the middle and orange chimney at the right|dark bush
+100055181|Studholme Saddle Hut|small bright orange-red hut on tall white piles with a gable roof, steps to the door, silver flue|stony clearing in thick forest
+100073237|Te Puia Hut (Lodge)|long cream lodge with a low grey roof, full-length raised deck and white-framed windows|bright green grass, misty bush hill
+100033714|Te Pukeohikarua (Te Puke) Hut|bright orange-yellow hut with a high grey timber porch and stairs|top of a bush ridge, blue sky
+100055378|Tussock Hut|long bright orange hut with an orange gable roof, white-framed windows and small porch at the left|tussock, dark manuka hills
+100055416|Venison Tops Hut (Tira Lodge)|long white hut with a low pale roof, wide recessed porch and many-paned windows|grass clearing, forest
+100061260|Puteore Hut|tan and brown hut with a dark gable roof, porch and large green round water tank|ferny bush clearing, blue sky
+100041832|Tahupo Hut|dark brown hut with a gable roof and pale green water tank in front|ferns and tall bush
+100063550|Trains Hut|cream hut with a bright blue gable roof and very wide timber deck with posts all round|dark native bush
+100061031|Downes Hut|dark red hut with a low red roof and white-framed windows|fenced grass clearing near a river, green trees
+100061052|John Coull Hut|cream hut with a dark roof and very wide raised timber deck with shade sail and stairs|terrace in thick bush, tree ferns
+100081146|Ngapurua Hut|long pale grey hut with a grey roof and full-length veranda with white posts, timber base|lawn above a river, misty tree ferns
+100065713|Omaru Hut|dark blue hut with a pale flat-pitched roof and long porch|grass clearing, dark bush
+100044063|Puketotara Hut|slate blue-grey hut with a red-trimmed roof, railed porch and stairs, white windows|lush sunny bush and ferns
+100063328|Tīeke Marae/kāinga|pair of low wide brown buildings with dark sweeping gable roofs and deep verandas|green lawn, tall tree, bush-clad river hills
+100035098|Black Birch Bivvy|tiny brown corrugated iron bivvy with a flat roof and white door|dark manuka scrub
+100059963|Lake Alexander Hut|pale green hut with a green gable roof, white windows and white door in the end|grass and shrubs, forest
+100059964|Omaka Bivvy|small cream bivvy with a low gable roof and one window|grey-green clearing, dark beech
+100064237|Penk Hut|plain pale grey hut with a silver gable roof and dark doorway in the end|grass flat, dark forested mountains
+100065847|Gosling Hut|salmon-pink corrugated iron hut with a dark-edged gable roof and small white window, grey water tank|shrubs and forest
+100061612|Isolation Hut|long cream hut with a low roof and thin flue|sunny golden grass, green forest
+100061613|Zoo Hut|pale grey hut with a silver roof, dark open recessed porch and small dark water tank|thin snow on the ground, dark forest
+100064245|Alfred Hut|white hut with a plain gable end and tall dark doorway in the middle|snow patches and dark scrub
+100063734|Dubious Bivvy|small white weatherboard bivvy with a yellow-trimmed gable roof and white door|stony scrub flat below bare mountains
+100063733|Fidgit Bivvy|small round-topped yellow bivvy like half a barrel, curved corrugated roof, on a wooden platform|golden grass, dry scrub
+100039016|Forbes Hut (Previously Seymour Hut)|small cream hut with a low roof and lean-to porch|bright green meadow with a fence, grassy hill
+100064247|Hapuku Hut|cream hut with a grey-green roof, dark-framed windows, small porch at the left end|green shrubs and dark bush
+100061789|Haycocks Bivvy|small round-topped cream and yellow bivvy like half a barrel on a low platform|golden scrubland, dark misty mountains
+100043225|Hornby Bivvy|small round-topped pale yellow bivvy, white arched end wall with a door|dry golden grass, blue sky
+100061617|Jam Hut|small hut with a blue-grey gable roof, white door, warm brown side wall and open timber porch|frosty scrub
+100064244|Kahutara Bivvy|small round-topped white bivvy with a green door in the arched end|grey-green scrub, deep blue sky
+100063738|Kowhai Hut|cream hut with a dark gable roof and large open corner porch with a white post|sunny clearing, dark bush
+100064243|Limestone Hut|rough grey plastered hut with a dark gable roof, antlers over the door and tall dark tapering chimney at the right|golden grass, brown hills
+100063735|Mt Fyffe Hut|brown board and batten hut with a snow-covered grey roof|snowy tussock mountainside, rocks
+100064246|Palmer Bivvy|small round-topped green and silver bivvy like half a barrel, dark door in the arched end|blurred green scrub, mountains
+100039015|Palmer Hut|brown timber hut with a gable roof and raised porch|orange-brown tussock plain, bare pointed brown hills, blue sky
+100039340|Snowgrass Hut|cream hut with a pale blue-grey roof and long low deck|frosty grey ground, dark scrub
+100039299|Warden Hut|small tan hut with a dark blue-grey roof and porch|bare pale brown hillside beside a gravel road
+100075555|Barbers Hut|pinkish-grey hut with a gable end, dark door and dark lean-to at the left, smoke rising|green grass, dark scrub
+100064215|Bottom Gordon Hut|tiny cream hut|wide sunny grassy valley with a farm track, green bush hills
+100064269|Bottom Misery Hut|cream hut with a silver roof, solar panels and corner porch|bright stony riverside, green trees
+100039174|Boulder Forks Hut|tan hut with a low flat roof, slatted timber screen and dark windows|tall golden grass, forest edge
+100064268|Branch Bivvy|tiny white hut|frosty river flat, dark forest, sunlit golden mountain and deep blue sky
+100075556|Caves Hut|long cream hut with a pale green-grey roof, tall flue, dark-framed windows|sunny grass, golden-brown bush
+100064007|Greigs Hut|long pale hut with a flat dark roof and deep porch|bright green long grass on a hillside, bush
+100064236|Hidden Hut|small white weatherboard hut with a pale green roof, smoke from the chimney|green grass clearing, dark forest
+100060988|Lost Stream Bivvy|small grey-white hut with an open doorway and steps|frosty scrub river flat, sunlit golden hills, blue sky
+100061610|Mid Silverstream Hut|white hut with a silver-green gable roof and small porch, second low shed beside it|golden grass hillside, bush
+100059971|Siberia Hut|white weatherboard hut with a silver gable roof and white plank door|frosty grass, dark bush
+100061609|Silverstream Bivvy|small white weatherboard bivvy with a low silver gable roof and white door in the end|earthy clearing in slender beech trees
+100061607|Top Gordon Hut|small white weatherboard hut with a pale gable roof and dark doorway in the end|sunny grass, green mountain valley, deep blue sky
+100064214|Top Leatham Hut|small cream hut with a low grey gable roof and dark door|bright yellow-green long grass, dense beech forest
