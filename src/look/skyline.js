@@ -83,20 +83,31 @@ function paint(cx, W, H, layers, start, y) {
 
 const POINTS = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'];
 
+/** Where things sit on a strip drawn 1440 by 250. */
+function layout({ layers, best }) {
+  const peak = Math.max(...layers.map((l) => Math.max(...l)));
+  const skyline = Float32Array.from({ length: N }, (_, k) => Math.max(...layers.map((l) => l[k]))).sort();
+  const level = 132 + 70 * Math.min(1, Math.max(0, skyline[N >> 2] - 2) / 6); // hills on every side, so look up more
+  const tall = Math.min(PER_DEG * STRETCH, (level - 30) / Math.max(peak, 0.1)), start = Math.round(((best + 180) % 360) / 360 * N) % N;
+  return { start, y: (deg) => level - deg * tall, x: (bearing) => ((bearing - start / N * 360 + 720) % 360) * PER_DEG };
+}
+
+/** The whole view as one wide picture, `scale` times 1440 by 250, with the best of it in the middle. */
+export function panorama(hut, region, grid, huts, scale) {
+  const found = survey(hut, region, grid, huts), { start, y } = layout(found), c = document.createElement('canvas'), W = 360 * PER_DEG, H = 250;
+  c.width = W * scale; c.height = H * scale;
+  const cx = c.getContext('2d');
+  cx.scale(scale, scale);
+  paint(cx, W, H, found.layers, start, y);
+  return { canvas: c, seen: found.seen.length };
+}
+
 let last = null; // the page is redrawn on every small change, so keep the newest view and where it was turned to
 
 /** Fills `box` with a strip you can drag right round the compass. Other huts in sight are buttons. */
 export function drawSkyline(box, hut, region, grid, huts, isBagged) {
   if (last?.id !== hut.id) last = { id: hut.id, found: survey(hut, region, grid, huts), turn: null };
-  const mine = last, { layers, seen, best } = mine.found;
-  const W = 360 * PER_DEG, H = 250;
-  const peak = Math.max(...layers.map((l) => Math.max(...l)));
-  const skyline = Float32Array.from({ length: N }, (_, k) => Math.max(...layers.map((l) => l[k]))).sort();
-  const level = 132 + 70 * Math.min(1, Math.max(0, skyline[N >> 2] - 2) / 6); // hills on every side, so look up more
-  const tall = Math.min(PER_DEG * STRETCH, (level - 30) / Math.max(peak, 0.1));
-  const y = (deg) => level - deg * tall;
-  const start = Math.round(((best + 180) % 360) / 360 * N) % N;
-  const x = (bearing) => ((bearing - start / N * 360 + 720) % 360) * PER_DEG;
+  const mine = last, { layers, seen } = mine.found, { start, x, y } = layout(mine.found), W = 360 * PER_DEG, H = 250;
 
   const strip = document.createElement('div');
   strip.className = 'strip'; strip.tabIndex = 0;
