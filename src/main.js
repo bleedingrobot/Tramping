@@ -41,6 +41,8 @@ import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './s
 import { createRoadends, carNote, endRow } from './roadends.js';
 import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum } from './album.js';
+import { createBack } from './back.js';
+import { createToday } from './today.js';
 import { badges, closest, earned, FAMILIES, fresh } from './badges.js';
 import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
@@ -51,12 +53,14 @@ import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
 import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
+import { nearestHut } from './near.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { dropFiles, fileSizes, saveFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
+import { createFood } from './food.js';
 import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './home.js';
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
 import { createShare } from './share.js';
@@ -141,7 +145,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -150,7 +154,9 @@ function draw() {
   if (!open && ui.tab === 'garmin') garmin.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   drawExtras(open);
+  if (open?.today) today.shown(open.today);
   album.fill($('body'));
+  back.fill($('body')).catch(() => {});
   album.drawMarks(look.photos);
   pins.drawMarks(look.pins);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
@@ -331,7 +337,7 @@ function lookView() {
 }
 function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
-  return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
+  return `${today.button(state.plans)}${back.card()}<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this area in lines</button>` : ''}
     ${walkedButton()}${yearButton()}${badgeButton()}
@@ -378,7 +384,7 @@ function planCard(p) {
 }
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
-  return `${outNow()}<button class="go" data-newplan>Plan a tramp</button>
+  return `${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
     <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button><button class="alt" data-next>Find my next trip</button>
     <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-land>Public access land</button><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
@@ -477,9 +483,11 @@ function planView(p) {
     <button class="alt" data-addday>Add a day</button>
     ${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
+    <button class="alt" data-today="${esc(p.id)}">Today page, for while you are walking</button>
     <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
     <button class="alt" data-ready>Get ready to go: save the forecast and maps</button>
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
+    <button class="alt" data-food>Food and fuel${p.load ? `: ${plural(p.load.people, 'person').replace('persons', 'people')}` : ''}</button>
     <button class="alt" data-home>Someone at home${homeNote(p)}</button>
     <button class="alt" data-sheet>Trip sheet to print</button>
     <button class="alt" data-watch>Send to your watch</button>
@@ -492,7 +500,7 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion,
   hutOf: (id) => byId(huts, id), isShut, alerts: () => alerts, redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.today ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.load ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Where to next? --------------------------------------------------------
 const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, isShut, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
@@ -539,12 +547,16 @@ const ready = createReady({
 const readyView = () => ready.view(ui.open.ready.plan ? '<button class="back" data-toplan>Back to the plan</button>' : '<button class="back" data-back>Done</button>');
 
 // ---- Gear list and trip sheet ---------------------------------------------
+const food = createFood({
+  esc, plural, metres, plans: () => state.plans,
+  legsOn: (p) => p.days.map((d) => d.legs.filter((l) => l.to || +l.hours).map((l) => { const w = wayOf(l, p.region); return { km: w?.km, up: w?.up, hours: +l.hours || 0 }; })),
+});
 function gearView(p) {
   const n = p.gear.filter((g) => g.packed).length;
-  return `<button class="back" data-toplan>Back to the plan</button><h2>Gear list</h2><p role="status">${n === p.gear.length && n ? 'All packed.' : `${n} of ${p.gear.length} packed`}</p>
-    <ul class="gear">${p.gear.map((g, i) => `<li><button data-pack="${i}" role="checkbox" aria-checked="${g.packed}"><i></i><span>${esc(g.name)}</span></button><button class="x" data-dropgear="${i}" aria-label="Remove ${esc(g.name)}">×</button></li>`).join('')}</ul>
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Gear list</h2><p role="status">${n === p.gear.length && n ? 'All packed.' : `${n} of ${p.gear.length} packed`}</p><p id="gearload">${food.line(p)}</p><button class="alt" data-food>Food and fuel</button>
+    <ul class="gear">${p.gear.map((g, i) => `<li><button data-pack="${i}" role="checkbox" aria-checked="${g.packed}"><i></i><span>${esc(g.name)}</span></button>${food.cell(p, g, i)}<button class="x" data-dropgear="${i}" aria-label="Remove ${esc(g.name)}">×</button></li>`).join('')}</ul>
     <form id="gearadd"><input id="gearname" aria-label="Something else to pack" placeholder="Something else to pack" maxlength="100" autocomplete="off"><button class="alt">Add</button></form>
-    <p><small>Your next plan starts from this list. This is a starting point, so change it to suit the trip and the season.</small></p>
+    <p><small>Your next plan starts from this list. This is a starting point, so change it to suit the trip and the season. The weights are typical ones, so put in your own, and remove anything someone else is carrying. Things you wear count as 0.</small></p>
     <button class="link" data-unpack>Untick everything</button>`;
 }
 function sheetFacts(p) {
@@ -578,7 +590,7 @@ function paper(p) {
     ${f.warnings.length ? `<section><h2>DOC alerts for this trip</h2>${f.warnings.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.pins.length ? `<section><h2>Track notes on the way</h2>${f.pins.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     <dl>${row('Who is going', p.party)}${row('Our phones and beacon', p.contact)}${row('Car and where it is parked', p.car)}${row('Notes, ways out and other plans', p.notes)}</dl>
-    <p class="fine">Tracks: LINZ, CC BY 4.0${f.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.${f.unofficial ? ' Dotted lines are unofficial routes that are not on the Topo50 map, from OpenStreetMap or James2\'s own GPS recordings.' : ''}</p>`;
+    <p class="fine">Tracks: LINZ and Department of Conservation, CC BY 4.0${f.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.${f.unofficial ? ' Dotted lines are unofficial routes that are not on the Topo50 map, from OpenStreetMap, NZ Route Guides, LINZ\'s 1999 maps or James2\'s own GPS recordings.' : ''}</p>`;
 }
 function sheetView(p) {
   const box = (k, label, hint) => `<label for="s-${k}">${label}</label><textarea class="short" id="s-${k}" data-sheetfield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
@@ -654,9 +666,9 @@ async function tripLink() {
   return { about: p.id, data: tripData(p), ends: tripEnds(p.alarm), note: 'Send it to your person at home, and ask them to open it before you go.' };
 }
 /** A reminder on the Plan tab while someone at home is watching a trip. */
-function outNow() {
+function outNow(only = null) {
   const today = nzTime().slice(0, 10);
-  return state.plans.filter((p) => p.start && p.start <= today).map((p) => ({ p, row: share.find('trip', p.id) })).filter(({ row }) => row && !share.outAt(row))
+  return state.plans.filter((p) => p.start && p.start <= today && (!only || (p === only && addDays(p.start, p.days.length - 1) === today))).map((p) => ({ p, row: share.find('trip', p.id) })).filter(({ row }) => row && !share.outAt(row))
     .map(({ p }) => `<div class="msg"><p><b>${esc(p.name || 'Your trip')}</b><br>${stageOf({ start: p.start, due: p.due, alarm: p.alarm }, null) === 'out' ? `Due out by ${esc(tellTime(p.due))}.` : 'You are past the time you were due out.'}</p><button class="go" data-imout="${esc(p.id)}">I'm out safe</button></div>`).join('');
 }
 const linksView = () => `<button class="back" data-look>Back</button><h2>Links you have shared</h2><p>Turning a link off deletes what it showed.</p>${share.all()}`;
@@ -756,6 +768,25 @@ function pressShared(d) {
   else return false;
   return true;
 }
+
+// ---- Today, and looking back -----------------------------------------------
+const today = createToday({
+  esc, plural, metres, hrs, huts, planLegs, badge, alerts: () => alerts, outNow, isBagged, gps: { get here() { return gps.here; } }, need,
+  hoursOf: (l) => +l.leg.hours || (l.way ? roundHours(l.way.hours * (myPace() ?? 1)) : 0),
+  redraw: () => { if (ui.open?.today && document.activeElement?.id !== 'td-names') redrawHere(); },
+});
+const back = createBack({
+  esc, plural, when, isoDay, huts, state: () => state, facts, onTramp: (t) => album.onTramp(t), near: (p) => nearestHut(huts, p.lat, p.lon).hut, draw, look,
+});
+function openToday(p) {
+  go({ today: p }, 'plan');
+  if (innerWidth <= 760) snap(stops()[2]);
+  today.quietly(p).catch(() => {});
+}
+/** Keeps the page to the minute while it is being looked at. */
+function tickToday() { const p = ui.open?.today; if (!p || document.hidden || document.activeElement?.id === 'td-names') return; redrawHere(); today.quietly(p).catch(() => {}); }
+setInterval(tickToday, 60000);
+document.addEventListener('visibilitychange', tickToday);
 
 // ---- A course for a watch ------------------------------------------------
 /** The whole plan as a line to follow, or one day of it. */
@@ -1361,6 +1392,10 @@ $('panel').addEventListener('click', async (e) => {
   const d = b.dataset, plan = ui.open?.plan;
   if (share.press(d) || pressShared(d)) return;
   if (album.press(b) || pins.press(b)) return;
+  if (back.press(d, album.look)) return;
+  if (d.today) { const p = byId(state.plans, d.today); if (!p) return; if (p.region !== ui.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region); return openToday(p); }
+  if (d.reached) return today.reached(ui.open.today, +d.reached);
+  if ('locate' in d) return today.find(ui.open.today);
   if (d.badge) return go({ badge: d.badge });
   if ('badges' in d) return go({ badges: true });
   if ('walked' in d) return openWalked();
@@ -1445,6 +1480,16 @@ $('panel').addEventListener('click', async (e) => {
   if (d.pack) { const g = packing.gear[d.pack]; g.packed = !g.packed; keep(); draw(); return $('body').querySelector(`[data-pack="${d.pack}"]`).focus(); }
   if (d.dropgear) { packing.gear.splice(d.dropgear, 1); keep(); return draw(); }
   if ('unpack' in d) { packing.gear.forEach((g) => { g.packed = false; }); keep(); return draw(); }
+  const load = ui.open?.load;
+  if (d.load) { food.press(load, d.load); keep(); return redrawHere(); }
+  if ('addload' in d) { food.add(load); keep(); return redrawHere(); }
+  if ('loadgear' in d) return go({ gear: load }, 'plan');
+  if ('food' in d) {
+    const p = plan ?? packing, fresh = !p.gear?.length;
+    if (fresh) p.gear = startGear(p, state.plans);
+    if (food.open(p) || fresh) keep();
+    return go({ load: p }, 'plan');
+  }
   const checked = ui.open?.check;
   if ('check' in d) return check.run(checked);
   if ('swaps' in d) return check.swaps(checked, { dayHours: trip.dayHours, pace: myPace() ?? 1 });
@@ -1476,10 +1521,16 @@ $('panel').addEventListener('input', (e) => {
   else if (pins.input(el)) { /* kept below */ }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'v-company') { if (el.value) state.visits[hut.id].company = el.value; else delete state.visits[hut.id].company; }
+  else if (el.id === 'td-names') return today.names(ui.open.today, el.value);
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
   else if (el.id === 't-name') ui.open.tramp.name = el.value;
   else if (el.id === 'st-words') taleOf(ui.open.story).words = el.value;
+  else if (el.dataset.grams) {
+    const p = ui.open.gear, g = p.gear[el.dataset.grams];
+    if (el.value !== '' && +el.value >= 0 && +el.value <= 50000) g.g = +el.value; else delete g.g;
+    $('gearload').innerHTML = food.line(p);
+  }
   else if (el.dataset.homefield) { const p = ui.open.home, k = el.dataset.homefield; if (el.value) p[k] = el.value; else delete p[k]; $('homepage').innerHTML = homePaper(p); $('homelink').innerHTML = homeLink(p); drawHome(p); }
   else if (el.dataset.sheetfield) { const p = ui.open.sheet, k = el.dataset.sheetfield; if (el.value) p[k] = el.value; else delete p[k]; $('paper').innerHTML = paper(p); }
   else if (el.dataset.leg) {
@@ -1678,7 +1729,8 @@ async function start() {
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   if (seed(record, hutIds)) save().catch(() => {});
-  draw();
+  const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
+  if (walking) { ui.region = walking.region; openToday(walking); } else draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   startTopo().catch(() => {});
   atAddress();
