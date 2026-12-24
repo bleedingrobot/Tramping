@@ -6,6 +6,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
+- **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -53,6 +54,12 @@ Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": 
 ## Weather and rivers
 
 `src/weather.js` holds the rules and `src/check.js` the page. Forecasts come from Open-Meteo (free for non-commercial use, CC BY 4.0), reaching 10 days. Because forecast surface wind is for smoothed-out hills, places above 700 m also use the free wind at that height. River flows are live from the Hilltop servers of Greater Wellington and Marlborough councils (`"by"` in the file), compared with each river's own daily flows for December 2024 to November 2026 in `src/data/rivers.json`: "High" is the top fifth of days and "Very high" the top twentieth. The Wairau's gauge only has flows from July 2026, so its levels are scaled by how the nearby Branch River's full two years compare with the same months. Other areas link to their council's river page (`src/councils.js`): Horizons' terms ask for written consent to republish, Waikato's and Canterbury's servers need a login or key, and Southland's cannot be read by a browser from another site. The check only warns. It never says a trip is safe.
+
+## Night sky
+
+`src/look/heavens.js` does the sums with the astronomy-engine package, `src/look/nightland.js` works out the land seen from a hut so that any moon can light it, and `src/look/nightsky.js` paints both. All of it comes with the site, so it works with no reception. The land comes from the area's own height grid and, past its edge, the coarse one for the whole country. Trees are left out, and the moon is drawn about twice its size. Close ground has made-up texture, as the grid is too coarse to have any. A moon behind a ridge still lights the sky, so the "darkest" hours are those with the moon truly down.
+
+`scripts/sky/bake_sky.py` makes the files in `src/data/sky`. The Milky Way is a picture of where Gaia counted stars, so it is not a photograph. Māori star names are only the ones found in Te Ara or Te Aka Māori Dictionary.
 
 ## DOC alerts
 
@@ -115,6 +122,7 @@ python scripts/hut_facts.py                      # bunks, types, closures and we
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
