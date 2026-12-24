@@ -2,7 +2,7 @@
 
 A hut bagging and tramp planning site for all of New Zealand, on a 3D map of each area.
 
-- **Huts:** 936 huts in 33 areas. All NZ, beside the area buttons, has a map of the country, and typing a name finds a hut anywhere. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
+- **Huts:** 936 huts in 33 areas. Tapping the area's name at the top opens a map of the country, and typing a name finds a hut anywhere. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps.
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
@@ -46,7 +46,7 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 
 ## Offline and topo maps
 
-`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on the All NZ page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. All NZ can also save the whole country.
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. That page can also save the whole country.
 
 `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes. The home ranges go to zoom 15; the others stop at 14, near huts and tracks, and are enlarged from there.
 

@@ -107,14 +107,12 @@ function toggleBag(hut) {
 
 // ---- Panel ---------------------------------------------------------------
 function draw() {
-  const list = inRegion(), n = list.filter((h) => isBagged(h.id)).length;
-  const r = REGIONS.find((x) => x.id === ui.region);
-  $('title').textContent = `${r.name} hut tracker`;
+  const country = !!ui.open?.areas, list = country ? huts : inRegion(), n = list.filter((h) => isBagged(h.id)).length;
+  $('title').innerHTML = `<button data-areas aria-expanded="${country}" aria-label="${country ? `Back to ${areaName(ui.region)}` : `${areaName(ui.region)}. Choose another area`}">${country ? 'New Zealand' : areaName(ui.region)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('n').textContent = n;
   $('of').textContent = `of ${list.length} huts`;
   $('ticks').style.setProperty('--n', list.length);
-  $('ticks').innerHTML = list.map((_, i) => HUT(i < n)).join('');
-  drawChips();
+  $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
   const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
@@ -130,14 +128,6 @@ function draw() {
   album.drawMarks(look.photos);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
   map?.setOpenEnd(open?.end?.id ?? null);
-}
-/** The areas kept on this device and the one on show, in a row that slides sideways when it is long. */
-function drawChips() {
-  const row = $('regions'), at = row.scrollLeft, list = REGIONS.filter((r) => isKept(r.id) || r.id === ui.region);
-  row.innerHTML = `<button data-areas aria-pressed="${!!ui.open?.areas}">All NZ</button>${list.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('')}`;
-  row.scrollLeft = at;
-  const on = row.querySelector(`[data-region="${ui.region}"]`);
-  if (on.offsetLeft < at + row.firstChild.offsetWidth + 24 || on.offsetLeft + on.offsetWidth > at + row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
 }
 function go(open, tab = ui.tab) {
   ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
@@ -887,7 +877,7 @@ async function setRegion(id) {
   $('load').textContent = `Loading ${areaName(id)}…`;
   try {
     if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
-  } catch { if (id === ui.region) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Open All NZ and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
+  } catch { if (id === ui.region) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Tap its name at the top and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
 }
 const byId = (list, id) => list.find((x) => x.id === id);
 
@@ -900,9 +890,9 @@ $('panel').addEventListener('click', async (e) => {
   if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.ends && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) return openHut(byId(huts, d.hut));
-  if ('areas' in d) return go(ui.open?.areas ? null : { areas: true });
-  if (b.id === 'nzmap') { const r = b.getBoundingClientRect(), id = e.clientX ? areaAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, huts) : null; if (!id) return; ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; return setRegion(id); }
-  if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; return setRegion(d.area); }
+  if ('areas' in d) { go(ui.open?.areas ? null : { areas: true }); if (innerWidth <= 760) snap(stops()[ui.open ? 2 : 1]); return; }
+  if (b.id === 'nzmap') { const r = b.getBoundingClientRect(), id = e.clientX ? areaAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, huts) : null; if (!id) return; ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(id); }
+  if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(d.area); }
   if (d.keep) return keepArea([d.keep], !isKept(d.keep));
   if ('keepall' in d) return keepArea(REGIONS.map((r) => r.id), true);
   if ('back' in d) return go(null);

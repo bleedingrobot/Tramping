@@ -21,7 +21,8 @@ export function areaAt(fx, fy, huts) {
 
 /** `all` is the bytes still wanted to keep every area, and savedNote(id) says in a word or two how an area stands on this device. */
 export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here, trouble, all }) {
-  const count = (list) => list.filter((h) => isBagged(h.id)).length, had = count(huts);
+  const count = (list) => list.filter((h) => isBagged(h.id)).length;
+  const kept = REGIONS.filter((r) => isKept(r.id)), mine = kept.length <= 8 ? REGIONS.filter((r) => isKept(r.id) || r.id === here) : [];
   const dot = (h) => { const [x, y] = spot(h.lat, h.lon); return `M${x.toFixed(0)} ${y.toFixed(0)}h0`; };
   const dots = (cls, list) => `<path class="${cls}" d="${list.map(dot).join('')}"/>`;
   const row = (r) => {
@@ -30,8 +31,9 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
       + `<button class="keep" data-keep="${r.id}" role="switch" aria-checked="${on}" aria-label="Keep ${name} on this device">${on ? TICK : SAVE}<small data-saved="${r.id}">${savedNote(r.id)}</small></button></li>`;
   };
   const island = (south) => REGIONS.filter((r) => !!r.south === south).sort((a, b) => b.lat - a.lat).map(row).join('');
-  return `<button class="back" data-back>Back</button><h2>All of New Zealand</h2>
-    <p>${had} of ${huts.length} huts bagged. Tap the map or a name to go there.</p>
+  return `<button class="back" data-back>Back</button><h2>Where to?</h2>
+    ${mine.length ? `<div class="mine" role="group" aria-label="Your areas">${mine.map((r) => `<button data-area="${r.id}" aria-pressed="${r.id === here}">${esc(r.name)}</button>`).join('')}</div>` : ''}
+    <p>Tap the map, or pick from the list below it.</p>
     <button id="nzmap" class="nz" aria-label="Map of New Zealand. Tap an area to go there."><img src="${NATIONAL}" width="1120" height="1585" alt=""><svg viewBox="0 0 ${BOX.w} ${BOX.h}" aria-hidden="true">${dots('todo', huts.filter((h) => !isBagged(h.id)))}${dots('done', huts.filter((h) => isBagged(h.id)))}</svg></button>
     <p><small>The button beside each area keeps its maps, tracks and paintings on this device, for when there is no reception.</small></p>
     ${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}
