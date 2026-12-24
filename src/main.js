@@ -14,6 +14,7 @@ import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
 import { createSkyBar } from './look/skybar.js';
+import { holdForNames } from './look/tips.js';
 import { createSaver } from './look/saver.js';
 import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
@@ -916,6 +917,7 @@ addEventListener('resize', () => panel.style.removeProperty('--ph'));
 
 async function start() {
   dress();
+  holdForNames();
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   if (seed(record, hutIds)) save().catch(() => {});
