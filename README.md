@@ -4,6 +4,7 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 
 - **Huts:** 123 huts. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
+- **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 

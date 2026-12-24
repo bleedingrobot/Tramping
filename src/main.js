@@ -22,6 +22,7 @@ import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
 import { createAlbum } from './album.js';
+import { sheetText, startGear, wayMap } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -85,7 +86,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   drawExtras(open);
@@ -102,7 +103,7 @@ function go(open, tab = ui.tab) {
 }
 function drawLines() {
   if (ui.open?.tramp) show('showTracks', [ui.open.tramp.points]);
-  else if (ui.open?.plan) show('showPlan', planLines(ui.open.plan));
+  else if (ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet) show('showPlan', planLines(ui.open.plan ?? ui.open.gear ?? ui.open.sheet));
   else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
 }
 
@@ -280,10 +281,73 @@ function planView(p) {
     <div id="p-sum">${planSummary(p)}</div>${days}
     <button class="alt" data-addday>Add a day</button>
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
+    <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
+    <button class="alt" data-sheet>Trip sheet to leave with someone</button>
     <div style="height:14px"></div>
     <button class="go" data-doneplan>Done it: bag these huts</button>
     <button class="link danger" data-delplan>Delete this plan</button>`;
 }
+// ---- Gear list and trip sheet ---------------------------------------------
+function gearView(p) {
+  const n = p.gear.filter((g) => g.packed).length;
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Gear list</h2><p role="status">${n === p.gear.length && n ? 'All packed.' : `${n} of ${p.gear.length} packed`}</p>
+    <ul class="gear">${p.gear.map((g, i) => `<li><button data-pack="${i}" role="checkbox" aria-checked="${g.packed}"><i></i><span>${esc(g.name)}</span></button><button class="x" data-dropgear="${i}" aria-label="Remove ${esc(g.name)}">×</button></li>`).join('')}</ul>
+    <form id="gearadd"><input id="gearname" aria-label="Something else to pack" placeholder="Something else to pack" maxlength="100" autocomplete="off"><button class="alt">Add</button></form>
+    <p><small>Your next plan starts from this list. This is a starting point, so change it to suit the trip and the season.</small></p>
+    <button class="link" data-unpack>Untick everything</button>`;
+}
+function sheetFacts(p) {
+  const near = places.filter((x) => x.region === p.region), total = planTotals(p), stops = new Map(), lines = [];
+  for (const l of planLines(p)) {
+    for (const s of [l.from, l.to]) stops.set(s.id ?? s.name, { lat: s.lat, lon: s.lon, name: s.name, hut: hutIds.has(s.id) });
+    if (l.way) lines.push(...l.way.parts); else lines.push({ points: [[l.from.lat, l.from.lon], [l.to.lat, l.to.lon]], formed: false, straight: true });
+  }
+  const days = p.days.map((d, i) => {
+    const legs = d.legs.filter((l) => l.from || l.to), found = legs.map((l) => wayOf(l, p.region)), end = findPlace(legs.at(-1)?.to ?? '', huts);
+    const km = found.every(Boolean) && found.length ? found.reduce((s, w) => s + w.km, 0) : 0, up = found.every(Boolean) ? found.reduce((s, w) => s + w.up, 0) : 0;
+    return {
+      title: `Day ${i + 1}${p.start ? `, ${new Date(`${addDays(p.start, i)}T12:00`).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}`,
+      way: legs.length ? [legs[0].from, ...legs.map((l) => l.to)].filter(Boolean).join(', then ') : 'Rest day',
+      facts: [km && `${km.toFixed(1)} km`, up && `${metres(up)} up`, total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
+      night: i < p.days.length - 1 && end ? `Night at ${end.name}, ${metres(end.alt)}${end.bunks ? `, ${plural(end.bunks, 'bunk')}` : ''}` : '',
+    };
+  });
+  const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
+  return { plan: p, name: p.name, dates, days, map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
+}
+const range = (p) => REGIONS.find((r) => r.id === p.region)?.long ?? '';
+function paper(p) {
+  const f = sheetFacts(p), row = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
+  return `<h1>${esc(p.name || 'Tramping trip')}</h1><p class="sub">${esc([range(p), f.dates].filter(Boolean).join(', '))}</p>
+    ${p.overdue ? `<p class="alarm">Not heard from us by <b>${esc(p.overdue)}</b>? Call <b>111</b> and ask for the Police.</p>` : ''}
+    ${f.map}
+    ${f.days.map((d) => `<section><h2>${esc(d.title)}</h2><p><b>${esc(d.way)}</b></p>${d.facts ? `<p>${esc(d.facts)}</p>` : ''}${d.night ? `<p>${esc(d.night)}</p>` : ''}</section>`).join('')}
+    <dl>${row('Who is going', p.party)}${row('Our phones and beacon', p.contact)}${row('Car and where it is parked', p.car)}${row('Notes, ways out and other plans', p.notes)}</dl>
+    <p class="fine">Tracks: LINZ, CC BY 4.0. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.</p>`;
+}
+function sheetView(p) {
+  const box = (k, label, hint) => `<label for="s-${k}">${label}</label><textarea class="short" id="s-${k}" data-sheetfield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Trip sheet</h2><p>Leave this with someone who will notice if you are late.</p>
+    ${box('party', 'Who is going', 'Names, ages, anything a rescuer should know')}${box('contact', 'Your phones and beacon', 'Phone numbers, beacon number')}${box('car', 'Car and where it is parked', 'Plate, colour, road end')}
+    <label for="s-overdue">Raise the alarm if not heard from by</label><input id="s-overdue" data-sheetfield="overdue" value="${esc(p.overdue)}" placeholder="Sunday 27 December, 8 pm">
+    <div class="pick" style="margin-top:18px"><button class="alt" data-sharesheet>${navigator.share ? 'Send it' : 'Copy as text'}</button><button class="go" data-printsheet>Print or save PDF</button></div>
+    <div class="paper" id="paper">${paper(p)}</div>`;
+}
+async function shareSheet(p) {
+  const text = sheetText(sheetFacts(p));
+  try {
+    if (navigator.share) await navigator.share({ title: p.name || 'Tramping trip', text });
+    else { await navigator.clipboard.writeText(text); toast('Copied', 'Paste it into an email or message.'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('Not sent', 'Use Print or save PDF instead.'); }
+}
+function printSheet(p) {
+  $('print').innerHTML = paper(p);
+  const title = document.title;
+  document.title = `${p.name || 'Trip'} trip sheet`; // the name a saved PDF gets
+  addEventListener('afterprint', () => { document.title = title; }, { once: true });
+  print();
+}
+
 // ---- Tracks --------------------------------------------------------------
 const networks = {}; // range id -> network
 let routes = [];
@@ -401,7 +465,7 @@ function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
   album.refresh();
   if (!recordChanged) return;
-  const { plan, tramp } = ui.open ?? {};
+  const { tramp } = ui.open ?? {}, plan = ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet;
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
@@ -617,7 +681,16 @@ $('panel').addEventListener('click', async (e) => {
     if (!confirm('Delete this tramp? Bagged huts stay bagged.')) return;
     state.tramps.splice(state.tramps.indexOf(ui.open.tramp), 1); keep(); return go(null);
   }
+  const packing = ui.open?.gear, sheet = ui.open?.sheet;
+  if ('toplan' in d) return go({ plan: packing ?? sheet }, 'plan');
+  if (d.pack) { const g = packing.gear[d.pack]; g.packed = !g.packed; keep(); draw(); return $('body').querySelector(`[data-pack="${d.pack}"]`).focus(); }
+  if (d.dropgear) { packing.gear.splice(d.dropgear, 1); keep(); return draw(); }
+  if ('unpack' in d) { packing.gear.forEach((g) => { g.packed = false; }); keep(); return draw(); }
+  if ('sharesheet' in d) return shareSheet(sheet);
+  if ('printsheet' in d) return printSheet(sheet);
   if (!plan) return;
+  if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
+  if ('sheet' in d) return go({ sheet: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
   if (d.dropleg) { const [i, j] = d.dropleg.split(',').map(Number); const gone = plan.days[i].legs.splice(j, 1)[0], next = plan.days[i].legs[j]; if (next) next.from = gone.from; if (!plan.days[i].legs.length && plan.days.length > 1) plan.days.splice(i, 1); keep(); draw(); return drawLines(); }
@@ -637,6 +710,7 @@ $('panel').addEventListener('input', (e) => {
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
   else if (el.id === 't-name') ui.open.tramp.name = el.value;
+  else if (el.dataset.sheetfield) { const p = ui.open.sheet, k = el.dataset.sheetfield; if (el.value) p[k] = el.value; else delete p[k]; $('paper').innerHTML = paper(p); }
   else if (el.dataset.leg) {
     const [i, j, k] = el.dataset.leg.split(','), leg = plan.days[i].legs[j];
     leg[k] = k === 'hours' ? (+el.value > 0 ? +el.value : '') : el.value;
@@ -669,6 +743,13 @@ $('panel').addEventListener('change', (e) => {
     if (+el.value > 0) state.times[k] = +el.value; else delete state.times[k];
     keep(); draw();
   }
+});
+$('panel').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('gearname')?.value.trim();
+  if (!name) return;
+  ui.open.gear.gear.push({ name, packed: false });
+  keep(); draw(); $('gearname').focus();
 });
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
