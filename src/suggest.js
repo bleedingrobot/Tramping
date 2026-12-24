@@ -17,12 +17,12 @@ export function reach(net, start, limit) {
 }
 
 /**
- * Round trips from a road end with `nights` nights in huts and no day over `dayHours`,
- * or under an hour on the way to a bed.
- * Returns up to `count` of {start, road, days: [{from, to, hours, passes}], huts, hours, km, up, routeKm, unofficialKm}, best first.
+ * Every round trip worth doing from a road end with `nights` nights in huts and no day over `dayHours`,
+ * or under an hour on the way to a bed. Trips that bag the same new huts count once, at their quickest.
+ * Returns [{start, road, days: [{from, to, hours, passes}], huts, hours, km, up, routeKm, unofficialKm}], where huts are the new ones.
  * Stops are hut ids, or null for the road end. pace stretches or shortens the guide hours.
  */
-export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pace = 1, count = 5 }) {
+export function allTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pace = 1 }) {
   const limit = dayHours / pace;
   const hutAt = new Map();
   for (const h of huts) { const n = net.places[h.id]; if (n !== undefined) hutAt.set(n, h.id); }
@@ -78,8 +78,14 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
       if (back && out.hours + back.hours <= dayHours) finish(start, [{ ...out, node: n, hours: out.hours + back.hours, km: out.km + back.km, up: out.up + back.up, routeKm: out.routeKm + back.routeKm, unofficialKm: out.unofficialKm + back.unofficialKm }], out.hours + back.hours);
     }
   }
-  // New huts matter most; walking time separates trips that bag a similar number. Then avoid near-repeats.
-  const ranked = [...found.values()].sort((a, b) => b.huts.length / (b.hours + 3) - a.huts.length / (a.hours + 3));
+  return [...found.values()];
+}
+
+/** How much a trip is worth: new huts matter most, for the walking they take. */
+export const worth = (t) => t.huts.length / (t.hours + 3);
+/** The best `count` of those trips, best first and without near-repeats. */
+export function suggestTrips(net, { count = 5, ...options }) {
+  const ranked = allTrips(net, options).sort((a, b) => worth(b) - worth(a));
   const picked = [];
   for (const t of ranked) {
     if (picked.some((p) => t.huts.filter((h) => p.huts.includes(h)).length > t.huts.length / 2)) continue;
@@ -88,3 +94,9 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
   }
   return picked;
 }
+
+/** The highest place on each day of a trip: on the track, or the hut it ends at. */
+export const dayTops = (t, hutOf) => t.days.map((d) => {
+  const h = d.to && hutOf(d.to), top = d.top && { lat: d.top[0], lon: d.top[1], alt: d.top[2] };
+  return h && !(top?.alt >= h.alt) ? { lat: h.lat, lon: h.lon, alt: h.alt } : top;
+});

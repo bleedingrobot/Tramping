@@ -30,7 +30,7 @@ export function pictureOf(code, dark = false) {
   if (code === 3) return 'cloud';
   return dark ? 'moon' : code === 2 ? 'some' : 'sun';
 }
-const picture = (code, dark) => `<svg class="wi" viewBox="0 0 24 24" aria-hidden="true">${PICTURES[pictureOf(code, dark)]}</svg>`;
+export const picture = (code, dark) => `<svg class="wi" viewBox="0 0 24 24" aria-hidden="true">${PICTURES[pictureOf(code, dark)]}</svg>`;
 
 /** One weather code for a whole day: the wettest if it is wet for long enough to matter, or else the usual sky. */
 export function dayCode(codes, rain) {

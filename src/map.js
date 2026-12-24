@@ -642,12 +642,14 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     }
   }
   /** Each leg is a way along the tracks, or a straight dashed line when no track joins its two stops. */
+  /** legs: [{ from, to, way, tint }], where tint is a colour of its own for a trip shown among others. */
   function showPlan(legs) {
     clearLines();
     if (!region) return;
     const color = sunny.value ? 0x1b3f8f : 0xffe9b8, dash = { dashed: true, dashSize: 260, gapSize: 180 };
-    for (const { from: a, to: b, way } of legs) {
-      if (way) for (const p of way.parts) addLine(trace(p.points), { color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
+    for (const { from: a, to: b, way, tint } of legs) {
+      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }); // an edge, so that any colour shows on any ground
+      if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
       else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color, linewidth: 2, depthTest: false, ...dash });
     }
   }

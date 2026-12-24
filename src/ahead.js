@@ -67,6 +67,27 @@ export async function forecastsFor(points) {
 }
 /** The saved forecast for one place, or null. */
 export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, data: nearest(weather, place) } : null; }
+const NEAR = 15000; // metres: a forecast from further off says little about a place
+const covers = (w, list) => !!w && list.every((h) => w.points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < NEAR));
+const more = new Map(); // area -> its forecast, for areas that are not kept or were kept only just now
+/**
+ * One forecast to compare whole areas by. The one already on this device does while it is fresh, which spares asking for the same places again.
+ * Returns { at, of(area, place) }: when the oldest part was fetched, and the forecast for a place, or null where there is none.
+ */
+export async function forecastsOver(areas) {
+  const here = (id) => huts.filter((h) => h.region === id), good = (w, id) => covers(w, here(id)) && isFresh(w.at);
+  let { weather } = await recall();
+  if (navigator.onLine) {
+    if (areas.some((id) => isKept(id) && !good(weather, id))) { await fetchWeather().catch(() => {}); ({ weather } = await recall()); }
+    for (const id of areas) {
+      if (good(weather, id) || good(more.get(id), id)) continue;
+      const points = spread(here(id)), list = await inTurn(points).catch(() => null);
+      if (list?.length === points.length) more.set(id, { at: Date.now(), points, forecasts: list });
+    }
+  }
+  const from = new Map(areas.map((id) => [id, [weather, more.get(id)].filter((w) => covers(w, here(id))).sort((a, b) => b.at - a.at)[0]]).filter(([, w]) => w));
+  return { at: from.size ? Math.min(...[...from.values()].map((w) => w.at)) : 0, of: (id, place) => (from.has(id) ? nearest(from.get(id), place) : null) };
+}
 /** River flows by site, live or else saved, and when they were fetched. A river that did not answer is null. */
 export async function flowsFor(list) {
   if (!list.length) return { at: Date.now(), flows: [] };
