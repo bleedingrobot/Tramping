@@ -381,3 +381,6 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--tus);border-radius:4px;cursor:pointer;font:600 18px var(--h)}#groutefile:focus-visible+.filebtn{outline:3px solid var(--tus);outline-offset:2px}
 .wrongway{border-left:4px solid #f3b52b;padding:4px 0 4px 12px;margin:8px 0}
 .popgo{min-height:40px;margin-top:8px;padding:0 14px;border:0;border-radius:4px;background:#00606b;color:#fff;font:600 16px var(--h);cursor:pointer}
+
+/* Visits to a hut */
+#visits{margin:0 0 20px}#visits h3{margin-top:18px}#visits li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--rule)}#visits li input{width:auto;flex:0 1 200px}#visits .x{width:44px;margin-right:-12px}#visits .alt{margin-top:12px}
