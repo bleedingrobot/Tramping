@@ -57,9 +57,10 @@ function nearestOn(points, lat, lon) {
  * distance on each side of its highest point, as that is all the file says about it.
  */
 export function joinCamps(net, camps) {
+  net.beside = new Map(); // so that it can be done again
   const cuts = new Map(); // edge -> the campsites on it, as { key, at } with at in points along it
   for (const c of camps) {
-    let best = { m: BESIDE }, edge = null;
+    let best = { m: c.reach ?? BESIDE }, edge = null;
     for (const e of net.lines) {
       if (!(net.steps.get(e.a) ?? []).some((s) => s.e === e)) continue; // one that plans never follow
       const on = nearestOn(e.points, c.lat, c.lon);
@@ -91,6 +92,51 @@ export function joinCamps(net, camps) {
   }
 }
 
+const MEETS = 60, AT_HUT = 150, SAME = 20; // metres: a guided route this close to a junction joins it, and to a hut goes to it; joins nearer each other than SAME are one
+const AGAINST = 100; // hours: what going the wrong way along a one way route is held to cost, so that a plan only does it when nothing else joins its stops
+/** The two ends of a guided route, as places that joinCamps can put on the network. */
+export const routeEnds = (routes) => routes.flatMap((r) => [[0, 'start'], [r.points.length - 1, 'finish']].map(([i, end]) => ({ id: `${r.id}/${end}`, lat: r.points[i][0], lon: r.points[i][1], reach: AT_HUT })));
+/**
+ * Puts guided routes on the network. Call it after joinCamps has been given their ends. routes: [{ id, name, way, points, legs }], the way
+ * the guide goes, where legs(from, to) gives { km, up, down, hours, back, top } between two points along it. stops are huts and campsites.
+ */
+export function joinRoutes(net, routes, stops) {
+  for (const id of net.lent ?? []) delete net.places[id];
+  net.lent = [];
+  const at = new Map();
+  for (const l of net.lines) if (l.kind !== 'closed') { at.set(l.a, l.points[0]); at.set(l.b, l.points.at(-1)); }
+  const step = (from, s) => { if (!net.beside.has(from)) net.beside.set(from, []); net.beside.get(from).push(s); };
+  const ends = routeEnds(routes);
+  for (const r of routes) {
+    const last = r.points.length - 1, box = [0, 1].map((k) => [Math.min(...r.points.map((p) => p[k])) - 0.003, Math.max(...r.points.map((p) => p[k])) + 0.003]), near = (p) => box.every(([lo, hi], k) => p[k] >= lo && p[k] <= hi);
+    const joins = [];
+    const meet = (key, p, reach) => { if (!near(p)) return false; const on = nearestOn(r.points, p[0], p[1]); if (on.m <= reach) joins.push({ ...on, key, p }); return on.m <= reach; };
+    for (const [n, p] of at) meet(n, p, MEETS);
+    for (const e of ends) if (!e.id.startsWith(`${r.id}/`)) meet(`camp ${e.id}`, [e.lat, e.lon], MEETS);
+    for (const h of stops) { // a hut may have no other track to it
+      const key = net.places[h.id] ?? `camp ${h.id}`;
+      if (meet(key, [h.lat, h.lon], AT_HUT) && net.places[h.id] === undefined) { net.places[h.id] = key; net.lent.push(h.id); }
+    }
+    const spots = [{ i: 0, f: 0, key: `camp ${r.id}/start` }, ...joins.sort((a, b) => a.i + a.f - b.i - b.f), { i: last, f: 0, key: `camp ${r.id}/finish` }];
+    const spot = ({ i, f }) => { const p = r.points[i], q = r.points[i + 1] ?? p; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; };
+    const link = (x, y, e, there, back) => { step(x, { to: y, e, back: false, up: e.up, ...there }); step(y, { to: x, e, back: true, up: e.down, ...back }); };
+    let on = { ...spots[0], p: spot(spots[0]) };
+    for (const [n, s] of spots.entries()) {
+      if (!n) continue;
+      const p = spot(s), end = n === spots.length - 1;
+      if (end || apart(on.p, p) > SAME) {
+        const { back, hours, ...leg } = r.legs(on, s), key = end ? s.key : `${r.id} ${n}`;
+        const e = { a: on.key, b: key, kind: 'guide', name: r.name, guided: r.id, points: [on.p, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => [q[0], q[1]]), p], ...leg };
+        if (!(leg.top?.[2] > ALPINE)) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
+        on = { ...s, key, p };
+      }
+      if (!s.p) continue;
+      const km = apart(s.p, on.p) / 1000, hours = walkHours('guide', km, 0, 0);
+      link(on.key, s.key, { a: on.key, b: s.key, kind: 'guide', name: r.name, km, up: 0, down: 0, top: null, points: [on.p, s.p] }, { hours }, { hours });
+    }
+  }
+}
+
 /** The quickest way between two huts or road ends, or null when no open track joins them. */
 export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   const start = places[fromId], end = places[toId];
@@ -102,7 +148,7 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
     if (at === end) break;
     open.delete(at);
     for (const step of [...(steps.get(at) ?? []), ...(beside.get(at) ?? [])]) {
-      const cost = best.get(at).cost + step.hours;
+      const cost = best.get(at).cost + (step.cost ?? step.hours);
       if (cost < (best.get(step.to)?.cost ?? Infinity)) { best.set(step.to, { cost, from: at, step }); open.add(step.to); }
     }
   }
@@ -111,9 +157,9 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   for (let n = end; n !== start; n = best.get(n).from) way.unshift(best.get(n).step);
   const sum = (f) => way.reduce((s, x) => s + f(x), 0);
   return {
-    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours })),
+    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
     top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
-    hours: best.get(end).cost, km: sum((s) => s.e.km), up: sum((s) => s.up),
+    hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
     unofficialKm: sum((s) => (isUnofficial(s.e.kind) ? s.e.km : 0)),
     names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],

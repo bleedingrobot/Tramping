@@ -35,7 +35,7 @@ import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
-import { buildNetwork, findWay, joinCamps, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
+import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
@@ -52,6 +52,7 @@ import { createPins, pinsAlong } from './pins.js';
 import { createNames } from './names.js';
 import { createPlacer } from './placer.js';
 import { createTrail } from './trail.js';
+import { createGuided } from './guided.js';
 import { createLand, landAt, loadLand, stretches } from './land.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
@@ -102,7 +103,9 @@ const areaName = (id) => regionById(id).name;
 const hereId = () => ui.moved ?? ui.gap ?? ui.region;
 /** An area's huts and road ends, then the neighbouring areas' huts that are on its map, then the campsites. Its own come first, as some names are used twice in the country. */
 const nearHuts = (id) => (REGIONS.some((r) => r.id === id) ? [...inRegion(id), ...huts.filter((h) => h.region !== id && onMap(id, h.lat, h.lon))] : []);
-const nearPlaces = (id) => [...places.filter((p) => p.region === id), ...nearHuts(id).filter((h) => h.region !== id), ...(REGIONS.some((r) => r.id === id) ? campsOn(id) : [])];
+const mapPlaces = (id) => [...places.filter((p) => p.region === id), ...nearHuts(id).filter((h) => h.region !== id), ...(REGIONS.some((r) => r.id === id) ? campsOn(id) : [])];
+/** Those, then the starts and finishes of guided routes that are at none of them. */
+const nearPlaces = (id) => { const known = mapPlaces(id); return [...known, ...guided.places(id, known)]; };
 /** The huts close enough to a recording to have been visited on it. */
 function hutsAlong(points) {
   let [s, w] = points[0], n = s, e = w;
@@ -179,7 +182,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -405,7 +408,7 @@ function hutView(h) {
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
     ${alerts.atHut(h)}${pins.atHut(h)}
-    ${ends.hutSection(h)}
+    ${ends.hutSection(h)}${guided.atHut(h)}
     ${names.atHut(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${birds.atHut(h)}${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
@@ -430,6 +433,7 @@ function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
   return `${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
     <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button>${FEWEST_TRIPS ? `<button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button>` : ''}${FIND_NEXT ? '<button class="alt" data-next>Find my next trip</button>' : ''}
+    ${guided.button(ui.region)}
     <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-land>Public access land</button><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
@@ -523,7 +527,7 @@ function planView(p) {
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
     <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
-    <div id="p-sum">${planSummary(p)}</div><div id="p-pins">${alertsOn(p)}${landOn(p)}${pinsOn(p)}</div>${days}
+    <div id="p-sum">${planSummary(p)}</div><div id="p-pins">${alongPlan(p)}</div>${days}
     <button class="alt" data-addday>Add a day</button>
     ${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
@@ -622,7 +626,7 @@ function sheetFacts(p) {
   });
   const notes = metOn(p).map(pins.words), warnings = alerts.onPlan(planLegs(p)).map(alerts.words);
   const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
-  return { plan: p, name: p.name, dates, days, pins: notes, warnings, lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
+  return { plan: p, name: p.name, dates, days, pins: notes, warnings, turns: guided.words(planLegs(p), p.days.length), lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
 }
 const range = (p) => REGIONS.find((r) => r.id === p.region)?.long ?? '';
 function paper(p) {
@@ -631,10 +635,11 @@ function paper(p) {
     ${p.overdue || p.alarm ? `<p class="alarm">Not heard from us by <b>${esc(p.overdue || tellTime(p.alarm))}</b>? Call <b>111</b> and ask for the Police.</p>` : ''}
     ${f.map}
     ${f.days.map((d) => `<section><h2>${esc(d.title)}</h2><p><b>${esc(d.way)}</b></p>${d.facts ? `<p>${esc(d.facts)}</p>` : ''}${d.night ? `<p>${esc(d.night)}</p>` : ''}</section>`).join('')}
+    ${f.turns.length ? `<section><h2>Going against a guided route</h2>${f.turns.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.warnings.length ? `<section><h2>DOC alerts for this trip</h2>${f.warnings.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.pins.length ? `<section><h2>Track notes on the way</h2>${f.pins.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     <dl>${row('Who is going', p.party)}${row('Our phones and beacon', p.contact)}${row('Car and where it is parked', p.car)}${row('Notes, ways out and other plans', p.notes)}</dl>
-    <p class="fine">Tracks: LINZ and Department of Conservation, CC BY 4.0${f.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.${f.unofficial ? ' Dotted lines are unofficial routes that are not on the Topo50 map, from OpenStreetMap, NZ Route Guides, LINZ\'s 1999 maps or James2\'s own GPS recordings.' : ''}</p>`;
+    <p class="fine">Tracks: LINZ and Department of Conservation, CC BY 4.0${f.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.${f.unofficial ? ' Dotted lines are unofficial routes that are not on the Topo50 map, from OpenStreetMap, NZ Route Guides, LINZ\'s 1999 maps, James2\'s own GPS recordings or files added to this site.' : ''}</p>`;
 }
 function sheetView(p) {
   const box = (k, label, hint) => `<label for="s-${k}">${label}</label><textarea class="short" id="s-${k}" data-sheetfield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
@@ -869,7 +874,7 @@ function wayOf(l, region) {
   const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
   if (!from || !to) return null;
   const key = `${region}|${from.id}|${to.id}`;
-  if (!ways.has(key)) ways.set(key, findWay(networks[region], from.id, to.id));
+  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region) ?? findWay(networks[region], from.id, to.id));
   return ways.get(key);
 }
 const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
@@ -892,6 +897,8 @@ const metOn = (p) => (state.pins.length ? pinsAlong(state.pins, planLegs(p).filt
 const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 /** Shows what has come in, unless someone is typing or has an alert open to read. */
 const alerts = createAlerts({ esc, plural, huts, camps, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
+/** Everything a plan says about its way: guided routes, alerts, land and track notes. */
+const alongPlan = (p) => guided.onPlan(planLegs(p), p.days.length) + alertsOn(p) + landOn(p) + pinsOn(p);
 const alertsOn = (p) => alerts.planSection(planLegs(p));
 // ---- Public access land ----------------------------------------------------
 const access = createLand({ esc, when, look }), lands = new Map(); // area -> its land, or null if it did not load
@@ -904,7 +911,7 @@ async function needLand(id) {
   lands.set(id, land);
   if (land && look.land) drawLand();
   const p = ui.open?.plan;
-  if (p?.region === id && (land || first) && $('p-pins')) $('p-pins').innerHTML = alertsOn(p) + landOn(p) + pinsOn(p);
+  if (p?.region === id && (land || first) && $('p-pins')) $('p-pins').innerHTML = alongPlan(p);
 }
 function drawLand() {
   const on = look.land ? [...lands.values()].filter(Boolean) : [];
@@ -982,6 +989,45 @@ async function recolour() {
   drawRoutes();
   tellWalked();
 }
+// ---- Guided routes ---------------------------------------------------------
+const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted });
+const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, label: guided.label(r) })) : []);
+/** Opens a guided route's page and shows it on the map. */
+async function openRoute(r, lower = false) {
+  if (!r) return;
+  if (!look.guided) { setLook('guided', true); drawGuided(); }
+  if (r.region !== ui.region) { ui.open = null; await setRegion(r.region); }
+  if (ui.open?.groute !== r.id) go({ groute: r.id }, 'plan');
+  if (lower && innerWidth <= 760) snap(stops()[0]);
+  show('frame', r.points);
+}
+function planRoute(r) {
+  const [from, to] = guided.endNames(r), p = { id: newId(), name: r.name.slice(0, 200), region: r.region, start: '', notes: '', days: [{ legs: legsVia(from, [to], r.region) }] };
+  state.plans.unshift(p);
+  keep(); go({ plan: p }, 'plan');
+  toast('Plan started', 'Add the way in and out as more stops.');
+}
+/** Adds chosen files as guided routes. */
+async function addRoutes(files) {
+  const recs = [], notes = [];
+  for (const f of files) try { recs.push(...await readRecording(f.name, await f.arrayBuffer())); } catch (e) { notes.push(`${f.name}: ${e.message}`); }
+  await takeRoutes(recs, notes);
+}
+async function takeRoutes(recs, notes) {
+  for (const r of recs) if (r.points.some((p) => p[2] == null)) await addHeights(r); // the climb decides the hours each way
+  const last = guided.add(recs, notes);
+  if (last && recs.length === 1) await openRoute(last); else go({ groutes: true }, 'plan');
+  if (last && recs.length > 1) notes.unshift(`${plural(recs.length, 'route')} read.`);
+  ui.msg = notes.length ? `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : '';
+  draw();
+}
+async function addHeights(rec) {
+  const id = regionOf(rec.points), grid = id && await loadHeights(id).catch(() => null);
+  if (!grid) return;
+  const close = courseOf([{ from: { id: 1, lat: rec.points[0][0], lon: rec.points[0][1] }, to: { id: 2 }, leg: {}, way: { parts: [{ points: rec.points }] } }]).points; // far points would miss the hills between them
+  rec.points = close.map((p) => [p[0], p[1], heightIn(grid, regionById(id), p[0], p[1])]);
+}
+$('topobox').addEventListener('click', (e) => { const id = e.target.closest('[data-groute]')?.dataset.groute; if (id) openRoute(guided.find(id)); });
 const kms = (n) => (n > 0 && n < 9.95 ? n.toFixed(1) : Math.round(n).toLocaleString('en-NZ'));
 const walkedSay = () => { const w = networks[ui.region] && walkedOf(networks[ui.region], recordings()); return w ? `${percent(w.done, w.km)}% of ${areaName(ui.region)}` : ''; };
 const walkedButton = () => (state.tramps.length ? `<button class="lines" data-walked><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 21c9 0 5-9 13-9s4 8 12 6 4-13 17-15M3 21h.01M45 3h.01"/></svg><span>Tracks walked<small id="walkedsay">${esc(walkedSay())}</small></span></button>` : '');
@@ -1028,6 +1074,18 @@ function newTrack(t) {
   const km = newKm(net, t.points, state.tramps.filter((x) => x !== t && x.date && t.date && x.date < t.date).map((x) => x.points));
   return km >= 0.1 ? `<p><strong>${kms(km)} km of it was track you had not recorded before.</strong></p>` : '';
 }
+/** Puts an area's campsites and guided routes on its tracks. */
+function joinUp(id) {
+  const routes = guided.list(id);
+  joinCamps(networks[id], [...campsOn(id), ...routeEnds(routes)]);
+  joinRoutes(networks[id], routes, [...nearHuts(id), ...campsOn(id)]);
+}
+/** Takes in guided routes that have come, gone or been changed. */
+function rerouted() {
+  for (const id of Object.keys(networks)) joinUp(id);
+  ways.clear(); listed = '';
+  drawGuided(); drawLines();
+}
 const loading = new Map(); // area -> a promise of its tracks
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
 function need(id) {
@@ -1038,7 +1096,7 @@ function need(id) {
       await warm(net, recordings());
       networks[id] = net;
       places.push(...roadPlaces(net, id, inRegion(id), places));
-      joinCamps(net, campsOn(id));
+      joinUp(id);
       ends.learn(id, file.access);
       routes.push(...net.lines.map((e, line) => ({
         region: id, line, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
@@ -1163,6 +1221,7 @@ function synced(recordChanged) {
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
+  rerouted();
   const { peek, pin } = ui.open ?? {}, tramp = ui.open?.tramp ?? ui.open?.story, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
@@ -1171,13 +1230,18 @@ function synced(recordChanged) {
 async function addFiles(files) {
   const recs = [], notes = [];
   let restored = null;
+  if (ui.open?.groutes && !files.some((f) => /\.json$/i.test(f.name))) return addRoutes(files);
   for (const f of files) {
     try {
       if (/\.json$/i.test(f.name)) restored = restore(await f.text(), hutIds);
       else recs.push(...await readRecording(f.name, await f.arrayBuffer()));
     } catch (e) { notes.push(`${f.name}: ${e.message}`); }
   }
-  await addRecordings(recs, notes, restored);
+  if (restored) rerouted();
+  const routes = recs.filter((r) => r.guided), walked = recs.filter((r) => !r.guided); // a route to follow is not a tramp, and must not bag its huts
+  if (routes.length && !walked.length && !restored) return takeRoutes(routes, notes);
+  if (routes.length) { guided.add(routes, notes); notes.push(`${plural(routes.length, 'guided route')} read. They are under Guided routes on the Plan tab.`); }
+  await addRecordings(walked, notes, restored);
 }
 /** Adds recordings as tramps and bags the huts they passed. notes are things to tell the person. */
 async function addRecordings(recs, notes, restored = null) {
@@ -1198,7 +1262,7 @@ async function addRecordings(recs, notes, restored = null) {
     state.tramps.push(added);
   }
   if (added || restored) keep();
-  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}.`);
+  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}${restored.guides ? `. Also ${plural(restored.guides, 'guided route')}` : ''}.`);
   if (added && !notes.length) {
     if (added.region !== ui.region) await setRegion(added.region);
     go({ tramp: added }, 'tramps');
@@ -1282,7 +1346,7 @@ async function setTopo(on) {
     topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onName: pickName, onDrag: () => gps.loose(), onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
-    drawEnds(); drawCamps(); drawLand(); names.drawMarks();
+    drawEnds(); drawCamps(); drawLand(); names.drawMarks(); drawGuided();
     album.redrawMarks(); pins.redrawMarks();
     album.drawMarks(look.photos); pins.drawMarks(look.pins);
   }
@@ -1294,7 +1358,7 @@ async function setTopo(on) {
   topo.resize();
   const following = gps.follow && gps.here;
   if (!following) topo.setRegion(hereId());
-  const { hut = ui.open?.camp ?? ui.open?.name, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
+  const { hut = ui.open?.camp ?? ui.open?.name, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points ?? guided.find(ui.open?.groute)?.points;
   if (hut && !following) topo.focus(hut.lat, hut.lon); else if (at?.length && !following) topo.frame(at);
   drawLines();
   topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
@@ -1477,6 +1541,9 @@ $('panel').addEventListener('click', async (e) => {
   if (share.press(d) || pressShared(d)) return;
   if (album.press(b) || pins.press(b) || birds.press(b) || names.press(b)) return;
   if (back.press(d, album.look)) return;
+  if (d.grplan) return planRoute(guided.find(d.grplan));
+  const routed = guided.press(d, openRoute);
+  if (routed) { if (typeof routed === 'string') { redrawHere(); if (routed === 'turn') $('body').scrollTop = 0; } return; }
   if (d.today) { const p = byId(state.plans, d.today); if (!p) return; if (p.region !== ui.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region); return openToday(p); }
   if (d.reached) return today.reached(ui.open.today, +d.reached);
   if ('locate' in d) return today.find(ui.open.today);
@@ -1506,7 +1573,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
   if ('offland' in d) return showOff(plan);
-  if (d.switch) { setLook(d.switch, !look[d.switch]); if (d.switch === 'land') { drawLand(); seeLand([ui.region]); } map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'old') await switchOld(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'origins') names.drawMarks(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); if (d.switch === 'land') { drawLand(); seeLand([ui.region]); } map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'old') await switchOld(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'guided') drawGuided(); if (d.switch === 'origins') names.drawMarks(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
@@ -1642,13 +1709,15 @@ $('panel').addEventListener('input', (e) => {
     const t = planTotals(plan);
     $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
     $('p-sum').innerHTML = planSummary(plan);
-    $('p-pins').innerHTML = alertsOn(plan) + landOn(plan) + pinsOn(plan);
+    $('p-pins').innerHTML = alongPlan(plan);
   } else return;
   keep();
 });
 $('panel').addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.garminPick) garmin.pick(el.dataset.garminPick, el.checked);
+  if (el.dataset.grfield) { guided.edit(ui.open.groute, el.dataset.grfield, el.value); const at = $('body').scrollTop; draw(); $('body').scrollTop = ui.msg ? 0 : at; return; }
+  if (el.id === 'groutefile') { const f = [...el.files]; el.value = ''; if (f.length) addRoutes(f); return; }
   if (el.id === 'file') { const f = [...el.files]; el.value = ''; if (f.length) addFiles(f); }
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
@@ -1887,7 +1956,7 @@ async function start() {
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
   names.drawMarks();
-  drawCamps();
+  drawCamps(); drawGuided();
   showHere(gps.here, gps.follow);
   $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));

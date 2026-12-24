@@ -41,9 +41,9 @@ export function wayMap(lines, stops, esc) {
 }
 
 /** The whole trip in plain words, for a message. */
-export function sheetText({ name, dates, days, plan, pins = [], warnings = [] }) {
+export function sheetText({ name, dates, days, plan, pins = [], warnings = [], turns = [] }) {
   const part = (list) => list.filter(Boolean).join('\n');
-  return [part([name || 'Tramping trip', dates]), part(days.map((d) => `${d.title}: ${d.way}${d.facts ? ` (${d.facts})` : ''}`)), warnings.length && part(['DOC alerts for this trip:', ...warnings]), pins.length && part(['Track notes on the way:', ...pins]), part([
+  return [part([name || 'Tramping trip', dates]), part(days.map((d) => `${d.title}: ${d.way}${d.facts ? ` (${d.facts})` : ''}`)), turns.length && part(['Going against a guided route:', ...turns]), warnings.length && part(['DOC alerts for this trip:', ...warnings]), pins.length && part(['Track notes on the way:', ...pins]), part([
     plan.party && `Who: ${plan.party}`, plan.car && `Car: ${plan.car}`, plan.contact && `Contact: ${plan.contact}`,
     plan.overdue && `If you have not heard from us by ${plan.overdue}, call 111 and ask for the Police.`, plan.notes && `Notes: ${plan.notes}`,
   ])].filter(Boolean).join('\n\n');

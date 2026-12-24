@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -26,6 +26,7 @@ export const SWITCHES = [
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
   ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map or in DOC\'s records, from © OpenStreetMap contributors, NZ Route Guides, LINZ\'s 1999 maps or your own GPS recordings.'],
   ['walked', 'Colour in tracks you have walked', 'Orange for every stretch your recorded tramps have covered'],
+  ['guided', 'Guided routes on the map', 'Blue-green lines someone has written up, with arrows the way they go. Close arrows mean one way.'],
   ['old', 'Old maps', 'A button on the topo map that slides between today and 1939 to 1999. Works with no reception in Tararua, Aorangi, Ruahine and Taranaki, if you keep them. Turn off to save space.'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],

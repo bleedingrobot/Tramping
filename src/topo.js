@@ -10,6 +10,7 @@ import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { paintLand } from './land.js';
 import { TENT } from './camps.js';
+import { arrows } from './routes.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -64,8 +65,22 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
   const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
   map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
   const old = createSweep({ map, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
-  const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
+  const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), led = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
+  // ---- Guided routes -----------------------------------------------------
+  // The arrows have a pane of their own over the lines, so that a plan along a route does not hide which way it goes.
+  Object.assign(map.createPane('arrows').style, { zIndex: 450, pointerEvents: 'none' });
+  const heads = L.layerGroup().addTo(map), nib = L.canvas({ padding: 0.3, pane: 'arrows' });
+  let guided = [];
+  function drawArrows() {
+    heads.clearLayers();
+    if (map.getZoom() < 10.5) return;
+    for (const r of guided) if (r.way !== 'either') {
+      const flat = r.points.map((p) => { const q = map.project([p[0], p[1]]); return [q.x, q.y]; });
+      for (const a of arrows(flat, r.way === 'one' ? 46 : 100, 7)) L.polygon(a.map((q) => map.unproject(q)), { renderer: nib, pane: 'arrows', color: '#fff', weight: 2, fillColor: '#00606b', fillOpacity: 1, interactive: false }).addTo(heads);
+    }
+  }
+  map.on('zoomend', drawArrows);
 
   const pad = () => (innerWidth <= 760 ? { paddingTopLeft: [30, 40], paddingBottomRight: [70, height() + 20] } : { paddingTopLeft: [panel.offsetWidth + 40, 40], paddingBottomRight: [80, 40] });
   function centre(ll, zoom = map.getZoom(), animate = true) {
@@ -222,6 +237,16 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
         L.polyline(piece, { renderer: brush, color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(walked);
         L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
       }
+    },
+    /** routes: [{ points, way, label }], the way the guide goes. */
+    setGuided(routes) {
+      guided = routes; led.clearLayers();
+      for (const r of routes) {
+        const pts = r.points.map((p) => [p[0], p[1]]);
+        L.polyline(pts, { renderer: brush, color: '#fff', weight: 8, opacity: 0.8, interactive: false }).addTo(led);
+        L.polyline(pts, { renderer: brush, color: '#00606b', weight: 4 }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).addTo(led);
+      }
+      drawArrows();
     },
     /** The access land to shade, or none. */
     setLand(lands) { land.lands = lands; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },

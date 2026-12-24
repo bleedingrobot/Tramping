@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds } from '../src/network.js';
+import { against, arrows, cleanRoute, endsIn, facing, readNotes, routeFrom, routesOn, setNotes, turnRound, wholeWay } from '../src/routes.js';
+import { readRecording } from '../src/tracks.js';
+import { campsOn } from '../src/camps.js';
+import * as store from '../src/store.js';
+import given from '../src/data/guided.json' with { type: 'json' };
+import huts from '../src/data/huts.json' with { type: 'json' };
+
+const gpx = (body, creator = 'http://routeguides.co.nz/') => new TextEncoder().encode(`<gpx xmlns='http://www.topografix.com/GPX/1/0' version='1.0' creator='${creator}'>${body}</gpx>`).buffer;
+const file = gpx(`<trk><name>
+  Low Hut to High Point via The Spur
+ </name><author> someone </author><url>
+  http://routeguides.co.nz/routes/-12
+ </url><trkseg><trkpt lat='-41' lon='175'><ele>100</ele></trkpt><trkpt lat='-41' lon='175.02'><ele>500</ele></trkpt><trkpt lat='-41' lon='175.03'><ele>450</ele></trkpt></trkseg></trk>`);
+const route = async (over = {}) => ({ ...routeFrom((await readRecording('x.gpx', file))[0], 'gr-test', 'tararua'), ...over });
+/** Two tracks with a gap between them that only the route fills. */
+const net = () => {
+  const mk = (a, b, points) => ({ a, b, kind: 'track', name: '', km: 1, up: 0, down: 0, top: null, points }), low = mk(1, 2, [[-41.01, 175], [-41, 175]]), high = mk(3, 4, [[-41, 175.03], [-41.01, 175.03]]), n = { places: { car: 1, end: 4 }, steps: new Map(), lines: [low, high], beside: new Map() };
+  for (const e of n.lines) { n.steps.set(e.a, [{ to: e.b, e, back: false, up: 0, hours: 1 }]); n.steps.set(e.b, [{ to: e.a, e, back: true, up: 0, hours: 1 }]); }
+  return n;
+};
+const join = (n, routes, stops = []) => { joinCamps(n, routeEnds(routes)); joinRoutes(n, routes, stops); return n; };
+
+test('a Route Guides file is known as a route, with its page and author', async () => {
+  const [r] = await readRecording('x.gpx', file);
+  assert.deepEqual([r.name, r.guided, r.src, r.by], ['Low Hut to High Point via The Spur', true, 'https://www.routeguides.co.nz/routes/-12', 'someone']);
+  await assert.rejects(readRecording('empty.gpx', new TextEncoder().encode("<gpx version='1.0' creator='http://routeguides.co.nz/'/>").buffer), /no line in it/);
+  const [own] = await readRecording('x.gpx', gpx('<trk><trkseg><trkpt lat="-41" lon="175"/><trkpt lat="-41" lon="175.1"/></trkseg></trk>', 'Garmin Connect'));
+  assert.equal(own.guided, undefined);
+});
+test('the guide\'s words turn a route round when they go the other way from the file', async () => {
+  const r = await route(), words = 'Distance: 3 km (2.5 DOC hours)\nFrom High Point to Low Hut via The Spur View\nGPX info source: Drawn on map';
+  assert.deepEqual(readNotes(words), { title: { from: 'High Point', to: 'Low Hut', via: 'The Spur View' }, hours: 2.5, rough: true });
+  assert.equal(setNotes(r, words), true);
+  assert.deepEqual([r.from, r.to, r.flip, r.name, r.way], ['High Point', 'Low Hut', true, 'High Point to Low Hut via The Spur', '']);
+  assert.equal(setNotes(r, words), false, 'pasting them again changes nothing');
+  assert.equal(facing(r).points[0][1], 175.03);
+  assert.equal(endsIn('Carkeek Ridge'), null);
+});
+test('climb and hours swap over when a route is turned round', async () => {
+  const r = await route(), one = facing(r);
+  assert.deepEqual([one.up, one.down], [400, 50]);
+  turnRound(r);
+  const other = facing(r);
+  assert.deepEqual([other.up, other.down], [50, 400]);
+  assert.ok(Math.abs(one.back - other.hours) < 1e-9);
+});
+test('a plan joins a route to the tracks at its ends, both ways, and knows when it goes against it', async () => {
+  const r = facing(await route()), n = join(net(), [r]), there = findWay(n, 'car', 'end'), back = findWay(n, 'end', 'car');
+  assert.ok(there && back);
+  const on = routesOn([r], [{ day: 0, way: there }]), off = routesOn([r], [{ day: 1, way: back }]);
+  assert.deepEqual([on[0].back, off[0].back], [false, true]);
+  assert.equal(against(on[0]), '');
+  assert.match(against(off[0]), /notes are written from Low Hut to High Point/);
+  assert.match(against({ r: { ...r, way: 'one', why: 'Loose scree' }, back: true }), /wrong way along a one way.*Loose scree\.$/);
+  assert.equal(against({ r: { ...r, way: 'either' }, back: true }), '');
+  assert.ok(back.hours < 20 && there.up === 400 && Math.round(back.up) === 50);
+});
+test('a plan goes the long way round before it goes against a one way route, and its hours stay honest', async () => {
+  const r = facing(await route({ way: 'one' })), n = net(), e = { a: 2, b: 3, kind: 'track', name: 'Long way', km: 20, up: 0, down: 0, top: null, points: [[-41, 175], [-41.1, 175.01], [-41, 175.03]] };
+  assert.ok(findWay(join(net(), [r]), 'end', 'car').hours < 20, 'the only way is still shown, at its real hours');
+  n.lines.push(e); n.steps.get(2).push({ to: 3, e, back: false, up: 0, hours: 9 }); n.steps.get(3).push({ to: 2, e, back: true, up: 0, hours: 9 });
+  join(n, [r]);
+  assert.ok(findWay(n, 'car', 'end').names.includes(r.name));
+  assert.deepEqual(findWay(n, 'end', 'car').names, ['Long way']);
+});
+test('a hut with no other track is reached by a route, and let go when the route is deleted', async () => {
+  const r = facing(await route()), hut = { id: 'lone', lat: -41.0005, lon: 175.02 }, n = join(net(), [r], [hut]);
+  assert.ok(findWay(n, 'car', 'lone').up > 390);
+  join(n, [], [hut]);
+  assert.equal(n.places.lone, undefined);
+  assert.equal(findWay(n, 'car', 'end'), null);
+});
+test('Carkeek Ridge goes from the Pinnacles to the hut, as its guide does, and joins the main range', () => {
+  const r = facing(cleanRoute(given.find((x) => x.id === 'rg-679'))), hut = huts.find((h) => h.name === 'Carkeek Hut');
+  assert.deepEqual([r.from, r.to, Math.round(r.up), Math.round(r.down), r.hours, r.way, r.rough], ['Waiohine Pinnacles', 'Carkeek Hut', 257, 618, 3, '', true]);
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds([r])]); joinRoutes(n, [r], near);
+  const w = findWay(n, 'tararua/tarn-ridge-hut', hut.id), on = routesOn([r], [{ day: 0, way: w }]);
+  assert.equal(on[0]?.back, false);
+  assert.equal(routesOn([r], [{ day: 0, way: findWay(n, hut.id, 'tararua/tarn-ridge-hut') }])[0]?.back, true);
+  const whole = wholeWay([r], { id: 'a', lat: r.points[0][0], lon: r.points[0][1] }, hut);
+  assert.equal(whole.hours, 3);
+  assert.equal(wholeWay([r], hut, { id: 'a', lat: r.points[0][0], lon: r.points[0][1] }), null);
+});
+test('arrows point along the line, and a short line still has one', () => {
+  const [[a, tip, b]] = arrows([[0, 0], [10, 0]], 100, 2);
+  assert.ok(tip[0] > a[0] && tip[0] > b[0] && tip[1] === 0 && a[1] === -b[1]);
+  assert.equal(arrows([[0, 0], [100, 0], [100, 100]], 50, 2).length, 4);
+});
+test('a route is kept, synced and backed up like the rest of the record', async () => {
+  const r = await route({ way: 'one', why: 'Steep', src: 'javascript:alert(1)' }), ids = new Set();
+  assert.equal(cleanRoute(r).src, '');
+  assert.equal(cleanRoute({ ...r, points: [['x', 1], [2, 3]] }), null);
+  assert.equal(cleanRoute({ ...r, way: 'constructor' }).way, '');
+  store.state.sync = {};
+  assert.ok(store.applyItem({ kind: 'guide', id: r.id, data: r, edited: 5, deleted: false }, ids));
+  assert.equal(store.state.guides[0].way, 'one');
+  assert.match(store.backup(), /"guides":\[\{"id":"gr-test"/);
+  const print = store.state.sync['guide/gr-test'][0];
+  turnRound(store.state.guides[0]); store.stampEdits();
+  assert.notEqual(store.state.sync['guide/gr-test'][0], print, 'turning it round counts as a change');
+  assert.ok(store.applyItem({ kind: 'guide', id: r.id, edited: Date.now() + 1e6, deleted: true }, ids));
+  assert.equal(store.state.guides.length, 0);
+});

@@ -14,8 +14,8 @@ export async function readRecording(name, buffer) {
   }
   const isFit = bytes.length > 12 && String.fromCharCode(...bytes.subarray(8, 12)) === '.FIT';
   const rec = isFit ? parseFit(bytes) : parseGpx(new TextDecoder().decode(bytes));
-  if (rec.points.length < 2) throw new Error('That file has no GPS track in it.');
-  return [{ name: rec.name || name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), points: rec.points }];
+  if (rec.points.length < 2) throw new Error(rec.guided ? 'NZ Route Guides sent this file with no line in it. Try Download GPX on the route\'s page again, or on the page for the same route the other way.' : 'That file has no GPS track in it.');
+  return [{ name: rec.name || name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), points: rec.points, ...(rec.guided && { guided: true }), ...(rec.src && { src: rec.src }), ...(rec.by && { by: rec.by }) }];
 }
 
 const unescapeXml = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -35,7 +35,10 @@ export function parseGpx(text) {
       num(/<(?:\w+:)?hr>\s*(\d+)/.exec(body))]);
   }
   const name = /<trk>[\s\S]*?<name>([\s\S]*?)<\/name>/.exec(text.split('<trkseg')[0]);
-  return { name: name ? unescapeXml(name[1]).trim() : '', points };
+  // A file from NZ Route Guides is somebody's route to follow, not a recording of a tramp.
+  const guided = /<gpx\b[^>]*\bcreator\s*=\s*["'][^"']*routeguides\.co\.nz/i.test(text), page = /routeguides\.co\.nz\/routes\/(-?\d+)/.exec(text.split('<trkseg')[0])?.[1];
+  const by = guided && /<author>\s*([^<]*?)\s*<\/author>/.exec(text)?.[1];
+  return { name: name ? unescapeXml(name[1]).trim().replace(/\s+/g, ' ') : '', points, ...(guided && { guided }), ...(guided && page && { src: `https://www.routeguides.co.nz/routes/${page}` }), ...(by && { by: unescapeXml(by) }) };
 }
 
 const FIT_EPOCH = 631065600;

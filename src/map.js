@@ -17,6 +17,7 @@ import { TENT } from './camps.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
+import { arrows } from './routes.js';
 import { planFlight } from './look/flight.js';
 
 const HAZE = 0xe9d3b4;
@@ -38,7 +39,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   Object.assign(ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1500, maxPolarAngle: 1.32, zoomToCursor: true });
 
   let region = null, height = null, gw = 0, gh = 0, ground = null, tiles = [];
-  let huts = [], pins = [], lines = [], paths = [], routes = [], chosen = null;
+  let huts = [], pins = [], lines = [], paths = [], routes = [], guided = [], leads = [], chosen = null;
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
   let style = 'dawn', names = true;
   const sunny = { value: 0 }, fade = { value: new THREE.Vector3(1, 1, 4) };
@@ -283,6 +284,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     beyond.setStyle(next);
     sunny.value = next === 'sun' ? 1 : 0;
     paths.forEach((l) => l.material.color.set(pathColour(l.userData.walked)));
+    leads.forEach((l) => l.material.color.set(leadColour()));
     const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
     ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(horizon[i]));
     scene.fog.color.set(horizon[0]);
@@ -319,7 +321,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     ctl.maxDistance = 600000;
     if (stay) await pause(); else home(true);
     if (mine !== ticket) return false;
-    drawPaths();
+    drawPaths(); drawGuided();
     drawRoads();
     drawRing();
     drawLand();
@@ -370,7 +372,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
     camera.updateProjectionMatrix();
-    [...lines, ...paths, ...tarmac].forEach((l) => l.material.resolution.set(w, h));
+    [...lines, ...paths, ...leads, ...tarmac].forEach((l) => l.material.resolution.set(w, h));
     dirty = true;
   }
   function panelInset() {
@@ -817,6 +819,35 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     }
   }
 
+  // ---- Guided routes -----------------------------------------------------
+  /** routes: [{ points, way }], the way the guide goes. Arrowheads show it, closer together on a one way route. */
+  function setGuided(list) { guided = list; drawGuided(); }
+  function leadColour() { return sunny.value ? 0x00606b : 0x7fe3da; }
+  function drawGuided() {
+    leads.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+    leads = [];
+    dirty = true;
+    if (!region || !height) return;
+    const rope = [], heads = [], add = (to, vs) => { for (let i = 1; i < vs.length; i++) to.push(...vs[i - 1].toArray(), ...vs[i].toArray()); };
+    for (const r of guided) {
+      const mid = r.points[r.points.length >> 1];
+      if (!onMap(region.id, mid[0], mid[1])) continue;
+      add(rope, trace(r.points, 40));
+      if (r.way === 'either') continue;
+      const wide = 111320 * Math.cos(mid[0] * Math.PI / 180), flat = r.points.map((p) => [(p[1] - mid[1]) * wide, (mid[0] - p[0]) * 111320]);
+      for (const a of arrows(flat, r.way === 'one' ? 350 : 800, 95)) add(heads, a.map(([x, y]) => place(mid[0] - y / 111320, mid[1] + x / wide, 55)));
+    }
+    for (const [xyz, linewidth, renderOrder] of [[rope, 2.6, -0.4], [heads, 3.6, 1]]) {
+      if (!xyz.length) continue;
+      const l = new LineSegments2(new LineSegmentsGeometry().setPositions(xyz), new LineMaterial({ color: leadColour(), transparent: true, fog: false, linewidth }));
+      l.material.resolution.set(view.w, view.h);
+      l.frustumCulled = false;
+      l.renderOrder = renderOrder;
+      scene.add(l);
+      leads.push(l);
+    }
+  }
+
   // ---- Flyby -------------------------------------------------------------
   function startFly(points, m, onTick, { secs, far = 4300 } = {}) {
     clearLines();
@@ -1046,5 +1077,5 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
