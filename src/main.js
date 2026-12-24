@@ -777,7 +777,7 @@ function sunButton() {
   $('sun').hidden = !map || look.map === 'sun' || (!look.light && !look.weather);
   $('sun').setAttribute('aria-expanded', skybar.open);
 }
-$('sun').onclick = () => { skybar.toggle(); sunButton(); };
+$('sun').onclick = () => { skybar.toggle(); if (skybar.open && innerWidth <= 760) snap(stops()[0]); sunButton(); };
 $('look').onclick = () => go({ look: true });
 $('photos').onclick = () => go({ photos: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
