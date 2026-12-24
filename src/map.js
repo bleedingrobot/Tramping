@@ -6,7 +6,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
-import { REGIONS, nextArea, onMap, toWorld, regionById } from './geo.js';
+import { MAPS, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
@@ -267,7 +267,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   }
 
   const pause = () => new Promise((ok) => setTimeout(ok));
-  const picture = (id) => loadPicture(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${sharp ? '2' : ''}.webp`).then((tex) => {
+  const picture = (id, big = sharp && !isGap(id)) => loadPicture(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${big ? '2' : ''}.webp`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return tex;
@@ -339,7 +339,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     still = 0;
     const wide = Math.min(90000, camera.position.distanceTo(ctl.target) * 0.45), [x, z] = [ctl.target.x, ctl.target.z];
     const off = (r) => { const a = (r.x0 - region.x0 - region.w / 2) * region.mpp, b = (r.y0 - region.y0 - region.h / 2) * region.mpp; return Math.hypot(Math.max(0, a - x, x - a - r.w * region.mpp), Math.max(0, b - z, z - b - r.h * region.mpp)); };
-    onSee(REGIONS.filter((r) => off(r) < wide).sort((a, b) => off(a) - off(b)).map((r) => r.id));
+    onSee(MAPS.filter((r) => off(r) < wide).sort((a, b) => off(a) - off(b)).map((r) => r.id));
   }
   const failed = new Map(); // area -> when to try it again
   /** Asks for the area the view has reached, once the one it is in is running out. */
@@ -351,7 +351,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const room = (r) => { const x = Math.max(r.x0 - px, px - r.x0 - r.w), y = Math.max(r.y0 - py, py - r.y0 - r.h); return -(x < 0 && y < 0 ? Math.max(x, y) : Math.hypot(Math.max(0, x), Math.max(0, y))) * r.mpp; };
     const here = room(region);
     if (here > 7000) return;
-    const best = nextArea(REGIONS, region.id, room, (id) => failed.get(id) > now);
+    const best = nextArea(MAPS, region.id, room, (id) => failed.get(id) > now);
     if (!best) return;
     failed.set(best.id, now + 20000); // whatever comes of it, not again at once
     going = true; // one at a time, or a slow one would be given up for the next
@@ -379,7 +379,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
 
   function home(jump = false) {
     if (!region) return;
-    const list = huts.filter((h) => h.region === region.id).map((h) => toWorld(region, h.lat, h.lon));
+    const own = huts.filter((h) => h.region === region.id).map((h) => toWorld(region, h.lat, h.lon));
+    const list = own.length ? own : [{ x: -region.sx * 0.3, z: -region.sz * 0.3 }, { x: region.sx * 0.3, z: region.sz * 0.3 }];
     const xs = list.map((p) => p.x), zs = list.map((p) => p.z);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
     const freeW = Math.max(260, view.w - view.left), freeH = Math.max(200, view.h - view.bottom);

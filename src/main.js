@@ -12,7 +12,7 @@ import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import record from './data/record.json';
-import { REGIONS, onMap, regionOf } from './geo.js';
+import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf } from './geo.js';
 import { isKept, keepAreas, keptAreas, keptMaps } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
@@ -88,15 +88,18 @@ const hutIds = new Set(huts.map((h) => h.id));
 const isBagged = (id) => !!state.visits[id];
 /** Closed on DOC's list, or by one of its alerts since. No trip is suggested to these. */
 const isShut = (h) => !!h.closed || alerts.shut(h);
+// `gap` is the map sheet in view where there is no hut area, and `region` is then the nearest one.
 // `moved` is the area the map has gone on into while a page that belongs to `region` is still open.
-const ui = { region: 'tararua', moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
+const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
 /** Tells both maps. Sending them to a hut or a track stops them following this device. */
 const show = (what, ...args) => { if (what === 'focus' || what === 'frame') gps.loose(); map?.[what](...args); topo?.[what](...args); };
 const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
-const areaName = (id) => REGIONS.find((r) => r.id === id).name;
+const areaName = (id) => regionById(id).name;
+/** What the 3D map is showing. */
+const hereId = () => ui.moved ?? ui.gap ?? ui.region;
 /** An area's huts and road ends, then the neighbouring areas' huts that are on its map, then the campsites. Its own come first, as some names are used twice in the country. */
 const nearHuts = (id) => (REGIONS.some((r) => r.id === id) ? [...inRegion(id), ...huts.filter((h) => h.region !== id && onMap(id, h.lat, h.lon))] : []);
 const nearPlaces = (id) => [...places.filter((p) => p.region === id), ...nearHuts(id).filter((h) => h.region !== id), ...(REGIONS.some((r) => r.id === id) ? campsOn(id) : [])];
@@ -143,10 +146,11 @@ function toggleBag(hut) {
 function draw() {
   recolour();
   if (ui.moved && !ui.open) moveIn(ui.moved);
-  const at = ui.moved ?? ui.region, country = !!ui.open?.areas, list = country ? huts : inRegion(at), n = list.filter((h) => isBagged(h.id)).length;
+  const at = hereId(), country = !!ui.open?.areas, list = country ? huts : inRegion(at), n = list.filter((h) => isBagged(h.id)).length;
   $('title').innerHTML = `<button data-areas aria-expanded="${country}" aria-label="${country ? `Back to ${areaName(at)}` : `${areaName(at)}. Choose another area`}">${country ? 'New Zealand' : areaName(at)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-  $('n').textContent = n;
-  $('of').textContent = `of ${list.length} huts`;
+  const none = !country && isGap(at);
+  $('n').textContent = none ? '' : n;
+  $('of').textContent = none ? 'No huts here' : `of ${list.length} huts`;
   $('ticks').style.setProperty('--n', list.length);
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
@@ -156,7 +160,7 @@ function draw() {
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
   listPlaces(openPlan()?.region ?? ui.region);
-  $('body').innerHTML = view;
+  $('body').innerHTML = (ui.gap && !open && ui.tab !== 'garmin' ? `<p class="nearest">The nearest huts to ${esc(areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
   if (!open && ui.tab === 'garmin') garmin.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   drawExtras(open);
@@ -879,7 +883,7 @@ function drawLand() {
   show('setLand', on);
 }
 /** The land in view, when the layer is on. */
-function seeLand(ids) { if (look.land) for (const id of ids) needLand(id); }
+function seeLand(ids) { if (look.land) for (const id of ids) if (!isGap(id)) needLand(id); }
 /** A tap on the ground of either map. reach is how many metres wide of it a finger may be. */
 function tapGround(lat, lon, reach) {
   if (!look.land || placer.isPlacing()) return;
@@ -998,7 +1002,7 @@ function newTrack(t) {
 const loading = new Map(); // area -> a promise of its tracks
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
 function need(id) {
-  names.learn(id);
+  if (!isGap(id)) names.learn(id);
   if (!loading.has(id)) {
     const job = loadRange(id).then(async (file) => {
       const net = buildNetwork(file);
@@ -1186,7 +1190,7 @@ function download(blob, name) {
 /** Opens a hut from a list, on its own area's map. */
 async function openHut(h) {
   const away = h.region !== ui.region;
-  if (away) { ui.region = h.region; ui.find = ''; }
+  if (away || ui.gap) { ui.region = h.region; ui.gap = null; ui.find = ''; }
   go({ hut: h }, 'huts');
   if (away) await setRegion(h.region);
   if (ui.open?.hut === h) show('focus', h.lat, h.lon);
@@ -1253,7 +1257,7 @@ async function setTopo(on) {
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
   const following = gps.follow && gps.here;
-  if (!following) topo.setRegion(ui.moved ?? ui.region);
+  if (!following) topo.setRegion(hereId());
   const { hut = ui.open?.camp ?? ui.open?.name, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
   if (hut && !following) topo.focus(hut.lat, hut.lon); else if (at?.length && !following) topo.frame(at);
   drawLines();
@@ -1285,7 +1289,7 @@ function savedNote(id) {
   const { have, total } = packs.progress([id]);
   return have ? `${Math.floor(have / total * 100)}% saved` : 'Waiting to save';
 }
-const areasPage = () => areasView({ esc, plural, huts, isBagged, isKept, savedNote, here: ui.region, trouble: saveTrouble, all: REGIONS.reduce((n, r) => n + (isKept(r.id) ? 0 : sizeOf(r.id)), 0) });
+const areasPage = () => areasView({ esc, plural, huts, isBagged, isKept, savedNote, here: ui.gap ?? ui.region, trouble: saveTrouble, all: SHEETS.reduce((n, r) => n + (isKept(r.id) ? 0 : sizeOf(r.id)), 0) });
 /** Keeps areas on this device, or takes them off it. */
 async function keepArea(ids, on) {
   if (on && ids.length > 1) {
@@ -1375,10 +1379,15 @@ function endFly() {
 }
 
 // ---- Events --------------------------------------------------------------
+/** Makes an area or a map sheet the one the panel is about. */
+function settle(id) {
+  const at = isGap(id) ? gps.follow && gps.here || middleOf(regionById(id)) : null;
+  ui.gap = at ? id : null; ui.region = at ? nearestArea(at.lat, at.lon) : id; ui.moved = null;
+}
 async function setRegion(id) {
   gps.loose();
-  ui.region = id; ui.moved = null;
-  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
+  settle(id);
+  try { localStorage.setItem('region', ui.region); } catch { /* storage blocked */ }
   draw();
   seeLand([id]);
   topo?.setRegion(id);
@@ -1386,13 +1395,13 @@ async function setRegion(id) {
   $('load').textContent = `Loading ${areaName(id)}…`;
   try {
     if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
-  } catch { if (id === ui.region) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Tap its name at the top and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
+  } catch { if (id === hereId()) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Tap its name at the top and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
 }
 /** The panel goes on into the area that the map has reached. */
 function moveIn(id) {
-  ui.region = id; ui.moved = null; ui.find = '';
-  seeLand([id]);
-  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
+  settle(id); ui.find = '';
+  seeLand([ui.region]);
+  try { localStorage.setItem('region', ui.region); } catch { /* storage blocked */ }
 }
 /** The 3D map has been scrolled into another area, or sent to this device's position there. A page that is open stays, and the rest of the panel follows when it closes. */
 async function wander(id) {
@@ -1400,7 +1409,7 @@ async function wander(id) {
   let done = false;
   try { done = await map.setRegion(id, true); } finally { clearTimeout(slow); if ($('load').textContent.startsWith('Loading')) $('load').textContent = ''; }
   if (!done) return false;
-  if (!ui.open || ui.open.hut || ui.open.end || ui.open.camp || ui.open.name) moveIn(id); else ui.moved = id === ui.region ? null : id;
+  if (!ui.open || ui.open.hut || ui.open.end || ui.open.camp || ui.open.name) moveIn(id); else ui.moved = id === (ui.gap ?? ui.region) ? null : id;
   need(id).catch(() => {});
   skybar.moved();
   if (!ui.open || !$('body').contains(document.activeElement)) { const at = ui.open ? $('body').scrollTop : 0; draw(); $('body').scrollTop = at; } else need(id).catch(() => {});
@@ -1436,7 +1445,7 @@ $('panel').addEventListener('click', async (e) => {
   if (b.id === 'nzmap') { const r = b.getBoundingClientRect(), id = e.clientX ? areaAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, huts) : null; if (!id) return; ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(id); }
   if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(d.area); }
   if (d.keep) return keepArea([d.keep], !isKept(d.keep));
-  if ('keepall' in d) return keepArea(REGIONS.map((r) => r.id), true);
+  if ('keepall' in d) return keepArea(SHEETS.map((r) => r.id), true);
   if ('back' in d) return go(null);
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
@@ -1826,7 +1835,7 @@ async function start() {
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(ui.moved ?? ui.region) : map.home());
+  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(hereId()) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;

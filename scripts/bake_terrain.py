@@ -1,12 +1,12 @@
 """Bake the 3D terrain for each range into public/terrain/.
 
-For every region in src/data/regions.json this writes
+For every region in src/data/regions.json, and every sheet in gaps.json (the land in no hut area), this writes
   <id>-height.png  heights in metres, (R << 8 | G), one sample per two map pixels
   <id>-dawn.webp   ground colour with dawn light, shadows and rivers painted in
   <id>-swiss.webp  the same with blue-green shade and valley mist
   <id>-plain.webp  the ground colour alone, for the moving sun to light
   <id>-slope.webp  which way the ground faces (R east, G south) and how open it is (B)
-  <id>-*2.webp     again at twice the detail, for larger screens (not plain)
+  <id>-*2.webp     again at twice the detail, for larger screens (not plain, and not for gaps.json)
 and fills in each hut's altitude in src/data/huts.json.
 
 A region with "step": 2 is baked from half the detail, as it covers a lot of ground. One with "tiles" takes its
@@ -300,7 +300,7 @@ def _paint(z, res, region, mist, k, light_it=True, fade=True):
 def main():
     CACHE.mkdir(exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    regions = json.loads((ROOT / "src/data/regions.json").read_text())
+    regions = [r for f in ("regions", "gaps") for r in json.loads((ROOT / f"src/data/{f}.json").read_text())]
     huts = json.loads((ROOT / "src/data/huts.json").read_text())
     only = sys.argv[1:]  # name ranges to bake just those
     for r in regions:
@@ -314,8 +314,10 @@ def main():
         grid = np.clip(ndi.gaussian_filter(z, 0.6)[::2, ::2], 0, None).round().astype(np.uint16)
         rgb = np.dstack([grid >> 8, grid & 255, np.zeros_like(grid)]).astype(np.uint8)
         Image.fromarray(rgb).save(OUT / f"{r['id']}-height.png")
-        fine = mosaic(zoom + 1, x0 * 2, y0 * 2, w * 2, h * 2)
-        for size, grid_z, m, q, k in (("", z[:h, :w], res, 82, 1), ("2", fine, res / 2, 74 if "tiles" not in r else 60, 2)):
+        sizes = [("", z[:h, :w], res, 82, 1)]
+        if "gap" not in r:
+            sizes.append(("2", mosaic(zoom + 1, x0 * 2, y0 * 2, w * 2, h * 2), res / 2, 74 if "tiles" not in r else 60, 2))
+        for size, grid_z, m, q, k in sizes:
             for style, pic in zip(("dawn", "swiss"), paint(grid_z, m, r, k)):
                 Image.fromarray(pic).save(OUT / f"{r['id']}-{style}{size}.webp", quality=q, method=5)
             Image.fromarray(slope(grid_z, m, k)).save(OUT / f"{r['id']}-slope{size}.webp", quality=q, method=5)
@@ -326,7 +328,7 @@ def main():
             px = ((hut["lon"] + 180) / 360 * WORLD - r["x0"]) / step
             py = ((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - r["y0"]) / step
             hut["alt"] = int(round(float(ndi.map_coordinates(z, [[py], [px]], order=1)[0]), -1))
-        print(r["id"], z.min(), z.max())
+        print(r["id"], z.min(), z.max(), flush=True)
     if only:
         return
     (ROOT / "src/data/huts.json").write_text(

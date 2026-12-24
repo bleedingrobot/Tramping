@@ -1,6 +1,6 @@
 # Puts what scan.py found into public/range/<region>.json, as "peaks" and "streams". Name regions to do just those.
 import json,math,re,sys
-import pathlib;R=str(pathlib.Path(__file__).resolve().parents[2])+'/';regs=json.load(open(R+'src/data/regions.json'));W=256*4096
+import pathlib;R=str(pathlib.Path(__file__).resolve().parents[2])+'/';regs=json.load(open(R+'src/data/regions.json'))+json.load(open(R+'src/data/gaps.json'));W=256*4096
 from PIL import Image
 import numpy as np
 def px(r,lon,lat):

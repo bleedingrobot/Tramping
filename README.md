@@ -63,6 +63,8 @@ Deploy the function by hand when `supabase/functions/share` changes, with JWT ch
 
 Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": false` until a hut has a painting, `"poster": false` until the area has a poster), add its council to `src/councils.js`, then run the scripts under Terrain, tracks and topo maps. `tiles` and `step` are explained in `scripts/bake_terrain.py`.
 
+The third of the country that lies in no hut area is covered by the sheets in `src/data/gaps.json`, so that the 3D map is clear wherever someone scrolls or stands. A sheet has land, tracks, main roads and rivers, but no huts, topo pack or access land. The top of the panel shows its name, and the lists show the nearest hut area. In the code `REGIONS` is the hut areas and `MAPS` is those and the sheets: badges, totals and tramps only ever use `REGIONS`.
+
 ## Weather and rivers
 
 `src/weather.js` holds the rules and `src/check.js` the page. Forecasts come from Open-Meteo (free for non-commercial use, CC BY 4.0), reaching 10 days. Because forecast surface wind is for smoothed-out hills, places above 700 m also use the free wind at that height. River flows are live from the Hilltop servers of Greater Wellington and Marlborough councils (`"by"` in the file), compared with each river's own daily flows for December 2024 to November 2026 in `src/data/rivers.json`: "High" is the top fifth of days and "Very high" the top twentieth. The Wairau's gauge only has flows from July 2026, so its levels are scaled by how the nearby Branch River's full two years compare with the same months. Other areas link to their council's river page (`src/councils.js`): Horizons' terms ask for written consent to republish, Waikato's and Canterbury's servers need a login or key, and Southland's cannot be read by a browser from another site. The check only warns. It never says a trip is safe.
@@ -126,6 +128,7 @@ These are generated. Rebuild them after changing `src/data/regions.json` or hut 
 pip install numpy scipy pillow mapbox-vector-tile pyarrow shapely
 python scripts/bake_terrain.py                   # or name ranges to bake just those
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
+LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the sheets in gaps.json, after bake_terrain.py
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data

@@ -142,7 +142,7 @@ export function createSky({ scene, dome, lift, sharp }) {
   async function pictures() {
     if (kept === region.id) return true;
     const mine = ++ticket, id = region.id, load = (f) => new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}terrain/${id}-${f}.webp`);
-    const [plain, slope] = await Promise.all([load('plain'), load(sharp ? 'slope2' : 'slope')]);
+    const [plain, slope] = await Promise.all([load('plain'), load(sharp && !region.gap ? 'slope2' : 'slope')]);
     if (mine !== ticket) { plain.dispose(); slope.dispose(); return false; }
     u.plainMap.value.dispose(); u.slopeMap.value.dispose();
     plain.anisotropy = slope.anisotropy = 4;

@@ -327,7 +327,7 @@ def network(lines, roads, spots, homes, corners):
     for a, _, kind, _, pts in edges:
         if kind in ('track', 'route', 'drive'):
             size[root(a)] += sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT
-    useful = {root(node(at[k])) for k in homes if k in at} | {root(e[0]) for e in edges if e[2] not in UNOFFICIAL and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000} | {n for n, m in size.items() if m >= TRAIL}
+    useful = {root(node(at[k])) for k in homes if k in at} | {root(e[0]) for e in edges if e[2] not in UNOFFICIAL and min((math.dist(e[4][0], h) for h in huts), default=math.inf) * UNIT < 6000} | {n for n, m in size.items() if m >= TRAIL}
     edges = [e for e in edges if root(e[0]) in useful]
     left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
     starts = {n: r for n, r in starts.items() if n in left}
