@@ -6,6 +6,7 @@ import { tile } from './packs.js';
 import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { TENT } from './camps.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -41,7 +42,7 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -104,7 +105,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
-  const signs = L.layerGroup().addTo(map);
+  const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
   function drawPhotos() {
     prints.clearLayers();
@@ -138,6 +139,10 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
     setEnds(ends) {
       signs.clearLayers();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
+    },
+    setCamps(camps) {
+      tents.clearLayers();
+      for (const c of camps) L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: L.divIcon({ className: 'endpin', html: TENT, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onCamp(c)).addTo(tents);
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
