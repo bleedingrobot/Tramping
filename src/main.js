@@ -1,0 +1,437 @@
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-ext-600.css';
+import './style.css';
+import huts from './data/huts.json';
+import roadends from './data/roadends.json';
+import { REGIONS, regionOf } from './geo.js';
+import { createMap } from './map.js';
+import { readRecording, joinDays, thin } from './tracks.js';
+import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
+import { state, load, save, backup, restore, newId } from './store.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const HUT = (v) => `<svg viewBox="0 0 24 24" class="${v ? 'v' : ''}" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>`;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
+const metres = (n) => `${Math.round(n).toLocaleString('en-NZ')} m`;
+const hrs = (h) => { const m = Math.round(h * 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const when = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const isoDay = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(date);
+const addDays = (d, n) => { const x = new Date(`${d}T12:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const places = [...huts, ...roadends];
+const hutIds = new Set(huts.map((h) => h.id));
+const isBagged = (id) => !!state.visits[id];
+const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
+try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
+
+let map = null;
+const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
+
+function keep() {
+  save().catch(() => toast('Not saved', 'This browser is blocking storage, so changes will be lost.'));
+}
+let toastTimer;
+function toast(title, text = '') {
+  $('toast').innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3600);
+}
+
+// ---- Bagging -------------------------------------------------------------
+function bag(hut, date = '') {
+  state.visits[hut.id] = { date, note: '' };
+  const list = inRegion(hut.region), n = list.filter((h) => isBagged(h.id)).length;
+  const range = REGIONS.find((r) => r.id === hut.region).name;
+  toast(`${hut.name} bagged`, n === list.length ? `That is every ${range} hut!` : `${n} of ${list.length} in the ${range} list`);
+}
+function unbag(hut) {
+  const v = state.visits[hut.id];
+  if ((v.note || v.date) && !confirm(`Remove ${hut.name} from your bagged huts? Its date and note will go too.`)) return;
+  delete state.visits[hut.id];
+}
+function toggleBag(hut) {
+  if (isBagged(hut.id)) unbag(hut); else bag(hut);
+  keep(); draw();
+}
+
+// ---- Panel ---------------------------------------------------------------
+function draw() {
+  const list = inRegion(), n = list.filter((h) => isBagged(h.id)).length;
+  const r = REGIONS.find((x) => x.id === ui.region);
+  $('title').textContent = `${r.name} hut tracker`;
+  $('n').textContent = n;
+  $('of').textContent = `of ${list.length} huts`;
+  $('ticks').style.setProperty('--n', list.length);
+  $('ticks').innerHTML = list.map((_, i) => HUT(i < n)).join('');
+  $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
+  for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
+  const open = ui.open;
+  const view = open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+    : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
+  $('body').innerHTML = view;
+  map?.paintHuts(isBagged, open?.hut?.id ?? null);
+}
+function go(open, tab = ui.tab) {
+  ui.open = open; ui.tab = tab; ui.msg = '';
+  draw();
+  $('body').scrollTop = 0;
+  drawLines();
+}
+function drawLines() {
+  if (!map) return;
+  if (ui.open?.tramp) map.showTracks([ui.open.tramp.points]);
+  else if (ui.open?.plan) map.showPlan(planLines(ui.open.plan));
+  else map.showTracks(state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
+}
+
+function hutRows(list) {
+  return list.map((h) => {
+    const v = state.visits[h.id];
+    const sub = v ? (v.date ? when(v.date) : 'Bagged') : [h.bunks && plural(h.bunks, 'bunk'), h.type].filter(Boolean).join(', ');
+    return `<li class="hut"><button class="tick" data-bag="${h.id}" aria-pressed="${!!v}" aria-label="${esc(h.name)} bagged">${HUT(v)}</button>`
+      + `<button class="row" data-hut="${h.id}"><span><strong>${esc(h.name)}</strong><small>${esc(sub)}</small></span><small>${metres(h.alt)}</small></button></li>`;
+  }).join('');
+}
+function filteredHuts() {
+  const q = ui.find.trim().toLowerCase();
+  return inRegion().filter((h) => (!q || h.name.toLowerCase().includes(q))
+    && (ui.filter === 'all' || (ui.filter === 'bagged') === isBagged(h.id)));
+}
+const hutListInner = () => hutRows(filteredHuts()) || '<li><p>No huts match.</p></li>';
+function hutList() {
+  const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
+  return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
+    <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}</div>
+    <ul id="hutlist">${hutListInner()}</ul>`;
+}
+function hutView(h) {
+  const v = state.visits[h.id];
+  const plans = state.plans.filter((p) => planHuts(p, huts).some((x) => x.hut === h));
+  const tramps = state.tramps.filter((t) => t.region === h.region && visitsOf(t).some((x) => x.hut === h));
+  return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
+    <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
+    ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
+      <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, company, what the hut was like">${esc(v.note)}</textarea>
+      <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
+    : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
+    ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
+    ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
+    <button class="alt" data-planto="${h.id}">Plan a tramp here</button>`;
+}
+
+// ---- Plans ---------------------------------------------------------------
+const newHuts = (p) => planHuts(p, huts).filter((x) => !isBagged(x.hut.id));
+function planCard(p) {
+  const t = planTotals(p), fresh = newHuts(p).length;
+  const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start && when(p.start), fresh && plural(fresh, 'new hut')].filter(Boolean);
+  return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(bits.join(', '))}</small></button>`;
+}
+function planList() {
+  const mine = state.plans.filter((p) => p.region === ui.region);
+  return `<button class="go" data-newplan>Plan a tramp</button><div style="height:22px"></div>
+    ${mine.map(planCard).join('') || '<p>No plans for this range yet. Start with a road end and add a leg for each hut.</p>'}`;
+}
+function planSummary(p) {
+  const t = planTotals(p), fresh = newHuts(p);
+  const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
+  const after = had + fresh.filter((x) => x.hut.region === p.region).length;
+  return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new huts</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>`;
+}
+function planView(p) {
+  const t = planTotals(p);
+  const stop = (i, j, k, l) => {
+    const hut = findPlace(l[k], huts);
+    return `<span class="dot">${hut ? HUT(isBagged(hut.id)) : '<i></i>'}</span><input list="places" data-leg="${i},${j},${k}" aria-label="${k === 'to' ? 'To' : 'From'}" placeholder="${k === 'to' ? 'Next stop' : 'Start from'}" value="${esc(l[k])}">`;
+  };
+  const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
+    <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
+    ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button></div>`).join('')}</div>
+    <button class="link" data-addleg="${i}">Add a stop</button></div>`).join('');
+  return `<button class="back" data-back>All plans</button>
+    <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
+    <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
+    <div id="p-sum">${planSummary(p)}</div>${days}
+    <button class="alt" data-addday>Add a day</button>
+    <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
+    <div style="height:14px"></div>
+    <button class="go" data-doneplan>Done it: bag these huts</button>
+    <button class="link danger" data-delplan>Delete this plan</button>`;
+}
+function planLines(p) {
+  const near = places.filter((x) => x.region === p.region);
+  return p.days.flatMap((d) => d.legs).map((l) => [findPlace(l.from, near), findPlace(l.to, near)]).filter(([a, b]) => a && b && a !== b);
+}
+function createPlan(hut = null) {
+  const p = { id: newId(), name: hut ? `${hut.name} trip` : '', region: hut?.region ?? ui.region, start: '', notes: '', days: [{ legs: [{ from: '', to: hut?.name ?? '', hours: '' }] }] };
+  state.plans.unshift(p);
+  keep(); go({ plan: p }, 'plan');
+}
+function finishPlan(p) {
+  const fresh = newHuts(p);
+  if (!fresh.length) return toast('Nothing new to bag', 'You already have every hut in this plan.');
+  fresh.forEach(({ hut, day }) => { state.visits[hut.id] = { date: p.start ? addDays(p.start, day) : '', note: '' }; });
+  keep(); draw();
+  toast(`${plural(fresh.length, 'hut')} bagged`, fresh.map((x) => x.hut.name).join(', '));
+}
+
+// ---- Tramps --------------------------------------------------------------
+const cache = new WeakMap();
+function facts(t) {
+  if (!cache.has(t)) {
+    const m = measure(t.points);
+    cache.set(t, { m, ...legsOf(t.points, inRegion(t.region), m) });
+  }
+  return cache.get(t);
+}
+const visitsOf = (t) => facts(t).visits;
+function profile(points, km, w = 340, h = 64) {
+  const step = Math.max(1, Math.floor(points.length / 300));
+  const pts = points.map((p, i) => [km[i], p[2]]).filter((p, i) => p[1] !== null && i % step === 0);
+  if (pts.length < 2) return { d: '', y: () => h };
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]), lo + 100), end = km.at(-1) || 1;
+  const y = (v) => h - 3 - (v - lo) / (hi - lo) * (h - 8);
+  return { y, d: `M${pts.map((p) => `${(p[0] / end * w).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('L')}` };
+}
+function trampCard(t) {
+  const { m } = facts(t), d = profile(t.points, m.km).d;
+  return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
+    ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" fill="#1d3a2c"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
+}
+function trampList() {
+  const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
+  return mine.map(trampCard).join('') || '<p>No tramps recorded in this range yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>';
+}
+function trampView(t) {
+  const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
+  const max = Math.max(0.1, ...legs.map((l) => Math.max(l.hours, state.times[legKey(l.from, l.to)] || 0)));
+  return `<button class="back" data-back>All tramps</button><h2>${esc(t.name)}</h2><small>${esc(when(t.date))}</small>
+    <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
+    <button class="go" data-fly>Fly this tramp</button>
+    <h3>Legs</h3>${legs.map((l, i) => {
+      const g = state.times[legKey(l.from, l.to)];
+      return `<div class="leg"><div><span>${esc(l.from)} to ${esc(l.to)}</span><b>${timed ? hrs(l.hours) : ''}</b></div>
+        ${timed ? `<div class="bar">${g ? `<i class="d" style="width:${g / max * 100}%"></i>` : ''}<i class="y" style="width:${l.hours / max * 100}%"></i></div>` : ''}
+        <small>${l.km.toFixed(1)} km, ${metres(l.climb)} up${g && timed ? `. ${paceNote(l.hours, g)}` : ''}</small>
+        <label class="guide"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-guide="${i}" value="${g ?? ''}"> guide hours</label></div>`;
+    }).join('')}
+    <label for="t-name">Name</label><input id="t-name" value="${esc(t.name)}">
+    <button class="link danger" data-deltramp>Delete this tramp</button>`;
+}
+const paceNote = (mine, guide) => {
+  const d = mine - guide;
+  return Math.abs(d) < 0.08 ? 'Right on guide time' : `${hrs(Math.abs(d))} ${d < 0 ? 'faster' : 'slower'} than guide time`;
+};
+
+// ---- Garmin files and backup --------------------------------------------
+function garminView() {
+  return `${ui.msg}<p>Add a tramp from your watch and any hut you passed is bagged with the date.</p>
+    <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
+    <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
+    <h3>Backup</h3><p>Your huts, plans and tramps are kept in this browser only. Save a backup to move them to another device.</p>
+    <button class="alt" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button>`;
+}
+async function addFiles(files) {
+  const recs = [], notes = [];
+  let restored = null;
+  for (const f of files) {
+    try {
+      if (/\.json$/i.test(f.name)) restored = restore(await f.text(), hutIds);
+      else recs.push(...await readRecording(f.name, await f.arrayBuffer()));
+    } catch (e) { notes.push(`${f.name}: ${e.message}`); }
+  }
+  let added = null;
+  const bagged = [];
+  for (const r of joinDays(recs)) {
+    const region = regionOf(r.points);
+    if (!region) { notes.push(`${r.name}: this track is outside the four ranges.`); continue; }
+    const start = r.points[0][3];
+    if (start && state.tramps.some((t) => t.points[0][3] === Math.round(start))) { notes.push(`${r.name}: already added.`); continue; }
+    for (const v of hutVisits(r.points, inRegion(region))) {
+      const s = r.points[v.at][3], date = s ? isoDay(new Date(s * 1000)) : '';
+      const old = state.visits[v.hut.id];
+      if (!old) { state.visits[v.hut.id] = { date, note: '' }; bagged.push(v.hut); } else if (!old.date) old.date = date;
+    }
+    const points = thin(r.points);
+    added = { id: newId(), name: r.name, region, date: start ? isoDay(new Date(start * 1000)) : '', points };
+    state.tramps.push(added);
+  }
+  if (added || restored) keep();
+  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}.`);
+  if (added && !notes.length) {
+    if (added.region !== ui.region) await setRegion(added.region);
+    go({ tramp: added }, 'tramps');
+    map?.frame(added.points);
+  } else {
+    go(null, 'garmin');
+    ui.msg = `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
+    draw();
+  }
+  if (bagged.length) toast(`${plural(bagged.length, 'hut')} bagged`, bagged.map((h) => h.name).join(', '));
+}
+function saveBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }));
+  a.download = `hut-record-${isoDay(new Date())}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+// ---- Flyby ---------------------------------------------------------------
+let flying = null;
+function startFly(t) {
+  if (!map) return;
+  const { m, visits } = facts(t);
+  const pr = profile(t.points, m.km, 1000, 96);
+  flying = { t, last: -1 };
+  document.body.classList.add('fly');
+  $('h-name').textContent = t.name;
+  $('h-when').textContent = when(t.date);
+  $('h-hrbox').hidden = !t.points.some((p) => p[4]);
+  $('speed').textContent = '1×';
+  $('psvg').setAttribute('viewBox', '0 0 1000 96');
+  $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" fill="#1d3a2c"/><path d="${pr.d}" fill="none" stroke="#b9c4a6" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+    + visits.map((v) => { const x = m.km[v.at] / m.km.at(-1) * 1000; return `<path d="M${x} 0V96" stroke="#f2622e" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }).join('')
+    + '<path id="pnow" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>';
+  map.fly.start(t.points, m, ({ at, i, f, km, playing }) => {
+    const a = t.points[i], b = t.points[Math.min(i + 1, t.points.length - 1)];
+    $('h-alt').textContent = a[2] === null ? '–' : metres(a[2] + ((b[2] ?? a[2]) - a[2]) * f);
+    $('h-km').textContent = `${km.toFixed(1)} km`;
+    $('h-t').textContent = hrs(m.moving[i] / 3600);
+    $('h-hr').textContent = a[4] ?? '–';
+    $('scrub').value = at * 1000;
+    $('pnow').setAttribute('d', `M${at * 1000} 0V96`);
+    $('play').innerHTML = playing ? PAUSE : PLAY;
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    const k = visits.findIndex((v) => i >= v.from && i <= v.to);
+    if (k >= 0 && k !== flying.last && playing) toast(visits[k].hut.name, metres(visits[k].hut.alt));
+    if (k >= 0) flying.last = k;
+  });
+  $('play').focus();
+}
+function endFly() {
+  if (!flying) return;
+  const t = flying.t;
+  flying = null;
+  document.body.classList.remove('fly');
+  map.fly.stop();
+  map.resize();
+  drawLines();
+  map.frame(t.points);
+}
+
+// ---- Events --------------------------------------------------------------
+async function setRegion(id) {
+  ui.region = id;
+  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
+  draw();
+  if (!map) return;
+  $('load').textContent = 'Loading the ranges…';
+  try {
+    if (await map.setRegion(id)) { $('load').textContent = ''; drawLines(); map.paintHuts(isBagged, ui.open?.hut?.id ?? null); }
+  } catch { $('load').textContent = 'The map did not load. Your huts and plans still work.'; }
+}
+const byId = (list, id) => list.find((x) => x.id === id);
+
+$('panel').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset, plan = ui.open?.plan;
+  if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
+  if (d.region) { if (d.region !== ui.region) { ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
+  if (d.bag) return toggleBag(byId(huts, d.bag));
+  if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return map?.focus(h.lat, h.lon); }
+  if ('back' in d) return go(null);
+  if (d.filter) { ui.filter = d.filter; return draw(); }
+  if (d.tab) return go(null, d.tab);
+  if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flat(); return l.length && map?.frame(l.map((x) => [x.lat, x.lon])); }
+  if ('newplan' in d) return createPlan();
+  if (d.planto) return createPlan(byId(huts, d.planto));
+  if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return map?.frame(t.points); }
+  if ('fly' in d) return startFly(ui.open.tramp);
+  if ('backup' in d) return saveBackup();
+  if ('restore' in d) return $('file').click();
+  if ('deltramp' in d) {
+    if (!confirm('Delete this tramp? Bagged huts stay bagged.')) return;
+    state.tramps.splice(state.tramps.indexOf(ui.open.tramp), 1); keep(); return go(null);
+  }
+  if (!plan) return;
+  if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
+  if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
+  if (d.dropleg) { const [i, j] = d.dropleg.split(',').map(Number); const gone = plan.days[i].legs.splice(j, 1)[0], next = plan.days[i].legs[j]; if (next) next.from = gone.from; if (!plan.days[i].legs.length && plan.days.length > 1) plan.days.splice(i, 1); keep(); draw(); return drawLines(); }
+  if ('doneplan' in d) return finishPlan(plan);
+  if ('delplan' in d && confirm('Delete this plan?')) { state.plans.splice(state.plans.indexOf(plan), 1); keep(); go(null); }
+});
+
+$('panel').addEventListener('input', (e) => {
+  const el = e.target, { hut, plan } = ui.open ?? {};
+  if (el.id === 'find') { ui.find = el.value; $('hutlist').innerHTML = hutListInner(); return; }
+  if (el.id === 'v-date') state.visits[hut.id].date = el.value;
+  else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
+  else if (el.id === 'p-name') plan.name = el.value;
+  else if (el.id === 'p-notes') plan.notes = el.value;
+  else if (el.id === 't-name') ui.open.tramp.name = el.value;
+  else if (el.dataset.leg) {
+    const [i, j, k] = el.dataset.leg.split(','), leg = plan.days[i].legs[j];
+    leg[k] = k === 'hours' ? (+el.value > 0 ? +el.value : '') : el.value;
+    if (k === 'to' && plan.days[i].legs[+j + 1]) plan.days[i].legs[+j + 1].from = el.value; // stops run on from each other
+    const known = state.times[legKey(leg.from, leg.to)];
+    if (k === 'hours' && leg.hours && findPlace(leg.from, places) && findPlace(leg.to, places)) state.times[legKey(leg.from, leg.to)] = leg.hours;
+    else if (k !== 'hours' && !leg.hours && known) { leg.hours = known; $('body').querySelector(`[data-leg="${i},${j},hours"]`).value = known; }
+    const t = planTotals(plan);
+    $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
+    $('p-sum').innerHTML = planSummary(plan);
+  } else return;
+  keep();
+});
+$('panel').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'file') { const f = [...el.files]; el.value = ''; if (f.length) addFiles(f); }
+  if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
+  if (el.dataset.leg) {
+    const hut = findPlace(el.value, huts), dot = el.parentElement.querySelector('.dot');
+    if (el.type !== 'number') dot.innerHTML = hut ? HUT(isBagged(hut.id)) : '<i></i>';
+    drawLines();
+  }
+  if (el.dataset.guide) {
+    const l = facts(ui.open.tramp).legs[el.dataset.guide], k = legKey(l.from, l.to);
+    if (+el.value > 0) state.times[k] = +el.value; else delete state.times[k];
+    keep(); draw();
+  }
+});
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
+addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
+addEventListener('drop', (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
+
+$('play').onclick = () => map.fly.toggle();
+$('close').onclick = endFly;
+$('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
+$('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
+
+async function start() {
+  try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
+  $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
+  draw();
+  try {
+    map = createMap({ stage: $('stage'), marks: $('marks'), onPick: (h) => { go({ hut: h }, 'huts'); map.focus(h.lat, h.lon); } });
+  } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
+  map.setHuts(huts);
+  $('zin').onclick = () => map.zoom(0.6);
+  $('zout').onclick = () => map.zoom(1.65);
+  $('rot').onclick = () => map.rotate();
+  $('tilt').onclick = () => map.tilt();
+  $('home').onclick = () => map.home();
+  $('stage').addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;
+    e.preventDefault();
+  });
+  await setRegion(ui.region);
+}
+start();

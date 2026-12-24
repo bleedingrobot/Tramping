@@ -1,0 +1,450 @@
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { toWorld, regionById } from './geo.js';
+
+const HAZE = 0xe9d3b4;
+const LIFT = 1.5; // vertical exaggeration
+const CH = 128; // cells along one side of a terrain tile
+const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+export function createMap({ stage, marks, onPick }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(HAZE);
+  scene.fog = new THREE.Fog(HAZE, 1, 2);
+  const camera = new THREE.PerspectiveCamera(42, 1, 60, 260000);
+  const ctl = new MapControls(camera, renderer.domElement);
+  Object.assign(ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1500, maxPolarAngle: 1.32, zoomToCursor: true });
+
+  let region = null, height = null, gw = 0, gh = 0, ground = null, tiles = [];
+  let huts = [], pins = [], lines = [], chosen = null;
+  let view = { w: 1, h: 1, left: 0, bottom: 0 };
+  let dirty = true, glide = null, fly = null, last = 0, ticket = 0;
+  const small = matchMedia('(max-width:760px)').matches;
+  const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
+  const indexes = [1, 2, 4, 8].map(makeIndex);
+  scene.add(makeSky());
+  const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
+  walker.scale.setScalar(0.034);
+  walker.renderOrder = 10;
+  walker.visible = false;
+  scene.add(walker);
+
+  // Dawn: haze on the horizon, a warm band above it, cool light overhead.
+  function makeSky() {
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+      uniforms: { haze: { value: new THREE.Color(HAZE) }, warm: { value: new THREE.Color(0xf4c493) }, cool: { value: new THREE.Color(0x9dbcc4) } },
+      vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p; }',
+      fragmentShader: 'varying vec3 d; uniform vec3 haze, warm, cool; void main(){ float h = normalize(d).y; vec3 c = mix(haze, warm, smoothstep(0.0, 0.10, h)); c = mix(c, cool, smoothstep(0.08, 0.5, h)); gl_FragColor = vec4(c, 1.0); \n#include <colorspace_fragment>\n }',
+    });
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 24), mat);
+    sky.frustumCulled = false;
+    sky.renderOrder = -10;
+    return sky;
+  }
+  function dotTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 26, 0, 7); x.fill();
+    x.fillStyle = '#f2622e'; x.beginPath(); x.arc(32, 32, 17, 0, 7); x.fill();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeIndex(step) {
+    const row = CH + 1, out = [];
+    for (let r = 0; r < CH; r += step) for (let c = 0; c < CH; c += step) {
+      const a = r * row + c, b = a + step, d = a + step * row, e = d + step;
+      out.push(a, d, b, b, d, e);
+    }
+    // Skirts hang below each side and hide cracks between tiles of different detail.
+    const base = row * row;
+    const side = (k, i) => [i, CH * row + i, i * row, i * row + CH][k];
+    for (let k = 0; k < 4; k++) for (let i = 0; i < CH; i += step) {
+      const a = side(k, i), b = side(k, i + step), as = base + k * row + i, bs = as + step;
+      out.push(a, b, as, b, bs, as);
+    }
+    return new THREE.BufferAttribute(new Uint16Array(out), 1);
+  }
+
+  function heightAt(x, z) {
+    if (!height) return 0;
+    const u = Math.min(gw - 1.001, Math.max(0, (x / region.sx + 0.5) * (gw - 1)));
+    const v = Math.min(gh - 1.001, Math.max(0, (z / region.sz + 0.5) * (gh - 1)));
+    const c = u | 0, r = v | 0, fu = u - c, fv = v - r, i = r * gw + c;
+    return (height[i] * (1 - fu) + height[i + 1] * fu) * (1 - fv) + (height[i + gw] * (1 - fu) + height[i + gw + 1] * fu) * fv;
+  }
+  const place = (lat, lon, up = 0) => {
+    const { x, z } = toWorld(region, lat, lon);
+    return new THREE.Vector3(x, heightAt(x, z) * LIFT + up, z);
+  };
+
+  async function readHeights(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Terrain did not load');
+    const img = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const d = cx.getImageData(0, 0, img.width, img.height).data;
+    const out = new Float32Array(img.width * img.height);
+    for (let i = 0; i < out.length; i++) out[i] = d[i * 4] * 256 + d[i * 4 + 1];
+    return { data: out, w: img.width, h: img.height };
+  }
+
+  function buildGround(tex) {
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    // Close to the ground the baked picture runs out of detail, so break it up
+    // with canopy-sized grain that fades away with distance.
+    mat.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vFar;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvAt = position; vFar = -mvPosition.z;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vAt; varying float vFar;
+        float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+        float near = 1.0 - smoothstep(3000.0, 15000.0, vFar);
+        if (near > 0.0) {
+          vec2 q = mod(vAt.xz, 40960.0);
+          float g = grain(q / 85.0) * 0.5 + grain(q / 34.0) * 0.32 + grain(q / 14.0) * 0.18 * (1.0 - smoothstep(2500.0, 6000.0, vFar));
+          float land = smoothstep(0.0, 0.03, diffuseColor.g - diffuseColor.b);
+          diffuseColor.rgb *= 1.0 + (g - 0.5) * 1.1 * near * land;
+        }`);
+    };
+    const group = new THREE.Group();
+    const row = CH + 1, dx = region.sx / (gw - 1), dz = region.sz / (gh - 1);
+    tiles = [];
+    for (let R = 0; R < gh - 1; R += CH) for (let C = 0; C < gw - 1; C += CH) {
+      const n = row * row + 4 * row;
+      const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+      const put = (k, r, c, drop) => {
+        const gr = R + r, gc = C + c;
+        pos[k * 3] = gc * dx - region.sx / 2;
+        pos[k * 3 + 1] = height[gr * gw + gc] * LIFT - drop;
+        pos[k * 3 + 2] = gr * dz - region.sz / 2;
+        uv[k * 2] = gc / (gw - 1); uv[k * 2 + 1] = 1 - gr / (gh - 1);
+      };
+      for (let r = 0; r < row; r++) for (let c = 0; c < row; c++) put(r * row + c, r, c, 0);
+      for (let i = 0; i < row; i++) {
+        const b = row * row;
+        put(b + i, 0, i, 300); put(b + row + i, CH, i, 300); put(b + 2 * row + i, i, 0, 300); put(b + 3 * row + i, i, CH, 300);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setIndex(indexes[2]);
+      g.computeBoundingSphere();
+      group.add(new THREE.Mesh(g, mat));
+      tiles.push(g);
+    }
+    return group;
+  }
+
+  function dropGround() {
+    if (!ground) return;
+    scene.remove(ground);
+    tiles.forEach((g) => g.dispose());
+    const mat = ground.children[0].material;
+    mat.map.dispose(); mat.dispose();
+    ground = null; tiles = []; height = null;
+  }
+
+  async function setRegion(id) {
+    const mine = ++ticket;
+    stopFly();
+    const next = regionById(id), base = `${import.meta.env.BASE_URL}terrain/${id}`;
+    const [h, tex] = await Promise.all([readHeights(`${base}-height.png`), new THREE.TextureLoader().loadAsync(`${base}-${sharp ? 'map2' : 'map'}.webp`)]);
+    if (mine !== ticket) { tex.dispose(); return false; }
+    dropGround();
+    clearLines();
+    region = next; height = h.data; gw = h.w; gh = h.h;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    ground = buildGround(tex);
+    scene.add(ground);
+    ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
+    home(true);
+    return true;
+  }
+
+  // The panel covers part of the page, so the picture is centred on what is left.
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    const inset = document.body.classList.contains('fly') ? { left: 0, bottom: 0 } : panelInset();
+    view = { w, h, ...inset };
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
+    camera.updateProjectionMatrix();
+    lines.forEach((l) => l.material.resolution.set(w, h));
+    dirty = true;
+  }
+  function panelInset() {
+    const r = document.getElementById('panel').getBoundingClientRect();
+    return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: r.height };
+  }
+
+  function home(jump = false) {
+    if (!region) return;
+    const list = huts.filter((h) => h.region === region.id).map((h) => toWorld(region, h.lat, h.lon));
+    const xs = list.map((p) => p.x), zs = list.map((p) => p.z);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const freeW = Math.max(260, view.w - view.left), freeH = Math.max(200, view.h - view.bottom);
+    const t = Math.tan(camera.fov * Math.PI / 360) * 2;
+    const dist = Math.max((z1 - z0 + 7000) * 0.92 / (t * freeH / view.h), (x1 - x0 + 7000) * 1.25 / (t * freeW / view.h));
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2 + (z1 - z0) * 0.04;
+    move(new THREE.Vector3(x, heightAt(x, z) * LIFT, z), dist, 0.72, 0, jump);
+  }
+
+  /** Swings the camera to look at `target` from `dist` metres, `tilt` radians off vertical. */
+  function move(target, dist, tilt, turn, jump = false) {
+    const pos = new THREE.Vector3().setFromSphericalCoords(Math.min(dist, ctl.maxDistance), tilt, turn).add(target);
+    if (jump || calm.matches) { camera.position.copy(pos); ctl.target.copy(target); glide = null; dirty = true; return; }
+    glide = { t: 0, p0: camera.position.clone(), p1: pos, q0: ctl.target.clone(), q1: target };
+  }
+  const where = () => {
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(ctl.target));
+    return { dist: s.radius, tilt: s.phi, turn: s.theta };
+  };
+
+  function focus(lat, lon) {
+    if (!region) return;
+    const w = where();
+    move(place(lat, lon), Math.min(w.dist, 11000), Math.min(1.05, Math.max(w.tilt, 0.85)), w.turn);
+  }
+  function frame(points) {
+    if (!region || !points.length) return;
+    const box = new THREE.Box3().setFromPoints(points.map((p) => place(p[0], p[1])));
+    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    const t = Math.tan(camera.fov * Math.PI / 360) * 2;
+    const dist = Math.max((s.z + 3000) / (t * (view.h - view.bottom) / view.h), (s.x + 3000) / (t * (view.w - view.left) / view.h));
+    move(c, dist * 1.15, 0.8, 0);
+  }
+  const zoom = (f) => { const w = where(); move(ctl.target.clone(), Math.max(ctl.minDistance, w.dist * f), w.tilt, w.turn); };
+  const rotate = () => { const w = where(); move(ctl.target.clone(), w.dist, Math.max(w.tilt, 0.5), w.turn + Math.PI / 4); };
+  const tilt = () => { const w = where(); move(ctl.target.clone(), w.dist, w.tilt < 0.3 ? 0.95 : 0.02, w.turn); };
+  function pan(dx, dy) {
+    const w = where(), k = w.dist * 0.12, c = Math.cos(w.turn), s = Math.sin(w.turn);
+    const q = ctl.target.clone();
+    q.x += (dx * c + dy * s) * k; q.z += (dy * c - dx * s) * k;
+    move(q, w.dist, w.tilt, w.turn);
+  }
+
+  function setHuts(list) {
+    huts = list;
+    marks.replaceChildren();
+    pins = huts.map((h) => {
+      const el = document.createElement('button');
+      el.className = 'm';
+      el.innerHTML = HUT;
+      const label = document.createElement('span');
+      label.textContent = h.name;
+      el.append(label);
+      el.setAttribute('aria-label', h.name);
+      el.addEventListener('click', () => onPick(h));
+      el.style.display = 'none';
+      marks.append(el);
+      return { h, el, wide: h.name.length * 7.4 + 34 };
+    });
+    dirty = true;
+  }
+  function paintHuts(isBagged, id) {
+    chosen = id;
+    for (const p of pins) {
+      const b = isBagged(p.h.id);
+      p.el.firstChild.classList.toggle('v', b);
+      p.el.classList.toggle('on', p.h.id === id);
+      p.el.setAttribute('aria-label', `${p.h.name}, ${b ? 'bagged' : 'not bagged'}`);
+      p.bagged = b;
+    }
+    dirty = true;
+  }
+
+  const V = new THREE.Vector3();
+  function drawPins() {
+    const seen = [];
+    for (const p of pins) {
+      p.show = false;
+      if (!region || p.h.region !== region.id || !height) continue;
+      V.copy(place(p.h.lat, p.h.lon, 40));
+      p.d = V.distanceTo(camera.position);
+      V.project(camera);
+      p.x = (V.x + 1) / 2 * view.w; p.y = (1 - V.y) / 2 * view.h;
+      p.show = V.z < 1 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
+      if (p.show) seen.push(p);
+    }
+    // Nearest huts get their names first. A name that would cover another hut stays hidden.
+    seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || a.d - b.d);
+    const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
+    for (const p of seen) {
+      const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
+      const clash = boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      p.quiet = p.h.id !== chosen && (clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285));
+      if (!p.quiet) boxes.push([...b, null]);
+    }
+    for (const p of pins) {
+      p.el.style.display = p.show ? '' : 'none';
+      if (!p.show) continue;
+      p.el.classList.toggle('quiet', p.quiet);
+      p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+      p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
+    }
+  }
+
+  function clearLines() {
+    lines.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+    lines = [];
+    dirty = true;
+  }
+  function addLine(vs, opt) {
+    const g = new LineGeometry();
+    g.setPositions(vs.flatMap((v) => [v.x, v.y, v.z]));
+    const l = new Line2(g, new LineMaterial({ transparent: true, fog: false, ...opt }));
+    l.material.resolution.set(view.w, view.h);
+    l.computeLineDistances();
+    l.frustumCulled = false;
+    scene.add(l);
+    lines.push(l);
+    return l;
+  }
+  const drape = (points) => {
+    const every = Math.max(1, Math.floor(points.length / 3000));
+    return points.filter((_, i) => i % every === 0 || i === points.length - 1).map((p) => place(p[0], p[1], 35));
+  };
+  function showTracks(list) {
+    clearLines();
+    if (!region) return;
+    for (const points of list) {
+      const vs = drape(points);
+      addLine(vs, { color: 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
+      addLine(vs, { color: 0xffe9b8, linewidth: 3.5 });
+    }
+  }
+  /** Planned legs are straight, dashed lines: they show the order of stops, not the track. */
+  function showPlan(legs) {
+    clearLines();
+    if (!region) return;
+    for (const [a, b] of legs) {
+      const vs = Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90));
+      addLine(vs, { color: 0xffe9b8, linewidth: 3, dashed: true, dashSize: 260, gapSize: 180, depthTest: false });
+    }
+  }
+
+  // ---- Flyby -------------------------------------------------------------
+  function startFly(points, m, onTick) {
+    clearLines();
+    glide = null;
+    const vs = points.map((p) => place(p[0], p[1], 35));
+    addLine(vs, { color: 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
+    const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
+    const total = m.km.at(-1);
+    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, secs: Math.min(150, Math.max(30, total * 3)), turn: null };
+    ctl.enabled = false;
+    resize();
+    tickFly(0);
+  }
+  function stopFly() {
+    if (!fly) return;
+    fly = null;
+    ctl.enabled = true;
+    walker.visible = false;
+    clearLines();
+  }
+  function along(km) {
+    const a = fly.km;
+    let lo = 0, hi = a.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (a[mid] <= km) lo = mid; else hi = mid; }
+    const f = a[hi] > a[lo] ? Math.min(1, Math.max(0, (km - a[lo]) / (a[hi] - a[lo]))) : 0;
+    return { i: lo, f, v: fly.vs[lo].clone().lerp(fly.vs[hi], f) };
+  }
+  function tickFly(dt) {
+    if (fly.playing) {
+      fly.at = Math.min(1, fly.at + dt * fly.speed / fly.secs);
+      if (fly.at >= 1) fly.playing = false;
+    }
+    const km = fly.at * fly.total, here = along(km);
+    const back = along(Math.max(0, km - 0.8)).v, ahead = along(Math.min(fly.total, km + 1.2)).v;
+    const want = Math.atan2(back.x - ahead.x, back.z - ahead.z);
+    const ease = fly.turn === null || dt === 0 ? 1 : 1 - Math.exp(-dt * 0.9 * fly.speed);
+    if (fly.turn === null) fly.turn = want;
+    fly.turn += Math.atan2(Math.sin(want - fly.turn), Math.cos(want - fly.turn)) * ease;
+    const eye = new THREE.Vector3().setFromSphericalCoords(4300, 1.2, fly.turn).add(here.v);
+    eye.y = Math.max(eye.y, heightAt(eye.x, eye.z) * LIFT + 350);
+    const look = here.v.clone().lerp(ahead, 0.45);
+    look.y = here.v.y + 260;
+    walker.position.copy(here.v);
+    walker.visible = true;
+    const soft = dt === 0 ? 1 : 1 - Math.exp(-dt * 2.5);
+    camera.position.lerp(eye, soft);
+    ctl.target.lerp(look, soft);
+    camera.lookAt(ctl.target);
+    fly.walked.geometry.instanceCount = Math.max(1, here.i + 1);
+    fly.onTick({ at: fly.at, i: here.i, f: here.f, km, playing: fly.playing });
+    dirty = true;
+  }
+  const flyer = {
+    start: startFly, stop: stopFly,
+    toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.turn = null; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
+    speed(s) { if (fly) fly.speed = s; },
+    seek(at) { if (fly) { fly.at = at; fly.turn = null; tickFly(0); } },
+  };
+
+  // ---- Loop --------------------------------------------------------------
+  ctl.addEventListener('change', () => { dirty = true; });
+  ctl.addEventListener('start', () => { glide = null; });
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!region || !ground) { if (dirty) { renderer.render(scene, camera); dirty = false; } return; }
+    if (fly) { if (fly.playing) tickFly(dt); }
+    else if (glide) {
+      glide.t = Math.min(1, glide.t + dt / 0.9);
+      const e = 1 - (1 - glide.t) ** 3;
+      camera.position.lerpVectors(glide.p0, glide.p1, e);
+      ctl.target.lerpVectors(glide.q0, glide.q1, e);
+      camera.lookAt(ctl.target);
+      if (glide.t >= 1) glide = null;
+      dirty = true;
+    } else ctl.update();
+    if (!dirty) return;
+    dirty = false;
+    if (!fly && !glide) {
+      const q = ctl.target, x = THREE.MathUtils.clamp(q.x, -region.sx * 0.45, region.sx * 0.45), z = THREE.MathUtils.clamp(q.z, -region.sz * 0.45, region.sz * 0.45);
+      const shift = new THREE.Vector3(x - q.x, (heightAt(x, z) * LIFT - q.y) * 0.25, z - q.z);
+      if (shift.lengthSq() > 1) { q.add(shift); camera.position.add(shift); dirty = true; }
+    }
+    const floor = heightAt(camera.position.x, camera.position.z) * LIFT + 200;
+    if (camera.position.y < floor) camera.position.y = floor;
+    camera.updateMatrixWorld();
+    const reach = camera.position.distanceTo(ctl.target);
+    scene.fog.near = Math.max(9000, reach * 1.05);
+    scene.fog.far = Math.max(48000, reach * 3.2);
+    const fine = small ? 0.6 : 1;
+    for (const g of tiles) {
+      const d = Math.max(0, camera.position.distanceTo(g.boundingSphere.center) - g.boundingSphere.radius);
+      const k = d < 9000 * fine ? 0 : d < 34000 * fine ? 1 : d < 70000 ? 2 : 3;
+      if (g.index !== indexes[k]) g.setIndex(indexes[k]);
+    }
+    renderer.render(scene, camera);
+    drawPins();
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+  return { setRegion, setHuts, paintHuts, showTracks, showPlan, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+}

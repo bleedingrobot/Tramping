@@ -1,0 +1,6 @@
+[
+{"id": "tararua", "name": "Tararua", "long": "Tararua Range", "x0": 1034209, "y0": 653457, "w": 1792, "h": 2304, "lat": -40.785},
+{"id": "aorangi", "name": "Aorangi", "long": "Aorangi Range", "x0": 1034305, "y0": 656509, "w": 1280, "h": 1536, "lat": -41.475},
+{"id": "ruahine", "name": "Ruahine", "long": "Ruahine Range", "x0": 1036393, "y0": 649463, "w": 1792, "h": 3072, "lat": -39.84},
+{"id": "taranaki", "name": "Taranaki", "long": "Mt Taranaki", "x0": 1030506, "y0": 648134, "w": 1536, "h": 1536, "lat": -39.285}
+]
