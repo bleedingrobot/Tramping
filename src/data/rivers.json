@@ -11,5 +11,14 @@
   {"site": "Waitohu Stream at Water Supply Intake", "name": "Waitohu", "lat": -40.7667, "lon": 175.2142, "usual": 0.55, "up": 1.06, "high": 3.01},
   {"site": "Pakuratahi River at Truss Bridge", "name": "Pakuratahi", "lat": -41.1241, "lon": 175.1896, "usual": 0.8, "up": 1.96, "high": 7.2},
   {"site": "Huangarua at Hautotara", "name": "Huangarua", "lat": -41.2964, "lon": 175.4749, "usual": 1.03, "up": 2.57, "high": 13.13},
-  {"site": "Turanganui River at Te Rata Rd Bridge", "name": "Tūranganui", "lat": -41.3776, "lon": 175.2114, "usual": 0.51, "up": 1.9, "high": 4.7}
+  {"site": "Turanganui River at Te Rata Rd Bridge", "name": "Tūranganui", "lat": -41.3776, "lon": 175.2114, "usual": 0.51, "up": 1.9, "high": 4.7},
+  {"site": "Wairau River at Dip Flat", "name": "Wairau", "lat": -41.8956, "lon": 172.9225, "usual": 23.55, "up": 37.36, "high": 66.63, "by": "marlborough"},
+  {"site": "Branch River at Bull Flat", "name": "Branch", "lat": -41.7056, "lon": 173.182, "usual": 13.33, "up": 26.73, "high": 51.04, "by": "marlborough"},
+  {"site": "Goulter River at Horseshoe Bend", "name": "Goulter", "lat": -41.6395, "lon": 173.1884, "usual": 3.68, "up": 7.71, "high": 25.9, "by": "marlborough"},
+  {"site": "Waihopai River at Olive Grove", "name": "Waihopai", "lat": -41.6219, "lon": 173.6882, "usual": 6.92, "up": 15.85, "high": 41.99, "by": "marlborough"},
+  {"site": "Awatere River at Awapiri", "name": "Awatere", "lat": -41.8348, "lon": 173.7308, "usual": 12.14, "up": 20.57, "high": 43.47, "by": "marlborough"},
+  {"site": "Omaka River at Gorge", "name": "Ōmaka", "lat": -41.631, "lon": 173.7495, "usual": 0.43, "up": 1.15, "high": 3.78, "by": "marlborough"},
+  {"site": "Pelorus River at Bryants", "name": "Pelorus", "lat": -41.3036, "lon": 173.5623, "usual": 7.91, "up": 20.1, "high": 73.73, "by": "marlborough"},
+  {"site": "Rai River at Rai Falls", "name": "Rai", "lat": -41.2852, "lon": 173.5746, "usual": 5.26, "up": 13.49, "high": 46.07, "by": "marlborough"},
+  {"site": "Wakamarina River at SH6", "name": "Wakamarina", "lat": -41.291, "lon": 173.6689, "usual": 3.79, "up": 9.66, "high": 32.79, "by": "marlborough"}
 ]

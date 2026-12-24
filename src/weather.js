@@ -2,7 +2,7 @@
 // it never says a trip is safe.
 import { distance } from './geo.js';
 
-const FORECAST = 'https://api.open-meteo.com/v1/forecast', RIVERS = 'https://hilltop.gw.govt.nz/Data.hts';
+const FORECAST = 'https://api.open-meteo.com/v1/forecast', RIVERS = { wellington: 'https://hilltop.gw.govt.nz/Data.hts', marlborough: 'https://hydro.marlborough.govt.nz/data.hts' };
 export const DAYS_AHEAD = 10;
 export const GRADES = ['go', 'care', 'stop'];
 
@@ -63,7 +63,7 @@ export function parseFlow(xml) {
 }
 export async function getFlow(river) {
   const q = `Service=Hilltop&Request=GetData&Site=${encodeURIComponent(river.site)}&Measurement=Flow&TimeInterval=PT8H/now`;
-  const r = await fetch(`${RIVERS}?${q}`, { signal: AbortSignal.timeout(20000) });
+  const r = await fetch(`${RIVERS[river.by ?? 'wellington']}?${q}`, { signal: AbortSignal.timeout(20000) });
   const got = r.ok ? parseFlow(await r.text()) : null;
   if (!got) return null;
   const grade = got.flow >= river.high ? 2 : got.flow >= river.up || got.trend === 'rising' ? 1 : 0;
