@@ -100,8 +100,13 @@ function cut(points, at, from, to) {
 }
 
 const laid = new WeakMap(), passes = new WeakMap(); // network -> its spots, and network -> recording's points -> the spots it passed
-function passOf(net, points) {
+/** A network's spots, laid the first time they are asked for, even when there are no recordings to pass them. */
+function layOf(net) {
   if (!laid.has(net)) { laid.set(net, lay(net)); passes.set(net, new WeakMap()); }
+  return laid.get(net);
+}
+function passOf(net, points) {
+  layOf(net);
   const mine = passes.get(net);
   if (!mine.has(points)) mine.set(points, pass(laid.get(net), points));
   return mine.get(points);
@@ -120,7 +125,7 @@ export async function warm(net, recordings) {
 /** What some recordings cover of an area's tracks: for each line of the network, its walked stretches in metres. */
 function cover(net, recordings) {
   if (!net.lines.length) return [];
-  const some = recordings.map((points) => passOf(net, points)).filter(Boolean), on = laid.get(net);
+  const some = recordings.map((points) => passOf(net, points)).filter(Boolean), on = layOf(net);
   if (!some.length) return net.lines.map(() => []);
   const all = new Uint8Array(on.xs.length);
   for (const h of some) for (let k = 0; k < h.length; k++) all[k] |= h[k];

@@ -76,3 +76,9 @@ test('walking one real track end to end colours that track and little else', () 
   assert.ok(w.done >= n.lines[i].km * 0.99 && w.done < n.lines[i].km + 1.5, `${w.done} km for a ${n.lines[i].km} km track`);
   assert.equal(walkedOf(n, []).done, 0);
 });
+
+test('with no recordings at all, nothing is walked and nothing breaks', () => {
+  const w = walkedOf(net(edge(0, 1, [[0, 0], [3000, 0]], { name: 'Long Track' })), []);
+  assert.equal(w.done, 0);
+  assert.equal(w.lines[0].todo.length, 1);
+});
