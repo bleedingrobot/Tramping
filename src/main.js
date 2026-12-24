@@ -22,13 +22,17 @@ import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, signIn, signOut, callGarmin } from './sync.js';
+import { account, startSync, syncNow, syncSoon, unsent, signIn, signOut, callGarmin } from './sync.js';
 import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
 import { createAlbum } from './album.js';
 import { createCheck } from './check.js';
+import { DAYS_AHEAD } from './weather.js';
+import { createReady } from './ready.js';
+import { saveFiles } from './offline.js';
+import { fullPicture, notHere, thumbUrl } from './photos.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
@@ -94,7 +98,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   if (!open && ui.tab === 'garmin') garmin.shown();
@@ -214,6 +218,7 @@ function lookView() {
     <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
     <small>Bright sun is a pale, high-contrast map and panel for reading outdoors.</small>
     <h3>Details</h3>${SWITCHES.map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('')}
+    <h3>Without reception</h3><button class="alt" data-ready>See what is saved on this device</button>
     ${packs ? `<h3>Topo maps</h3><div id="toposave">${topoSaveView()}</div>` : ''}`;
 }
 function hutList() {
@@ -255,7 +260,7 @@ function planCard(p) {
 }
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
-  return `<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-next>Find my next trip</button><div style="height:22px"></div>
+  return `<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-next>Find my next trip</button><button class="alt" data-ready>Get ready to go</button><div style="height:22px"></div>
     ${mine.map(planCard).join('') || '<p>No plans for this range yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
 // ---- Next trip and pace ----------------------------------------------------
@@ -329,6 +334,7 @@ function planView(p) {
     <button class="alt" data-addday>Add a day</button>
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
     <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
+    <button class="alt" data-ready>Get ready to go: save the forecast and maps</button>
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
     <button class="alt" data-sheet>Trip sheet to leave with someone</button>
     <div style="height:14px"></div>
@@ -340,7 +346,26 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, isBagged, planLines, inRegion,
   hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+
+// ---- Getting ready to go ---------------------------------------------------
+const soon = () => { // plans with a day still to come that the forecast reaches
+  const today = isoDay(new Date()), last = addDays(today, DAYS_AHEAD - 1);
+  return state.plans.filter((p) => p.start && p.start <= last && addDays(p.start, p.days.length - 1) >= today && planLines(p).length);
+};
+const photoIds = () => state.photos.map((p) => p.id);
+const ready = createReady({
+  esc, plans: soon, check, packs: () => packs, sync: async () => { if (account.email) { await syncNow(); if (account.status !== 'ok') throw new Error('sync'); } },
+  saveTopo: async (onProgress) => { await saveTopo(onProgress); if (!packs || saveTrouble) throw new Error('topo'); },
+  record() {
+    const n = account.email ? unsent() : 0;
+    return { ok: !!account.email && !n && account.status !== 'error', name: 'Your huts, plans and tramps', say: !account.email ? 'On this device only. Sign in on the Garmin tab to keep a copy online.' : n ? `On this device. ${plural(n, 'change')} will be sent when you are online.` : 'On this device, and copied online' };
+  },
+  photos: () => notHere(photoIds()).catch(() => []),
+  savePhotos: async () => { for (const id of await notHere(photoIds())) { await thumbUrl(id); if (!await fullPicture(id)) throw new Error(id); } },
+  redraw: () => { if (ui.open?.ready) draw(); },
+});
+const readyView = () => ready.view(ui.open.ready.plan ? '<button class="back" data-toplan>Back to the plan</button>' : '<button class="back" data-back>Done</button>');
 
 // ---- Gear list and trip sheet ---------------------------------------------
 function gearView(p) {
@@ -514,7 +539,7 @@ function garminView() {
 const garmin = createGarmin({
   esc, plural, when, hrs, isoDay, places, account, toast, state: () => state, call: callGarmin, read: readRecording, add: (recs, notes) => addRecordings(recs, notes),
 });
-const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
+const SYNC = { '': 'Signed in.', renewing: 'Back online. Your changes are saved here and will sync in a minute or so.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
   return `<p>Sign in on each device and your huts, plans, tramps and photos stay the same on all of them.</p>
@@ -595,13 +620,13 @@ function topoSaveView() {
   return `<p>${saveTrouble || 'Save the maps for all four ranges, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
 const drawSaving = () => { if ($('toposave')) $('toposave').innerHTML = topoSaveView(); };
-async function saveTopo() {
+async function saveTopo(onProgress = () => {}) {
   saveTrouble = '';
   try {
-    const job = packs.saveAll(drawSaving);
+    const job = packs.saveAll(() => { drawSaving(); onProgress(); });
     drawSaving();
     await job;
-    await Promise.all(REGIONS.flatMap((r) => ['height.png', 'dawn.webp', 'dawn2.webp', 'swiss.webp', 'swiss2.webp'].map((f) => fetch(`/terrain/${r.id}-${f}`)))); // the service worker keeps these
+    await saveFiles();
   } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
   drawSaving();
 }
@@ -741,6 +766,8 @@ $('panel').addEventListener('click', async (e) => {
   if ('solid' in d) { b.disabled = true; await saveSolid(); b.disabled = false; return; }
   if ('film' in d) return ui.open.tramp ? filmTramp(ui.open.tramp) : filmRange();
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan } }); }
+  if ('getready' in d) return ready.go();
   if ('around' in d) return around.open(ui.open.hut);
   if ('toposave' in d) return saveTopo();
   if ('topopause' in d) return packs.pauseSaving();
@@ -979,10 +1006,15 @@ async function start() {
   draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   startTopo().catch(() => {});
+  const freshen = () => { if (!document.hidden) ready.quietly().catch(() => {}); };
+  setTimeout(freshen, 4000); // once the page itself has loaded
+  for (const e of ['online', 'visibilitychange']) (e === 'online' ? window : document).addEventListener(e, freshen);
+  for (const e of ['online', 'offline']) addEventListener(e, () => { if (ui.open?.ready) draw(); });
   if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
-    // On a first visit the range loads before the service worker is there to keep it, so ask again.
-    for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
-    if (!navigator.connection?.saveData) for (const h of huts) fetch(`/art/huts/${h.id}.webp`).catch(() => {}); // the painted stamps are small, so keep them all
+    // The paintings and 3D maps are small beside the topo maps, so save them all unless data is short.
+    const net = navigator.connection;
+    if (!net?.saveData && net?.type !== 'cellular') saveFiles().catch(() => {});
+    else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });

@@ -1,12 +1,22 @@
-// Opens the site without reception. CORE, SITE, TERRAIN and ART are written in above this line by vite.config.js.
+// Opens the site without reception. CORE, SITE and FILES are written in above this line by vite.config.js.
+// The cache 'files' holds each painting and 3D map file under its address and fingerprint. src/offline.js fills it ahead of time.
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SITE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => /^(site|terrain|art)-/.test(k) && ![SITE, TERRAIN, ART].includes(k)).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(tidy().then(() => self.clients.claim()));
 });
+async function tidy() {
+  const names = await caches.keys(), files = await caches.open('files');
+  // A page that is still open runs the version before this one, and may yet ask for parts of it.
+  const before = names.filter((k) => k.startsWith('site-') && k !== SITE);
+  for (const k of before.slice(0, -1)) await caches.delete(k);
+  for (const k of names.filter((n) => /^(terrain|art)-/.test(n))) { // how files were kept until December 2026
+    const old = await caches.open(k);
+    for (const r of await old.keys()) await files.put(`${new URL(r.url).pathname}?old`, await old.match(r));
+    await caches.delete(k);
+  }
+}
 
 async function page(request) { // the newest version when there is reception, without a long wait when there is barely any
   const saved = await caches.match('/', { cacheName: SITE, ignoreVary: true });
@@ -15,18 +25,33 @@ async function page(request) { // the newest version when there is reception, wi
   const slow = new Promise((ok) => setTimeout(ok, 3000, saved));
   return Promise.race([live.then((r) => (r.ok ? r : saved), () => saved), slow]);
 }
-async function kept(request, name) {
-  const cache = await caches.open(name), saved = await cache.match(request, { ignoreVary: true });
+async function part(request) {
+  return await caches.match(request, { cacheName: SITE, ignoreVary: true })
+    ?? await caches.match(request, { ignoreVary: true }) // the version before this one
+    ?? fetch(request);
+}
+async function kept(request, path) {
+  const cache = await caches.open('files'), key = `${path}?${FILES[path]}`, any = { ignoreSearch: true, ignoreVary: true };
+  const saved = await cache.match(key, { ignoreVary: true });
   if (saved) return saved;
-  const live = await fetch(request);
-  if (live.ok) await cache.put(request, live.clone());
-  return live;
+  let live = null;
+  try { live = await fetch(request); } catch { /* no reception */ }
+  if (live?.ok) {
+    try {
+      const old = await cache.keys(path, any);
+      await cache.put(key, live.clone());
+      for (const r of old) if (!r.url.endsWith(key)) await cache.delete(r);
+    } catch { /* a full disk should not stop it showing */ }
+    return live;
+  }
+  // An older version, or else the same picture at the other size, is better than nothing.
+  const twin = /2\.webp$/.test(path) ? path.replace('2.webp', '.webp') : path.replace('.webp', '2.webp');
+  return await cache.match(path, any) ?? await cache.match(twin, any) ?? live ?? Response.error();
 }
 self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (request.mode === 'navigate') { if (url.pathname === '/') e.respondWith(page(request)); return; }
-  if (url.pathname.startsWith('/terrain/')) e.respondWith(kept(request, TERRAIN));
-  else if (url.pathname.startsWith('/art/')) e.respondWith(kept(request, ART));
-  else if (CORE.includes(url.pathname)) e.respondWith(caches.match(request, { cacheName: SITE, ignoreVary: true }).then((r) => r ?? fetch(request)));
+  if (url.pathname in FILES) e.respondWith(kept(request, url.pathname));
+  else if (CORE.includes(url.pathname) || url.pathname.startsWith('/assets/')) e.respondWith(part(request));
 });
