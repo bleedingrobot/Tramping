@@ -23,7 +23,7 @@ export const SWITCHES = [
   ['saver', 'Screen saver starts by itself', 'After 3 minutes untouched. The screen button beside the map plays it any time.'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
-  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, from © OpenStreetMap contributors or your own GPS recordings.'],
+  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map or in DOC\'s records, from © OpenStreetMap contributors, NZ Route Guides, LINZ\'s 1999 maps or your own GPS recordings.'],
   ['walked', 'Colour in tracks you have walked', 'Orange for every stretch your recorded tramps have covered'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],
