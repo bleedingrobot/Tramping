@@ -4,7 +4,9 @@ For every region in src/data/regions.json this writes
   <id>-height.png  heights in metres, (R << 8 | G), one sample per two map pixels
   <id>-dawn.webp   ground colour with dawn light, shadows and rivers painted in
   <id>-swiss.webp  the same with blue-green shade and valley mist
-  <id>-*2.webp     both again at twice the detail, for larger screens
+  <id>-plain.webp  the ground colour alone, for the moving sun to light
+  <id>-slope.webp  which way the ground faces (R east, G south) and how open it is (B)
+  <id>-*2.webp     again at twice the detail, for larger screens (not plain)
 and fills in each hut's altitude in src/data/huts.json.
 
 Needs: pip install numpy scipy pillow
@@ -100,7 +102,18 @@ def paint(z, res, region):
     return [_paint(z, res, region, mist) for mist in (False, True)]
 
 
-def _paint(z, res, region, mist):
+def slope(z, res):
+    """Ground facing for the moving sun, with the same exaggerated heights as the pictures."""
+    k = 2 if res < 20 else 1
+    z = np.maximum(z, 0)
+    gy, gx = np.gradient(ndi.gaussian_filter(z, 0.7) * 1.5, res)
+    norm = np.sqrt(gx * gx + gy * gy + 1)
+    around = ndi.zoom(ndi.gaussian_filter(z[::4 * k, ::4 * k], 5), 4 * k, order=1)[:z.shape[0], :z.shape[1]]
+    open_sky = np.clip(0.5 + (z - around) / 500, 0, 1)
+    return np.dstack([128 - 127 * gx / norm, 128 - 127 * gy / norm, 255 * open_sky]).round().astype(np.uint8)
+
+
+def _paint(z, res, region, mist, light_it=True):
     """`res` is metres per pixel; `k` keeps features the same size at either detail."""
     h, w = z.shape
     k = 2 if res < 20 else 1
@@ -145,7 +158,8 @@ def _paint(z, res, region, mist):
         col = mix(col, [150, 128, 112], smooth(z + noise * 60, 1500, 1800))         # scoria
         col = mix(col, [250, 244, 236], smooth(z + noise * 90, 2150, 2380))         # summit snow
     light = (sky * .52)[..., None] * np.array([.86, .98, 1.08]) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74])
-    col = col * light
+    if light_it:
+        col = col * light
     if mist:
         # Shaded faces lean blue-green, and pale mist settles in the valley floors.
         col = mix(col, [38, 84, 92], (1 - smooth(sun, .08, .5)) * .42 * smooth(relief, 80, 240))
@@ -205,6 +219,8 @@ def main():
         for size, grid_z, m, q in (("", z[:h, :w], res, 82), ("2", fine, res / 2, 74)):
             for style, pic in zip(("dawn", "swiss"), paint(grid_z, m, r)):
                 Image.fromarray(pic).save(OUT / f"{r['id']}-{style}{size}.webp", quality=q, method=5)
+            Image.fromarray(slope(grid_z, m)).save(OUT / f"{r['id']}-slope{size}.webp", quality=q, method=5)
+        Image.fromarray(_paint(z[:h, :w], res, r, False, light_it=False)).save(OUT / f"{r['id']}-plain.webp", quality=84, method=5)
         for hut in (x for x in huts if x["region"] == r["id"]):
             s = math.sin(math.radians(hut["lat"]))
             px = (hut["lon"] + 180) / 360 * WORLD - r["x0"]
