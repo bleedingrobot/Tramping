@@ -12,7 +12,7 @@ import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import record from './data/record.json';
 import { REGIONS, onMap, regionOf } from './geo.js';
-import { isKept, keepAreas, keptAreas } from './areas.js';
+import { isKept, keepAreas, keptAreas, keptMaps } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { createMap } from './map.js';
@@ -731,9 +731,9 @@ const pickHut = (h) => { if (album.isPlacing()) return album.placeHere(h); go({ 
 const megabytes = (n) => (n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`);
 let saveTrouble = '';
 function topoSaveView() {
-  const { have, total } = packs.progress(keptAreas()), n = keptAreas().length;
+  const { have, total } = packs.progress(keptMaps()), n = keptAreas().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
-  if (!packs.wants(keptAreas())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptAreas()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
+  if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptAreas()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
   if (packs.saving()) return `<p role="status">Saving topo maps: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
   return `<p>${saveTrouble || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
@@ -744,7 +744,7 @@ const drawSaving = () => {
 async function saveTopo(onProgress = () => {}) {
   saveTrouble = '';
   try {
-    const job = packs.saveAll(() => { drawSaving(); onProgress(); }, keptAreas);
+    const job = packs.saveAll(() => { drawSaving(); onProgress(); }, keptMaps);
     drawSaving();
     await job;
     await saveFiles();
@@ -756,10 +756,18 @@ function gpsChanged({ on, follow, error }) {
   $('gps').classList.toggle('follow', follow);
   if (error) toast('No position', error);
 }
+let seen = []; // the areas on the topo map that are still to load
+/** Loads the tracks of the areas in view one at a time, so the map stays smooth. */
+async function loadSeen(ids) {
+  const busy = seen.length > 0;
+  seen = ids.filter((id) => !networks[id]);
+  if (busy) return;
+  while (seen.length) { const id = seen[0]; await need(id).catch(() => {}); seen = seen.filter((x) => x !== id); }
+}
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onGps: gpsChanged, onMove: (lat, lon) => { const id = regionOf([[lat, lon]]); if (id) need(id).catch(() => {}); }, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onGps: gpsChanged, onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds();
@@ -790,7 +798,7 @@ async function startTopo() {
 // The maps save by themselves on every device, and carry on when reception comes back. On mobile data, or with data saving on, they wait to be asked.
 function autoTopo() {
   const net = navigator.connection;
-  if (packs.wants(keptAreas()) && !packs.saving() && navigator.onLine && net?.type !== 'cellular' && !net?.saveData) saveTopo();
+  if (packs.wants(keptMaps()) && !packs.saving() && navigator.onLine && net?.type !== 'cellular' && !net?.saveData) saveTopo();
 }
 
 // ---- All of New Zealand ----------------------------------------------------
@@ -813,10 +821,11 @@ async function keepArea(ids, on) {
   }
   if (!on && !confirm(`Take ${areaName(ids[0])} off this device? Your huts and plans stay, and you can save it again.`)) return;
   const at = $('body').scrollTop;
+  const before = keptMaps();
   keepAreas(ids, on);
   draw(); $('body').scrollTop = at;
   $('body').querySelector(`[data-keep="${ids[0]}"]`)?.focus({ preventScroll: true });
-  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(); else await saveFiles().catch(() => {}); } else { await packs?.dropArea(ids[0]); await dropFiles(ids[0]); }
+  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(); else await saveFiles().catch(() => {}); } else { for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); await dropFiles(ids[0]); }
   drawSaving();
 }
 

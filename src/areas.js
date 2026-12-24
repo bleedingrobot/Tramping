@@ -12,6 +12,8 @@ try {
 export const isKept = (id) => kept.has(id);
 /** The ids of the kept areas, in the order the site lists them. */
 export const keptAreas = () => REGIONS.filter((r) => kept.has(r.id)).map((r) => r.id);
+/** The topo packs to keep: those areas, and the map of the rest of the country (28 MB), so that scrolling away from them never meets a blank. */
+export const keptMaps = () => { const ids = keptAreas(); return ids.length ? [...ids, 'nz', 'nz-between'] : []; };
 export function keepAreas(ids, on) {
   for (const id of ids) if (on) kept.add(id); else kept.delete(id);
   try { localStorage.setItem(KEY, JSON.stringify([...kept])); } catch { /* storage blocked */ }

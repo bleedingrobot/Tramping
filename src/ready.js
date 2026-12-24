@@ -1,6 +1,6 @@
 // The page to open before leaving home: fetches the newest of everything and shows what is on this device.
 import { aheadTimes, fetchRivers, fetchWeather, isFresh } from './ahead.js';
-import { keptAreas } from './areas.js';
+import { keptMaps } from './areas.js';
 import { filesSaved, saveFiles, updateSite } from './offline.js';
 
 const TICK = '<path d="M5 12l5 5 9-10"/>', MARK = '<path d="M12 4v10M12 18.5v.5"/>';
@@ -26,11 +26,11 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
     redraw();
   }
   function rows() {
-    const topo = packs()?.progress(keptAreas()), rec = record(), { files, times, missing } = now, out = [];
+    const topo = packs()?.progress(keptMaps()), rec = record(), { files, times, missing } = now, out = [];
     const all = (p) => p && p.total > 0 && p.have >= p.total;
     out.push({ ok: all(files), core: true, name: 'The site, 3D maps and hut paintings', say: !files ? 'Not saved yet' : all(files) ? 'Saved' : `${mb(files.total - files.have)} still to save` });
     out.push({ ok: all(topo), core: true, name: 'Topo maps of the areas you keep', say: !topo ? 'Not here yet' : all(topo) ? 'Saved' : `${mb(topo.total - topo.have)} still to save` });
-    for (const [k, name] of [['weather', 'Ten-day forecast for the areas you keep'], ['rivers', 'River levels, Tararua and Aorangi']]) out.push({ ok: isFresh(times[k]), name, say: times[k] ? `Fetched ${ago(times[k])}, ${clock(times[k])}` : 'Not fetched yet' });
+    for (const [k, name] of [['weather', 'Ten-day forecast for the areas you keep'], ['rivers', 'River levels, where the site can read them']]) out.push({ ok: isFresh(times[k]), name, say: times[k] ? `Fetched ${ago(times[k])}, ${clock(times[k])}` : 'Not fetched yet' });
     for (const p of plans()) { const at = check.checkedAt(p); out.push({ ok: isFresh(at), name: `Go or no-go: ${p.name || 'Untitled plan'}`, say: at ? `Forecast from ${ago(at)}, ${clock(at)}` : 'Not checked yet' }); }
     if (missing.length) out.push({ ok: false, name: 'Your photos', say: `${missing.length} not on this device in full yet` });
     out.push(rec);
@@ -53,14 +53,14 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
     await step('Looking for a newer version of the site…', 'the newest version of the site', updateSite);
     await step('Saving 3D maps and paintings…', 'some pictures', () => saveFiles(showing));
     if (now?.missing.length) await step('Saving your photos…', 'some photos', savePhotos);
-    await step('Saving topo maps…', 'topo maps', () => saveTopo(() => showing(packs()?.progress(keptAreas()))));
+    await step('Saving topo maps…', 'topo maps', () => saveTopo(() => showing(packs()?.progress(keptMaps()))));
     busy = ''; part = null;
     await look();
   }
   function view(back) {
     if (!now) { look().catch(() => {}); return `${back}<h2>Get ready to go</h2><p role="status">Looking at what is saved…</p>`; }
     const list = rows(), off = !navigator.onLine, solid = list.every((r) => !r.core || r.ok), all = list.every((r) => r.ok);
-    const left = list.filter((r) => r.core && !r.ok).length ? [now.files, packs()?.progress(keptAreas())].reduce((n, p) => n + (p ? p.total - p.have : 0), 0) : 0;
+    const left = list.filter((r) => r.core && !r.ok).length ? [now.files, packs()?.progress(keptMaps())].reduce((n, p) => n + (p ? p.total - p.have : 0), 0) : 0;
     const top = all ? ['Ready to go', 'Everything here works with no reception.'] : off ? [solid ? 'You are offline, and the maps are saved' : 'You are offline, and some maps are not saved', 'The forecast and river levels below are as old as they say.'] : ['Not ready yet', 'Do this on Wi-Fi just before you leave.'];
     return `${back}<h2>Get ready to go</h2>
       <div class="verdict g${all || (off && solid) ? 0 : 1}">${badge(all || (off && solid))}<div><strong>${top[0]}</strong><p>${top[1]}</p></div></div>

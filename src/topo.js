@@ -7,14 +7,15 @@ import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
-const NATIVE = 15;
+const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
+const SEA = '#d0e7f4'; // as LINZ draws it. Tiles of open sea are not packed
 
 const TopoLayer = L.GridLayer.extend({
   createTile({ x, y, z }, done) {
     const box = document.createElement('div');
     box.stop = new AbortController();
     find(z + SHARP, x, y, box.stop.signal).then((got) => {
-      if (!got) return done(null, box);
+      if (!got) { box.style.background = SEA; return done(null, box); }
       const img = document.createElement('img'), url = URL.createObjectURL(got.blob), wide = 100 * 2 ** got.up;
       img.alt = '';
       img.style.cssText = `position:absolute;width:${wide}%;height:${wide}%;left:${-100 * (x % 2 ** got.up)}%;top:${-100 * (y % 2 ** got.up)}%`;
@@ -26,18 +27,22 @@ const TopoLayer = L.GridLayer.extend({
     return box;
   },
 });
-/** A tile, or the wider one that takes it in where the maps have no closer look. up is how many zooms out it came from. */
+/** A tile, or the wider one that takes it in where the maps have no closer look, or it can't be fetched. up is how many zooms out it came from. */
 async function find(z, x, y, signal) {
-  for (let up = 0; up < 5 && z - up >= 9; up++) {
-    const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal);
-    if (blob) return { blob, up };
+  let missed = null;
+  for (let up = 0; up < 6 && z - up >= WIDEST; up++) {
+    try {
+      const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal);
+      if (blob) return { blob, up };
+    } catch (e) { if (signal.aborted) throw e; missed = e; }
   }
+  if (missed) throw missed;
   return null;
 }
 
 export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onPhotos, setThumb }) {
-  const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 9, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
-  const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: 9, keepBuffer: 3 }).addTo(map);
+  const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
+  const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
   const paths = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
@@ -107,7 +112,14 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
       dress(h.id, made);
     }
   }
-  map.on('moveend', () => { drawHuts(); const c = map.getCenter(); onMove(c.lat, c.lng); });
+  map.on('moveend', () => { drawHuts(); onMove(inView()); });
+  const n = 2 ** 20, at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
+  const boxOf = (r) => L.latLngBounds(at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h));
+  /** The areas on the screen, the nearest to its middle first. Far out there are too many to load, so only the one in the middle. */
+  function inView() {
+    const c = map.getCenter(), b = map.getBounds(), away = (r) => boxOf(r).getCenter().distanceTo(c);
+    return REGIONS.filter((r) => (map.getZoom() < 7.5 ? boxOf(r).contains(c) : boxOf(r).intersects(b))).sort((x, y) => away(x) - away(y)).map((r) => r.id);
+  }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
   const signs = L.layerGroup().addTo(map);
@@ -122,7 +134,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
     }
   }
   map.on('zoomend', drawPhotos);
-  const size = () => box.classList.toggle('far', map.getZoom() < 11.5);
+  const size = () => { box.classList.toggle('far', map.getZoom() < 11.5); box.classList.toggle('farther', map.getZoom() < 8.5); };
   map.on('zoomend', size);
   size();
   map.on('dragstart', () => { if (follow) { follow = false; tell(); } });
@@ -135,9 +147,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
-      const r = REGIONS.find((x) => x.id === id), n = 2 ** 20;
-      const at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
-      map.fitBounds([at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h)], { ...pad(), animate: false });
+      map.fitBounds(boxOf(REGIONS.find((r) => r.id === id)), { ...pad(), animate: false });
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
