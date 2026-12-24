@@ -1,5 +1,6 @@
 // Challenges and badges. Nothing about them is stored: each is worked out from the huts, tramps and track notes in the record.
 import { REGIONS } from './geo.js';
+import { tripsOf } from './visits.js';
 
 const HOME = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
 const NORTH = new Set([...HOME, 'northland', 'coromandel', 'pureora', 'raukumara', 'te-urewera', 'kaweka', 'tongariro', 'whanganui', 'remutaka']);
@@ -11,18 +12,12 @@ const HIGH = 1000; // metres
 const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0] ?? '');
 const count = (n) => Math.floor(n).toLocaleString('en-NZ');
 
-/** Every day each hut is known to have been visited: the date it was bagged, and each recorded tramp that passed it. */
+/** Every day each hut is known to have been visited: the date it was bagged, any visits added since, and each recorded tramp that passed it. */
 export function hutDays(visits, passes) {
   const days = new Map(), add = (id, d) => { if (!d) return; if (!days.has(id)) days.set(id, new Set()); days.get(id).add(d); };
-  for (const [id, v] of Object.entries(visits)) add(id, v.date);
+  for (const [id, v] of Object.entries(visits)) for (const x of [v, ...(v.again ?? [])]) add(id, x.date);
   for (const p of passes) if (visits[p.id]) add(p.id, p.date); // a hut taken off the list again does not count
   return days;
-}
-/** Separate visits: days close together are one trip. */
-function trips(days) {
-  let n = 0, last = -Infinity;
-  for (const d of [...days].sort()) { const t = Date.parse(d) / 864e5; if (t - last > 3) n++; last = t; }
-  return n;
 }
 
 export const FAMILIES = [['count', 'How many huts'], ['area', 'Areas'], ['high', 'High and low'], ['season', 'Seasons'], ['kind', 'Kinds of hut and visit'], ['walk', 'On foot']];
@@ -72,7 +67,7 @@ export function badges({ huts, visits, passes = [], tramps = [], pins = [], here
   add('kind', 'small', 'Room for two', 'Bag five huts with one or two bunks.', got.filter((h) => h.bunks > 0 && h.bunks <= 2).length, 5, { art: 'night/tararua/winchcombe-bivvy', mark: '2' });
   add('kind', 'walks', 'Great Walker', 'Bag three Great Walk huts.', got.filter((h) => h.type === 'great walk').length, 3, { art: 'posters/kahurangi', mark: '3' });
   add('kind', 'hattrick', 'Hut hat-trick', 'Be at three huts in one day.', Math.max(0, ...perDay.values()), 3, { ...dated, art: 'huts/tararua/powell-hut', mark: '3' });
-  add('kind', 'friend', 'Old friend', 'Go back to the same hut on five separate trips.', Math.max(0, ...[...days.values()].map(trips)), 5, { ...dated, art: 'night/tararua/mid-waiohine-hut', mark: 'house' });
+  add('kind', 'friend', 'Old friend', 'Go back to the same hut on five separate trips.', Math.max(0, ...[...days.values()].map((d) => tripsOf(d).length)), 5, { ...dated, art: 'night/tararua/mid-waiohine-hut', mark: 'house' });
   add('kind', 'logbook', 'Keeper of the book', 'Write notes for ten huts.', got.filter((h) => visits[h.id].note?.trim()).length, 10, { art: 'night/ruahine/rangiwahia-hut', mark: 'pen' });
   add('kind', 'pins', 'Track scout', 'Leave five track notes on the map.', pins.length, 5, { art: 'huts/ruahine/rangiwahia-hut', mark: 'flag' });
 

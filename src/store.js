@@ -170,6 +170,8 @@ function merge(into, d, hutIds) {
     into.visits[id] = { date: day(v.date), note: str(v.note) };
     if (str(v.company)) into.visits[id].company = str(v.company, 500);
     if (CONDITIONS.includes(v.condition)) into.visits[id].condition = v.condition;
+    const again = (Array.isArray(v.again) ? v.again : []).filter(isObj).slice(0, 1000).map((x) => ({ date: day(x.date) }));
+    if (again.length) into.visits[id].again = again;
     huts++;
   }
   for (const p of Array.isArray(d.plans) ? d.plans : []) {

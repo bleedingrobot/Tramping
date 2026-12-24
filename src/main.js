@@ -43,6 +43,7 @@ import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum } from './album.js';
 import { createBack } from './back.js';
 import { createToday } from './today.js';
+import { sameTrip, visitsTo } from './visits.js';
 import { badges, closest, earned, FAMILIES, fresh } from './badges.js';
 import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
@@ -133,8 +134,32 @@ function bag(hut, date = '') {
 }
 function unbag(hut) {
   const v = state.visits[hut.id];
-  if ((v.note || v.date || v.company || v.condition) && !confirm(`Remove ${hut.name} from your bagged huts? Its date and notes will go too. Photos stay.`)) return;
+  if ((v.note || v.date || v.company || v.condition || v.again) && !confirm(`Remove ${hut.name} from your bagged huts? Its ${v.again ? 'dates, extra visits' : 'date'} and notes will go too. Photos stay.`)) return;
   delete state.visits[hut.id];
+}
+/** Every visit to a bagged hut, from the record and from recorded tramps. */
+const beenTo = (id) => (isBagged(id) ? visitsTo(state.visits[id], state.tramps.flatMap((t) => walkOf(t).passes.filter((p) => p.id === id).map((p) => p.date))) : []);
+function visitAgain(hut) {
+  const before = medals(), v = state.visits[hut.id];
+  (v.again ??= []).push({ date: isoDay(new Date()) });
+  keep(); redrawHere();
+  $(`again-${v.again.length - 1}`).focus({ preventScroll: true });
+  toast(hut.name, `${plural(beenTo(hut.id).length, 'visit')} now`);
+  cheer(before, 3600);
+}
+function dropVisit(hut, i) {
+  const v = state.visits[hut.id];
+  v.again.splice(i, 1);
+  if (!v.again.length) delete v.again;
+  keep(); redrawHere();
+  $('body').querySelector('[data-again]').focus({ preventScroll: true });
+}
+const visitCount = (n) => (n > 1 ? `You have been here ${n} times` : 'You have been here once');
+function visitsView(h) {
+  const list = beenTo(h.id), rows = list.map((x) => (x.by === 'hand'
+    ? `<li><input type="date" id="again-${x.i}" data-againdate="${x.i}" value="${x.date}" aria-label="Date of this visit"><button class="x" data-dropvisit="${x.i}" aria-label="Remove this visit">×</button></li>`
+    : `<li><span>${x.date ? when(x.date) : 'No date'}</span><small>${x.by === 'tramp' ? 'From a recorded tramp' : 'Bagged'}</small></li>`));
+  return `<section id="visits"><h3 id="v-count">${visitCount(list.length)}</h3>${list.length > 1 ? `<ul>${rows.join('')}</ul>` : ''}<button class="alt" data-again>Add another visit</button></section>`;
 }
 function toggleBag(hut) {
   if (isBagged(hut.id)) unbag(hut); else bag(hut);
@@ -192,8 +217,8 @@ function drawLines() {
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function hutRows(list, away = false) {
   return list.map((h) => {
-    const v = state.visits[h.id];
-    const warn = alerts.mark(h), sub = away ? `${areaName(h.region)}${v ? ', bagged' : ''}` : v ? (v.date ? when(v.date) : 'Bagged') : [h.closed && 'Closed', h.bunks && plural(h.bunks, 'bunk'), h.type].filter(Boolean).join(', ');
+    const v = state.visits[h.id], times = v && !away ? beenTo(h.id).length : 0;
+    const warn = alerts.mark(h), sub = away ? `${areaName(h.region)}${v ? ', bagged' : ''}` : v ? [v.date ? when(v.date) : 'Bagged', times > 1 && `${times} visits`].filter(Boolean).join(', ') : [h.closed && 'Closed', h.bunks && plural(h.bunks, 'bunk'), h.type].filter(Boolean).join(', ');
     return `<li class="hut"><button class="tick" data-bag="${h.id}" aria-pressed="${!!v}" aria-label="${esc(h.name)} bagged">${HUT(v)}</button>`
       + `<button class="row" data-hut="${h.id}"><span><strong>${esc(h.name)}</strong><small>${esc(sub)}${warn && `${sub ? ', ' : ''}<b class="warned">${warn}</b>`}</small></span><small>${metres(h.alt)}</small></button></li>`;
   }).join('');
@@ -373,6 +398,7 @@ function hutView(h) {
     ${h.closed ? `<p class="access"><b>Closed, on DOC's list of ${CLOSED_AT}.</b> Check its page before you go.</p>` : ''}
     ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
     ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
+      ${visitsView(h)}
       <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, who was in, how the walk was">${esc(v.note)}</textarea>
       <label for="v-company">Who with</label><input id="v-company" value="${esc(v.company)}">
       <label id="v-cond">What shape was the hut in?</label><div class="seg" role="group" aria-labelledby="v-cond">${CONDITIONS.map((c) => `<button data-condition="${c}" aria-pressed="${v.condition === c}">${SHAPE[c]}</button>`).join('')}</div>
@@ -1045,10 +1071,16 @@ function createPlan(hut = null, end = null) {
 }
 function finishPlan(p) {
   const news = newHuts(p), before = medals();
-  if (!news.length) return toast('Nothing new to bag', 'You already have every hut in this plan.');
+  // Huts bagged before get another visit, unless this trip is already counted. Without a date there is no telling.
+  const back = !p.start ? [] : planHuts(p, nearHuts(p.region)).map(({ hut, day }) => ({ hut, date: addDays(p.start, day) }))
+    .filter(({ hut, date }) => isBagged(hut.id) && !beenTo(hut.id).some((x) => x.date && sameTrip(x.date, date)));
+  back.forEach(({ hut, date }) => (state.visits[hut.id].again ??= []).push({ date }));
+  if (!news.length && !back.length) return toast('Nothing new to bag', p.start ? 'You already have every hut in this plan.' : 'You already have every hut in this plan. Add a start date to count it as another visit.');
   news.forEach(({ hut, day }) => { state.visits[hut.id] = { date: p.start ? addDays(p.start, day) : '', note: '' }; });
   keep(); draw();
-  toast(`${plural(news.length, 'hut')} bagged`, news.map((x) => x.hut.name).join(', '));
+  const names = (list) => list.map((x) => x.hut.name).join(', ');
+  if (news.length) toast(`${plural(news.length, 'hut')} bagged`, `${names(news)}${back.length ? `. Another visit to ${names(back)}` : ''}`);
+  else toast('Another visit counted', names(back));
   cheer(before, 3600);
 }
 
@@ -1460,6 +1492,8 @@ $('panel').addEventListener('click', async (e) => {
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
   if (d.region) { if (d.region !== ui.region) { if (ui.open?.walked) { ui.open = { walked: true, asked: ui.open.asked }; $('body').scrollTop = 0; } else if (!ui.open?.next && !ui.open?.ends && !ui.open?.alerts && !ui.open?.camps && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
+  if ('again' in d) return visitAgain(ui.open.hut);
+  if (d.dropvisit) return dropVisit(ui.open.hut, +d.dropvisit);
   if (d.hut) return openHut(byId(huts, d.hut));
   if ('areas' in d) { go(ui.open?.areas ? null : { areas: true }); if (innerWidth <= 760) snap(stops()[ui.open ? 2 : 1]); return; }
   if (b.id === 'nzmap') { const r = b.getBoundingClientRect(), id = e.clientX ? areaAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, huts) : null; if (!id) return; ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(id); }
@@ -1572,6 +1606,10 @@ $('panel').addEventListener('input', (e) => {
   if (el.id === 'v-date') {
     state.visits[hut.id].date = el.value;
     if ($('v-stamp')) $('v-stamp').innerHTML = stamp(hut, { bagged: true, date: el.value });
+  }
+  else if (el.dataset.againdate) {
+    state.visits[hut.id].again[el.dataset.againdate].date = el.value;
+    $('v-count').textContent = visitCount(beenTo(hut.id).length); // the list goes back into order when the page is next opened
   }
   else if (names.input(el)) return;
   else if (pins.input(el) || birds.input(el)) { /* kept below */ }
