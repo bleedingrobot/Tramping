@@ -1182,7 +1182,8 @@ async function start() {
   setTimeout(freshen, 4000); // once the page itself has loaded
   for (const e of ['online', 'visibilitychange']) (e === 'online' ? window : document).addEventListener(e, freshen);
   for (const e of ['online', 'offline']) addEventListener(e, () => { if (ui.open?.ready) draw(); else if (!ui.open && ui.tab === 'weather') forecast.load(ui.region); });
-  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then((r) => { r.update().catch(() => {}); return navigator.serviceWorker.ready; }) // the browser can put off looking for a new version for a long time
+    .then(() => {
     // The paintings and 3D maps are small beside the topo maps, so save them all unless data is short.
     const net = navigator.connection;
     if (!net?.saveData && net?.type !== 'cellular') saveFiles().catch(() => {});
