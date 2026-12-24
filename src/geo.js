@@ -29,6 +29,12 @@ function inside(region, lat, lon) {
   return px >= 0 && py >= 0 && px <= region.w && py <= region.h;
 }
 
+/** The range's edges as [north, south, east, west]. */
+export function boxOf(r) {
+  const lat = (py) => Math.atan(Math.sinh(Math.PI * (1 - 2 * (r.y0 + py) / WORLD))) * 180 / Math.PI, lon = (px) => (r.x0 + px) / WORLD * 360 - 180;
+  return [lat(0), lat(r.h), lon(r.w), lon(0)].map((x) => +x.toFixed(4));
+}
+
 /** The range that holds most of a track, or null if it is somewhere else. */
 export function regionOf(points) {
   let best = null, most = points.length * 0.5;

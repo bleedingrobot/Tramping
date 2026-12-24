@@ -113,4 +113,12 @@ export async function signIn() {
   const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/`, queryParams: { prompt: 'select_account' } } });
   if (error) throw new Error('Google did not answer. Check your connection and try again.');
 }
+/** Calls the garmin function as the signed-in person. Throws an Error with the function's short reason. */
+export async function callGarmin(body) {
+  const token = (await client?.auth.getSession())?.data.session?.access_token;
+  if (!token) throw new Error('signed-out');
+  const res = await fetch(`${URL}/functions/v1/garmin`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'server');
+  return res;
+}
 export const signOut = () => client.auth.signOut({ scope: 'local' });

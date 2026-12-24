@@ -18,7 +18,8 @@ import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
+import { account, startSync, syncNow, syncSoon, signIn, signOut, callGarmin } from './sync.js';
+import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
@@ -92,6 +93,7 @@ function draw() {
   const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
+  if (!open && ui.tab === 'garmin') garmin.shown();
   drawExtras(open);
   album.fill($('body'));
   album.drawMarks(look.photos);
@@ -487,20 +489,28 @@ const paceNote = (mine, guide) => {
 // ---- Garmin files and backup --------------------------------------------
 function garminView() {
   return `${ui.msg}<p>Add a tramp from your watch and any hut you passed is bagged with the date.</p>
+    <h3>Straight from Garmin</h3>${garmin.view()}
+    <h3>From a file</h3>
     <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
     <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
     <h3>Phone and computer</h3><div id="account">${accountView()}</div>
     <h3>Backup</h3><p>Save a copy of your huts, plans and tramps as a file. Photos are not in it.</p>
     <button class="alt" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button>`;
 }
+const garmin = createGarmin({
+  esc, plural, when, hrs, isoDay, places, account, toast, state: () => state, call: callGarmin, read: readRecording, add: (recs, notes) => addRecordings(recs, notes),
+});
 const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
   return `<p>Sign in on each device and your huts, plans, tramps and photos stay the same on all of them.</p>
     <button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.2.7-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>`;
 }
+let garminFor = '';
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
+  if (account.email !== garminFor) { garminFor = account.email; garmin.refresh(); }
+  if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
   const { tramp } = ui.open ?? {}, plan = openPlan();
@@ -517,8 +527,12 @@ async function addFiles(files) {
       else recs.push(...await readRecording(f.name, await f.arrayBuffer()));
     } catch (e) { notes.push(`${f.name}: ${e.message}`); }
   }
+  await addRecordings(recs, notes, restored);
+}
+/** Adds recordings as tramps and bags the huts they passed. notes are things to tell the person. */
+async function addRecordings(recs, notes, restored = null) {
   let added = null;
-  const bagged = [];
+  const bagged = [], before = state.tramps.length;
   for (const r of joinDays(recs)) {
     const region = regionOf(r.points);
     if (!region) { notes.push(`${r.name}: this track is outside the four ranges.`); continue; }
@@ -540,6 +554,7 @@ async function addFiles(files) {
     go({ tramp: added }, 'tramps');
     show('frame', added.points);
   } else {
+    if (added) notes.unshift(`Added ${plural(state.tramps.length - before, 'tramp')}.`);
     go(null, 'garmin');
     ui.msg = `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
     draw();
@@ -712,6 +727,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('fly' in d) return startFly(ui.open.tramp);
   if ('toposave' in d) return saveTopo();
   if ('topopause' in d) return packs.pauseSaving();
+  if (d.garmin) return garmin.click(d.garmin);
   if ('sync' in d) return syncNow();
   if ('signout' in d) return signOut();
   if ('signin' in d) { b.disabled = true; try { await signIn(); } catch (err) { b.disabled = false; toast('Not signed in', err.message); } return; }
@@ -777,6 +793,7 @@ $('panel').addEventListener('input', (e) => {
 });
 $('panel').addEventListener('change', (e) => {
   const el = e.target;
+  if (el.dataset.garminPick) garmin.pick(el.dataset.garminPick, el.checked);
   if (el.id === 'file') { const f = [...el.files]; el.value = ''; if (f.length) addFiles(f); }
   if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
   if (el.dataset.leg) {
@@ -792,6 +809,7 @@ $('panel').addEventListener('change', (e) => {
 });
 $('panel').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.id === 'garminkey') return garmin.link($('gkey').value);
   const name = $('gearname')?.value.trim();
   if (!name) return;
   ui.open.gear.gear.push({ name, packed: false });

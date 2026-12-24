@@ -314,3 +314,72 @@ function zipMany(files) {
   e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(dir.length, 12); e.writeUInt32LE(at, 16);
   return Buffer.concat([...parts, dir, e]);
 }
+
+// ---- Garmin link ----------------------------------------------------------
+const { createHandler } = await import('../supabase/functions/garmin/handler.js');
+const { sortOut, utc } = await import('../src/garmin.js');
+const { boxOf, REGIONS } = await import('../src/geo.js');
+
+function standIn({ status = 200, activities = [], hours = 24 } = {}) {
+  const rows = new Map(), calls = [], good = new Set(), at = 1.8e12;
+  let n = 0;
+  const jwt = () => { const t = `h.${Buffer.from(JSON.stringify({ exp: at / 1000 + hours * 3600, n: ++n })).toString('base64url')}.s`; good.add(t); return t; };
+  const fetch = async (url, { method, headers }) => {
+    const u = new URL(url), auth = headers.Authorization;
+    calls.push([method, u.pathname, auth]);
+    if (u.pathname.endsWith('/token')) return auth === 'ApiKey good-key-1' ? new Response(jwt()) : new Response('no', { status: 401 });
+    if (!good.has(auth.slice(7))) return new Response('', { status: 401 });
+    if (status !== 200) return new Response('', { status });
+    return u.pathname.startsWith('/download') ? new Response(Uint8Array.of(80, 75)) : new Response(JSON.stringify(activities));
+  };
+  const handler = createHandler({ fetch, now: () => at, userOf: async (r) => r.headers.get('Authorization'), links: { get: async (id) => rows.get(id) ?? null, put: async (id, r) => void rows.set(id, { ...r }), drop: async (id) => void rows.delete(id) } });
+  const call = async (body, who = 'a') => { const r = await handler(new Request('http://x/', { method: 'POST', headers: who ? { Authorization: who } : {}, body: JSON.stringify(body) })); return [r.status, r.headers.get('content-type') === 'application/json' ? await r.json() : new Uint8Array(await r.arrayBuffer())]; };
+  return { rows, calls, good, call };
+}
+test('the Garmin function keeps each key to its owner and never gives it back', async () => {
+  const s = standIn({ activities: [{ activityId: 7, activityName: 'Walk', startTimeGMT: 'x', activityType: { typeKey: 'hiking' }, ownerId: 99 }] });
+  const box = boxOf(REGIONS[0]);
+  assert.deepEqual(await s.call({ do: 'status' }, null), [401, { error: 'signed-out' }]);
+  assert.deepEqual(await s.call({ do: 'link', key: 'wrong-key-1' }), [422, { error: 'bad-key' }]);
+  assert.deepEqual(await s.call({ do: 'link', key: 'two\nlines-long' }), [422, { error: 'bad-key' }]);
+  assert.equal(s.rows.size, 0);
+  assert.deepEqual(await s.call({ do: 'link', key: ' good-key-1 ' }), [200, { linked: true }]);
+  assert.deepEqual(await s.call({ do: 'status' }), [200, { linked: true }]);
+  assert.deepEqual(await s.call({ do: 'list', box }, 'b'), [404, { error: 'not-linked' }]);
+  const [code, page] = await s.call({ do: 'list', box });
+  assert.equal(code, 200);
+  assert.equal(page.activities[0].type, 'hiking');
+  assert.ok(!JSON.stringify(page).includes('99'));
+  assert.deepEqual(await s.call({ do: 'file', id: 7 }), [200, Uint8Array.of(80, 75)]);
+  assert.deepEqual(await s.call({ do: 'file', id: '../x' }), [400, { error: 'bad-request' }]);
+  assert.deepEqual(await s.call({ do: 'constructor' }), [400, { error: 'bad-request' }]);
+  assert.deepEqual(await s.call({ do: 'unlink' }), [200, { linked: false }]);
+  assert.equal(s.rows.size, 0);
+});
+test('the Garmin function renews a token that is refused or nearly over', async () => {
+  const s = standIn(), box = boxOf(REGIONS[0]);
+  await s.call({ do: 'link', key: 'good-key-1' });
+  s.good.clear();
+  assert.equal((await s.call({ do: 'list', box }))[0], 200);
+  assert.equal(s.calls.filter((c) => c[0] === 'POST').length, 2);
+  const short = standIn({ hours: 0.5 });
+  await short.call({ do: 'link', key: 'good-key-1' });
+  await short.call({ do: 'list', box });
+  assert.equal(short.calls.filter((c) => c[0] === 'POST').length, 2);
+  const busy = standIn({ status: 429 });
+  await busy.call({ do: 'link', key: 'good-key-1' });
+  assert.deepEqual(await busy.call({ do: 'list', box }), [429, { error: 'garmin-busy' }]);
+});
+test('Garmin activities are matched to tramps already here and likely ones are ticked', () => {
+  assert.equal(utc('2026-12-24T01:00:00.031'), utc('2026-12-24 01:00:00') + 0.031);
+  const h = hut('Powell Hut'), a = (activityId, startTimeGMT, type, far = 0) => ({ activityId, startTimeGMT, type, activityName: 'x', startLatitude: h.lat + far, startLongitude: h.lon });
+  const day = utc('2026-01-02T00:00:00'), tramps = [{ points: [[0, 0, 0, day], [0, 0, 0, day + 90000]] }];
+  const got = sortOut([a(1, '2026-01-02T00:00:05', 'hiking'), a(2, '2026-01-02T22:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(3, '2026-02-01T00:00:00', 'hiking'), a(4, '2026-02-02T00:00:00', 'mountain_biking'), a(5, '2026-02-03T00:00:00', 'walking', 0.1)], tramps, [h]);
+  assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
+});
+test('each range has a box that holds its huts', () => {
+  for (const r of REGIONS) {
+    const [n, s, e, w] = boxOf(r);
+    for (const h of huts.filter((x) => x.region === r.id)) assert.ok(h.lat < n && h.lat > s && h.lon < e && h.lon > w, h.name);
+  }
+});
