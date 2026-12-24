@@ -1,5 +1,5 @@
 // The forecast and river levels fetched ahead of a trip, kept on this device for when there is no reception.
-import rivers from './data/rivers.json';
+import rivers from './data/rivers.json' with { type: 'json' };
 import huts from './data/huts.json';
 import { distance } from './geo.js';
 import { getFlow, getForecasts } from './weather.js';
