@@ -12,6 +12,7 @@ import { SIGN } from './roadends.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
+import { planFlight } from './look/flight.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -619,7 +620,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
-    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: secs ?? Math.min(150, Math.max(30, total * 3)), turn: null };
+const time = secs ?? Math.min(150, Math.max(30, total * 3));
+    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: time };
+    fly.plan = planFlight({ at: (km) => along(km).v, total, secs: time, far, ground: (x, z) => heightAt(x, z) * LIFT });
     ctl.enabled = false;
     resize();
     tickFly(0);
@@ -644,14 +647,10 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
       if (fly.at >= 1) fly.playing = false;
     }
     const km = fly.at * fly.total, here = along(km);
-    const back = along(Math.max(0, km - 0.8)).v, ahead = along(Math.min(fly.total, km + 1.2)).v;
-    const want = Math.atan2(back.x - ahead.x, back.z - ahead.z);
-    const ease = fly.turn === null || dt === 0 ? 1 : 1 - Math.exp(-dt * 0.9 * fly.speed);
-    if (fly.turn === null) fly.turn = want;
-    fly.turn += Math.atan2(Math.sin(want - fly.turn), Math.cos(want - fly.turn)) * ease;
-    const eye = new THREE.Vector3().setFromSphericalCoords(fly.far, 1.2, fly.turn).add(here.v);
+    const { turn, up, front } = fly.plan(fly.at), ahead = along(Math.min(fly.total, km + 1.2)).v;
+    const eye = new THREE.Vector3().setFromSphericalCoords(fly.far, Math.PI / 2 - up, turn).add(here.v);
     eye.y = Math.max(eye.y, heightAt(eye.x, eye.z) * LIFT + 350);
-    const look = here.v.clone().lerp(ahead, 0.45);
+    const look = here.v.clone().lerp(ahead, 0.25 + 0.2 * front);
     look.y = here.v.y + 260;
     walker.position.copy(here.v);
     walker.visible = true;
@@ -665,9 +664,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   }
   const flyer = {
     start: startFly, stop: stopFly,
-    toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.turn = null; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
+    toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
     speed(s) { if (fly) fly.speed = s; },
-    seek(at) { if (fly) { fly.at = at; fly.turn = null; tickFly(0); } },
+    seek(at) { if (fly) { fly.at = at; tickFly(0); } },
   };
 
   // ---- Screen saver ------------------------------------------------------
