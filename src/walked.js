@@ -100,9 +100,12 @@ function cut(points, at, from, to) {
 }
 
 const laid = new WeakMap(), passes = new WeakMap(); // network -> its spots, and network -> recording's points -> the spots it passed
-function ready(net) { if (!laid.has(net)) { laid.set(net, lay(net)); passes.set(net, new WeakMap()); } }
+function layOf(net) {
+  if (!laid.has(net)) { laid.set(net, lay(net)); passes.set(net, new WeakMap()); }
+  return laid.get(net);
+}
 function passOf(net, points) {
-  ready(net);
+  layOf(net);
   const mine = passes.get(net);
   if (!mine.has(points)) mine.set(points, pass(laid.get(net), points));
   return mine.get(points);
@@ -111,6 +114,7 @@ function passOf(net, points) {
 /** Does the slow part ahead of time, a recording at a time, so that the page never freezes on it. */
 export async function warm(net, recordings) {
   if (!net.lines.length) return;
+  layOf(net);
   let since = performance.now();
   for (const points of recordings) {
     passOf(net, points);
@@ -121,8 +125,7 @@ export async function warm(net, recordings) {
 /** What some recordings cover of an area's tracks: for each line of the network, its walked stretches in metres. */
 function cover(net, recordings) {
   if (!net.lines.length) return [];
-  ready(net); // with no recordings nothing has asked for it yet
-  const some = recordings.map((points) => passOf(net, points)).filter(Boolean), on = laid.get(net);
+  const on = layOf(net), some = recordings.map((points) => passOf(net, points)).filter(Boolean); // laid even with no recordings, as the caller needs it
   if (!some.length) return net.lines.map(() => []);
   const all = new Uint8Array(on.xs.length);
   for (const h of some) for (let k = 0; k < h.length; k++) all[k] |= h[k];

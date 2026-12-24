@@ -1,3 +1,5 @@
+import { cleanLoad } from './food.js';
+
 // The whole record is one object in this browser's IndexedDB.
 const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, seeded: false, sync: null });
 let db = null;
@@ -122,7 +124,8 @@ function merge(into, d, hutIds) {
   for (const p of Array.isArray(d.plans) ? d.plans : []) {
     if (!isObj(p) || !Array.isArray(p.days) || into.plans.some((q) => q.id === p.id)) continue;
     const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue', 'due', 'alarm'].map((k) => [k, k === 'due' || k === 'alarm' ? moment(p[k]) : str(p[k], 1000)]).filter(([, v]) => v));
-    if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true })).filter((g) => g.name);
+    if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true, ...(g.g >= 0 && g.g <= 50000 && { g: +g.g }) })).filter((g) => g.name);
+    if (isObj(p.load)) extra.load = cleanLoad(p.load);
     into.plans.push({
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
       days: p.days.filter(isObj).map((x) => ({

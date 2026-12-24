@@ -14,7 +14,7 @@
 <div id="stage" tabindex="0" role="application" aria-label="3D map. Drag to move, arrow keys to pan, plus and minus to zoom."></div>
 <div id="marks"></div>
 <div id="load" role="status"></div>
-<div id="topobox"><div id="topomap" role="application" aria-label="Topo map"></div><div class="credit">Topo50 map: <a href="https://www.linz.govt.nz/linz-copyright" target="_blank" rel="noopener">LINZ, CC BY 4.0</a>. Dotted routes: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+<div id="topobox"><div id="topomap" role="application" aria-label="Topo map"></div><div class="credit">Topo50 map: <a href="https://www.linz.govt.nz/linz-copyright" target="_blank" rel="noopener">LINZ, CC BY 4.0</a>. Dotted routes: <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span class="landcredit">. Access land: <a href="https://www.herengaanuku.govt.nz/copyright-and-attribution/" target="_blank" rel="noopener">Outdoor Access Commission, CC BY 4.0</a></span></div></div>
 <section id="panel" aria-label="Hut tracker">
   <button id="grip" aria-label="Resize the panel"></button>
   <header>
@@ -47,7 +47,7 @@
   <button id="home" aria-label="Show the whole range"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <section id="skybar" aria-label="Sun and weather" hidden></section>
-<div id="foot">Not for navigation. Huts: Department of Conservation, CC BY 4.0. Tracks: LINZ, CC BY 4.0, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Place names: LINZ, CC BY 4.0. Terrain: Mapzen, LINZ.</div>
+<div id="foot">Not for navigation. Huts and campsites: Department of Conservation, CC BY 4.0. Tracks: LINZ and Department of Conservation, CC BY 4.0, <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Place names: LINZ, CC BY 4.0. Terrain: Mapzen, LINZ.<span class="landcredit"> Access land: Herenga ā Nuku, the Outdoor Access Commission, CC BY 4.0.</span></div>
 <section id="hud" aria-label="Flyby">
   <div class="top">
     <div class="nm"><strong id="h-name"></strong><small id="h-when"></small></div>
@@ -76,6 +76,7 @@
 </dialog>
 <div id="saver" role="dialog" aria-label="Screen saver. Touch or press any key to close." tabindex="-1" hidden></div>
 <div id="around" role="dialog" aria-label="What am I looking at?" tabindex="-1" hidden></div>
+<div id="night" role="dialog" aria-label="Night sky" tabindex="-1" hidden></div>
 <div id="film" role="dialog" aria-label="Video" tabindex="-1" hidden></div>
 <dialog id="reader" aria-label="Preview"><div class="rbar"><button class="alt" data-shutreader>Close</button><button class="go" data-printreader>Print or save PDF</button></div><div id="readerpage"></div></dialog>
 <div id="toast" role="status"></div>

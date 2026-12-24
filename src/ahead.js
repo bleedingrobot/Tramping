@@ -7,7 +7,7 @@ import { KEY, URL } from './supabase.js';
 import { getFlow, getForecasts } from './weather.js';
 
 const NAME = 'ahead', FRESH = 3 * 3600e3;
-let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows }, alerts: { huts, tracks } }
+let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows }, alerts: { huts, tracks, camps } }
 
 /** Huts spread over the ground these ones cover. The forecast's own grid is coarser than this, so every place is near enough to one. */
 export function spread(list, gap = 6000) {
@@ -28,7 +28,7 @@ async function keep(k, data) {
   await (await caches.open(NAME)).put(`/${NAME}/${k}`, new Response(JSON.stringify(data)));
 }
 /** When each was fetched, in ms, or 0. */
-export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0, alerts: Math.min(h.alerts?.huts?.at ?? 0, h.alerts?.tracks?.at ?? 0) }; }
+export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0, alerts: Math.min(h.alerts?.huts?.at ?? 0, h.alerts?.tracks?.at ?? 0, h.alerts?.camps?.at ?? 0) }; }
 export const isFresh = (at) => Date.now() - at < FRESH;
 
 /** A long list of places goes in several requests, as an address can only be so long. */
@@ -77,9 +77,9 @@ export async function forecastsFor(points) {
     return { at: weather.at, saved: true, list: points.map((p) => nearest(weather, p)) };
   }
 }
-/** The saved forecast for one place, or null. */
-export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, data: nearest(weather, place) } : null; }
 const NEAR = 15000; // metres: a forecast from further off says little about a place
+/** The saved forecast for one place, or null. close is false when it is really for somewhere else. */
+export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, close: covers(weather, [place]), data: nearest(weather, place) } : null; }
 const covers = (w, list) => !!w && list.every((h) => w.points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < NEAR));
 const more = new Map(); // area -> its forecast, for areas that are not kept or were kept only just now
 /**

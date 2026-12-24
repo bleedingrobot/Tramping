@@ -19,9 +19,9 @@ export function keepAreas(ids, on) {
   try { localStorage.setItem(KEY, JSON.stringify([...kept])); } catch { /* storage blocked */ }
 }
 
-/** The area a painting, 3D map or track file belongs to, or null if it is for the whole site. */
+/** The area a painting, 3D map, track or access land file belongs to, or null if it is for the whole site. */
 export function areaOf(path) {
   const m = /^\/terrain\/([^/]+)-(?:height|dawn|swiss|slope|plain)2?\.\w+$/.exec(path) ?? /^\/art\/(?:huts|night|snow)\/([^/]+)\//.exec(path)
-    ?? /^\/art\/posters\/([^/]+)\.\w+$/.exec(path) ?? /^\/(?:range|names)\/([^/]+)\.json$/.exec(path);
+    ?? /^\/art\/posters\/([^/]+)\.\w+$/.exec(path) ?? /^\/(?:range|land|names)\/([^/]+)\.json$/.exec(path);
   return m?.[1] ?? null;
 }

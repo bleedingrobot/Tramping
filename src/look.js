@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, walked: true, ends: true, photos: true, pins: true, origins: true, badges: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, today: true, memories: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -14,6 +14,7 @@ export const SWITCHES = [
   ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],
   ['skyline', 'View from the hut', 'The ridges you would see from the door, on each hut page'],
   ['around', 'What am I looking at?', 'The button that names the peaks and huts around you, turning with your phone'],
+  ['stars', 'Night sky', 'The stars, moon and Milky Way over the hills, on each hut page and for each night of a plan'],
   ['lines', 'Line print', 'Your range drawn in lines, to save or print any time'],
   ['year', 'Your tramping year', 'Your huts, climb and best day as cards to share'],
   ['light', 'Moving sun', 'Slide from dawn to night on the 3D map and watch the shadows'],
@@ -23,13 +24,17 @@ export const SWITCHES = [
   ['saver', 'Screen saver starts by itself', 'After 3 minutes untouched. The screen button beside the map plays it any time.'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
-  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, from © OpenStreetMap contributors or your own GPS recordings.'],
+  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map or in DOC\'s records, from © OpenStreetMap contributors, NZ Route Guides, LINZ\'s 1999 maps or your own GPS recordings.'],
   ['walked', 'Colour in tracks you have walked', 'Orange for every stretch your recorded tramps have covered'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
+  ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],
+  ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
   ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
   ['origins', 'Place name stories', 'A sign on each peak, river and place whose name has a recorded origin'],
   ['badges', 'Badges', 'Challenges to work on, and a patch when you finish one'],
+  ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
+  ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];
 

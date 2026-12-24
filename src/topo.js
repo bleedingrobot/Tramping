@@ -7,6 +7,8 @@ import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { paintLand } from './land.js';
+import { TENT } from './camps.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -42,10 +44,22 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
+/** Public access land, painted between the map and the tracks. */
+const LandLayer = L.GridLayer.extend({
+  createTile({ x, y, z }) {
+    const c = document.createElement('canvas'), dot = Math.min(devicePixelRatio, 2), wide = 256 * 2 ** (12 - z);
+    c.width = c.height = 256 * dot;
+    paintLand(c.getContext('2d'), this.lands ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
+    return c;
+  },
+});
+
+export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
+  const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
+  map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
@@ -117,8 +131,23 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, on
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
-  const signs = L.layerGroup().addTo(map);
+  const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
+  // ---- Campsites -----------------------------------------------------------
+  let pitched = [], ended = []; // the campsites' markers, and the road ends
+  const STEPS = [[0, 0], [28, 0], [-28, 0], [0, -30], [56, 0], [-56, 0]]; // pixels
+  const tentIcon = (step) => L.divIcon({ className: 'endpin', html: TENT, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
+  /** Many campsites are right beside a hut or a car park, so a tent steps aside from their signs until the map is close enough to tell them apart. */
+  function pitch() {
+    const close = map.getZoom() >= 11.5; // further out, a step would be kilometres
+    for (const t of pitched) {
+      t.by ??= [...all.map((h) => [h, 0]), ...ended.map((e) => [e, 12])].filter(([p]) => Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
+      if (!t.by.length) continue;
+      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = map.project([p.lat, p.lon]); return [q.x - at.x, q.y - up - at.y + 12]; }); // from the middle of the tent to the middle of each
+      const step = !close ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
+      if (step !== t.step) { t.step = step; t.m.setIcon(tentIcon(step)); }
+    }
+  }
   function drawPhotos() {
     prints.clearLayers();
     for (const g of gather(photos.map((p) => ({ ...map.project([p.lat, p.lon]), p })), 46)) {
@@ -141,6 +170,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, on
   }
   map.on('zoomend', drawPhotos);
   map.on('zoomend', drawPins);
+  map.on('zoomend', pitch);
   const size = () => { box.classList.toggle('far', map.getZoom() < 11.5); box.classList.toggle('farther', map.getZoom() < 8.5); };
   map.on('zoomend', size);
   size();
@@ -150,11 +180,19 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, on
     setHuts(huts) { all = huts; drawHuts(); },
     setEnds(ends) {
       signs.clearLayers();
+      ended = ends;
+      for (const t of pitched) t.by = null;
+      pitch();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
     },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
     /** The place whose page is open: its sign is larger, and stays when the others go. */
     setOpenEnd(id) { openName = id; drawNames(); },
+    setCamps(camps) {
+      tents.clearLayers();
+      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)).addTo(tents) }));
+      pitch();
+    },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
       map.fitBounds(boxOf(REGIONS.find((r) => r.id === id)), { ...pad(), animate: false });
@@ -183,6 +221,10 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, on
         L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
       }
     },
+    /** The access land to shade, or none. */
+    setLand(lands) { land.lands = lands; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
+    /** Shows some words at a place, or puts them away. */
+    tell(lat, lon, html) { if (html) L.popup({ className: 'landtip', maxWidth: 290, autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).setLatLng([lat, lon]).setContent(html).openOn(map); else map.closePopup(); },
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
