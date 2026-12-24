@@ -1,0 +1,2357 @@
+{
+ "tui": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/490893512/large.jpeg",
+    "by": "Di and Gordon Purdie",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/272855084",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/57214831/large.jpeg",
+    "by": "wild_wind",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/36212410",
+    "crop": [
+     0.45,
+     0.55,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "tui-song-42",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/tui-song-42.mp3",
+    "say": "Talking to each other"
+   },
+   {
+    "file": "46-tui-morning-chorus",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/46-tui-morning-chorus.mp3",
+    "say": "Dawn chorus"
+   }
+  ]
+ },
+ "bellbird": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/716489583/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/391046446",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/37779993/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/24431147",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "bellbird-56",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/bellbird-56.mp3",
+    "say": "Adult male"
+   },
+   {
+    "file": "10-bellbird-morning-chorus",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/10-bellbird-morning-chorus.mp3",
+    "say": "Dawn chorus"
+   },
+   {
+    "file": "bellbird-04",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/bellbird-04.mp3",
+    "say": "Alarm call"
+   }
+  ]
+ },
+ "kereru": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/314779698/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/180818597",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/550802876/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/305483690",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "nz-pigeon-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/nz-pigeon-song.mp3",
+    "say": "Calls and wings"
+   }
+  ]
+ },
+ "fantail": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/432578530/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/242638674",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/52625951/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/33504554",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/488188524/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/271399434",
+    "crop": [
+     0.48,
+     0.45,
+     0.75
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "fantail-02",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/fantail-02.mp3",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-fantail",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/south-island-fantail.mp3",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ]
+ },
+ "tomtit": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/371367485/large.jpeg",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/209912437",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6951000/large.jpeg",
+    "by": "Mike Bowie",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/5622078",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/462483148/large.jpeg",
+    "by": "Julia Palmer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/257782008",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "north-island-tomtit-song-18ni",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/north-island-tomtit-song-18ni.mp3",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-tomtit-song-24yb",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/south-island-tomtit-song-24yb.mp3",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ]
+ },
+ "robin": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/609416816/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/335459921",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/356909176/large.jpg",
+    "by": "Tom Field",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/202120506",
+    "crop": [
+     0.55,
+     0.5,
+     0.75
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "north-island-robin-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/north-island-robin-song.mp3",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-robin-song-48",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/south-island-robin-song-48.mp3",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ]
+ },
+ "warbler": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/745205252/large.jpg",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/405684472",
+    "crop": [
+     0.5,
+     0.45,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/30584906/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/19838797",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "grey-warbler-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/grey-warbler-song.mp3",
+    "say": "Song"
+   }
+  ]
+ },
+ "silvereye": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/309196442/large.jpeg",
+    "by": "BIHNZ",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/177752681",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/449543392/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/251258745",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "silvereye-song-22sy",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/silvereye-song-22sy.mp3",
+    "say": "Calls and song"
+   }
+  ]
+ },
+ "rifleman": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/459305202/large.jpg",
+    "by": "Jordyn Ashcroft",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/256206801",
+    "crop": [
+     0.58,
+     0.55,
+     0.8
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/473821653/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/263726723",
+    "crop": [
+     0.63,
+     0.5,
+     0.75
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "rifleman-call",
+    "url": "https://static.inaturalist.org/sounds/1424423.m4a",
+    "by": "Halema J",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/276391810",
+    "say": "Call",
+    "start": 0.3
+   }
+  ]
+ },
+ "whitehead": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340589795/large.jpg",
+    "by": "Robbie Graham",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/193848186",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/331294990/large.jpeg",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/189169649",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "whitehead-song-56",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/whitehead-song-56.mp3",
+    "say": "A flock"
+   },
+   {
+    "file": "whitehead-territorial-call-male-60",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/whitehead-territorial-call-male-60.mp3",
+    "say": "Male"
+   }
+  ]
+ },
+ "brown-creeper": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/585120933/large.jpg",
+    "by": "Jordyn Ashcroft",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/323377918",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/200165302/large.jpg",
+    "by": "Jordyn Ashcroft",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/118469885",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "brown-creeper-call",
+    "url": "https://static.inaturalist.org/sounds/814466.wav",
+    "by": "Nathan Odgers",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/183742715",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "mohua": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/477773770/large.jpg",
+    "by": "Flavien Saboureau",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/265941243",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/456226296/large.jpg",
+    "by": "Genevieve Early",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/254677174",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "yellowhead-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/yellowhead-song.mp3",
+    "say": "Song"
+   }
+  ]
+ },
+ "kaka": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/529651302/large.jpg",
+    "by": "Di and Gordon Purdie",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/294264351",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/3007295/large.jpg",
+    "by": "John Barkla",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/2676480",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "north-island-kaka",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/north-island-kaka.mp3",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-kaka",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/south-island-kaka.mp3",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ]
+ },
+ "kea": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1179786/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/337614",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/384672622/large.jpeg",
+    "by": "Mark Fraser",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/217439596",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kea-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/kea-song.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "kakariki-red": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1216194/large.",
+    "by": "John Barkla",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/363318",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/456226328/large.jpg",
+    "by": "Genevieve Early",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/254677177",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "red-crowned-parakeet-song-8",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/red-crowned-parakeet-song-8.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "kakariki-yellow": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/347604654/large.jpeg",
+    "by": "Alan Bell",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/197370326",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/7736357/large.jpg",
+    "by": "Stewart Armstrong",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/6168280",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kakariki-yellow-call",
+    "url": "https://static.inaturalist.org/sounds/346460.m4a",
+    "by": "Kate McAlpine",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/104937683",
+    "say": "Call",
+    "start": 8.9
+   }
+  ]
+ },
+ "falcon": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/165520527/large.jpg",
+    "by": "Carey_Knox_Southern_Scales",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/99307591",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/498935290/large.jpeg",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/277870985",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "nz-falcon-song-12",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/nz-falcon-song-12.mp3",
+    "say": "Female"
+   },
+   {
+    "file": "nz-falcon-song-10",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/nz-falcon-song-10.mp3",
+    "say": "Young female"
+   }
+  ]
+ },
+ "harrier": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/555439780/large.jpg",
+    "by": "Bevan Weir",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/307903717",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/527415393/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/293044688",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "morepork": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/196728277/large.jpg",
+    "by": "Possums' End",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/116538226",
+    "crop": [
+     0.53,
+     0.5,
+     0.6
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/644833844/large.jpg",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/353408454",
+    "crop": [
+     0.5,
+     0.3,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "morepork-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/morepork-song.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "kiwi-ni": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/103854715/large.jpeg",
+    "by": "Joe Dillon",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/64585683",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/66716663/large.jpeg",
+    "by": "Chris Ecroyd",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/42036177",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "male-ni-brown-kiwi",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/male-ni-brown-kiwi.mp3",
+    "say": "Male"
+   },
+   {
+    "file": "female-ni-brown-kiwi",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/female-ni-brown-kiwi.mp3",
+    "say": "Female"
+   }
+  ]
+ },
+ "kiwi-spotted": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/257691131/large.jpeg",
+    "by": "Christine Braaten",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/149535453",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255752148/large.jpg",
+    "by": "chrystal1914",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/148506050",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kiwi-spotted-call",
+    "url": "https://static.inaturalist.org/sounds/41976.m4a",
+    "by": "Brett Sandford",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/27492280",
+    "say": "Call",
+    "start": 0.6
+   }
+  ]
+ },
+ "kiwi-little": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/7479771/large.jpg",
+    "by": "Peter de Lange",
+    "lic": "cc0",
+    "src": "http://naturewatch.org.nz/observations/5983299",
+    "crop": [
+     0.45,
+     0.52,
+     0.6
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/610591417/large.jpg",
+    "by": "Henry Hart",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/336044923",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kiwi-little-call",
+    "url": "https://static.inaturalist.org/sounds/1596275.mp3",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/304434331",
+    "say": "Call",
+    "start": 0.4
+   }
+  ]
+ },
+ "tokoeka": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/473849803/large.jpg",
+    "by": "Genevieve Early",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/263737931",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/9194571/large.jpeg",
+    "by": "Wendy Bailey",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/7141487",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "rowi": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8633615/large.jpg",
+    "by": "anna-mac",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/6788468",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "rowi-call",
+    "url": "https://static.inaturalist.org/sounds/571055.mp3",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/143911911",
+    "say": "Call",
+    "start": 14.5
+   }
+  ]
+ },
+ "weka": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/400357776/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/225810925",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/167727309/large.jpeg",
+    "by": "Max G.W. Verheij",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/100490238",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "north-island-weka-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/north-island-weka-song.mp3",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "western-weka-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/western-weka-song.mp3",
+    "say": "Western weka",
+    "isle": "S"
+   }
+  ]
+ },
+ "kokako": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/63610913/large.jpeg",
+    "by": "Spencer McIntyre",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/40053594",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28792183/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/18797358",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kokako-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/kokako-song.mp3",
+    "say": "Song"
+   }
+  ]
+ },
+ "saddleback-ni": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1197803/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/416833",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/614606625/large.jpg",
+    "by": "Mike Bowie",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/338017981",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "north-island-saddleback-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/north-island-saddleback-song.mp3",
+    "say": "Song"
+   }
+  ]
+ },
+ "stitchbird": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/56758980/large.jpeg",
+    "by": "GrahamC57",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/35950728",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/590666732/large.jpg",
+    "by": "Patrick Lam",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/326159403",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "stitchbird-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/stitchbird-song.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "shining-cuckoo": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/257532539/large.jpeg",
+    "by": "Tom",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/149451655",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/470547494/large.jpeg",
+    "by": "Alan Bell",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/261867617",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "shining-cuckoo-call",
+    "url": "https://static.inaturalist.org/sounds/1668889.mp3",
+    "by": "kiwialli",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/321141636",
+    "say": "Call",
+    "start": 0.2
+   }
+  ]
+ },
+ "long-tailed-cuckoo": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/5837120/large.jpeg",
+    "by": "Emily Roberts",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/4789753",
+    "crop": [
+     0.45,
+     0.45,
+     0.65
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/439925310/large.jpeg",
+    "by": "Peter Hancock",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/246425555",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "long-tailed-cuckoo-call",
+    "url": "https://static.inaturalist.org/sounds/678420.wav",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/159336349",
+    "say": "Call",
+    "start": 15.0
+   }
+  ]
+ },
+ "kingfisher": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465363188/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/259263405",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/29504195/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/19208145",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "kingfisher-call",
+    "url": "https://static.inaturalist.org/sounds/1253546.mpga",
+    "by": "Svend Hansen",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/252250634",
+    "say": "Call",
+    "start": 0.1
+   }
+  ]
+ },
+ "whio": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/276148325/large.jpg",
+    "by": "Sebastian Doak",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/159820488",
+    "crop": [
+     0.5,
+     0.45,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340177201/large.jpeg",
+    "by": "Alan Bell",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/193637460",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "blue-duck",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/blue-duck.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "paradise-duck": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/436066712/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/244462952",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/236686295/large.jpeg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/138472509",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "paradise-duck-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/paradise-duck-song.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "grey-duck": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/743207203/large.jpg",
+    "by": "Sid Miller",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/404683694",
+    "crop": [
+     0.65,
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/211069431/large.jpeg",
+    "by": "John Cull",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/124521863",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "scaup": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769690273/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/417816095",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612285299/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/336884548",
+    "crop": [
+     0.6,
+     0.5,
+     0.75
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "crested-grebe": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/770373979/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/418157480",
+    "crop": [
+     0.6,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769665736/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/417804438",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "southern-crested-grebe-song",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/southern-crested-grebe-song.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "black-shag": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/166845640/large.jpeg",
+    "by": "Phil James",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/100005829",
+    "crop": [
+     0.5,
+     0.5,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/114168983/large.jpeg",
+    "by": "rowan_m",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/70246533",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "little-shag": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/202324034/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/119669731",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/259476771/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/150474464",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "white-faced-heron": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/667658893/large.jpg",
+    "by": "Sebastian Doak",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/365677221",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/559705207/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/310134206",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "black-fronted-tern": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/447820352/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/250399094",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/353737049/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/200488254",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "black-fronted-tern-call",
+    "url": "https://static.inaturalist.org/sounds/573673.m4a",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/144515088",
+    "say": "Call",
+    "start": 0.5
+   }
+  ]
+ },
+ "kaki": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612613785/large.jpg",
+    "by": "Julia Palmer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/337044534",
+    "crop": [
+     0.6,
+     0.5,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/406793862/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/229185758",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "black-stilt",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/black-stilt.mp3",
+    "say": "Calls"
+   }
+  ]
+ },
+ "dotterel-banded": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769694750/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/417818573",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/559751360/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/310158206",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "oystercatcher-si": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/761442720/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/413691071",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "oystercatcher-si-call",
+    "url": "https://static.inaturalist.org/sounds/2221024.m4a",
+    "by": "eklemp",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/413104734",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "spur-winged-plover": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/332871757/large.jpg",
+    "by": "Philipp Hoenle",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/189947280",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/310298327/large.jpg",
+    "by": "Barb",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/178331609",
+    "crop": [
+     0.6,
+     0.45,
+     0.8
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "spur-winged-plover-call",
+    "url": "https://static.inaturalist.org/sounds/1755313.m4a",
+    "by": "Alan Weakley",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/336933606",
+    "say": "Call",
+    "start": 6.3
+   }
+  ]
+ },
+ "black-backed-gull": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/600028394/large.jpg",
+    "by": "Diego González Dopico",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/330842121",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/102186541/large.jpeg",
+    "by": "Shaun Swanepoel",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/63649057",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "black-backed-gull-call",
+    "url": "https://static.inaturalist.org/sounds/1662192.mp3",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/319704964",
+    "say": "Call",
+    "start": 5.0
+   }
+  ]
+ },
+ "pukeko": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/166244951/large.jpeg",
+    "by": "Mark Bolnik",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/99693368",
+    "crop": [
+     0.6,
+     0.5,
+     0.85
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/232241889/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/136107076",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "pukeko-call",
+    "url": "https://static.inaturalist.org/sounds/994259.m4a",
+    "by": "boytouchgrass",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/210618344",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "welcome-swallow": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/740296516/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/403214334",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465156965/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/259162544",
+    "crop": [
+     0.52,
+     0.4,
+     0.75
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "welcome-swallow-call",
+    "url": "https://static.inaturalist.org/sounds/1291853.m4a",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/259453205",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "pipit": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/451437660/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/252216989",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/499046437/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/278306525",
+    "crop": [
+     0.42,
+     0.55,
+     0.8
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "pipit-call",
+    "url": "https://static.inaturalist.org/sounds/2139471.mp3",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/395646436",
+    "say": "Call",
+    "start": 7.7
+   }
+  ]
+ },
+ "rock-wren": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/473822300/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/263726741",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/473822303/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/263726742",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "rock-wren-contact-call",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/rock-wren-contact-call.mp3",
+    "say": "Contact call"
+   },
+   {
+    "file": "rock-wren-chicks-begging",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/rock-wren-chicks-begging.mp3",
+    "say": "Chicks begging"
+   }
+  ]
+ },
+ "fernbird": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/699405162/large.jpg",
+    "by": "Jordyn Ashcroft",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/382193358",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/371345268/large.jpeg",
+    "by": "Svend Hansen",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/209890769",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "fernbird-call",
+    "url": "https://static.inaturalist.org/sounds/1709994.m4a",
+    "by": "Michael Berardozzi",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/329667726",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "blackbird": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/740143579/large.gif",
+    "by": "Scott",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/403136329",
+    "crop": [
+     0.5,
+     0.3,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/29960673/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/19473155",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "04-blackbird-morning-chorus",
+    "url": "https://www.doc.govt.nz/globalassets/documents/conservation/native-animals/birds/bird-song/04-blackbird-morning-chorus.mp3",
+    "say": "Dawn chorus"
+   }
+  ]
+ },
+ "song-thrush": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/501125967/large.jpeg",
+    "by": "cwriggy",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/279083690",
+    "crop": [
+     0.45,
+     0.45,
+     0.6
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/597385459/large.jpg",
+    "by": "Carey_Knox_Southern_Scales",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/329547172",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "song-thrush-call",
+    "url": "https://static.inaturalist.org/sounds/24657.wav",
+    "by": "Emily Roberts",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/14859111",
+    "say": "Call",
+    "start": 0.9
+   }
+  ]
+ },
+ "chaffinch": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/314501771/large.jpeg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/179482170",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769629916/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/417787066",
+    "crop": [
+     0.55,
+     0.5,
+     0.65
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "chaffinch-call",
+    "url": "https://static.inaturalist.org/sounds/2261568.m4a",
+    "by": "Brett Sandford",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/420229827",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "dunnock": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/543581089/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/301650381",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/554009396/large.jpg",
+    "by": "Hanwen",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/307170673",
+    "crop": [
+     0.42,
+     0.5,
+     0.85
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "dunnock-call",
+    "url": "https://static.inaturalist.org/sounds/880820.wav",
+    "by": "Eric Knight",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/197284507",
+    "say": "Call",
+    "start": 3.2
+   }
+  ]
+ },
+ "redpoll": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/765033590/large.jpg",
+    "by": "Андрей Агафонов",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/415467736",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/112107662/large.jpg",
+    "by": "Vladimir Kharuk",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/69131230",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "redpoll-call",
+    "url": "https://static.inaturalist.org/sounds/1289589.m4a",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/259099861",
+    "say": "Call",
+    "start": 5.2
+   }
+  ]
+ },
+ "goldfinch": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/490796226/large.jpeg",
+    "by": "Halema J",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/272800463",
+    "crop": [
+     0.5,
+     0.45,
+     0.55
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769582976/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/417764323",
+    "crop": [
+     0.45,
+     0.42,
+     0.6
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "goldfinch-call",
+    "url": "https://static.inaturalist.org/sounds/934286.mp3",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/203072451",
+    "say": "Call",
+    "start": 15.6
+   }
+  ]
+ },
+ "greenfinch": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/559255975/large.jpg",
+    "by": "Hanwen",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/309890572",
+    "crop": [
+     0.5,
+     0.45,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/416353044/large.jpg",
+    "by": "Pierre Tellier",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/234224121",
+    "crop": [
+     0.5,
+     0.55,
+     0.75
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "greenfinch-call",
+    "url": "https://static.inaturalist.org/sounds/2247870.mp3",
+    "by": "Henry Hart",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/418158975",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "yellowhammer": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/561774812/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/311210628",
+    "crop": [
+     0.5,
+     0.5,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/762298540/large.jpg",
+    "by": "Jonno Downes",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/414117960",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "yellowhammer-call",
+    "url": "https://static.inaturalist.org/sounds/332466.wav",
+    "by": "Ria",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/101913474",
+    "say": "Call",
+    "start": 11.1
+   }
+  ]
+ },
+ "skylark": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/185053951/large.jpeg",
+    "by": "Phil James",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/109762308",
+    "crop": [
+     0.5,
+     0.45,
+     0.75
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/243588862/large.jpeg",
+    "by": "Kelvin Perrie",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/142111519",
+    "crop": [
+     0.54,
+     0.48,
+     0.5
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "skylark-call",
+    "url": "https://static.inaturalist.org/sounds/1736694.m4a",
+    "by": "Benni",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/334074251",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "magpie": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/445200983/large.jpg",
+    "by": "Pierre Tellier",
+    "lic": "cc-by",
+    "src": "http://www.inaturalist.org/observations/23547",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/22672691/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/15163630",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "magpie-call",
+    "url": "https://static.inaturalist.org/sounds/1754790.m4a",
+    "by": "Alan Weakley",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/336847500",
+    "say": "Call",
+    "start": 9.6
+   }
+  ]
+ },
+ "starling": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/307648696/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/176923739",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/32561196/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/21073078",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "starling-call",
+    "url": "https://static.inaturalist.org/sounds/1594130.mp3",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/303936461",
+    "say": "Call",
+    "start": 5.9
+   }
+  ]
+ },
+ "myna": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/467059856/large.jpg",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/260114926",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/403366486/large.jpg",
+    "by": "Shaun Lee",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/227379531",
+    "crop": [
+     0.48,
+     0.55,
+     0.7
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "myna-call",
+    "url": "https://static.inaturalist.org/sounds/564739.m4a",
+    "by": "Richard Littauer",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/142326929",
+    "say": "Call",
+    "start": 1.6
+   }
+  ]
+ },
+ "house-sparrow": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/492184248/large.jpeg",
+    "by": "rempson",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/273682832",
+    "crop": [
+     0.6,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/467543991/large.jpeg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/260356186",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "house-sparrow-call",
+    "url": "https://static.inaturalist.org/sounds/322945.m4a",
+    "by": "Danielle",
+    "lic": "cc0",
+    "src": "https://www.inaturalist.org/observations/99759004",
+    "say": "Call",
+    "start": 0.0
+   }
+  ]
+ },
+ "rosella": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/50663236/large.jpeg",
+    "by": "wild_wind",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/32310410",
+    "crop": [
+     0.5,
+     0.36,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/550583230/large.jpg",
+    "by": "Mike Bowie",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/305370289",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "rosella-call",
+    "url": "https://static.inaturalist.org/sounds/1229945.m4a",
+    "by": "Kirsty Myron",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/247431939",
+    "say": "Call",
+    "start": 8.7
+   }
+  ]
+ },
+ "mallard": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13054469/large.jpeg",
+    "by": "Sam Kieschnick",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/9564663",
+    "crop": [
+     0.52,
+     0.55,
+     0.85
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1516334/large.jpg",
+    "by": "Jon Sullivan",
+    "lic": "cc-by",
+    "src": "http://naturewatch.org.nz/observations/1200468",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": []
+ },
+ "canada-goose": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/450087713/large.jpg",
+    "by": "catchwords",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/251534161",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/49758465/large.jpeg",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/31769079",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "canada-goose-call",
+    "url": "https://static.inaturalist.org/sounds/144908.mp3",
+    "by": "Jacqui Geux",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/63462187",
+    "say": "Call",
+    "start": 5.4
+   }
+  ]
+ },
+ "california-quail": {
+  "photos": [
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/613357994/large.jpg",
+    "by": "Thomas Wilson",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/337407703",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   },
+   {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/617971398/large.jpg",
+    "by": "William Harland",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/339677433",
+    "crop": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  ],
+  "calls": [
+   {
+    "file": "california-quail-call",
+    "url": "https://static.inaturalist.org/sounds/574247.mp3",
+    "by": "Joe Potter Butler",
+    "lic": "cc-by",
+    "src": "https://www.inaturalist.org/observations/144652108",
+    "say": "Call",
+    "start": 0.9
+   }
+  ]
+ }
+}
