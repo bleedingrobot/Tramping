@@ -227,7 +227,7 @@ test('trip ideas fit the longest day and are worth the walk', async () => {
 });
 
 const { cameraTime } = await import('../src/photos.js');
-const { nearLines, placeAt, gather } = await import('../src/near.js');
+const { nearLines, placeAt, gather, trampFinder } = await import('../src/near.js');
 const { listZip, readEntry, searchTakeout, sidecarKeys } = await import('../src/takeout.js');
 
 test('camera times are New Zealand time unless the photo says otherwise', () => {
@@ -277,8 +277,35 @@ test('a Takeout zip is searched without unpacking it', async () => {
   const r = await searchTakeout([file], (x) => (x.lat < -40 ? x : null), { onFind: (f) => found.push(f), onStep() {} });
   assert.deepEqual(found.map((f) => [f.name, f.t, f.lat]), [['in.jpg', 1700000000, -40.9]]);
   assert.equal(await (await found[0].load()).text(), 'in');
-  assert.deepEqual(r, { photos: 3, unplaced: 1 });
+  assert.deepEqual(r, { photos: 3, unplaced: 1, alone: 0 });
   await assert.rejects(listZip(new Blob(['no'])), /not a zip/);
+});
+
+test('photos are matched to the tracks of every area, and to recorded tramps', async () => {
+  const { decode } = await import('../src/network.js'), asked = [];
+  const linesOf = async (id) => { asked.push(id); return JSON.parse(readFileSync(new URL(`../public/range/${id}.json`, import.meta.url))).edges.map((e) => decode(e.line)); };
+  const f = trampFinder({ huts, tramps: [], linesOf });
+  for (const { id } of REGIONS) { // a spot on a track well away from any hut
+    const p = (await linesOf(id)).flat().find(([lat, lon]) => regionOf([[lat, lon]]) === id && huts.every((h) => distance(lat, lon, h.lat, h.lon) > 600));
+    assert.ok(await f.check({ t: 0, lat: p[0], lon: p[1] }), id);
+  }
+  asked.length = 0;
+  await Promise.all([1, 2, 3].map(() => f.check({ t: 0, lat: -40.9, lon: 175.3 })));
+  assert.deepEqual(asked, []); // each area is only read once
+  assert.equal(await f.check({ t: 0, lat: -36.8485, lon: 174.7633 }), null); // Auckland, in no hut area
+  assert.equal(f.missed.size, 0);
+
+  const sea = [-41.9, 177], pts = Array.from({ length: 100 }, (_, i) => [sea[0] + i * 1e-4, sea[1], 0, 1e9 + i * 60]); // a recording far from any track
+  const g = trampFinder({ huts, tramps: [{ points: pts }], linesOf: async () => { throw new Error('No reception'); } });
+  assert.deepEqual(await g.check({ t: 1e9 + 600, lat: sea[0], lon: sea[1] + 0.005 }), { lat: sea[0], lon: sea[1] + 0.005 }); // keeps its own place
+  assert.ok(await g.check({ t: 1e9 + 600, lat: null, lon: null }));
+  assert.equal(await g.check({ t: 1e9 + 600, lat: -36.8485, lon: 174.7633 }), null); // someone else's photo from the same time
+  assert.equal(await g.check({ t: 1e9 + 1e6, lat: sea[0], lon: sea[1] }), null);
+  const h = hut('Alpha Hut');
+  assert.ok(await g.check({ t: 0, lat: h.lat, lon: h.lon })); // huts need no tracks
+  assert.equal(g.missed.size, 0);
+  assert.equal(await g.check({ t: 0, lat: h.lat + 0.01, lon: h.lon }), null);
+  assert.ok(g.missed.has('tararua'));
 });
 
 test('photos and the fuller hut log sync, and bad ones are refused', () => {

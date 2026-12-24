@@ -1433,7 +1433,7 @@ const placer = createPlacer({
   },
 });
 
-const album = createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, placer, setRegion });
+const album = createAlbum({ esc, plural, when, huts, guides: guided.list, ui, keep, draw, go, toast, show, placer, setRegion });
 
 const birds = createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toast, look, areaName, here: () => gps.here });
 $('spot').onclick = () => birds.openSpot();

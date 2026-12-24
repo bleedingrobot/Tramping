@@ -2,7 +2,9 @@
 import { state, newId } from './store.js';
 import { account } from './sync.js';
 import { distance, regionOf, REGIONS } from './geo.js';
-import { nearestHut, nearLines, placeAt } from './near.js';
+import { nearestHut, placeAt, trampFinder } from './near.js';
+import { decode } from './network.js';
+import { loadRange } from './range.js';
 import { position } from './placer.js';
 import { forgetPhoto, fullPicture, keepPhoto, readTaken, shrink, thumbUrl, waiting } from './photos.js';
 
@@ -11,9 +13,10 @@ const TZ = 'Pacific/Auckland';
 export const photoDay = (p) => (p.t ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(p.t * 1000) : '');
 const clock = (p) => new Date(p.t * 1000).toLocaleTimeString('en-NZ', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 export const photoRegion = (p) => (p.lat === null ? null : regionOf([[p.lat, p.lon]]));
+const areaCalled = (id) => REGIONS.find((r) => r.id === id)?.name;
 const AT_HUT = 250, AT_PIN = 100; // metres
 
-export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, placer, setRegion }) {
+export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, go, toast, show, placer, setRegion }) {
   const hutOf = (p) => { if (p.lat === null) return null; const n = nearestHut(huts, p.lat, p.lon); return n.m <= AT_HUT ? n.hut : null; };
   function where(p) {
     if (p.lat === null) return 'No place yet';
@@ -63,7 +66,8 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     return list.length ? `<h3>Photos</h3>${grid(list)}` : '';
   }
   function view() {
-    const mine = placed().filter((p) => photoRegion(p) === ui.region), days = new Map(), none = lost(), away = placed().filter((p) => !photoRegion(p));
+    const mine = placed().filter((p) => photoRegion(p) === ui.region), days = new Map(), none = lost(), away = placed().filter((p) => !photoRegion(p)), others = new Map();
+    for (const p of placed()) { const r = photoRegion(p); if (r && r !== ui.region) others.set(r, (others.get(r) ?? 0) + 1); }
     for (const p of mine.sort((a, b) => b.t - a.t)) { const d = photoDay(p); if (!days.has(d)) days.set(d, []); days.get(d).push(p); }
     queueMicrotask(drawWaiting);
     return `<button class="back" data-back>Done</button><h2>Photos</h2>
@@ -72,6 +76,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
       <div id="upwait"></div>
       ${none.length ? `<div class="lost"><h3>${plural(none.length, 'photo')} with no place</h3>${none.length > 1 ? `<button class="alt" data-place="${none.map((p) => p.id).join()}">Put them all in one place</button>` : ''}${none.map(lostRow).join('')}</div>` : ''}
       ${[...days].map(([d, list]) => `<h3>${d ? when(d) : 'No date'}</h3>${grid(byTime(list))}`).join('') || '<p>No photos in this range yet.</p>'}
+      ${others.size ? `<h3>In other areas</h3><p>${[...others].sort((a, b) => b[1] - a[1]).map(([id, n]) => `<button class="link" data-photoarea="${id}">${esc(areaCalled(id))}, ${plural(n, 'photo')}</button>`).join('<br>')}</p>` : ''}
       ${away.length ? `<h3>Away from the huts</h3>${grid(away)}` : ''}
       <h3>Google Photos</h3><button class="alt" data-takeout>Find my tramping photos</button>`;
   }
@@ -214,13 +219,9 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
 
   // ---- Google Takeout ----------------------------------------------------
   const found = { list: [], on: new Set(), busy: null, text: '' };
-  let near = null;
-  function wanted({ t, lat, lon }) { // close to a hut or track in any area, or taken while a recorded tramp was under way
-    if (lat == null) return placeAt(state.tramps, t);
-    if (!regionOf([[lat, lon]])) return null;
-    return nearestHut(huts, lat, lon).m < 500 || near(lat, lon) ? { lat, lon } : null;
-  }
-  const foundName = (f) => { const { hut, m } = nearestHut(huts, f.lat, f.lon); return m < 5000 ? hut.name : REGIONS.find((r) => r.id === photoRegion(f))?.name ?? 'Your tramps'; };
+  const linesOf = async (id) => [...(await loadRange(id)).edges.map((e) => decode(e.line)), ...guides(id).map((r) => r.points)];
+  const foundName = (f) => f.near ??= nameFor(f);
+  const nameFor = (f) => { const { hut, m } = nearestHut(huts, f.lat, f.lon); return m < 5000 ? hut.name : areaCalled(photoRegion(f)) ?? 'Your tramps'; };
   const picks = () => `<button class="go" data-addfound ${found.on.size ? '' : 'disabled'}>Add ${plural(found.on.size, 'photo')}</button>`;
   function takeoutView() {
     const groups = new Map();
@@ -231,8 +232,9 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
         ${[...groups].sort(([a], [b]) => b.localeCompare(a)).map(([d, ids]) => `<div class="found"><h3>${d ? when(d) : 'No date'}<small> near ${esc([...new Set(ids.map((i) => foundName(found.list[i])))].slice(0, 2).join(' and '))}</small></h3><button class="link" data-foundday="${ids.join()}">${ids.every((i) => found.on.has(i)) ? 'None' : 'All'} of these</button>
           <div class="shots">${ids.map((i) => `<button data-found="${i}" aria-pressed="${found.on.has(i)}" aria-label="${esc(found.list[i].name)}"><img data-foundthumb="${i}" alt=""></button>`).join('')}</div></div>`).join('')}
         <div class="stick" id="t-add">${picks()}</div>`
-      : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track. Only the ones you choose are added.</p>
+      : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track in any area, or during one of your recorded tramps. Only the ones you choose are added.</p>
         <ol><li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a>, choose Deselect all, then tick Google Photos.</li><li>To make it smaller, choose only the yearly albums with tramps in them.</li><li>Ask for zip files. Google emails you when they are ready, which can take hours or days.</li><li>Download them all to a computer and choose them here together.</li></ol>
+        ${state.tramps.length ? '' : '<p><strong>There are no recorded tramps on this device.</strong> Photos with no place saved are found by matching their times to your tramps, so sign in or add your tramps on the Garmin tab first.</p>'}
         <button class="go" data-zips>Choose Takeout zips</button>`}`;
   }
   const redraw = () => { if (ui.open?.takeout) { draw(); watchFound(); } };
@@ -243,15 +245,18 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     try {
       const { searchTakeout } = await import('./takeout.js');
       let already = 0;
+      const seen = new Set(), finder = trampFinder({ huts, tramps: state.tramps, linesOf });
       const base = (f) => f.name.replace(/-edited(?=[.(])/, ''); // Google keeps an edited copy beside the original, and one in each album
-      near = nearLines(Object.values(networks).flatMap((n) => n.lines.map((l) => l.points)), 300);
-      const { photos, unplaced } = await searchTakeout(files, wanted, {
+      const { photos, unplaced, alone } = await searchTakeout(files, finder.check, {
         signal: stop.signal,
-        onFind: (f) => { if (have(f.t, f.name)) already++; else if (!found.list.some((x) => x.t === f.t && base(x) === base(f))) found.list.push(f); },
+        onFind: (f) => { const k = `${f.t}/${base(f)}`; if (have(f.t, f.name)) already++; else if (!seen.has(k)) { seen.add(k); found.list.push(f); } },
         onStep: (done, total) => { found.text = `<p>Looked at ${done.toLocaleString('en-NZ')} of ${total.toLocaleString('en-NZ')} files. ${plural(found.list.length, 'photo')} found.</p>`; if ($('t-say')) $('t-say').innerHTML = found.text; },
       });
       found.list.sort((a, b) => a.t - b.t);
-      found.text = `<p>${found.list.length ? `Found ${plural(found.list.length, 'photo')} near huts and tracks, from ${photos.toLocaleString('en-NZ')}.` : `None of these ${photos.toLocaleString('en-NZ')} photos were taken near a hut or track.`}${already ? ` ${already} more are already on the site.` : ''}${unplaced ? ` ${unplaced.toLocaleString('en-NZ')} have no place saved, so they could not be checked.` : ''}</p>`;
+      found.text = `<p>${found.list.length ? `Found ${plural(found.list.length, 'photo')} near huts and tracks or on your recorded tramps, from ${photos.toLocaleString('en-NZ')}.` : `None of these ${photos.toLocaleString('en-NZ')} photos were taken near a hut or track, or on a recorded tramp.`}${already ? ` ${already} more are already on the site.` : ''}${unplaced ? ` ${unplaced.toLocaleString('en-NZ')} have no place saved and were not taken on a recorded tramp, so they could not be matched.` : ''}</p>`;
+      if (alone) found.text += `<p>For ${alone.toLocaleString('en-NZ')} of those, Google's note of when and where was not in these zips. If your export came in several parts, choose them all together.</p>`;
+      const missed = [...finder.missed].map(areaCalled);
+      if (missed.length) found.text += `<p><strong>The tracks did not load for ${esc(missed.join(', '))}.</strong> Photos near a track there may be missing from this list. Search again when you have a connection.</p>`;
     } catch (e) { found.list = []; found.text = e.name === 'AbortError' ? '' : `<p>${esc(e.message)}</p>`; }
     found.busy = null;
     redraw();
@@ -272,12 +277,12 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     }).catch(() => img.closest('button').classList.add('gone'));
   }
   async function addFound() {
-    const list = [...found.on].map((i) => found.list[i]);
+    const list = [...found.on].map((i) => found.list[i]), added = new Map(); // area -> how many went in there
     let failed = 0, n = 0;
     for (const f of list) {
       found.text = `<p>Adding ${++n} of ${list.length}…</p>`;
       if ($('t-say')) $('t-say').innerHTML = found.text;
-      try { await store(await f.load(), { ...f, file: f.name }); } catch { failed++; }
+      try { const r = photoRegion(await store(await f.load(), { ...f, file: f.name })); if (r) added.set(r, (added.get(r) ?? 0) + 1); } catch { failed++; }
       if (n % 10 === 0) keep();
     }
     keep();
@@ -285,6 +290,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     Object.assign(found, { list: [], on: new Set(), text: '' });
     go({ photos: true });
     toast(`${plural(list.length - failed, 'photo')} added`, failed ? `${failed} could not be read. Photos in HEIC format may not open in this browser.` : '');
+    if (added.size && !added.has(ui.region)) await setRegion([...added].reduce((a, b) => (b[1] > a[1] ? b : a))[0]); // so that some of them are there to see
   }
 
   /** Deals with a press on one of this file's buttons. False if it was not one. */
@@ -292,6 +298,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     const d = b.dataset;
     if (d.photo) { const all = [...b.closest('#body, .shots').querySelectorAll('[data-photo]')].map((x) => x.dataset.photo); look(all, d.photo); }
     else if ('photos' in d) go({ photos: true });
+    else if (d.photoarea) setRegion(d.photoarea);
     else if ('snap' in d) choose('snap');
     else if ('pickphotos' in d) choose('photos');
     else if ('pickfiles' in d) choose('files');

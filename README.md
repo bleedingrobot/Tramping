@@ -22,7 +22,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
-- **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
+- **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`).
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
@@ -88,7 +88,7 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 
 ## Photos
 
-A photo's place, time and caption sync with the rest of the record (`src/album.js`). The pictures are shrunk to 1920 px and lose their hidden camera details, are kept in the browser, and go to a private Supabase Storage bucket when signed in (`src/photos.js`). The place comes from the photo, then from a recorded tramp under way at that time, then from the phone's position for a new photo, then from the hut page it was added on. Android removes the place from photos chosen in its photo picker, so there is also a way to choose through Files and a way to set the place on the map. `src/takeout.js` reads Takeout zips without unpacking them, and nothing is copied until it is chosen.
+A photo's place, time and caption sync with the rest of the record (`src/album.js`). The pictures are shrunk to 1920 px and lose their hidden camera details, are kept in the browser, and go to a private Supabase Storage bucket when signed in (`src/photos.js`). The place comes from the photo, then from a recorded tramp under way at that time, then from the phone's position for a new photo, then from the hut page it was added on. Android removes the place from photos chosen in its photo picker, so there is also a way to choose through Files and a way to set the place on the map. `src/takeout.js` reads Takeout zips without unpacking them, and nothing is copied until it is chosen. An area's tracks are fetched when the first photo from there turns up, and the page says so if they do not load.
 
 ## Tracks
 
