@@ -1,5 +1,5 @@
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], times: {}, seeded: false, sync: null });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, seeded: false, sync: null });
 let db = null;
 export let state = blank();
 
@@ -43,6 +43,7 @@ export function itemsOf(s) {
   for (const p of s.plans) out[`plan/${p.id}`] = p;
   for (const t of s.tramps) out[`tramp/${t.id}`] = t;
   for (const p of s.photos) out[`photo/${p.id}`] = p;
+  for (const p of s.pins) out[`pin/${p.id}`] = p;
   for (const [k, v] of Object.entries(s.times)) out[`time/${k}`] = v;
   return out;
 }
@@ -66,7 +67,7 @@ export function stampEdits(now = Date.now()) {
 export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   const key = `${kind}/${id}`;
   if (!(edited > (state.sync[key]?.[1] ?? -1))) return false;
-  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos }[kind], map = { visit: state.visits, time: state.times }[kind];
+  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins }[kind], map = { visit: state.visits, time: state.times }[kind];
   if (!list && !map) return false;
   const i = list?.findIndex((x) => x.id === id);
   if (deleted) {
@@ -75,7 +76,7 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
     return true;
   }
   const clean = blank(); // the same checks a backup file gets
-  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data] }, hutIds);
+  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data] }, hutIds);
   const item = itemsOf(clean)[key];
   if (item === undefined) return false;
   if (map) map[id] = item;
@@ -103,7 +104,7 @@ export function restore(text, hutIds) {
   return merge(state, d, hutIds);
 }
 function merge(into, d, hutIds) {
-  let huts = 0, plans = 0, tramps = 0;
+  let huts = 0, plans = 0, tramps = 0, pins = 0;
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
@@ -136,6 +137,12 @@ function merge(into, d, hutIds) {
     const at = Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Number.isFinite(p.lon);
     into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200) });
   }
+  for (const p of Array.isArray(d.pins) ? d.pins : []) {
+    if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.pins.some((q) => q.id === p.id)) continue;
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) continue;
+    into.pins.push({ id: p.id, kind: /^[a-z]{1,20}$/.test(p.kind) ? p.kind : 'other', lat: p.lat, lon: p.lon, note: str(p.note), seen: day(p.seen) });
+    pins++;
+  }
   for (const [k, v] of Object.entries(isObj(d.times) ? d.times : {})) if (!(k in into.times) && +v > 0) into.times[k] = +v;
-  return { huts, plans, tramps };
+  return { huts, plans, tramps, pins };
 }

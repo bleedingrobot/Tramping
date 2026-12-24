@@ -1,8 +1,9 @@
 // Photos anywhere on the map: adding them, finding where each was taken, looking at them, and bringing them in from Google Photos.
 import { state, newId } from './store.js';
 import { account } from './sync.js';
-import { regionOf, REGIONS } from './geo.js';
+import { distance, regionOf, REGIONS } from './geo.js';
 import { nearestHut, nearLines, placeAt } from './near.js';
+import { position } from './placer.js';
 import { forgetPhoto, fullPicture, keepPhoto, readTaken, shrink, thumbUrl, waiting } from './photos.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,9 +11,9 @@ const TZ = 'Pacific/Auckland';
 export const photoDay = (p) => (p.t ? new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(p.t * 1000) : '');
 const clock = (p) => new Date(p.t * 1000).toLocaleTimeString('en-NZ', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 export const photoRegion = (p) => (p.lat === null ? null : regionOf([[p.lat, p.lon]]));
-const AT_HUT = 250; // metres
+const AT_HUT = 250, AT_PIN = 100; // metres
 
-export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, topoMap, setRegion }) {
+export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, placer, setRegion }) {
   const hutOf = (p) => { if (p.lat === null) return null; const n = nearestHut(huts, p.lat, p.lon); return n.m <= AT_HUT ? n.hut : null; };
   function where(p) {
     if (p.lat === null) return 'No place yet';
@@ -24,6 +25,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
   const placed = () => state.photos.filter((p) => p.lat !== null);
   const lost = () => byTime(state.photos.filter((p) => p.lat === null));
   const atHut = (hut) => byTime(state.photos.filter((p) => hutOf(p) === hut));
+  const atPin = (pin) => byTime(state.photos.filter((p) => p.lat !== null && distance(p.lat, p.lon, pin.lat, pin.lon) < AT_PIN));
   function onTramp(t) {
     const from = t.points[0][3], to = t.points.at(-1)[3];
     return from == null ? [] : byTime(state.photos.filter((p) => p.t >= from - 3600 && p.t <= to + 3600));
@@ -50,6 +52,10 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
   const pickers = (small) => `<div class="pick">${matchMedia('(pointer:coarse)').matches ? '<button class="alt" data-snap>Take a photo</button>' : ''}<button class="${small ? 'alt' : 'go'}" data-pickphotos>${small ? 'Add photos' : 'Choose photos'}</button></div>`;
   function hutPhotos(hut) {
     const list = atHut(hut);
+    return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true)}`;
+  }
+  function pinPhotos(pin) {
+    const list = atPin(pin);
     return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true)}`;
   }
   function trampPhotos(t) {
@@ -92,16 +98,12 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
 
   // ---- Adding ------------------------------------------------------------
   let nowAt = null; // asked for as the camera opens, so there is a good fix by the time the photo is taken
-  const position = () => new Promise((ok) => {
-    if (!navigator.geolocation) return ok(null);
-    navigator.geolocation.getCurrentPosition(({ coords: c }) => ok({ lat: c.latitude, lon: c.longitude }), () => ok(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
-  });
   function choose(kind) {
     const el = document.createElement('input');
     el.type = 'file';
     if (kind === 'snap') { el.accept = 'image/*'; el.capture = 'environment'; nowAt = position(); }
     else { el.multiple = true; if (kind === 'photos') el.accept = 'image/*'; }
-    const hut = ui.open?.hut ?? null;
+    const hut = ui.open?.hut ?? (ui.open?.pin ? { ...ui.open.pin, name: 'this track note' } : null);
     el.onchange = () => { if (el.files.length) add([...el.files], { hut, snapped: kind === 'snap' }); };
     el.click();
   }
@@ -140,7 +142,8 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     ].filter(Boolean);
     toast(added.length ? `${plural(added.length, 'photo')} added` : 'No photos added', bits.join('. '));
     if (!added.length) return;
-    if (from.none || !ui.open?.hut || atHut(ui.open.hut).length === 0) go({ photos: true }); else draw();
+    const { hut: openHut, pin } = ui.open ?? {};
+    if (from.none || !(openHut ? atHut(openHut) : pin ? atPin(pin) : []).length) go({ photos: true }); else draw();
     const spots = added.filter((p) => p.lat !== null);
     if (!spots.length) return;
     const region = photoRegion(spots.at(-1));
@@ -149,39 +152,17 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
   }
 
   // ---- Setting a place by hand -------------------------------------------
-  let placing = null;
   async function place(ids) {
-    const list = state.photos.filter((p) => ids.includes(p.id)), wasFlat = document.body.classList.contains('topo');
-    const topo = await topoMap();
-    if (!topo) return toast('The topo map is not ready', 'Placing a photo needs it. Try again in a moment.');
-    placing = { list, wasFlat };
-    document.body.classList.add('placing');
-    topo.resize();
-    const at = list.find((p) => p.lat !== null);
-    if (at) topo.jump(at.lat, at.lon); else topo.setRegion(ui.region);
-    $('placer').innerHTML = `<div class="shots">${list.slice(0, 4).map((p) => `<img data-thumb="${p.id}" alt="">`).join('')}</div><p>Move the map until the cross is on the spot, or tap a hut.</p><button class="alt" data-noplace>Cancel</button><button class="go" data-puthere>Put ${list.length > 1 ? 'them' : 'it'} here</button>`;
-    fill($('placer'));
-    $('placer').querySelector('.go').focus();
-    placing.topo = topo;
-  }
-  function placeHere(at) {
-    if (at) { for (const p of placing.list) { p.lat = tidy(at.lat); p.lon = tidy(at.lon); } keep(); }
-    const { wasFlat, topo, list } = placing;
-    placing = null;
-    document.body.classList.remove('placing');
-    topo.leave(wasFlat);
+    const list = state.photos.filter((p) => ids.includes(p.id));
+    const at = await placer.open({
+      top: `<div class="shots">${list.slice(0, 4).map((p) => `<img data-thumb="${p.id}" alt="">`).join('')}</div>`,
+      at: list.find((p) => p.lat !== null), put: `Put ${list.length > 1 ? 'them' : 'it'} here`, shown: fill,
+    });
+    if (at === undefined) return toast('The topo map is not ready', 'Placing a photo needs it. Try again in a moment.');
+    if (at) { for (const p of list) { p.lat = tidy(at.lat); p.lon = tidy(at.lon); } keep(); }
     go(ui.open);
     if (at) { toast(`${plural(list.length, 'photo')} placed`, where(list[0])); show('focus', at.lat, at.lon); }
   }
-  $('placer').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if ('noplace' in b.dataset) return placeHere(null);
-    const at = placing.topo.middle();
-    if (at.zoom >= 12.5) return placeHere(at);
-    placing.topo.jump(at.lat, at.lon); // from far out the cross covers whole valleys
-    toast('Now line it up', 'Move the map so the cross is on the spot, then press again.');
-  });
 
   // ---- Looking at one ----------------------------------------------------
   const box = $('viewer');
@@ -325,5 +306,5 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     else return false;
     return true;
   }
-  return { view, takeoutView, hutPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb, isPlacing: () => !!placing, placeHere };
+  return { view, takeoutView, hutPhotos, pinPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb };
 }
