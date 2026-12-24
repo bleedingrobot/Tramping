@@ -88,7 +88,8 @@ const hutIds = new Set(huts.map((h) => h.id));
 const isBagged = (id) => !!state.visits[id];
 /** Closed on DOC's list, or by one of its alerts since. No trip is suggested to these. */
 const isShut = (h) => !!h.closed || alerts.shut(h);
-const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
+// `moved` is the area the map has gone on into while a page that belongs to `region` is still open.
+const ui = { region: 'tararua', moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
@@ -141,8 +142,9 @@ function toggleBag(hut) {
 // ---- Panel ---------------------------------------------------------------
 function draw() {
   recolour();
-  const country = !!ui.open?.areas, list = country ? huts : inRegion(), n = list.filter((h) => isBagged(h.id)).length;
-  $('title').innerHTML = `<button data-areas aria-expanded="${country}" aria-label="${country ? `Back to ${areaName(ui.region)}` : `${areaName(ui.region)}. Choose another area`}">${country ? 'New Zealand' : areaName(ui.region)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  if (ui.moved && !ui.open) moveIn(ui.moved);
+  const at = ui.moved ?? ui.region, country = !!ui.open?.areas, list = country ? huts : inRegion(at), n = list.filter((h) => isBagged(h.id)).length;
+  $('title').innerHTML = `<button data-areas aria-expanded="${country}" aria-label="${country ? `Back to ${areaName(at)}` : `${areaName(at)}. Choose another area`}">${country ? 'New Zealand' : areaName(at)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('n').textContent = n;
   $('of').textContent = `of ${list.length} huts`;
   $('ticks').style.setProperty('--n', list.length);
@@ -1251,7 +1253,7 @@ async function setTopo(on) {
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
   const following = gps.follow && gps.here;
-  if (!following) topo.setRegion(ui.region);
+  if (!following) topo.setRegion(ui.moved ?? ui.region);
   const { hut = ui.open?.camp ?? ui.open?.name, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
   if (hut && !following) topo.focus(hut.lat, hut.lon); else if (at?.length && !following) topo.frame(at);
   drawLines();
@@ -1375,7 +1377,7 @@ function endFly() {
 // ---- Events --------------------------------------------------------------
 async function setRegion(id) {
   gps.loose();
-  ui.region = id;
+  ui.region = id; ui.moved = null;
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   draw();
   seeLand([id]);
@@ -1386,17 +1388,21 @@ async function setRegion(id) {
     if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
   } catch { if (id === ui.region) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Tap its name at the top and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
 }
-/** The 3D map has been scrolled into another area. It carries on there, and so does the panel unless something is open that belongs to the last one. */
+/** The panel goes on into the area that the map has reached. */
+function moveIn(id) {
+  ui.region = id; ui.moved = null; ui.find = '';
+  seeLand([id]);
+  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
+}
+/** The 3D map has been scrolled into another area, or sent to this device's position there. A page that is open stays, and the rest of the panel follows when it closes. */
 async function wander(id) {
-  if (ui.open && !ui.open.hut && !ui.open.end && !ui.open.camp && !ui.open.name) return false;
   const slow = setTimeout(() => { $('load').textContent = `Loading ${areaName(id)}…`; }, 1200);
   let done = false;
   try { done = await map.setRegion(id, true); } finally { clearTimeout(slow); if ($('load').textContent.startsWith('Loading')) $('load').textContent = ''; }
   if (!done) return false;
-  ui.region = id; ui.find = '';
-  seeLand([id]);
-  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
-  skybar.moved(); $('load').textContent = '';
+  if (!ui.open || ui.open.hut || ui.open.end || ui.open.camp || ui.open.name) moveIn(id); else ui.moved = id === ui.region ? null : id;
+  need(id).catch(() => {});
+  skybar.moved();
   if (!ui.open || !$('body').contains(document.activeElement)) { const at = ui.open ? $('body').scrollTop : 0; draw(); $('body').scrollTop = at; } else need(id).catch(() => {});
   drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null);
   return true;
@@ -1820,7 +1826,7 @@ async function start() {
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(ui.region) : map.home());
+  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(ui.moved ?? ui.region) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;
