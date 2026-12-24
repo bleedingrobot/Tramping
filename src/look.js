@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, light: true, weather: true, orange: true, names: true, tracks: true, photos: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, orange: true, names: true, tracks: true, photos: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -14,6 +14,7 @@ export const SWITCHES = [
   ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],
   ['skyline', 'View from the hut', 'The ridges you would see from the door, on each hut page'],
   ['lines', 'Line print', 'Your range drawn in lines, to save or print any time'],
+  ['year', 'Your tramping year', 'Your huts, climb and best day as cards to share'],
   ['light', 'Moving sun', 'Slide from dawn to night on the 3D map and watch the shadows'],
   ['weather', 'Weather on the 3D map', 'Cloud, mist, storm and snow, or what the forecast says now'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
@@ -50,16 +51,18 @@ function ringStamp(hut, { bagged = true, date = '' } = {}) {
 
 // The drawn stamps and posters are optional extras: the site works before they arrive.
 const extras = import.meta.glob('./look/{stamps,poster}.js');
-let drawn = null, poster = null;
+let drawn = null, poster = null, art = null;
 export async function loadArt() {
   const [s, p] = await Promise.all(['./look/stamps.js', './look/poster.js'].map((f) => extras[f]?.().catch(() => null)));
   drawn = s?.stampSvg ?? null;
+  art = s;
   poster = p?.posterSvg ? p : null;
 }
 export const stamp = (hut, opt) => {
   try { if (drawn) return drawn(hut, opt); } catch { /* fall back to the ring */ }
   return ringStamp(hut, opt);
 };
+export const artwork = () => art;
 export const posters = () => poster;
 
 /** Presses a stamp onto the middle of the screen, then clears itself. */

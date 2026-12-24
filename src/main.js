@@ -5,7 +5,7 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-ext-600.css';
 import './style.css';
-import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, press } from './look.js';
+import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import record from './data/record.json';
@@ -15,6 +15,7 @@ import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
 import { createSkyBar } from './look/skybar.js';
 import { drawPrint, printPng } from './look/lineprint.js';
+import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
 import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
@@ -88,7 +89,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   drawExtras(open);
@@ -143,6 +144,7 @@ async function savePoster() {
 }
 // ---- Drawings made from the terrain --------------------------------------
 async function drawExtras(open) {
+  if (open?.year !== undefined) return drawCards(open.year);
   const sky = $('skyline'), sheet = $('sheet');
   if (!sky && !sheet) return;
   const region = REGIONS.find((r) => r.id === (open.hut?.region ?? ui.region));
@@ -166,6 +168,32 @@ async function savePrint() {
   try { download(await printPng(region, await loadHeights(region.id), huts, state.visits), `${region.id}-lines.png`); }
   catch { toast('The print did not save', 'Try again, or use another browser.'); }
 }
+// ---- Your tramping year --------------------------------------------------
+const yearButton = () => (look.year && (Object.keys(state.visits).length || state.tramps.length) ? `<button class="lines" data-year="${yearsOf(state)[0] ?? ''}"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M14 5h16v18H14zM9 8l-5 1 3 13 4-1M35 8l5 1-3 13-4-1M18 17l4-5 3 3 2-2 3 4"/></svg>Your tramping year</button>` : '');
+function yearView(year) {
+  const s = tally(state, huts, year), years = yearsOf(state);
+  return `<button class="back" data-back>Back</button><h2>${year || 'All years'}</h2>
+    ${years.length ? `<div class="seg">${['', ...years.slice(0, 4)].map((y) => `<button data-year="${y}" aria-pressed="${y === year}">${y || 'All years'}</button>`).join('')}</div>` : ''}
+    ${s.undated ? `<p>${year ? `${plural(s.undated, 'bagged hut')} without a date ${s.undated === 1 ? 'counts' : 'count'} under All years only.` : `${plural(s.undated, 'hut')} ${s.undated === 1 ? 'has' : 'have'} no date. Add dates on the hut pages and each year gets its own cards.`}</p>` : ''}
+    <div class="cards">${cardsFor(s).map(([k, t]) => `<figure><canvas data-draw="${k}" width="1080" height="1350" role="img" aria-label="${t}"></canvas><button class="go" data-card="${k}">${canShare() ? 'Share' : 'Save'} <span class="sr">${t}</span></button></figure>`).join('')}</div>`;
+}
+const cardOpt = () => ({ visits: state.visits, loadHeights, art: artwork() });
+async function drawCards(year) {
+  const s = tally(state, huts, year);
+  for (const c of $('body').querySelectorAll('[data-draw]')) {
+    try { await drawCard(c, c.dataset.draw, s, { ...cardOpt(), width: 720 }); }
+    catch { c.replaceWith('This card could not be drawn. Check the connection and open it again.'); }
+  }
+}
+const canShare = () => { try { return !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; } };
+async function shareCard(kind, year) {
+  const name = `tramping-${year || 'so-far'}-${kind}.png`;
+  try {
+    const blob = await cardPng(kind, tally(state, huts, year), cardOpt());
+    if (!canShare()) return download(blob, name);
+    await navigator.share({ files: [new File([blob], name, { type: 'image/png' })] });
+  } catch (e) { if (e.name !== 'AbortError') toast('The card did not save', 'Try again, or use another browser.'); }
+}
 function lookView() {
   return `<button class="back" data-back>Done</button><h2>Look</h2>
     <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
@@ -178,6 +206,7 @@ function hutList() {
   return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this range in lines</button>` : ''}
+    ${yearButton()}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 const SHAPE = { good: 'Good', fair: 'Fair', rough: 'Rough' };
@@ -431,7 +460,7 @@ function trampCard(t) {
 }
 function trampList() {
   const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
-  return mine.map(trampCard).join('') || '<p>No tramps recorded in this range yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>';
+  return yearButton() + (mine.map(trampCard).join('') || '<p>No tramps recorded in this range yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>');
 }
 function trampView(t) {
   const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
@@ -668,6 +697,8 @@ $('panel').addEventListener('click', async (e) => {
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
   if ('print' in d) return go({ print: true });
+  if ('year' in d) return go({ year: d.year });
+  if (d.card) { b.disabled = true; await shareCard(d.card, ui.open.year); b.disabled = false; return; }
   if ('saveprint' in d) { b.disabled = true; await savePrint(); b.disabled = false; return; }
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);

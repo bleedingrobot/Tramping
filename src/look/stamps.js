@@ -7,7 +7,7 @@ const FONT = "font-family=\"'Barlow Condensed','Arial Narrow',sans-serif\"";
 const rangeName = (id) => regions.find((r) => r.id === id)?.name ?? '';
 
 // The paper's edge: 13 bites out of each side.
-const EDGE = (() => {
+export const EDGE = (() => {
   const n = 13, step = 224 / n, bite = 4.6, flat = (step - bite * 2) / 2;
   const side = (dx, dy) => Array.from({ length: n }, () => `l${(dx * flat).toFixed(2)} ${(dy * flat).toFixed(2)}`
     + `a${bite} ${bite} 0 0 0 ${(dx * bite * 2).toFixed(2)} ${(dy * bite * 2).toFixed(2)}l${(dx * flat).toFixed(2)} ${(dy * flat).toFixed(2)}`).join('');
@@ -34,7 +34,7 @@ function nameText(hut, fill) {
   return `<g ${FONT} fill="${fill}" text-anchor="middle"><g font-weight="700" font-size="${size.toFixed(1)}">${lines.map((l, i) => `<text x="120" y="${(y + i * size * 0.9).toFixed(1)}">${esc(l)}</text>`).join('')}</g>`
     + `<text x="120" y="${one ? 220 : 221.5}" font-size="14" font-weight="600">${esc(rangeName(hut.region))}, ${hut.alt.toLocaleString('en-NZ')} m</text></g>`;
 }
-const HOUSE = 'M0-17-20 1h6v16h28V1h6z';
+export const HOUSE = 'M0-17-20 1h6v16h28V1h6z';
 function postmark(date) {
   const d = /^\d{4}-\d\d-\d\d$/.test(date) ? new Date(`${date}T12:00`) : null;
   const ink = '#2a0d02';
