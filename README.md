@@ -8,7 +8,9 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
 - **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
+- **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
+- **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
@@ -61,9 +63,13 @@ Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": 
 
 `scripts/sky/bake_sky.py` makes the files in `src/data/sky`. The Milky Way is a picture of where Gaia counted stars, so it is not a photograph. Māori star names are only the ones found in Te Ara or Te Aka Māori Dictionary.
 
+## Campsites
+
+`src/data/camps.json` is made by `scripts/camps.py` from two DOC lists, and is part of the site's own code, so it works with no reception. Places set aside as nohoanga, and those DOC does not mark as public, are left out. `region` is null for the 74 that are on no area's map: they show on the maps and in the search, but can't be plan stops. A campsite within 300 m of a track is joined to it by `joinCamps` in `src/network.js` when an area loads. Those joins are kept apart in `beside`, so trip ideas and tracks walked see the network as it was. Campsites are never bagged.
+
 ## DOC alerts
 
-`src/alerts.js` shows the closures and alerts DOC has put on huts and tracks: on a hut's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
+`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
 
 ## Photos
 
@@ -71,7 +77,7 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 ## Tracks
 
-`public/range/<area>.json` holds an area's track network, its rivers and peaks, and the roads to its road ends. The network is baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans. Routes that LINZ lacks but OpenStreetMap has, such as the main range between Herepai and Jumbo, are added by `scripts/osm.py`. Two that James2 walked and recorded, to Dorset Ridge Hut and Mid King Biv, are in `scripts/walked.json`, which holds only the lines: this repository is public, so never put dates, times or trailheads there. Both kinds are dotted, and called unofficial in plans, trip ideas and trip sheets. Plans never follow the ones that go above 2,000 m, which are climbs on Mt Taranaki.
+`public/range/<area>.json` holds an area's track network, its rivers and peaks, and the roads to its road ends. The network is baked from LINZ Topo50 lines, then the Department of Conservation's own track lines where Topo50 has none (`scripts/doc.py`). Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans. Routes that both lack but OpenStreetMap has, such as the main range between Herepai and Jumbo, are added by `scripts/osm.py`. Far from any hut it takes only the longer ones, so that towns' footpaths stay out. `scripts/guides.json` holds a few lines from NZ Route Guides, whose owner is happy for them to be used here. `scripts/old.json` holds old tracks to huts that have no other, traced by eye from LINZ's 1999 NZMS260 maps at mapspast.org.nz (CC BY 3.0 NZ), with a short straight join to the hut where the printed line stops at the bush edge. The Route Guides site's robots.txt closes `/routes` to automated reading, so get more from the site's owner or by its Download GPX button, never with a script. Two that James2 walked and recorded, to Dorset Ridge Hut and Mid King Biv, are in `scripts/walked.json`, which holds only the lines: this repository is public, so never put dates, times or trailheads there. All of these are dotted, and called unofficial in plans, trip ideas and trip sheets. Plans never follow the ones that go above 2,000 m, which are climbs on Mt Taranaki.
 
 `src/walked.js` works out which stretches of the network the recordings cover. Nothing is stored, so new track lines or tramps show up by themselves. A recording counts for a mapped line up to 60 m away, unless another line fits it much better, and stretches shorter than 200 m are taken as crossings. Vehicle tracks and routes count towards an area's total. Closed tracks and unofficial routes do not. The limits were checked against James2's own recordings.
 
@@ -112,15 +118,17 @@ LINZ_KEY=... python scripts/pack_country.py      # the topo map under and betwee
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
+python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
 
 ## Data
 
-- Huts: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
+- Huts and campsites: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
-- Track lines, roads and topo maps: LINZ, CC BY 4.0.
+- Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
+- Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).

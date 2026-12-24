@@ -18,6 +18,8 @@ BUCKET = 'overturemaps-us-west-2'
 SAME = 60  # metres: closer than this, it is the LINZ track drawn slightly differently
 ASIDE = 120  # a stretch must get at least this far from any LINZ track
 SHORTEST = 300
+FAR = 6000  # beyond this from any hut, only the ones that look like real tracks are wanted, not a town's footpaths
+LONG = {True: 1500, False: 3000}  # metres a stretch far from any hut must have, with a name and without
 
 
 def fetch(boxes):
@@ -61,7 +63,7 @@ def fetch(boxes):
             order = '<' if g[0] else '>'
             n = struct.unpack_from(order + 'I', g, 5)[0]
             flat = struct.unpack_from(f'{order}{2 * n}d', g, 9)
-            line = {'name': (r['names'] or {}).get('primary') or '', 'points': list(zip(flat[::2], flat[1::2]))}
+            line = {'name': (r['names'] or {}).get('primary') or '', 'class': r['class'], 'points': list(zip(flat[::2], flat[1::2]))}
             out += [(k, line) for k in homes]
         return out
     found = {k: [] for k in boxes}
@@ -75,8 +77,10 @@ def fetch(boxes):
     return json.loads(CACHE.read_text())
 
 
-def extra(paths, tracks, roads, metre, kind='osm'):
-    """The stretches that no line in tracks follows, as (kind, name, points). tracks and roads are Finders; metre is one metre in their units."""
+def extra(paths, tracks, roads, metre, kind='osm', huts=None, spare=False):
+    """The stretches that no line in tracks follows, as (kind, name, points). tracks and roads are Finders; metre is one metre in their units.
+    With huts, their points, stretches a long way from all of them are left out unless they are long.
+    With spare, stretches that are not worth showing for themselves but run from one track to another come back too, as kind 'spare'."""
     runs = []
     for path in paths:
         pts = [path['points'][0]]
@@ -100,7 +104,7 @@ def extra(paths, tracks, roads, metre, kind='osm'):
             if j + 1 < len(pts):
                 run.append(beside[j + 1][1] if beside[j + 1] else pts[j + 1])
             if len(run) > 1:
-                runs.append((path['name'], run))
+                runs.append((path['name'], run, path.get('class', 'path')))
             i = j + 1
     # Judge stretches that follow on from each other together, as one path is often in several pieces.
     group = {}
@@ -113,11 +117,22 @@ def extra(paths, tracks, roads, metre, kind='osm'):
 
     def key(p):
         return round(p[0]), round(p[1])
-    for _, run in runs:
+    for _, run, _ in runs:
         group[root(key(run[0]))] = root(key(run[-1]))
     size, aside = collections.Counter(), collections.Counter()
-    for _, run in runs:
+    for _, run, _ in runs:
         k = root(key(run[0]))
         size[k] += sum(math.dist(a, b) for a, b in zip(run, run[1:]))
         aside[k] += sum(not tracks.near(p, ASIDE * metre) for p in run)
-    return [(kind, name, run) for name, run in runs if size[root(key(run[0]))] >= SHORTEST * metre and aside[root(key(run[0]))]]
+
+    def wanted(name, run, sort):
+        k = root(key(run[0]))
+        if size[k] < SHORTEST * metre or not aside[k]:
+            return False
+        if huts is None or any(math.dist(p, h) < FAR * metre for p in (run[0], run[len(run) // 2], run[-1]) for h in huts):
+            return True
+        return sort == 'path' and size[k] >= LONG[bool(name)] * metre
+    kept = [(kind, name, run) for name, run, sort in runs if wanted(name, run, sort)]
+    if spare:
+        kept += [('spare', name, run) for name, run, sort in runs if not wanted(name, run, sort) and tracks.near(run[0], metre) and tracks.near(run[-1], metre)]
+    return kept
