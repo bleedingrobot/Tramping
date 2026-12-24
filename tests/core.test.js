@@ -290,6 +290,17 @@ test('notes are found for copies, edited photos and names Google cut short', () 
   assert.ok(!noteKeys('T/Y/a(2).jpg').some((k) => sidecarKeys('T/Y/a.jpg.supplemental-metadata.json').includes(k)));
 });
 
+test('two exports with the same names in them are kept apart', async () => {
+  const note = (t, lat) => Buffer.from(JSON.stringify({ title: 'a.jpg', photoTakenTime: { timestamp: String(t) }, geoData: { latitude: lat, longitude: 175 } })), pic = Buffer.from('x');
+  const zip = (name, files) => Object.assign(new Blob([zipMany(files)]), { name }), go = async (zips) => { const out = []; await searchTakeout(zips, () => null, { onPhoto: (f) => out.push([f.t, f.lat, f.noted]), onStep() {} }); return out.sort(); };
+  assert.deepEqual(await go([
+    zip('takeout-20261224T010000Z-001.zip', [['Y/a.jpg', pic]]), zip('takeout-20261224T010000Z-002 (1).zip', [['Y/a.jpg.json', note(1500000000, -40)]]),
+    zip('takeout-20261225T010000Z-001.zip', [['Y/a.jpg.json', note(1600000000, -41)]]), zip('takeout-20261225T010000Z-002.zip', [['Y/a.jpg', pic]]),
+  ]), [[1500000000, -40, true], [1600000000, -41, true]]);
+  assert.deepEqual(await go([zip('one.zip', [['Y/a.jpg', pic]]), zip('two.zip', [['Y/a.jpg.json', note(1500000000, -40)]])]), [[1500000000, -40, true]]); // renamed
+  assert.deepEqual(await go([zip('one.zip', [['Y/a.jpg', pic]]), zip('two.zip', [['Y/a.jpg.json', note(1500000000, -40)]]), zip('three.zip', [['Y/a.jpg.json', note(1600000000, -41)]])]), [[0, null, false]]); // either could be right
+});
+
 test('unzipped folders and zips made on a Mac are read too', async () => {
   const note = JSON.stringify({ title: 'a.jpg', photoTakenTime: { timestamp: '1700000000' }, geoData: { latitude: -40.9, longitude: 175.3 } }), seen = [];
   const loose = [['a.jpg', 'x'], ['a.jpg.json', note], ['._a.jpg', 'junk']].map(([n, x]) => Object.assign(new Blob([x]), { name: n, webkitRelativePath: `Y/${n}` }));
@@ -350,6 +361,10 @@ test('photos and the fuller hut log sync, and bad ones are refused', () => {
   const p = { id: 'abc123def', t: 1700000000, lat: -40.9, lon: 175.3, note: 'Tops', file: 'a.jpg' };
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 5e12 }, ids));
   assert.deepEqual(store.itemsOf(store.state)[`photo/${p.id}`], p);
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: { ...p, guess: true }, edited: 51e11 }, ids));
+  assert.equal(store.state.photos[0].guess, true);
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 52e11 }, ids));
+  assert.deepEqual(store.state.photos[0], p); // placed for sure on another device
   assert.ok(!store.applyItem({ kind: 'photo', id: '../x', data: { ...p, id: '../x' }, edited: 5e12 }, ids));
   assert.ok(!('photos' in JSON.parse(store.backup())));
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, deleted: true, edited: 6e12 }, ids));

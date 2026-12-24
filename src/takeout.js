@@ -77,6 +77,8 @@ export function noteKeys(name) {
   return [...new Set(out)].map((k) => folder(name) + k);
 }
 const isZip = (f) => /\.zip$/i.test(f.name);
+/** Which export a file came from, so that two accounts with a photo of the same name are not mixed up: "takeout-20261224T201500Z-1-001.zip" without the number of the part. */
+export const exportOf = ({ file, whole }) => (whole ? (file.webkitRelativePath || '').split('/')[0] : (file.name ?? '').replace(/(-\d+)?( ?\(\d+\)| copy)?\.zip$/i, ''));
 const junk = (name) => name.includes('__MACOSX/') || leaf(name).startsWith('._'); // what a Mac adds when it makes a zip
 
 /**
@@ -86,7 +88,7 @@ const junk = (name) => name.includes('__MACOSX/') || leaf(name).startsWith('._')
  */
 export async function searchTakeout(files, wanted, { onPhoto, onStep, signal }) {
   const loose = files.filter((f) => !isZip(f)).map((file) => ({ name: file.webkitRelativePath || file.name, file, whole: true }));
-  const entries = [...(await Promise.all(files.filter(isZip).map(listZip))).flat(), ...loose].filter((e) => !junk(e.name)), said = new Map();
+  const entries = [...(await Promise.all(files.filter(isZip).map(listZip))).flat(), ...loose].filter((e) => !junk(e.name)), said = new Map(), any = new Map(); // any: whatever export it is in, for zips that have been renamed. Null if two of them disagree
   const images = entries.filter((e) => IMAGE.test(e.name)), notes = entries.filter((e) => /\.json$/i.test(e.name));
   const each = async (list, fn) => { // a few at a time
     let i = 0;
@@ -100,19 +102,20 @@ export async function searchTakeout(files, wanted, { onPhoto, onStep, signal }) 
     const at = [j?.geoData, j?.geoDataExif].find((g) => g && (g.latitude || g.longitude));
     if (!t && !at) return;
     const note = { t, lat: at?.latitude ?? null, lon: at?.longitude ?? null };
-    for (const k of sidecarKeys(e.name)) said.set(k, note);
+    const from = exportOf(e), put = (k) => { said.set(`${from}|${k}`, note); const o = any.get(k); any.set(k, o === undefined || (o?.t === t && (o.lat != null || !at)) ? o ?? note : o?.t === t ? note : null); };
+    for (const k of sidecarKeys(e.name)) put(k);
     const n = /(\(\d+\))\.json$/i.exec(e.name)?.[1] ?? '', full = typeof j.title === 'string' && folder(e.name) + j.title.replace(/(\.\w+)?$/, `${n}$1`); // the name before it was cut short
-    if (full && !said.has(full)) said.set(full, note);
+    if (full && !said.has(`${from}|${full}`)) put(full);
   });
   let done = 0;
   await each(images, async (e) => {
     const name = leaf(e.name);
     try {
-      const note = said.get(noteKeys(e.name).find((k) => said.has(k)));
+      const keys = noteKeys(e.name), from = exportOf(e), own = keys.find((k) => said.has(`${from}|${k}`)), note = own ? said.get(`${from}|${own}`) : any.get(keys.find((k) => any.get(k)));
       let x = note;
       if (x?.lat == null) { // its note may be in another part of the export, or have no place
-        const own = await readTaken(await readEntry(e, /\.hei[cf]$/i.test(name) ? Infinity : 262144)); // HEIC can keep its details at the end
-        x = { t: x?.t || own.t, lat: own.lat, lon: own.lon };
+        const taken = await readTaken(await readEntry(e, /\.hei[cf]$/i.test(name) ? Infinity : 262144)); // HEIC can keep its details at the end
+        x = { t: x?.t || taken.t, lat: taken.lat, lon: taken.lon };
       }
       onPhoto({ name, ...x, load: () => readEntry(e), hit: await wanted(x), noted: !!note });
     } catch (err) { console.warn('Photo not read', err); onPhoto({ name, bad: true }); }

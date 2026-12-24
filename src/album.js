@@ -114,10 +114,10 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
   }
   const tidy = (n) => (n === null ? null : +n.toFixed(6));
   const have = (t, file) => t && file && state.photos.some((p) => p.t === t && p.file === file);
-  async function store(blob, { t, lat, lon, file, note = '' }) {
+  async function store(blob, { t, lat, lon, file, note = '', guess = false }) {
     const id = newId();
     await keepPhoto(id, blob);
-    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file });
+    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }) });
     return state.photos.at(-1);
   }
   async function add(files, { hut = null, snapped = false } = {}) {
@@ -164,7 +164,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
       at: list.find((p) => p.lat !== null), put: `Put ${list.length > 1 ? 'them' : 'it'} here`, shown: fill,
     });
     if (at === undefined) return toast('The topo map is not ready', 'Placing a photo needs it. Try again in a moment.');
-    if (at) { for (const p of list) { p.lat = tidy(at.lat); p.lon = tidy(at.lon); } keep(); }
+    if (at) { for (const p of list) { p.lat = tidy(at.lat); p.lon = tidy(at.lon); delete p.guess; } keep(); }
     go(ui.open);
     if (at) { toast(`${plural(list.length, 'photo')} placed`, where(list[0])); show('focus', at.lat, at.lon); }
   }
@@ -239,7 +239,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
         ${maybe.length ? `<h2>The date fits</h2><p>These ${nz(maybe.length)} have no location, but were taken on the day of a tramp or hut visit in your record, or soon before or after a photo above. Some may be from home. Their places are a guess, and you can move any of them later.</p>${foundDays(maybe)}` : ''}
         <div class="stick" id="t-add">${picks()}</div>`
       : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track in any area, or during one of your recorded tramps. Photos with no location are matched by date. Only the ones you choose are added.</p>
-        <ol><li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a>, choose Deselect all, then tick Google Photos.</li><li>To make it smaller, choose only the yearly albums with tramps in them.</li><li>Ask for zip files. Google emails you when they are ready, which can take hours or days.</li><li>Download them all to a computer and choose them here together.</li></ol>
+        <ol><li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a>, choose Deselect all, then tick Google Photos.</li><li>To make it smaller, choose only the yearly albums with tramps in them.</li><li>Ask for zip files. Google emails you when they are ready, which can take hours or days.</li><li>Download them all to a computer and choose them here together. Zips from two Google accounts can go in together too.</li></ol>
         ${state.tramps.length ? '' : '<p><strong>There are no recorded tramps on this device.</strong> Photos with no location are found by matching their times to your tramps, so sign in or add your tramps on the Garmin tab first.</p>'}
         ${choose}`}`;
   }
@@ -249,7 +249,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     const rows = [
       [n.near, 'near a hut or track, or on a recorded tramp'], [n.day, 'have no location, but the date fits'],
       [n.lost, 'have no location, and no tramp or hut visit in your record is from that day'], [n.off, 'were in a hut area, but not near a hut or track'], [n.away, 'were taken somewhere else'],
-      [n.already, 'are already on the site'], [n.twice, 'are second copies, as Google puts one in each album'], [n.bad, 'could not be read'],
+      [n.already, 'are already on the site'], [n.twice, 'are second copies, from an album or another account'], [n.bad, 'could not be read'],
     ].filter(([k]) => k);
     const list = [...years].sort(([a], [b]) => (a || '9').localeCompare(b || '9')), tramped = [...new Set(state.tramps.filter((t) => t.points[0][3]).map((t) => photoDay({ t: t.points[0][3] }).slice(0, 4)))].sort().filter((y) => !years.has(y));
     return `<details class="sums" open><summary>What happened to all ${nz(n.photos)} photos</summary><ul>${rows.map(([k, text]) => `<li><b>${nz(k)}</b> ${text}</li>`).join('')}</ul>${n.videos ? `<p>${plural(n.videos, 'video')} passed over.</p>` : ''}
@@ -262,32 +262,42 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     redraw();
     try {
       const { searchTakeout } = await import('./takeout.js');
-      const seen = new Set(), none = [], years = new Map(), n = { photos: 0, near: 0, day: 0, lost: 0, off: 0, away: 0, already: 0, twice: 0, bad: 0, alone: 0 }, finder = trampFinder({ huts, tramps: state.tramps, linesOf });
-      const base = (f) => f.name.replace(/-edited(?=[.(])/, ''); // Google keeps an edited copy beside the original, and one in each album
+      const best = new Map(), years = new Map(), n = { photos: 0, near: 0, day: 0, lost: 0, off: 0, away: 0, already: 0, moved: 0, twice: 0, bad: 0, alone: 0 }, finder = trampFinder({ huts, tramps: state.tramps, linesOf });
+      let hits = 0;
+      const same = (t, name) => `${t}/${name.replace(/-edited(?=[.(])/, '')}`; // Google keeps an edited copy beside the original, and one in each album
       const year = (f) => { const y = photoDay(f).slice(0, 4); if (!years.has(y)) years.set(y, { all: 0, none: 0, found: 0 }); return years.get(y); };
       const { videos } = await searchTakeout(files, finder.check, {
         signal: stop.signal,
         onPhoto: (f) => {
           n.photos++;
           if (f.bad) return n.bad++;
-          const k = `${f.t}/${base(f)}`;
-          if (seen.has(k)) return n.twice++;
-          seen.add(k);
-          const y = year(f);
-          y.all++;
-          if (f.lat == null) { y.none++; if (!f.noted) n.alone++; }
-          if (have(f.t, f.name)) return n.already++;
-          if (f.hit) { n.near++; y.found++; return found.list.push({ name: f.name, t: f.t, ...f.hit, load: f.load }); }
-          if (f.lat == null) return none.push(f);
-          return photoRegion(f) ? n.off++ : n.away++;
+          const k = f.t ? same(f.t, f.name) : `${n.photos}`, had = best.get(k);
+          if (had) n.twice++;
+          if (had && (had.lat != null || f.lat == null)) return; // of two copies, perhaps from two accounts, the one with a location counts
+          best.set(k, f);
+          hits += !!f.hit - !!had?.hit;
         },
-        onStep: (done, total) => { found.text = done ? `<p>Checked ${nz(done)} of ${nz(total)} photos. ${nz(found.list.length)} found so far.</p>` : `<p>Reading Google's notes for ${nz(total)} photos…</p>`; if ($('t-say')) $('t-say').innerHTML = found.text; },
+        onStep: (done, total) => { found.text = done ? `<p>Checked ${nz(done)} of ${nz(total)} photos. ${nz(hits)} found so far.</p>` : `<p>Reading Google's notes for ${nz(total)} photos…</p>`; if ($('t-say')) $('t-say').innerHTML = found.text; },
       });
+      const here = new Map(state.photos.filter((p) => p.t && p.file).map((p) => [same(p.t, p.file), p])), none = [];
+      for (const [k, f] of best) {
+        const y = year(f), p = here.get(k);
+        y.all++;
+        if (f.lat == null) { y.none++; if (!f.noted) n.alone++; }
+        if (p) {
+          n.already++;
+          if (f.lat != null && (p.guess || p.lat === null)) { p.lat = tidy(f.lat); p.lon = tidy(f.lon); delete p.guess; n.moved++; } // now it is known where it was taken
+        } else if (f.hit) { n.near++; y.found++; found.list.push({ name: f.name, t: f.t, ...f.hit, load: f.load }); }
+        else if (f.lat == null) none.push(f);
+        else if (photoRegion(f)) n.off++; else n.away++;
+      }
+      if (n.moved) keep();
       const guess = dayFinder({ tramps: state.tramps, placed: found.list, visits: state.visits, huts }), more = [];
       for (const f of none) { const at = guess(f.t); if (at) { more.push({ name: f.name, t: f.t, ...at, load: f.load, guess: true }); n.day++; year(f).found++; } else n.lost++; }
       found.list = [...found.list, ...more].sort((a, b) => a.t - b.t);
       found.text = `<p>${found.list.length ? `Found ${plural(found.list.length, 'photo')} that may be from tramps, out of ${nz(n.photos)}${n.near && n.day ? `: ${nz(n.near)} by where they were taken or your recorded tramps, and ${nz(n.day)} by the date` : ''}.` : `None of these ${nz(n.photos)} photos matched a hut, a track or a tramp.`}</p>`;
       if (n.alone) found.text += `<p>For ${nz(n.alone)}, Google's note of when and where was not in these files. If your export came in several parts, choose them all together.</p>`;
+      if (n.moved) found.text += `<p>${plural(n.moved, 'photo')} already on the site had no sure place. These files say where, so ${n.moved > 1 ? 'they have' : 'it has'} been moved there.</p>`;
       const missed = [...finder.missed].map(areaCalled);
       if (missed.length) found.text += `<p><strong>The tracks did not load for ${esc(missed.join(', '))}.</strong> Photos near a track there may be missing from this list. Search again when you have a connection.</p>`;
       found.why = n.photos ? reasons({ ...n, videos }, years) : '';
@@ -337,7 +347,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     else if ('pickphotos' in d) choose('photos');
     else if ('pickfiles' in d) choose('files');
     else if (d.place) place(d.place.split(','));
-    else if (d.placehut) { const [id, h] = d.placehut.split(','), hut = huts.find((x) => x.id === h), p = state.photos.find((x) => x.id === id); p.lat = hut.lat; p.lon = hut.lon; keep(); draw(); toast('Photo placed', hut.name); }
+    else if (d.placehut) { const [id, h] = d.placehut.split(','), hut = huts.find((x) => x.id === h), p = state.photos.find((x) => x.id === id); p.lat = hut.lat; p.lon = hut.lon; delete p.guess; keep(); draw(); toast('Photo placed', hut.name); }
     else if ('takeout' in d) { go({ takeout: true }); watchFound(); }
     else if ('zips' in d || 'zipfolder' in d) { const el = document.createElement('input'); el.type = 'file'; el.multiple = true; if ('zips' in d) el.accept = '.zip'; else el.webkitdirectory = true; el.onchange = () => el.files.length && search([...el.files]); el.click(); }
     else if ('stopfind' in d) found.busy?.abort();
