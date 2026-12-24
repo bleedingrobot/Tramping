@@ -12,7 +12,7 @@ const getJson = async (path) => { const r = await fetch(BASE + path, { signal: A
 
 const file = (id, part, of = info) => `${BASE}${id}-${part}.bin?v=${of.version}`; // a new edition gets new addresses
 const slot = (id, part, of = info) => `${of.prefix ?? ''}${id}/${part}`; // where a file is kept: each edition has its own places
-const partsOf = (of) => Object.entries(of.ranges).flatMap(([id, r]) => r.parts.map((size, i) => ({ id, i, size })));
+const partsOf = (of, ids = null) => Object.entries(of.ranges).filter(([id]) => !ids || ids.includes(id)).flatMap(([id, r]) => r.parts.map((size, i) => ({ id, i, size })));
 const withIndex = async (of) => ({ ...of, index: Object.fromEntries(await Promise.all(Object.keys(of.ranges).map(async (id) => [id, await getJson(`${id}.json?v=${of.version}`)]))) });
 function use(edition) {
   info = edition;
@@ -54,17 +54,18 @@ export async function tile(key, signal) {
   return new Blob([await r.arrayBuffer()], { type: 'image/webp' });
 }
 
-export const progress = () => {
+/** Bytes saved and wanted, for all ranges or only those named. */
+export const progress = (ids = null) => {
   let have = 0, total = 0;
-  for (const { id, i, size } of info ? partsOf(info) : []) { total += size; if (saved.has(`${id}/${i}`)) have += size; }
+  for (const { id, i, size } of info ? partsOf(info, ids) : []) { total += size; if (saved.has(`${id}/${i}`)) have += size; }
   return { have, total };
 };
 
 let stop = null;
 export const saving = () => !!stop;
 export const pauseSaving = () => stop?.abort();
-/** Saves every range on this device. Safe to stop and carry on later: finished files are kept. */
-export async function saveAll(onProgress) {
+/** Saves every range on this device, or only those named. Safe to stop and carry on later: finished files are kept. A newer edition is always fetched whole. */
+export async function saveAll(onProgress, ids = null) {
   if (stop || !db) return;
   stop = new AbortController();
   const get = async (id, i, size, of) => {
@@ -75,7 +76,7 @@ export async function saveAll(onProgress) {
   };
   try {
     if (!newer) await wait(store('readwrite').put(info, 'info'));
-    for (const { id, i, size } of newer ? [] : partsOf(info)) {
+    for (const { id, i, size } of newer ? [] : partsOf(info, ids)) {
       if (saved.has(`${id}/${i}`)) continue;
       saved.set(`${id}/${i}`, await get(id, i, size, info));
       onProgress();

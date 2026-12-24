@@ -42,7 +42,7 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 ## Offline and topo maps
 
-`src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes, about 157 MB for all four ranges. A phone on Wi-Fi saves them by itself, and the Look menu has a button for the rest.
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes, about 157 MB for all four ranges. Every device saves them by itself unless it is on mobile data or has data saving on, and the Look menu has a button for then.
 
 ## Run it
 
