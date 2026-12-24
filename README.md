@@ -6,7 +6,7 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the four ranges with better weather.
-- **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
+- **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
@@ -16,6 +16,10 @@ Records are kept in the browser (IndexedDB) and synced when signed in. Backups a
 ## Syncing
 
 Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
+## Garmin link
+
+`src/garmin.js` finds activities that began in the four ranges and brings in the chosen ones. It goes through the Supabase function in `supabase/functions/garmin/`, which holds each person's key for Garmin's Personal API in `garmin_links`, a table no browser can read. The key is made at https://connect.garmin.com/app/settings/personalApiToken, lasts up to a year and can only read. Garmin's terms allow personal, non-commercial use.
 
 ## Weather and rivers
 
