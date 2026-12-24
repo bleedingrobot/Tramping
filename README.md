@@ -3,7 +3,7 @@
 A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine ranges and Mt Taranaki, on a 3D map.
 
 - **Huts:** 123 huts. Tap the hut icon to bag one, then add a date and notes.
-- **Plan:** days, stops and hours, with daily totals and how many new huts the trip adds.
+- **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
 - **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
@@ -12,11 +12,15 @@ Records are kept in the browser (IndexedDB) and synced when signed in. Backups a
 
 ## Syncing
 
-`src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
+## Tracks
+
+`src/data/tracks/` is the track network for each range, baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans.
 
 ## Offline and topo maps
 
-`src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat topo map with the phone's position. Its tiles come in packs (`src/packs.js` describes the files) that a phone can save. The topo button stays hidden until there are packs at `/topo/`, or at `VITE_TOPO_URL`.
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes, about 157 MB for all four ranges. A phone on Wi-Fi saves them by itself, and the Look menu has a button for the rest.
 
 ## Run it
 
@@ -27,18 +31,23 @@ npm test
 npm run build   # static site in dist/
 ```
 
-## Terrain
+## Terrain, tracks and topo maps
 
-`public/terrain/` is generated. To rebuild it after changing `src/data/regions.json` or hut positions:
+These are generated. Rebuild them after changing `src/data/regions.json` or hut positions:
 
 ```
-pip install numpy scipy pillow
-python scripts/bake_terrain.py            # or name ranges to bake just those
+pip install numpy scipy pillow mapbox-vector-tile
+python scripts/bake_terrain.py                   # or name ranges to bake just those
+LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
+LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the first time
 ```
+
+`LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
 
 ## Data
 
 - Huts: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
+- Track lines and topo maps: LINZ, CC BY 4.0.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.

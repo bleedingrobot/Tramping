@@ -13,7 +13,9 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, sendLink, signOut } from './sync.js';
+import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
+import { suggestTrips } from './suggest.js';
+import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -78,7 +80,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   show('paintHuts', isBagged, open?.hut?.id ?? null);
@@ -166,9 +168,56 @@ function planCard(p) {
 }
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
-  return `<button class="go" data-newplan>Plan a tramp</button><div style="height:22px"></div>
+  return `<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-next>Find my next trip</button><div style="height:22px"></div>
     ${mine.map(planCard).join('') || '<p>No plans for this range yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
+// ---- Next trip and pace ----------------------------------------------------
+/** How long this person takes against the guide hours, from their own recorded tramps. Null until there is one. */
+function myPace() {
+  let mine = 0, guide = 0;
+  for (const t of state.tramps) {
+    const { m } = facts(t), hours = m.moving.at(-1) / 3600;
+    if (hours < 1) continue;
+    mine += hours;
+    guide += walkHours('track', m.km.at(-1), m.climb.at(-1), 0);
+  }
+  return guide ? Math.min(2, Math.max(0.5, mine / guide)) : null;
+}
+const trip = { nights: 1, dayHours: 7, found: [] };
+function nextView() {
+  const net = networks[ui.region], pace = myPace();
+  if (!net) return '<button class="back" data-back>All plans</button><p>The tracks are still loading.</p>';
+  trip.found = suggestTrips(net, { huts: inRegion(), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: pace ?? 1 });
+  const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-trip="${key},${v}" aria-pressed="${trip[key] === v}">${t}</button>`).join('')}</div>`;
+  const name = (id) => byId(huts, id).name;
+  const cards = trip.found.map((t, i) => `<button class="trip" data-take="${i}"><strong>${t.huts.map((id) => esc(name(id))).join(', ')}</strong>
+    <small>${plural(t.huts.length, 'new hut')} from ${esc(startName(t))}. ${t.km.toFixed(0)} km, ${metres(t.up)} up, about ${hrs(roundHours(t.hours))}${t.days.length > 1 ? `: ${t.days.map((d) => hrs(roundHours(d.hours))).join(', then ')}` : ''}.${t.routeKm > 0.5 ? ` ${t.routeKm.toFixed(0)} km is on routes, often unmarked.` : ''}</small></button>`).join('');
+  return `<button class="back" data-back>All plans</button><h2>Find my next trip</h2>
+    <h3>Nights</h3>${seg('nights', [[0, 'Day trip'], [1, '1'], [2, '2'], [3, '3']])}
+    <h3>Longest day</h3>${seg('dayHours', [[5, '5 h'], [7, '7 h'], [9, '9 h']])}
+    <p><small>${pace ? `Times use your own pace, ${Math.abs(pace - 1) < 0.05 ? 'which matches the guide' : `${Math.round(Math.abs(pace - 1) * 100)}% ${pace < 1 ? 'faster' : 'slower'} than the guide`}.` : 'Times are for a fit party. Add a tramp from Garmin and they will use your own pace.'} They do not know about closed bridges, high rivers, weather, or road ends on private land, so check before you go.</small></p>
+    <h3>Most new huts for the walking</h3>${cards || '<p>No trip fits. Try more nights or longer days.</p>'}`;
+}
+const startName = (t) => places.find((p) => p.region === ui.region && networks[ui.region].places[p.id] === t.start)?.name ?? 'the road end';
+function takeTrip(t) {
+  const road = startName(t), name = (id) => (id ? byId(huts, id).name : road);
+  const days = t.days.length === 1
+    ? [{ legs: legsVia(road, t.days[0].passes.map(name).concat(road)) }]
+    : t.days.map((d) => ({ legs: legsVia(name(d.from), [...d.passes.map(name).filter((n) => n !== name(d.to)), name(d.to)]) }));
+  const p = { id: newId(), name: t.huts.map((id) => byId(huts, id).name.replace(/ (Hut|Bivvy)$/, '')).join(', '), region: ui.region, start: '', notes: '', days };
+  state.plans.unshift(p);
+  keep(); go({ plan: p }, 'plan');
+  show('frame', planLines(p).flatMap((x) => x.way?.parts.flatMap((q) => q.points) ?? [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]));
+}
+function legsVia(from, stops) {
+  return stops.map((to) => {
+    const leg = { from, to, hours: '' }, way = wayOf(leg, ui.region);
+    if (way) leg.hours = roundHours(way.hours * (myPace() ?? 1));
+    from = to;
+    return leg;
+  });
+}
+
 function planSummary(p) {
   const t = planTotals(p), fresh = newHuts(p);
   const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
@@ -183,7 +232,7 @@ function planView(p) {
   };
   const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
-    ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button></div>`).join('')}</div>
+    ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small></div>`).join('')}</div>
     <button class="link" data-addleg="${i}">Add a stop</button></div>`).join('');
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
@@ -195,9 +244,41 @@ function planView(p) {
     <button class="go" data-doneplan>Done it: bag these huts</button>
     <button class="link danger" data-delplan>Delete this plan</button>`;
 }
+// ---- Tracks --------------------------------------------------------------
+const networks = {}; // range id -> network
+let routes = [];
+const ways = new Map();
+function wayOf(l, region) {
+  if (!networks[region]) return null;
+  const near = places.filter((x) => x.region === region), from = findPlace(l.from, near), to = findPlace(l.to, near);
+  if (!from || !to) return null;
+  const key = `${from.id}|${to.id}`;
+  if (!ways.has(key)) ways.set(key, findWay(networks[region], from.id, to.id));
+  return ways.get(key);
+}
+const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
+function wayNote(l, region) {
+  const w = wayOf(l, region);
+  if (!w) return '';
+  return `By track: ${w.km.toFixed(1)} km, ${metres(w.up)} up, about ${hrs(roundHours(w.hours))}${w.routeKm > 0.1 ? `. <b>${w.routeKm.toFixed(1)} km is a route, often unmarked</b>` : ''}`;
+}
 function planLines(p) {
   const near = places.filter((x) => x.region === p.region);
-  return p.days.flatMap((d) => d.legs).map((l) => [findPlace(l.from, near), findPlace(l.to, near)]).filter(([a, b]) => a && b && a !== b);
+  return p.days.flatMap((d) => d.legs).map((l) => ({ from: findPlace(l.from, near), to: findPlace(l.to, near), way: wayOf(l, p.region) })).filter(({ from, to }) => from && to && from !== to);
+}
+function drawRoutes() { show('setRoutes', look.tracks ? routes : []); }
+async function startRoutes() {
+  const files = import.meta.glob('./data/tracks/*.json', { import: 'default' });
+  await Promise.all(REGIONS.map(async ({ id }) => { networks[id] = buildNetwork(await files[`./data/tracks/${id}.json`]()); }));
+  for (const { id } of REGIONS) places.push(...roadPlaces(networks[id], id, inRegion(id), places));
+  $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
+  routes = REGIONS.flatMap(({ id }) => networks[id].lines.map((e) => ({
+    region: id, points: e.points, formed: isFormed(e.kind),
+    label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
+  })));
+  drawRoutes();
+  if (ui.open?.plan && !$('body').contains(document.activeElement)) draw();
+  drawLines();
 }
 function createPlan(hut = null) {
   const p = { id: newId(), name: hut ? `${hut.name} trip` : '', region: hut?.region ?? ui.region, start: '', notes: '', days: [{ legs: [{ from: '', to: hut?.name ?? '', hours: '' }] }] };
@@ -272,9 +353,8 @@ function garminView() {
 const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
-  if (ui.sent) return `<div class="msg" role="status"><p>Check ${esc(ui.sent)} for a sign-in link, and open it on this device.</p></div><button class="link" data-resend>Use another address</button>`;
   return `<p>Sign in on each device and your huts, plans and tramps stay the same on all of them.</p>
-    <form id="signin"><label for="email">Email</label><input type="email" id="email" autocomplete="email" required><button class="alt">Email me a sign-in link</button></form>`;
+    <button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.2.7-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>`;
 }
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
@@ -362,6 +442,7 @@ async function setTopo(on) {
     const { createTopo } = await import('./topo.js');
     topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onGps: gpsChanged });
     topo.setHuts(huts);
+    topo.setRoutes(look.tracks ? routes : []);
   }
   document.body.classList.toggle('topo', on);
   $('topo').setAttribute('aria-pressed', on);
@@ -369,6 +450,8 @@ async function setTopo(on) {
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
   topo.setRegion(ui.region);
+  const { hut, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
+  if (hut) topo.focus(hut.lat, hut.lon); else if (at?.length) topo.frame(at);
   drawLines();
   topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
 }
@@ -447,18 +530,21 @@ $('panel').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
-  if (d.region) { if (d.region !== ui.region) { ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
+  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
   if (d.map) { setLook('map', d.map); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);
-  if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flat(); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
+  if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flatMap((x) => [x.from, x.to]); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
   if ('newplan' in d) return createPlan();
+  if ('next' in d) return go({ next: true }, 'plan');
+  if (d.trip) { const [k, v] = d.trip.split(','); trip[k] = +v; return draw(); }
+  if (d.take) return takeTrip(trip.found[d.take]);
   if (d.planto) return createPlan(byId(huts, d.planto));
   if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
   if ('fly' in d) return startFly(ui.open.tramp);
@@ -466,7 +552,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('topopause' in d) return packs.pauseSaving();
   if ('sync' in d) return syncNow();
   if ('signout' in d) return signOut();
-  if ('resend' in d) { ui.sent = ''; return synced(false); }
+  if ('signin' in d) { b.disabled = true; try { await signIn(); } catch (err) { b.disabled = false; toast('Not signed in', err.message); } return; }
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
   if ('deltramp' in d) {
@@ -499,6 +585,11 @@ $('panel').addEventListener('input', (e) => {
     const known = state.times[legKey(leg.from, leg.to)];
     if (k === 'hours' && leg.hours && findPlace(leg.from, places) && findPlace(leg.to, places)) state.times[legKey(leg.from, leg.to)] = leg.hours;
     else if (k !== 'hours' && !leg.hours && known) { leg.hours = known; $('body').querySelector(`[data-leg="${i},${j},hours"]`).value = known; }
+    if (k !== 'hours') {
+      const way = wayOf(leg, plan.region);
+      if (way && !leg.hours) { leg.hours = roundHours(way.hours * (myPace() ?? 1)); $('body').querySelector(`[data-leg="${i},${j},hours"]`).value = leg.hours; }
+      for (const n of [+j, +j + 1]) { const at = $('body').querySelector(`[data-way="${i},${n}"]`); if (at) at.innerHTML = wayNote(plan.days[i].legs[n], plan.region); }
+    }
     const t = planTotals(plan);
     $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
     $('p-sum').innerHTML = planSummary(plan);
@@ -519,12 +610,6 @@ $('panel').addEventListener('change', (e) => {
     if (+el.value > 0) state.times[k] = +el.value; else delete state.times[k];
     keep(); draw();
   }
-});
-$('panel').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = $('email').value.trim(), b = e.target.querySelector('button');
-  b.disabled = true;
-  try { await sendLink(email); ui.sent = email; synced(false); } catch (err) { b.disabled = false; toast('Not sent', err.message); }
 });
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
@@ -582,11 +667,15 @@ async function start() {
   draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   startTopo().catch(() => {});
-  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    // On a first visit the range loads before the service worker is there to keep it, so ask again.
+    for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
+  }).catch(() => {});
   try {
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut });
-  } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
+  } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; startRoutes().catch(() => {}); return; }
   map.setHuts(huts);
+  startRoutes().catch(() => {});
   const flat = () => document.body.classList.contains('topo');
   $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));

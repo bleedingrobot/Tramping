@@ -1,0 +1,356 @@
+"""Builds the walking track network for the four ranges from LINZ Topo50 track lines.
+
+  pip install numpy pillow mapbox-vector-tile
+  LINZ_KEY=... python scripts/bake_tracks.py
+
+Writes src/data/tracks/<range>.json: {"places": {hut or road end id: node}, "edges": [{a, b, kind,
+name, km, up, down, line}], "roads": {node: road name}}, where line is an encoded polyline (5 decimals) from node a to node b.
+"roads" lists the nodes where a track meets a public road, which is where a tramp can start.
+Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
+vehicle, closed. The key is the free one https://basemaps.linz.govt.nz gives each visitor.
+Track lines: LINZ, CC BY 4.0.
+"""
+import collections
+import concurrent.futures as cf
+import heapq
+import json
+import math
+import pathlib
+
+import mapbox_vector_tile
+import numpy as np
+from PIL import Image
+
+import linz
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'src/data/tracks'
+Z, EXTENT = 14, 4096
+UNIT = 40075016.686 / 2 ** Z / EXTENT * math.cos(math.radians(40.3))  # metres in one tile unit, near enough
+SNAP = 12 / UNIT  # loose ends this close to another line join it
+PLACE = 350  # metres from a hut to the track that serves it
+STEP = 10  # climbs smaller than this are noise in the height grid
+
+
+def load(name):
+    return json.loads((ROOT / 'src/data' / name).read_text())
+
+
+def kind_of(p):
+    sub = p.get('subclass') or ''
+    if 'closed' in sub or p.get('status') in ('closed', 'disused', 'historic', 'derelict'):
+        return 'closed'
+    if 'unmaintained' in sub or p.get('status') == 'unmaintained':
+        return 'route'
+    if sub.startswith('foot'):
+        return 'route' if 'route' in sub or 'route' in (p.get('track_type') or '') else 'track'
+    return 'vehicle'
+
+
+def clip(pts):
+    """Keeps the parts of a line inside the tile, cut exactly at its edge."""
+    out, cur = [], []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        t0, t1 = 0.0, 1.0
+        dx, dy = x1 - x0, y1 - y0
+        for p, q in ((-dx, x0), (dx, EXTENT - x0), (-dy, y0), (dy, EXTENT - y0)):
+            if p == 0:
+                if q < 0:
+                    t0, t1 = 1, 0
+            elif p < 0:
+                t0 = max(t0, q / p)
+            else:
+                t1 = min(t1, q / p)
+        if t0 >= t1:
+            if len(cur) > 1:
+                out.append(cur)
+            cur = []
+            continue
+        a, b = (x0 + dx * t0, y0 + dy * t0), (x0 + dx * t1, y0 + dy * t1)
+        if t0 > 0 or not cur:
+            if len(cur) > 1:
+                out.append(cur)
+            cur = [a]
+        cur.append(b)
+        if t1 < 1:
+            out.append(cur)
+            cur = []
+    if len(cur) > 1:
+        out.append(cur)
+    return out
+
+
+def read_lines(region):
+    k = 2 ** (Z - 12) / 256
+    x0, x1 = int(region['x0'] * k), int((region['x0'] + region['w'] - 1) * k)
+    y0, y1 = int(region['y0'] * k), int((region['y0'] + region['h'] - 1) * k)
+    keys = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
+    with cf.ThreadPoolExecutor(12) as pool:
+        raw = list(pool.map(lambda t: linz.fetch('topographic-v2', f'{Z}/{t[0]}/{t[1]}', 'pbf'), keys))
+    lines, roads = [], []
+    for (x, y), data in zip(keys, raw):
+        layer = mapbox_vector_tile.decode(data, default_options={'y_coord_down': True}).get('streets') if data else None
+        for f in layer['features'] if layer else []:
+            p, g = f['properties'], f['geometry']
+            if p.get('kind') == 'track':
+                into, kind = lines, kind_of(p)
+            elif p.get('kind') in ('secondary', 'primary', 'motorway') and p.get('status') != 'closed':
+                into, kind = roads, 'road'
+            else:
+                continue
+            name = p.get('name', '')
+            for part in [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']:
+                into += [(kind, name, [(px + x * EXTENT, py + y * EXTENT) for px, py in piece]) for piece in clip(part)]
+    return lines, roads
+
+
+def nearest(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    size = dx * dx + dy * dy
+    t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / size)) if size else 0
+    q = (a[0] + t * dx, a[1] + t * dy)
+    return math.hypot(p[0] - q[0], p[1] - q[1]), q
+
+
+class Finder:
+    """Line segments in grid squares, to find the closest one to a point quickly."""
+
+    def __init__(self, lines, cell=400):
+        self.lines, self.cell, self.grid = lines, cell, collections.defaultdict(list)
+        for i, (_, _, pts) in enumerate(lines):
+            for j, (a, b) in enumerate(zip(pts, pts[1:])):
+                for cx in range(int(min(a[0], b[0]) // cell), int(max(a[0], b[0]) // cell) + 1):
+                    for cy in range(int(min(a[1], b[1]) // cell), int(max(a[1], b[1]) // cell) + 1):
+                        self.grid[cx, cy].append((i, j))
+
+    def near(self, p, reach, skip=None):
+        best, r = None, int(reach // self.cell) + 1
+        cx, cy = int(p[0] // self.cell), int(p[1] // self.cell)
+        for gx in range(cx - r, cx + r + 1):
+            for gy in range(cy - r, cy + r + 1):
+                for i, j in self.grid.get((gx, gy), ()):
+                    if i == skip:
+                        continue
+                    d, q = nearest(p, self.lines[i][2][j], self.lines[i][2][j + 1])
+                    if d <= reach and (best is None or d < best[0]):
+                        best = (d, q, i, j)
+        return best
+
+
+def network(lines, roads, spots):
+    """Joins loose ends, cuts lines where others meet them, and names the node nearest each place."""
+    finder = Finder(lines)
+    cuts = collections.defaultdict(list)  # line -> [(segment, distance along it, point)]
+    ends = {}
+
+    def cut(i, j, q):
+        a = lines[i][2][j]
+        cuts[i].append((j, math.hypot(q[0] - a[0], q[1] - a[1]), q))
+
+    for i, (_, _, pts) in enumerate(lines):
+        for e in (0, -1):
+            hit = finder.near(pts[e], SNAP, skip=i)
+            if hit:
+                ends[i, e] = hit[1]
+                cut(hit[2], hit[3], hit[1])
+    at = {}
+    for name, p in spots.items():
+        hit = finder.near(p, PLACE / UNIT)
+        if hit:
+            at[name] = hit[1]
+            cut(hit[2], hit[3], hit[1])
+
+    nodes, grid = [], collections.defaultdict(list)
+
+    def node(p):
+        cx, cy = int(p[0] // SNAP), int(p[1] // SNAP)
+        for gx in (cx - 1, cx, cx + 1):
+            for gy in (cy - 1, cy, cy + 1):
+                for n in grid[gx, gy]:
+                    if math.hypot(nodes[n][0] - p[0], nodes[n][1] - p[1]) <= SNAP * 0.6:
+                        return n
+        nodes.append(p)
+        grid[cx, cy].append(len(nodes) - 1)
+        return len(nodes) - 1
+
+    edges = []
+    for i, (kind, name, pts) in enumerate(lines):
+        pts = list(pts)
+        for e in (0, -1):
+            if (i, e) in ends:
+                pts[e] = ends[i, e]
+        parts, cur, todo = [], [pts[0]], sorted(cuts[i])
+        for j, b in enumerate(pts[1:]):
+            while todo and todo[0][0] == j:
+                q = todo.pop(0)[2]
+                cur.append(q)
+                parts.append(cur)
+                cur = [q]
+            cur.append(b)
+        parts.append(cur)
+        for p in parts:
+            length = sum(math.dist(a, b) for a, b in zip(p, p[1:]))
+            a, b = node(p[0]), node(p[-1])
+            if length > 0 and (a != b or length > SNAP * 4):
+                edges.append([a, b, kind, name, p])
+
+    tarmac, starts = Finder(roads), {}
+    for a, b, _, _, _ in edges:
+        for n in (a, b):
+            hit = n not in starts and tarmac.near(nodes[n], SNAP)
+            if hit:
+                starts[n] = roads[hit[2]][1]
+
+    # Most vehicle tracks are farm and forestry roads. Keep the ones that lead from a foot track or hut out to a road.
+    foot = {n for e in edges if e[2] not in ('vehicle', 'closed') for n in e[:2]} | {node(p) for p in at.values()}
+    drive = collections.defaultdict(list)
+    for i, e in enumerate(edges):
+        if e[2] == 'vehicle':
+            size = sum(math.dist(a, b) for a, b in zip(e[4], e[4][1:]))
+            drive[e[0]].append((e[1], i, size))
+            drive[e[1]].append((e[0], i, size))
+    keep = set()
+    for n in foot:
+        best, queue = {n: (0, None, None)}, [(0, n)]
+        while queue:
+            d, k = heapq.heappop(queue)
+            if d > best[k][0]:
+                continue
+            if k in starts:
+                while best[k][1] is not None:
+                    keep.add(best[k][2])
+                    k = best[k][1]
+                break
+            for m, i, size in drive[k]:
+                if d + size < min(best.get(m, (math.inf,))[0], 15000 / UNIT):
+                    best[m] = (d + size, k, i)
+                    heapq.heappush(queue, (d + size, m))
+    edges = [e for i, e in enumerate(edges) if e[2] != 'vehicle' or i in keep]
+    # Town walkways and the like: nothing to do with a hut, and nowhere near one.
+    group = {}
+    for n in range(len(nodes)):
+        group[n] = n
+
+    def root(n):
+        while group[n] != n:
+            group[n] = n = group[group[n]]
+        return n
+    for a, b, _, _, _ in edges:
+        group[root(a)] = root(b)
+    huts = list(spots.values())
+    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
+    edges = [e for e in edges if root(e[0]) in useful]
+    left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
+    starts = {n: r for n, r in starts.items() if n in left}
+
+    # Run together the pieces either side of a node that nothing else uses.
+    named = {node(p) for p in at.values()} | set(starts)
+    use = collections.defaultdict(set)
+    for i, e in enumerate(edges):
+        use[e[0]].add(i)
+        use[e[1]].add(i)
+    for n in range(len(nodes)):
+        if n in named or len(use[n]) != 2:
+            continue
+        i, j = use[n]
+        a, b = edges[i], edges[j]
+        if a[0] == a[1] or b[0] == b[1] or a[2] != b[2] or (a[3] and b[3] and a[3] != b[3]):
+            continue
+        if a[1] != n:
+            a[0], a[1], a[4] = a[1], a[0], a[4][::-1]
+        pts, far = (b[4], b[1]) if b[0] == n else (b[4][::-1], b[0])
+        a[4], a[1], a[3] = a[4] + pts[1:], far, a[3] or b[3]
+        edges[j] = None
+        use[far].discard(j)
+        use[far].add(i)
+    return [e for e in edges if e], {k: node(p) for k, p in at.items()}, starts
+
+
+def simplify(pts, tol):
+    keep, stack = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        far, at = 0, None
+        for i in range(a + 1, b):
+            d = nearest(pts[i], pts[a], pts[b])[0]
+            if d > far:
+                far, at = d, i
+        if far > tol:
+            keep.add(at)
+            stack += [(a, at), (at, b)]
+    return [pts[i] for i in sorted(keep)]
+
+
+def heights(region):
+    rgb = np.asarray(Image.open(ROOT / f"public/terrain/{region['id']}-height.png").convert('RGB')).astype(float)
+    grid = rgb[..., 0] * 256 + rgb[..., 1]
+
+    def at(p):
+        u = (p[0] / EXTENT * 2 ** (12 - Z) * 256 - region['x0']) / region['w'] * (grid.shape[1] - 1)
+        v = (p[1] / EXTENT * 2 ** (12 - Z) * 256 - region['y0']) / region['h'] * (grid.shape[0] - 1)
+        u, v = min(max(u, 0), grid.shape[1] - 1.001), min(max(v, 0), grid.shape[0] - 1.001)
+        c, r, fu, fv = int(u), int(v), u % 1, v % 1
+        return (grid[r, c] * (1 - fu) + grid[r, c + 1] * fu) * (1 - fv) + (grid[r + 1, c] * (1 - fu) + grid[r + 1, c + 1] * fu) * fv
+    return at
+
+
+def climb(pts, height):
+    up = down = 0
+    last = height(pts[0])
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, round(math.dist(a, b) * UNIT / 40))
+        for k in range(1, n + 1):
+            h = height((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n))
+            if h - last >= STEP:
+                up, last = up + h - last, h
+            elif last - h >= STEP:
+                down, last = down + last - h, h
+    return round(up), round(down)
+
+
+def latlon(p):
+    n = 2 ** Z * EXTENT
+    return math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * p[1] / n)))), p[0] / n * 360 - 180
+
+
+def unit(lat, lon):
+    n = 2 ** Z * EXTENT
+    return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
+
+
+def encode(points):
+    out, was = [], (0, 0)
+    for p in points:
+        now = tuple(round(v * 1e5) for v in p)
+        for d in (now[0] - was[0], now[1] - was[1]):
+            d = ~(d << 1) if d < 0 else d << 1
+            while d >= 0x20:
+                out.append(chr((0x20 | (d & 0x1f)) + 63))
+                d >>= 5
+            out.append(chr(d + 63))
+        was = now
+    return ''.join(out)
+
+
+def main():
+    places = load('huts.json') + load('roadends.json')
+    OUT.mkdir(exist_ok=True)
+    for region in load('regions.json'):
+        (lines, roads), height = read_lines(region), heights(region)
+        spots = {p['id']: unit(p['lat'], p['lon']) for p in places if p['region'] == region['id']}
+        edges, at, starts = network(lines, roads, spots)
+        out = []
+        for a, b, kind, name, pts in edges:
+            km = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT / 1000
+            up, down = climb(pts, height)
+            out.append({'a': a, 'b': b, 'kind': kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
+        text = '{"places":' + json.dumps(at) + ',"edges":[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out) + '\n],"roads":' + json.dumps(starts, ensure_ascii=False) + '}\n'
+        (OUT / f"{region['id']}.json").write_text(text)
+        kinds = collections.Counter()
+        for e in out:
+            kinds[e['kind']] += e['km']
+        print(region['id'], len(lines), 'pieces,', len(out), 'edges,', {k: round(v) for k, v in kinds.items()}, 'km,', f"{len(at)}/{len(spots)} places on a track, {len(starts)} road ends, {len(text) // 1024} KB",
+              'without:', [k for k in spots if k not in at], flush=True)
+
+
+main()

@@ -1,0 +1,93 @@
+// The walking track network, baked from LINZ Topo50 lines by scripts/bake_tracks.py, and the way
+// from one place to another along it.
+const KINDS = {
+  track: 'Track', route: 'Route, may be unmarked', vehicle: 'Vehicle track', closed: 'Closed or no longer kept up',
+};
+export const kindName = (kind) => KINDS[kind] ?? KINDS.route;
+/** Topo50 tells formed tracks from routes. Anything else is treated as a route, the more careful reading. */
+export const isFormed = (kind) => kind === 'track' || kind === 'vehicle';
+
+export function decode(text) {
+  const out = [];
+  let i = 0, lat = 0, lon = 0;
+  const next = () => {
+    let n = 0, shift = 0, c;
+    do { c = text.charCodeAt(i++) - 63; n |= (c & 31) << shift; shift += 5; } while (c >= 32);
+    return n & 1 ? ~(n >> 1) : n >> 1;
+  };
+  while (i < text.length) { lat += next(); lon += next(); out.push([lat / 1e5, lon / 1e5]); }
+  return out;
+}
+
+/** Hours for a fit party, fitted to DOC times for 66 segments in these ranges. A guide, not a promise. */
+export function walkHours(kind, km, up, down) {
+  return isFormed(kind) ? 0.43 * km + 0.07 * up / 100 : 0.37 * km + 0.17 * up / 100 + 0.2 * down / 100;
+}
+
+export function buildNetwork({ places, edges, roads = {} }) {
+  const steps = new Map(), lines = edges.map((e) => ({ ...e, points: decode(e.line) }));
+  const add = (from, step) => { if (!steps.has(from)) steps.set(from, []); steps.get(from).push(step); };
+  for (const e of lines) {
+    if (e.kind === 'closed') continue; // drawn, but never suggested
+    add(e.a, { to: e.b, e, back: false, up: e.up, hours: walkHours(e.kind, e.km, e.up, e.down) });
+    add(e.b, { to: e.a, e, back: true, up: e.down, hours: walkHours(e.kind, e.km, e.down, e.up) });
+  }
+  return { places, roads, steps, lines };
+}
+
+/** The quickest way between two huts or road ends, or null when no open track joins them. */
+export function findWay({ places, steps }, fromId, toId) {
+  const start = places[fromId], end = places[toId];
+  if (start === undefined || end === undefined || start === end) return null;
+  const best = new Map([[start, { cost: 0 }]]), open = new Set([start]);
+  while (open.size) {
+    let at = null;
+    for (const n of open) if (at === null || best.get(n).cost < best.get(at).cost) at = n;
+    if (at === end) break;
+    open.delete(at);
+    for (const step of steps.get(at) ?? []) {
+      const cost = best.get(at).cost + step.hours;
+      if (cost < (best.get(step.to)?.cost ?? Infinity)) { best.set(step.to, { cost, from: at, step }); open.add(step.to); }
+    }
+  }
+  if (!best.has(end)) return null;
+  const way = [];
+  for (let n = end; n !== start; n = best.get(n).from) way.unshift(best.get(n).step);
+  const sum = (f) => way.reduce((s, x) => s + f(x), 0);
+  return {
+    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind) })),
+    hours: best.get(end).cost, km: sum((s) => s.e.km), up: sum((s) => s.up),
+    routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
+    names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],
+  };
+}
+
+/** Road ends as places a plan can start from, each with a name of its own. */
+export function roadPlaces(net, region, huts, taken) {
+  const at = new Map(), track = new Map();
+  for (const e of net.lines) {
+    for (const [n, p] of [[e.a, e.points[0]], [e.b, e.points.at(-1)]]) {
+      at.set(n, p);
+      if (e.name && e.kind !== 'closed' && !track.has(n)) track.set(n, e.name);
+    }
+  }
+  const used = new Set(taken.map((p) => p.name)), known = new Set(Object.values(net.places)), out = [];
+  for (const [key, road] of Object.entries(net.roads)) {
+    const node = +key, p = at.get(node);
+    if (!p || known.has(node)) continue;
+    let base = road.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()); // LINZ has road names in capitals
+    if (!base && track.has(node)) base = `${track.get(node)} road end`;
+    if (!base) {
+      const near = huts.reduce((a, h) => (Math.hypot(h.lat - p[0], h.lon - p[1]) < Math.hypot(a.lat - p[0], a.lon - p[1]) ? h : a));
+      base = `Road towards ${near.name}`;
+    }
+    if (used.has(base) && track.has(node)) base = `${base} at ${track.get(node)}`;
+    let name = base;
+    for (let i = 2; used.has(name); i++) name = `${base} ${i}`;
+    used.add(name);
+    const id = `${region}/road-${node}`;
+    net.places[id] = node;
+    out.push({ id, name, region, lat: p[0], lon: p[1] });
+  }
+  return out;
+}
