@@ -526,7 +526,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     for (const p of seen) {
       if (!p.show) continue;
       const b = [p.x + 11, p.y - 22, p.x + p.wide, p.y + 2];
-      p.quiet = p.h.id !== openEnd && (!names || b[2] > view.w - 64 || hits(b, p));
+      p.quiet = p.h.id !== openEnd && (!names || b[2] > view.w || hits(b, p));
       if (!p.quiet) boxes.push([...b, null]);
     }
     for (const p of [...signs, ...tales]) {
@@ -577,6 +577,15 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     p.show = V.z < 1 && p.d < scene.fog.far * 0.9 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
     return p.show;
   }
+  // Where the map's buttons are, looked up again now and then as they come and go.
+  let covered = [], coveredAt = -1e9;
+  function buttons() {
+    if (performance.now() - coveredAt > 500) {
+      coveredAt = performance.now();
+      covered = [...document.querySelectorAll('#tools button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - 4, r.top - 4, r.right + 4, r.bottom + 4, null]);
+    }
+    return covered;
+  }
   function drawPins() {
     const seen = pins.filter(aim);
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
@@ -584,12 +593,13 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
     const me = dotAt(); // no name over the walker either: in a video names are larger, so they start further off
     if (me) boxes.push(filming ? [me.x - 100, me.y - 32, me.x + 30, me.y + 32, null] : [me.x - 18, me.y - 18, me.x + 18, me.y + 18, null]);
+    boxes.push(...(filming ? [[0, 0, view.w, view.h * 0.18, null]] : buttons())); // nor under the map's buttons or a video's title
     let named = 0;
     marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
-      const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
+      const b = filming ? [p.x + 20, p.y - 19, p.x + 40 + p.h.name.length * 12, p.y + 19] : [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12]; // names are larger in a video
       const clash = named <= 40 && boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      p.quiet = p.h.id !== chosen && (!names || named > 40 || clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
+      p.quiet = p.h.id !== chosen && (!names || named > 40 || clash || b[2] > view.w);
       if (!p.quiet) { boxes.push([...b, null]); named++; }
     }
     for (const p of pins) {

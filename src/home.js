@@ -35,7 +35,7 @@ function banner(data, outAt, now) {
   const s = stageOf(data, outAt, now), i = Math.round((Date.parse(`${now.slice(0, 10)}T00:00Z`) - Date.parse(`${data.start}T00:00Z`)) / 864e5), d = data.days[i];
   const [title, text] = {
     before: [`Leaves ${date(data.start)}`, `Due out by ${tellTime(data.due)}.`],
-    out: [`Day ${i + 1} of ${data.days.length}`, `${d?.hut ? `Tonight: ${d.hut.name}. ` : ''}Due out by ${tellTime(data.due)}.`],
+    out: [d ? `Day ${i + 1} of ${data.days.length}` : now.slice(0, 10) === data.due.slice(0, 10) ? 'Due out today' : 'On the way out', `${d?.hut ? `Tonight: ${d.hut.name}. ` : ''}Due out by ${tellTime(data.due)}.`],
     late: ['Due out, no word yet', `They were due by ${tellTime(data.due)}. Being slow is common, and there may be no reception. Try ringing them. If there is still no word by ${tellTime(data.alarm)}, call 111.`],
     alarm: ['Overdue: call 111', `There was to be word by ${tellTime(data.alarm)}. Ring them once more in case they are out and forgot to say. If there is no answer, call 111, ask for the Police, say a tramping party is overdue and read them this page.`],
     safe: ['Out safe', `They said so on ${tellTime(nzTime(outAt))}.`],

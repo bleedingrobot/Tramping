@@ -135,6 +135,13 @@ export function joinDays(recordings) {
   return out;
 }
 
+/** Whether a recording is already part of a tramp, alone or as one day of several: the tramp has points at the times it starts and ends. */
+export function isIn(tramp, { points }) {
+  const near = (t) => tramp.points.some((p) => p[3] != null && Math.abs(p[3] - t) <= 300); // thin() keeps a point at least every five minutes
+  const [from, to] = [points[0][3], points.at(-1)[3]];
+  return from != null && to != null && (tramp.points[0][3] === Math.round(from) || (near(from) && near(to)));
+}
+
 /** Drops points closer than `gap` metres to the last one kept, so long tramps stay small. */
 export function thin(points, gap = 12) {
   const out = [points[0]];

@@ -100,13 +100,17 @@ export async function notHere(ids) {
   const here = new Set((await all()).filter((e) => e.full).map((e) => e.id));
   return ids.filter((id) => !here.has(id));
 }
-/** Sends new pictures and clears away removed ones. ids are the photos still in the record. */
-export async function syncPictures(ids, onSent) {
+/**
+ * Sends new pictures and clears away removed ones. ids gives the photos in the record, and gone(id) tells if one was taken out of it.
+ * A picture that is in neither has only just been added, perhaps in another tab, so it is left alone.
+ */
+export async function syncPictures(ids, gone, onSent) {
   const { client, uid } = online, box = client.storage.from('photos');
-  const list = (await all()).map(({ id, sent, full }) => ({ id, sent, mine: !!full }));
-  for (const { id, sent, mine } of list) {
+  const list = (await all()).map(({ id, sent, full, thumb }) => ({ id, sent, mine: !!full, dropped: !full && !thumb }));
+  for (const { id, sent, mine, dropped } of list) {
     if (online?.uid !== uid) return;
     if (!ids().has(id)) {
+      if (!dropped && !gone(id)) continue;
       const { error } = await box.remove([path(uid, id, false), path(uid, id, true)]);
       if (error) throw error;
       await drop(id);

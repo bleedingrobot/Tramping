@@ -29,7 +29,7 @@ import { holdForNames } from './look/tips.js';
 import { createSaver } from './look/saver.js';
 import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
-import { readRecording, joinDays, thin } from './tracks.js';
+import { readRecording, isIn, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
 import { account, startSync, syncNow, syncSoon, unsent, signIn, signOut, callGarmin } from './sync.js';
 import { createGarmin } from './garmin.js';
@@ -38,7 +38,7 @@ import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
 import { buildNetwork, findWay, joinCamps, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
-import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
+import { state, load, save, seed, backup, restore, newId, listen, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
 import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum } from './album.js';
@@ -51,6 +51,7 @@ import { createBirds } from './birds.js';
 import { createPins, pinsAlong } from './pins.js';
 import { createNames } from './names.js';
 import { createPlacer } from './placer.js';
+import { createTrail } from './trail.js';
 import { createLand, landAt, loadLand, stretches } from './land.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
@@ -106,7 +107,7 @@ function hutsAlong(points) {
 }
 
 function keep() {
-  save().catch(() => toast('Not saved', 'This browser is blocking storage, so changes will be lost.'));
+  save().then((news) => news && synced(true), () => toast('Not saved', 'This browser is blocking storage, so changes will be lost.'));
   syncSoon();
 }
 let toastTimer;
@@ -164,6 +165,7 @@ function draw() {
   pins.drawMarks(look.pins);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
   show('setOpenEnd', (open?.end ?? open?.camp ?? open?.name)?.id ?? null);
+  trail.note();
 }
 function go(open, tab = ui.tab) {
   birds.hush();
@@ -1140,11 +1142,11 @@ async function addFiles(files) {
 async function addRecordings(recs, notes, restored = null) {
   let added = null;
   const bagged = [], before = state.tramps.length, had = medals();
-  for (const r of joinDays(recs)) {
+  const fresh = recs.filter((r) => { const had = state.tramps.some((t) => isIn(t, r)); if (had) notes.push(`${r.name}: already added.`); return !had; });
+  for (const r of joinDays(fresh)) {
     const region = regionOf(r.points);
     if (!region) { notes.push(`${r.name}: this track is not near any of the areas on this site.`); continue; }
     const start = r.points[0][3];
-    if (start && state.tramps.some((t) => t.points[0][3] === Math.round(start))) { notes.push(`${r.name}: already added.`); continue; }
     for (const v of hutVisits(r.points, hutsAlong(r.points))) {
       const s = r.points[v.at][3], date = s ? isoDay(new Date(s * 1000)) : '';
       const old = state.visits[v.hut.id];
@@ -1488,8 +1490,10 @@ $('panel').addEventListener('click', async (e) => {
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
   if ('deltramp' in d) {
-    if (!confirm('Delete this tramp? Bagged huts stay bagged.')) return;
-    state.tramps.splice(state.tramps.indexOf(ui.open.tramp), 1); keep(); return go(null);
+    const t = ui.open.tramp;
+    if (!confirm(`Delete this tramp? Bagged huts stay bagged.${share.find('story', t.id) ? ' The link to its story stops working.' : ''}`)) return;
+    share.drop('story', t.id);
+    state.tramps.splice(state.tramps.indexOf(t), 1); keep(); return go(null);
   }
   const packing = ui.open?.gear, sheet = ui.open?.sheet;
   if ('toplan' in d) return go({ plan: openPlan() }, 'plan');
@@ -1524,7 +1528,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
   if (d.dropleg) { const [i, j] = d.dropleg.split(',').map(Number); const gone = plan.days[i].legs.splice(j, 1)[0], next = plan.days[i].legs[j]; if (next) next.from = gone.from; if (!plan.days[i].legs.length && plan.days.length > 1) plan.days.splice(i, 1); keep(); draw(); return drawLines(); }
   if ('doneplan' in d) return finishPlan(plan);
-  if ('delplan' in d && confirm('Delete this plan?')) { state.plans.splice(state.plans.indexOf(plan), 1); keep(); go(null); }
+  if ('delplan' in d && confirm(`Delete this plan?${share.find('trip', plan.id) ? ' The link for someone at home stops working too.' : ''}`)) { share.drop('trip', plan.id); state.plans.splice(state.plans.indexOf(plan), 1); keep(); go(null); }
 });
 
 $('panel').addEventListener('input', (e) => {
@@ -1714,6 +1718,41 @@ setInterval(() => {
   if (busy) touched = Date.now(); else if (look.saver && Date.now() - touched > 180000) playSaver();
 }, 5000);
 
+// ---- The Back button --------------------------------------------------------
+// What covers the page: how to tell that it is up, and how to put it away.
+const COVERS = {
+  viewer: [() => $('viewer').open, () => $('viewer').close()], reader: [() => reader.open, () => reader.close()],
+  around: [() => !$('around').hidden, () => $('around').querySelector('.shut').click()], night: [() => !$('night').hidden, () => $('night').querySelector('.shut').click()],
+  film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
+  saver: [() => document.body.classList.contains('saving'), () => saver.stop()], placing: [() => placer.isPlacing(), () => placer.choose(null)],
+};
+let wasTopo = false;
+const trail = createTrail({
+  now() {
+    const over = Object.keys(COVERS).find((k) => COVERS[k][0]()) ?? '';
+    if (!over || over === 'viewer' || over === 'reader') wasTopo = document.body.classList.contains('topo'); // the others put the topo map up or away for a while
+    return { open: ui.open, tab: ui.tab, region: ui.region, topo: wasTopo, over };
+  },
+  show(view) {
+    for (const [up, away] of Object.values(COVERS)) if (up()) away();
+    if (document.body.classList.contains('topo') !== view.topo) setTopo(view.topo);
+    if (ui.open === view.open && ui.tab === view.tab) return;
+    birds.hush();
+    ui.open = view.open; ui.tab = view.tab; ui.msg = ''; forecastFor = null;
+    const plan = ui.open?.peek ? null : openPlan(), tramp = ui.open?.tramp ?? ui.open?.story, pin = ui.open?.pin;
+    if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin))) ui.open = null; // deleted since
+    const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? openPlan())?.region;
+    if (area && area !== ui.region && REGIONS.some((r) => r.id === area)) setRegion(area); else draw();
+    $('body').scrollTop = view.top ?? 0;
+    drawLines();
+  },
+});
+$('body').addEventListener('scroll', () => trail.scrolled($('body').scrollTop), { passive: true });
+let settling;
+const watchCovers = new MutationObserver(() => { clearTimeout(settling); settling = setTimeout(trail.note, 60); }); // once all of a change is in
+watchCovers.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+for (const id of ['viewer', 'reader', 'around', 'night', 'film', 'saver']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
+
 let drag = null;
 grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
 grip.addEventListener('pointermove', (e) => {
@@ -1753,6 +1792,8 @@ async function start() {
   startTopo().catch(() => {});
   atAddress();
   addEventListener('hashchange', atAddress);
+  trail.start();
+  listen(() => synced(true));
   alerts.load().catch(() => {});
   const freshen = () => { if (!document.hidden) ready.quietly().catch(() => {}); };
   soon();

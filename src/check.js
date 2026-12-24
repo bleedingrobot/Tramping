@@ -101,7 +101,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     if (!d) return `<div class="wx"><h3>Day ${i + 1}</h3><p>No places set for this day.</p></div>`;
     if (d.far) return `<div class="wx"><h3>${named(d.date)}</h3><p>${d.date < isoDay(new Date()) ? 'This day has passed.' : `Too far off. The forecast reaches ${named(addDays(isoDay(new Date()), DAYS_AHEAD - 1))}.`}</p></div>`;
     return `<div class="wx">${badge(d.grade)}<h3>${named(d.date)}<small>on the tops, ${metres(d.alt)}</small></h3>
-      <div class="figs"><div><b>${kmh(d.gust)}</b><span>strongest wind</span></div><div><b>${Math.round(d.rain)} mm</b><span>rain</span></div><div><b>${Math.round(d.feels)}°</b><span>feels like</span></div></div>
+      <div class="figs"><div><b>${kmh(d.gust)}</b><span>strongest wind</span></div><div><b>${Math.round(d.rain)} mm</b><span>rain</span></div><div><b>${Number.isFinite(d.feels) ? `${Math.round(d.feels)}°` : '–'}</b><span>feels like</span></div></div>
       ${d.why.length ? `<ul class="why">${d.why.map((w) => `<li>${w}</li>`).join('')}</ul>` : ''}${d.freezing !== null ? `<small>Freezing level ${metres(Math.round(d.freezing / 100) * 100)}</small>` : ''}</div>`;
   }
   function riverRow(r) {
