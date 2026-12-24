@@ -367,3 +367,6 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 @media(min-width:761px) and (max-height:760px){#tools #zin,#tools #zout{margin:0;border-top:0;border-radius:4px}#skybar{width:min(430px,calc(100vw - var(--sheet) - 200px))}.credit{max-width:calc(100% - var(--sheet) - 180px)}#foot{right:180px;font-size:11px}}
 .nearest{margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--hut);font-size:15px}
 .gaps summary{padding:14px 0;font:600 20px/1.2 var(--h);cursor:pointer}
+
+/* Visits to a hut */
+#visits{margin:0 0 20px}#visits h3{margin-top:18px}#visits li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--rule)}#visits li input{width:auto;flex:0 1 200px}#visits .x{width:44px;margin-right:-12px}#visits .alt{margin-top:12px}
