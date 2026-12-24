@@ -13,6 +13,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
+- **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
@@ -64,6 +65,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 ## Tracks
 
 `public/range/<area>.json` holds an area's track network, its rivers and peaks, and the roads to its road ends. The network is baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans. Routes that LINZ lacks but OpenStreetMap has, such as the main range between Herepai and Jumbo, are added by `scripts/osm.py`. Two that James2 walked and recorded, to Dorset Ridge Hut and Mid King Biv, are in `scripts/walked.json`, which holds only the lines: this repository is public, so never put dates, times or trailheads there. Both kinds are dotted, and called unofficial in plans, trip ideas and trip sheets. Plans never follow the ones that go above 2,000 m, which are climbs on Mt Taranaki.
+
+`src/walked.js` works out which stretches of the network the recordings cover. Nothing is stored, so new track lines or tramps show up by themselves. A recording counts for a mapped line up to 60 m away, unless another line fits it much better, and stretches shorter than 200 m are taken as crossings. Vehicle tracks and routes count towards an area's total. Closed tracks and unofficial routes do not. The limits were checked against James2's own recordings.
 
 ## Road ends
 
