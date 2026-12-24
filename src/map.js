@@ -6,6 +6,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { toWorld, regionById, regionOf } from './geo.js';
+import { loadHeights } from './heights.js';
 import { gather } from './near.js';
 
 const HAZE = 0xe9d3b4;
@@ -93,20 +94,6 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     const { x, z } = toWorld(region, lat, lon);
     return new THREE.Vector3(x, heightAt(x, z) * LIFT + up, z);
   };
-
-  async function readHeights(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Terrain did not load');
-    const img = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-    const cv = document.createElement('canvas');
-    cv.width = img.width; cv.height = img.height;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(img, 0, 0);
-    const d = cx.getImageData(0, 0, img.width, img.height).data;
-    const out = new Float32Array(img.width * img.height);
-    for (let i = 0; i < out.length; i++) out[i] = d[i * 4] * 256 + d[i * 4 + 1];
-    return { data: out, w: img.width, h: img.height };
-  }
 
   function buildGround(tex) {
     const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
@@ -203,7 +190,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     const mine = ++ticket;
     stopFly();
     const next = regionById(id), wore = style;
-    const [h, tex] = await Promise.all([readHeights(`${import.meta.env.BASE_URL}terrain/${id}-height.png`), picture(id)]);
+    const [h, tex] = await Promise.all([loadHeights(id), picture(id)]);
     if (mine !== ticket) { tex.dispose(); return false; }
     dropGround();
     clearLines();

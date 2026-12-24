@@ -44,3 +44,22 @@ test('posters count the huts in their range', () => {
   delete visits[mine[0].id];
   assert.match(posterSvg('aorangi', { visits }), /6 of 7 huts bagged/);
 });
+
+const { survey } = await import('../src/look/skyline.js');
+test('a hut sees over low ground and not through a ridge', () => {
+  const region = { id: 'x', x0: 1034209, y0: 653457, w: 1792, h: 2304, mpp: 28.9, sx: 1792 * 28.9, sz: 2304 * 28.9 };
+  const w = 897, h = 1153, data = new Float32Array(w * h).fill(100);
+  const c = region.sx / (w - 1), mid = { c: 448, r: 576 };
+  for (let r = 0; r < h; r++) for (let k = 0; k < 5; k++) data[r * w + mid.c + 40 + k] = 900; // a wall 40 cells to the east
+  const place = (id, dc, dr) => {
+    const px = region.x0 + (mid.c + dc) * 2, py = region.y0 + (mid.r + dr) * 2, W = 256 * 4096;
+    return { id, region: 'x', name: id, alt: 100, lon: px / W * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * py / W))) * 180 / Math.PI };
+  };
+  const here = place('here', 0, 0), list = [here, place('west', -100, 0), place('north', 0, -100), place('east', 100, 0)];
+  const { seen, layers } = survey(here, region, { data, w, h }, list);
+  assert.deepEqual(seen.map((s) => s.hut.id).sort(), ['north', 'west']);
+  assert.ok(Math.abs(seen.find((s) => s.hut.id === 'west').bearing - 270) < 0.5);
+  const top = (k) => Math.max(...layers.map((l) => l[k]));
+  assert.ok(Math.abs(top(360) - Math.atan(794 / (40 * c)) * 180 / Math.PI) < 1.5, 'the wall stands due east');
+  assert.ok(top(1080) < 0, 'flat ground stays below level');
+});
