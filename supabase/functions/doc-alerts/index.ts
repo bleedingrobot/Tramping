@@ -6,7 +6,7 @@ const table = () => db.from('doc_alerts');
 
 Deno.serve(createDocHandler({
   fetch,
-  key: () => Deno.env.get('DOC_API_KEY')?.trim(),
+  key: () => (Deno.env.get('DOC_API_KEY') ?? Deno.env.get('Doc_api_key'))?.trim(), // the second is how it was first saved
   async get() {
     const { data, error } = await table().select('data,at').eq('id', 1).single();
     if (error) throw error;
