@@ -82,7 +82,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     try {
       const areas = [...new Set([...keptAreas(), p.region])];
       await Promise.allSettled(areas.map(need));
-      const trips = areas.filter((id) => networks[id]).flatMap((id) => suggestTrips(networks[id], { huts: inRegion(id), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
+      const trips = areas.filter((id) => networks[id]).flatMap((id) => suggestTrips(networks[id], { huts: inRegion(id).filter((h) => !h.closed), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
       const lists = trips.map(({ t }) => t.days.map((d) => { const h = d.to && hutOf(d.to), top = d.top && { lat: d.top[0], lon: d.top[1], alt: d.top[2] }; return top && (!h || top.alt >= h.alt) ? top : h ? { lat: h.lat, lon: h.lon, alt: h.alt } : top; }));
       const { lists: forecasts } = await fetchFor(lists);
       c.others = trips.map((x, i) => { const g = gradeTrip(lists[i], forecasts[i], p.start); return { ...x, grade: g.grade, whole: g.whole, gust: Math.max(...g.days.filter((d) => d && !d.far).map((d) => d.gust)), rain: g.days.reduce((s, d) => s + (d?.rain ?? 0), 0) }; })

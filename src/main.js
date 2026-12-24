@@ -146,7 +146,7 @@ const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerC
 function hutRows(list, away = false) {
   return list.map((h) => {
     const v = state.visits[h.id];
-    const sub = away ? `${areaName(h.region)}${v ? ', bagged' : ''}` : v ? (v.date ? when(v.date) : 'Bagged') : [h.bunks && plural(h.bunks, 'bunk'), h.type].filter(Boolean).join(', ');
+    const sub = away ? `${areaName(h.region)}${v ? ', bagged' : ''}` : v ? (v.date ? when(v.date) : 'Bagged') : [h.closed && 'Closed', h.bunks && plural(h.bunks, 'bunk'), h.type].filter(Boolean).join(', ');
     return `<li class="hut"><button class="tick" data-bag="${h.id}" aria-pressed="${!!v}" aria-label="${esc(h.name)} bagged">${HUT(v)}</button>`
       + `<button class="row" data-hut="${h.id}"><span><strong>${esc(h.name)}</strong><small>${esc(sub)}</small></span><small>${metres(h.alt)}</small></button></li>`;
   }).join('');
@@ -259,6 +259,12 @@ function hutList() {
     ${yearButton()}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
+/** DOC's list of what a hut has, as a sentence. */
+function whatIsThere(has) {
+  const words = has.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => ({ 'toilets - non-flush': 'toilets', 'toilets - flush': 'flush toilets', 'water from tap - not treated': 'untreated tap water', 'water from tap - treated': 'treated tap water', 'water boil before use': 'boil the water', cooking: 'cookers' }[x] ?? x));
+  const text = [...words.filter((x) => x !== 'boil the water')].join(', ');
+  return `${text[0].toUpperCase()}${text.slice(1)}.${words.includes('boil the water') ? ' Boil the water before use.' : ''}`;
+}
 const SHAPE = { good: 'Good', fair: 'Fair', rough: 'Rough' };
 function hutView(h) {
   const v = state.visits[h.id];
@@ -267,6 +273,7 @@ function hutView(h) {
   const sky = look.skyline ? '<section id="skyline"><h3>The view from here</h3><div class="view"></div><small>Drawing the view…</small></section>' : '', stand = look.around ? '<button class="alt" data-around>Look around from here</button>' : '';
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}${h.type ? `<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div>` : ''}</div>
+    ${h.closed ? '<p class="access"><b>Closed, on DOC\'s list of 24 December 2026.</b> Check its page before you go.</p>' : ''}
     ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
     ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
       <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, who was in, how the walk was">${esc(v.note)}</textarea>
@@ -275,7 +282,7 @@ function hutView(h) {
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
     ${ends.hutSection(h)}
-    ${h.doc ? `<p><a href="${esc(h.doc)}" target="_blank" rel="noopener">This hut on DOC's site</a>, with bookings, bunks and alerts.</p>` : ''}
+    ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${sky}${stand}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
@@ -312,7 +319,7 @@ const trip = { nights: 1, dayHours: 7, found: [] };
 function nextView() {
   const net = networks[ui.region], pace = myPace();
   if (!net) return '<button class="back" data-back>All plans</button><p>The tracks are still loading.</p>';
-  trip.found = suggestTrips(net, { huts: nearHuts(ui.region), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: pace ?? 1 });
+  trip.found = suggestTrips(net, { huts: nearHuts(ui.region).filter((h) => !h.closed), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: pace ?? 1 });
   const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-trip="${key},${v}" aria-pressed="${trip[key] === v}">${t}</button>`).join('')}</div>`;
   const name = (id) => byId(huts, id).name;
   const cards = trip.found.map((t, i) => `<button class="trip" data-take="${i}"><strong>${t.huts.map((id) => esc(name(id))).join(', ')}</strong>
