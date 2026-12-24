@@ -18,11 +18,12 @@ const serviceWorker = {
     this.emitFile({ type: 'asset', fileName: 'files.json', source: JSON.stringify(list) });
     const files = Object.keys(bundle).filter((f) => !/\.woff$/.test(f)).map((f) => `/${f}`).filter((f) => f !== '/index.html');
     const core = ['/', '/manifest.webmanifest', '/icon-192.png', '/files.json', ...files];
-    const page = createHash('sha256').update(core.join() + JSON.stringify(list) + readFileSync('index.html')).digest('hex').slice(0, 10);
+    const page = createHash('sha256').update(core.join() + JSON.stringify(list) + readFileSync('index.html') + readFileSync('share.html')).digest('hex').slice(0, 10);
     this.emitFile({
       type: 'asset', fileName: 'sw.js',
       source: `const CORE = ${JSON.stringify(core)}, SITE = 'site-${page}', FILES = ${JSON.stringify(Object.fromEntries(Object.entries(list).map(([k, v]) => [k, v[0]])))};\n${readFileSync('src/sw.js', 'utf8')}`,
     });
   },
 };
-export default { plugins: [serviceWorker] };
+// share.html is the page a shared link opens. It is small, and never loads the 3D map or anyone's record.
+export default { plugins: [serviceWorker], build: { rollupOptions: { input: ['index.html', 'share.html'] } } };

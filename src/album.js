@@ -325,5 +325,5 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
     else return false;
     return true;
   }
-  return { view, takeoutView, hutPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb, isPlacing: () => !!placing, placeHere };
+  return { onTramp, view, takeoutView, hutPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb, isPlacing: () => !!placing, placeHere };
 }

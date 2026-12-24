@@ -239,3 +239,8 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 /* A road end, with the drive there beside it */
 .endrow{display:grid;grid-template-columns:1fr 62px;gap:10px;border-bottom:1px solid var(--line);margin:0 0 16px;padding:0 0 12px}.endrow .trip{border:0;margin:0;padding:0}
 .endrow a{display:grid;justify-items:center;align-content:center;min-height:56px;border:1px solid var(--line);border-radius:4px;color:var(--tus);text-decoration:none;font:600 15px/1.1 var(--h)}.endrow a:hover{border-color:var(--tus)}.endrow svg{width:26px;height:26px;fill:none;stroke:var(--hut);stroke-width:2;stroke-linejoin:round}
+/* Sharing a trip or a story */
+.linkbox{margin:14px 0}.linkbox p{margin:8px 0}.linkbox.live{padding:12px 14px 2px;border:1px solid var(--line);border-radius:4px}.linkbox b{font:700 21px/1.2 var(--h)}.linkbox a{overflow-wrap:anywhere;font-size:14px}.linkbox .alt+.link{display:block}
+#body .sharedpage{margin:8px -20px 0}@media(max-width:760px){#body .sharedpage{margin:8px -16px 0}}
+#reader{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f8edd3;overflow:hidden}#reader[open]{display:grid;grid-template-rows:auto 1fr}#reader .bar{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#14281f;color:#f3e6c4}#reader .bar button{width:auto;margin:0;min-height:44px;padding:0 18px;font-size:19px}
+#readerpage{overflow-y:auto}#readerpage:has(.pages){background:#3a4a40}.pages{display:grid;justify-content:center;gap:16px;padding:16px 0;zoom:var(--zoom,1)}.pages .pg{box-shadow:0 4px 18px #0006}
