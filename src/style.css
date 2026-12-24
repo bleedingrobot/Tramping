@@ -187,3 +187,17 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 @media(max-width:760px){#skybar{left:10px;top:10px;width:calc(100vw - 82px);padding:8px 10px}#skybar output{font-size:23px}#skybar .seg button{min-height:40px;font-size:15px}}
 .found{margin:4px 0 14px}.found li{border-bottom:1px solid var(--rule)}.found label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;min-height:52px;margin:0;padding:6px 0;color:inherit;cursor:pointer}.found input:not([type=range],[type=file]){width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--hut)}.found b{display:block;font:600 19px/1.2 var(--h);overflow-wrap:anywhere}#garmin li a,#garmin p a{color:var(--link)}#garminkey{margin-bottom:12px}#garminkey .go{margin-top:10px}.go:disabled{opacity:.5}
 #foot a{color:inherit;pointer-events:auto}
+/* What am I looking at? */
+#around{position:fixed;inset:0;z-index:8;overflow:hidden;background:#14281f;outline:0;touch-action:none;user-select:none}#around[hidden],#around [hidden]{display:none}
+#around canvas,#around video{position:absolute;inset:0;width:100%;height:100%}#around video{object-fit:cover}#around canvas{cursor:grab}
+#around .top{position:absolute;left:0;right:0;top:0;padding:8px 8px 0 14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#around .where{margin:0;font:600 17px/1.15 var(--h);color:#fff;text-shadow:0 1px 5px #0d1c15cc}
+#around .shut{pointer-events:auto;width:44px;height:36px;flex:none;border:0;border-radius:4px;background:var(--bush);display:grid;place-items:center;cursor:pointer}#around .shut svg{width:20px;height:20px;fill:none;stroke:var(--tus);stroke-width:2.4;stroke-linecap:round}
+#around .foot{position:absolute;left:0;right:0;bottom:0;padding:60px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0d1c1500,#0d1c15d9 45%);pointer-events:none}
+#around .now{margin:0 0 10px}#around .now b{display:block;font:700 clamp(38px,6vh,60px)/1 var(--h)}#around .now span{font:600 20px/1.2 var(--h)}
+#around .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#around .acts>*{pointer-events:auto}
+#around .acts button,#around select{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--bush);font:600 18px var(--h);cursor:pointer}#around select{max-width:190px;padding:0 8px}#around .cam[aria-pressed=true]{background:var(--tus);color:var(--bush)}
+#around .from{margin:0;font:600 18px var(--h);display:flex;align-items:center;gap:8px}
+#around small{display:block;margin-top:8px;color:var(--dim)}#around.seeing .foot{padding-top:40px}
+[data-around=off] #around-me,.saving #around,.topo #around-me{display:none}
+@media(max-width:760px){#tools button{width:42px;height:42px}}
