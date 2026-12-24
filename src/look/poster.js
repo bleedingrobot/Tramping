@@ -8,6 +8,7 @@ import { ART, esc } from './stamps.js';
 
 const W = 1000, H = 1414; // A3 portrait
 const PIC_H = 1412; // the painting at the poster's width, before the hut list covers part of it
+const TRIM = { tararua: 0.1 }; // how much of the spare height comes off the top (0.6 unless the peak would sit behind the title)
 const FONT = "font-family=\"'Barlow Condensed','Arial Narrow',sans-serif\"";
 const HOUSE = 'M0-8-9 .5h2.7V8H6.3V.5H9z';
 const day = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -31,7 +32,7 @@ export function posterSvg(region, { visits = {}, art = `${ART}posters/${region}.
   const title = r.name.toUpperCase(), size = Math.min(236, 850 / (title.length * 0.5));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(r.long)} poster, ${esc(head)}">${style ? `<style>${style}</style>` : ''}
     <rect width="${W}" height="${H}" fill="#f8edd3"/>
-    <svg x="44" y="44" width="912" height="${top - 44}"><image href="${esc(art)}" y="${((top - 44 - PIC_H) * 0.6).toFixed(0)}" width="912" height="${PIC_H}" preserveAspectRatio="xMidYMid slice"/></svg>
+    <svg x="44" y="44" width="912" height="${top - 44}"><image href="${esc(art)}" y="${((top - 44 - PIC_H) * (TRIM[region] ?? 0.6)).toFixed(0)}" width="912" height="${PIC_H}" preserveAspectRatio="xMidYMid slice"/></svg>
     <rect x="44" y="${top}" width="912" height="${band}" fill="#14281f"/>
     <text x="500" y="${(74 + size * 0.76).toFixed(0)}" ${FONT} font-weight="700" font-size="${size.toFixed(0)}" fill="#14281f" text-anchor="middle">${esc(title)}</text>
     <g ${FONT} font-weight="700" fill="#f3e6c4"><text x="76" y="${top + 60}" font-size="46">${esc(head)}</text>${when ? `<text x="924" y="${top + 58}" font-size="30" font-weight="600" text-anchor="end">${esc(when)}</text>` : ''}</g>

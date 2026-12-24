@@ -11,9 +11,9 @@ ruahine/aranga-hut|small weathered orange gabled hut with rust streaks, open dar
 ruahine/awatere-hut|small bright orange hut with a wide white-trimmed low gable roof, orange door outlined in white, broad orange box chimney beside the door|bare earth clearing, ferns and bush
 ruahine/barlow-hut|dark brown-black weatherboard hut, white window frames and trim, steep gable with a little upper window, small front porch, thin orange chimney flue|grass clearing, green bush
 ruahine/cattle-creek-hut|deep orange gabled hut with a lean-to on the left, orange box chimney base with a tall orange flue, two small windows|dry grass, manuka and cloudy sky
-ruahine/colenso-hut|low white flat-roofed hut with a wide recessed porch and a bright red door|tussock and scrub flat, bush behind
+ruahine/colenso-hut|low white box-shaped hut with a completely flat roof, wide recessed porch and a bright red door|tussock and scrub flat, bush behind
 ruahine/crow-hut|small brown hut with a red roof on a bank above a river, a long swing bridge leading to it|dark bush gorge, flax
-ruahine/daphne-hut|A-frame hut, steep dark grey roof reaching the ground, cream end wall with a small lean-to porch|flax and grass, bush hillside
+ruahine/daphne-hut|A-frame hut shaped like a triangular tent, the steep dark grey roof runs from the ridge right down to the ground on both sides, cream triangular end wall with a door|flax and grass, bush hillside
 ruahine/dead-dog-hut|small bright orange gabled hut, yellowish roof, short orange chimney, open doorway|scrubby valley, dark bush hills
 ruahine/dianes-hut|charcoal grey corrugated iron hut, steep gable end trimmed dark red, dark red door with white panes in the middle|earth bank, regenerating bush
 ruahine/ellis-hut|historic long low hut of brown horizontal timber slabs, grey corrugated iron gable roof, central dark plank door between two small windows|mown grass, dark trees behind
@@ -59,7 +59,7 @@ ruahine/te-ekaou-hut|olive brown gabled hut with a maroon roof, tall silver flue
 ruahine/toka-bivvy|tiny orange bivvy with a dark red roof, tall white door, white gutter pipe, small green water tank|subalpine scrub
 ruahine/top-gorge-hut|small brown and cream patchwork iron hut, maroon roof, very big maroon chimney on the left|sunbeams through beech forest
 ruahine/top-maropea-hut|small orange hut, bright red corrugated roof with a wide red porch roof, red chimney|earth track, scrub ridge, blue mountains
-ruahine/traverse-a-frame-hut|big A-frame hut, steep dark grey roof to the ground, pale grey boarded end wall, brightly coloured carved-look bargeboards in red, yellow, blue and black|alpine shrubs, misty sky
+ruahine/traverse-a-frame-hut|big A-frame hut shaped like a triangular tent, the steep dark grey roof runs from the ridge right down to the ground on both sides, pale grey boarded triangular end wall, painted bargeboards in red, yellow, blue and black|alpine shrubs, misty sky
 ruahine/triangle-hut|low white hut with a long open veranda on white posts, small white shed beside it|grass clearing, dark forest
 ruahine/triplex-hut|large beige hut, low grey gable roof, white windows, green water tank on a timber stand|mown grass, tall trees, cloudy sky
 ruahine/upper-makaroro-hut|small orange hut with an orange chimney, seen across scrub|rough shrubland valley, dark hills
@@ -83,8 +83,8 @@ tararua/atiwhakatu-hut|long orange-brown timber hut with a blue-grey roof, two w
 tararua/blue-range-hut|bright cobalt blue board hut, grey roof, white window frames, little blue ladder steps|grassy clearing, dark forest
 tararua/burn-hut|small olive green hut with a red roof edge and a small balcony|golden tussock at sunset, dark ridges, teal sky
 tararua/carkeek-hut|dark green-black hut, dark red roof, red-framed window, little boardwalk|dappled sunlight in mountain beech
-tararua/cattle-ridge-hut|small bright red hut with a white door, green shed beside it, tall radio mast|open alpine tussock, dramatic clouds, far plains
-tararua/cone-hut|historic hut of weathered grey vertical timber slabs, enormous green corrugated iron chimney on the front left, plank door|dark sunlit forest
+tararua/cattle-ridge-hut|small bright red hut with a bright red roof and a white door, tall thin radio mast behind it|open alpine tussock, dramatic clouds, far plains
+tararua/cone-hut|small historic hut of weathered grey vertical timber slabs with an enormous wide chimney of bright green corrugated iron covering half of its front wall, plank door beside the chimney|dark sunlit forest
 tararua/cow-creek-hut|coral red-orange gabled hut, open dark doorway in the gable end, small chimney|bush clearing with cabbage trees
 tararua/dorset-ridge-hut|small white hut with a red roof on a dark ridge|enormous sunlit Tararua mountain wall and cloud behind
 tararua/dracophyllum-hut|tiny tall narrow bright orange hut, steep roof, orange door with a window, small deck and bench|alpine scrub ridge
@@ -100,14 +100,14 @@ tararua/kime-hut|modern beige hut, dark pink-red angular roof, wide deck with a 
 tararua/mangahao-flats-hut|dark timber hut with a silver roof, long balcony with white railings and a red door|deep forest, yellow-flowering shrubs
 tararua/maungahuka-hut|small hut with a red roof beside a mirror-still mountain tarn|high tussock saddle, endless blue Tararua ranges behind
 tararua/mcgregor-bivvy|tiny yellow bivvy with a yellow roof and an orange-red end wall|sunny alpine scrub, big jagged ridges behind
-tararua/mid-king-bivvy|tiny orange-red bivvy with a white door|dark leatherwood and ferns on a steep mountainside
+tararua/mid-king-bivvy|tiny bivvy painted orange-red all over, orange-red walls and orange-red roof, white door|dark leatherwood and ferns on a steep mountainside
 tararua/mid-waiohine-hut|classic small orange hut, open dark doorway in the gable end, tall tapering orange chimney on the right|lush fern forest, plank bench
 tararua/mitre-flats-hut|dark green hut with a wide hipped orange-red roof, a small triangular gable window and verandas all round|golden grass flat, dense forest
 tararua/neill-forks-hut|small dark charcoal hut with a coral red roof and one white window|tree ferns and sunlit undergrowth
 tararua/nichols-hut|pale green hut with a deep red roof with a silver sheet in the middle|alpine shrubs, ridges rising from sea of cloud
 tararua/north-mangahao-bivvy|tiny low orange dog-box bivvy with a small window and hatch door|small forest clearing
 tararua/north-ohau-hut|small golden timber hut with a red roof and a balcony|steep forest slope with tree ferns
-tararua/parawai-lodge|dark green lodge with a red roof, red door, long white-posted veranda|wide grass flat, bush hill, blue sky
+tararua/parawai-lodge|dark forest green lodge, dark green walls, red roof, red door, long white-posted veranda|wide grass flat, bush hill, blue sky
 tararua/penn-creek-hut|small pale green gabled hut, dark red roof, tall dark red chimney at the right end|bright green grass clearing, dark forest
 tararua/powell-hut|bright red-roofed red-brown hut on a high shoulder|alpine shrubs, vast view over green hills and plains to the sea
 tararua/renata-hut|rusty red corrugated iron hut, tall red iron chimney, black water tank, little deck|gnarled forest
