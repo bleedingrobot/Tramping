@@ -1,5 +1,5 @@
 // What a point on the ground is close to, and where a photo was probably taken.
-import { distance } from './geo.js';
+import { distance, onMap, REGIONS } from './geo.js';
 
 export const nearestHut = (huts, lat, lon) => huts.reduce((best, hut) => {
   const m = distance(lat, lon, hut.lat, hut.lon);
@@ -46,6 +46,33 @@ export function placeAt(tramps, t) {
     return { lat: a[0] + (b[0] - a[0]) * f, lon: a[1] + (b[1] - a[1]) * f };
   }
   return null;
+}
+
+const HUT = 500, TRACK = 300, STRAY = 2000; // metres: near a hut, near a track, and the furthest a photo can be from where its tramp was recorded at the time
+/**
+ * Sorts out which photos were taken tramping. check({ t, lat, lon }) gives the place of one taken near a hut or track of any hut area, or while a
+ * recorded tramp was under way, and null for the rest. linesOf(area) promises an area's lines, and is asked once, when a photo first turns up there.
+ * missed holds the areas whose lines did not load, where a photo may have been passed over.
+ */
+export function trampFinder({ huts, tramps, linesOf }) {
+  const areas = new Map(), missed = new Set();
+  const tracks = (id) => {
+    if (!areas.has(id)) areas.set(id, linesOf(id).then((lines) => nearLines(lines, TRACK), () => null));
+    return areas.get(id);
+  };
+  async function check({ t, lat, lon }) {
+    const then = placeAt(tramps, t);
+    if (lat == null) return then;
+    if (then && distance(lat, lon, then.lat, then.lon) < STRAY) return { lat, lon };
+    const here = REGIONS.filter((r) => onMap(r.id, lat, lon)).map((r) => r.id);
+    if (!here.length) return null;
+    if (nearestHut(huts, lat, lon).m < HUT) return { lat, lon };
+    const near = await Promise.all(here.map(tracks));
+    if (near.some((close) => close?.(lat, lon))) return { lat, lon };
+    here.forEach((id, i) => { if (!near[i]) missed.add(id); });
+    return null;
+  }
+  return { check, missed };
 }
 
 /** Gathers points that would sit on top of each other. items: [{x, y, ...}], first come first placed. */

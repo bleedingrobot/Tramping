@@ -62,13 +62,13 @@ export function sidecarKeys(name) {
 }
 
 /**
- * Goes through the zips and calls onFind({ name, t, lat, lon, load }) for each photo that wanted({ t, lat, lon }) accepts.
- * onStep(done, total) is called along the way. Returns { photos, unplaced } counts.
+ * Goes through the zips and calls onFind({ name, t, lat, lon, load }) for each photo that wanted({ t, lat, lon }) gives, or promises, a place for.
+ * onStep(done, total) is called along the way. Returns counts: { photos, unplaced, alone }, where the alone are the unplaced with no JSON file, as when some of the zips are missing.
  */
 export async function searchTakeout(files, wanted, { onFind, onStep, signal }) {
   const entries = (await Promise.all(files.map(listZip))).flat(), said = new Map(), images = entries.filter((e) => IMAGE.test(e.name));
   const notes = entries.filter((e) => /\.json$/i.test(e.name)), total = notes.length + images.length;
-  let done = 0, unplaced = 0;
+  let done = 0, unplaced = 0, alone = 0;
   const each = async (list, fn) => { // a few at a time
     let i = 0;
     await Promise.all(Array.from({ length: 6 }, async () => {
@@ -84,14 +84,15 @@ export async function searchTakeout(files, wanted, { onFind, onStep, signal }) {
   });
   await each(images, async (e) => {
     let x = said.get(folder(e.name) + leaf(e.name).slice(0, 46)) ?? said.get(folder(e.name) + leaf(e.name));
+    const noted = !!x;
     if (x?.lat == null) { // its note may be in another part of the export, or have no place
       const own = await readTaken(await readEntry(e, 262144));
       x = { t: x?.t || own.t, lat: own.lat, lon: own.lon };
     }
-    const hit = wanted(x);
+    const hit = await wanted(x);
     if (hit) onFind({ name: leaf(e.name), t: x.t, lat: hit.lat, lon: hit.lon, load: () => readEntry(e) });
-    else if (x.lat == null) unplaced++;
+    else if (x.lat == null) { unplaced++; if (!noted && !/-edited[.(]/.test(e.name)) alone++; }
   });
   onStep(total, total);
-  return { photos: images.length, unplaced };
+  return { photos: images.length, unplaced, alone };
 }
