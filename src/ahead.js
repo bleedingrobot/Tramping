@@ -7,7 +7,7 @@ import { KEY, URL } from './supabase.js';
 import { getFlow, getForecasts } from './weather.js';
 
 const NAME = 'ahead', FRESH = 3 * 3600e3;
-let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows }, alerts: { huts, tracks } }
+let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows }, alerts: { huts, tracks, camps } }
 
 /** Huts spread over the ground these ones cover. The forecast's own grid is coarser than this, so every place is near enough to one. */
 export function spread(list, gap = 6000) {
@@ -28,7 +28,7 @@ async function keep(k, data) {
   await (await caches.open(NAME)).put(`/${NAME}/${k}`, new Response(JSON.stringify(data)));
 }
 /** When each was fetched, in ms, or 0. */
-export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0, alerts: Math.min(h.alerts?.huts?.at ?? 0, h.alerts?.tracks?.at ?? 0) }; }
+export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0, alerts: Math.min(h.alerts?.huts?.at ?? 0, h.alerts?.tracks?.at ?? 0, h.alerts?.camps?.at ?? 0) }; }
 export const isFresh = (at) => Date.now() - at < FRESH;
 
 /** A long list of places goes in several requests, as an address can only be so long. */
