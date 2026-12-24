@@ -5,12 +5,13 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { onMap, toWorld, regionById, regionOf } from './geo.js';
+import { REGIONS, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
+import { createBeyond, loadPicture } from './look/beyond.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -18,7 +19,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, look }) {
+export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -33,7 +34,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   let huts = [], pins = [], lines = [], paths = [], routes = [], chosen = null;
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
   let style = 'dawn', names = true;
-  const sunny = { value: 0 };
+  const sunny = { value: 0 }, fade = { value: new THREE.Vector3(1, 1, 4) };
   const skyColours = {};
   let filming = null; // { W, H, after }: a video is being made at that size
   let dirty = true, glide = null, fly = null, drift = null, last = 0, ticket = 0;
@@ -43,6 +44,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   const dome = makeSky();
   scene.add(dome);
   const sky = createSky({ scene, dome: skyColours, lift: LIFT, sharp });
+  const beyond = createBeyond({ scene, sky, dress, indexes, ch: CH, lift: LIFT, small, redraw: () => { dirty = true; } });
   const rivers = createRivers({ scene, sky, heightAt, lift: LIFT, small });
   const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
   walker.scale.setScalar(0.034);
@@ -103,6 +105,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
 
   function heightAt(x, z) {
     if (!height) return 0;
+    if (beyond.ready && (Math.abs(x) > region.sx / 2 || Math.abs(z) > region.sz / 2)) return beyond.heightAt(x, z);
     const u = Math.min(gw - 1.001, Math.max(0, (x / region.sx + 0.5) * (gw - 1)));
     const v = Math.min(gh - 1.001, Math.max(0, (z / region.sz + 0.5) * (gh - 1)));
     const c = u | 0, r = v | 0, fu = u - c, fv = v - r, i = r * gw + c;
@@ -113,39 +116,52 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     return new THREE.Vector3(x, heightAt(x, z) * LIFT + up, z);
   };
 
-  function buildGround(tex) {
-    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
-    // Close to the ground the baked picture runs out of detail, so break it up
-    // with canopy-sized grain that fades away with distance.
+  /**
+   * The light and close-up grain of the ground, for the area's own and for the land beyond it.
+   * Close to the ground the baked picture runs out of detail, so it is broken up with canopy-sized grain that fades away with distance.
+   */
+  function dress(s, own) {
+    s.uniforms.sunny = sunny;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vFar;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz; vFar = -mvPosition.z;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vAt; varying float vFar; uniform float sunny;
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      float near = 1.0 - smoothstep(3000.0, 15000.0, vFar);
+      if (near > 0.0) {
+        vec2 q = mod(vAt.xz, 40960.0);
+        float g = grain(q / 85.0) * 0.5 + grain(q / 34.0) * 0.32 + grain(q / 14.0) * 0.18 * (1.0 - smoothstep(2500.0, 6000.0, vFar));
+        float land = smoothstep(0.0, 0.03, diffuseColor.g - diffuseColor.b);
+        diffuseColor.rgb *= 1.0 + (g - 0.5) * 1.1 * near * land * (1.0 - sunny * 0.8);
+      }
+      // Bright sun: a pale, almost paper map with strong relief that reads outdoors.
+      if (sunny > 0.5) {
+        float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float t = pow(clamp(lum * 2.6, 0.0, 1.0), 0.42);
+        vec3 tint = diffuseColor.rgb / max(lum, 0.002);
+        diffuseColor.rgb = t * t * mix(vec3(1.0), clamp(tint, 0.0, 2.2), 0.3) * 0.95;
+      }`);
+    sky.patch(s, own);
+  }
+  /** The painted ground fades into haze at its edges. This takes the haze back out and lets the land beyond show through instead. */
+  async function buildGround(tex, region, height, gw, gh) {
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true });
     mat.onBeforeCompile = (s) => {
-      s.uniforms.sunny = sunny;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vFar;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvAt = position; vFar = -mvPosition.z;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vAt; varying float vFar; uniform float sunny;
-        float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-        float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }`)
+      dress(s);
+      s.uniforms.fade = fade; s.uniforms.hazePaint = { value: new THREE.Color(HAZE).convertLinearToSRGB() };
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 fade, hazePaint;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-        float near = 1.0 - smoothstep(3000.0, 15000.0, vFar);
-        if (near > 0.0) {
-          vec2 q = mod(vAt.xz, 40960.0);
-          float g = grain(q / 85.0) * 0.5 + grain(q / 34.0) * 0.32 + grain(q / 14.0) * 0.18 * (1.0 - smoothstep(2500.0, 6000.0, vFar));
-          float land = smoothstep(0.0, 0.03, diffuseColor.g - diffuseColor.b);
-          diffuseColor.rgb *= 1.0 + (g - 0.5) * 1.1 * near * land * (1.0 - sunny * 0.8);
-        }
-        // Bright sun: a pale, almost paper map with strong relief that reads outdoors.
-        if (sunny > 0.5) {
-          float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          float t = pow(clamp(lum * 2.6, 0.0, 1.0), 0.42);
-          vec3 tint = diffuseColor.rgb / max(lum, 0.002);
-          diffuseColor.rgb = t * t * mix(vec3(1.0), clamp(tint, 0.0, 2.2), 0.3) * 0.95;
-        }`);
-      sky.patch(s);
+          vec2 rim = min(vMapUv, 1.0 - vMapUv) * fade.xy; float own = smoothstep(fade.z, 210.0, min(rim.x, rim.y));
+          if (own < 0.02) discard;
+          if (own < 0.995) diffuseColor.rgb = pow(clamp((pow(diffuseColor.rgb, vec3(1.0 / 2.2)) - hazePaint * (1.0 - own)) / own, 0.0, 1.0), vec3(2.2));
+          diffuseColor.a = own;`);
     };
     const group = new THREE.Group();
     const row = CH + 1, dx = region.sx / (gw - 1), dz = region.sz / (gh - 1);
-    tiles = [];
+    const made = [];
     for (let R = 0; R < gh - 1; R += CH) for (let C = 0; C < gw - 1; C += CH) {
       const n = row * row + 4 * row;
       const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
@@ -166,10 +182,13 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
       g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       g.setIndex(indexes[2]);
       g.computeBoundingSphere();
-      group.add(new THREE.Mesh(g, mat));
-      tiles.push(g);
+      const mesh = new THREE.Mesh(g, mat);
+      mesh.renderOrder = -6;
+      group.add(mesh);
+      made.push(g);
+      if (made.length % 6 === 0) await pause();
     }
-    return group;
+    return { group, made };
   }
 
   function dropGround() {
@@ -181,7 +200,8 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     ground = null; tiles = []; height = null;
   }
 
-  const picture = (id) => new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${sharp ? '2' : ''}.webp`).then((tex) => {
+  const pause = () => new Promise((ok) => setTimeout(ok));
+  const picture = (id) => loadPicture(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${sharp ? '2' : ''}.webp`).then((tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return tex;
@@ -193,6 +213,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     const swap = (next === 'swiss') !== (style === 'swiss');
     style = next;
     rivers.setStyle(next);
+    beyond.setStyle(next);
     sunny.value = next === 'sun' ? 1 : 0;
     paths.forEach((l) => l.material.color.set(pathColour()));
     const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
@@ -207,27 +228,56 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     dirty = true;
   }
 
-  async function setRegion(id) {
+  /** Loads an area. With `stay` the view does not move: only the ground under it gets its detail. */
+  async function setRegion(id, stay = false) {
     const mine = ++ticket;
-    stopFly();
+    if (!stay) stopFly();
     const next = regionById(id), wore = style;
     const [h, tex] = await Promise.all([loadHeights(id), picture(id)]);
     if (mine !== ticket) { tex.dispose(); return false; }
+    const { group, made } = await buildGround(tex, next, h.data, h.w, h.h);
+    if (mine !== ticket || (stay && (fly || drift || filming))) { made.forEach((g) => g.dispose()); tex.dispose(); return false; }
     dropGround();
     rivers.clear();
     clearLines();
-    region = next; height = h.data; gw = h.w; gh = h.h;
-    ground = buildGround(tex);
+    if (stay) for (const v of [camera.position, ctl.target, ...(glide ? [glide.p0, glide.p1, glide.q0, glide.q1] : [])]) carry(v, region, next);
+    region = next; height = h.data; gw = h.w; gh = h.h; ground = group; tiles = made;
+    fade.value.set(region.w, region.h, 4 * (region.step ?? 1));
     scene.add(ground);
+    beyond.setGround(region);
     sky.setGround(region, h);
     drawHuts();
-    drawPaths();
-    drawRoads();
     rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
-    ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
-    home(true);
+    ctl.maxDistance = 600000;
+    if (stay) await pause(); else home(true);
+    if (mine !== ticket) return false;
+    drawPaths();
+    drawRoads();
+    beyond.start().catch(() => {});
     return true;
+  }
+  /** Moves a point from one area's measure of the world to another's. */
+  function carry(v, a, b) {
+    v.x = (v.x / a.mpp + a.x0 + a.w / 2 - b.x0 - b.w / 2) * b.mpp;
+    v.z = (v.z / a.mpp + a.y0 + a.h / 2 - b.y0 - b.h / 2) * b.mpp;
+  }
+  // ---- Going on into the next area ---------------------------------------
+  let looked = 0;
+  const failed = new Map(); // area -> when to try it again
+  /** Asks for the area the view has reached, once the one it is in is running out. */
+  function wander(now) {
+    if (!onWander || now - looked < 250 || fly || drift || filming || glide || !beyond.ready) return;
+    looked = now;
+    const px = ctl.target.x / region.mpp + region.x0 + region.w / 2, py = ctl.target.z / region.mpp + region.y0 + region.h / 2;
+    /** Metres inside an area's edge, or below nothing for metres outside it. */
+    const room = (r) => { const x = Math.max(r.x0 - px, px - r.x0 - r.w), y = Math.max(r.y0 - py, py - r.y0 - r.h); return -(x < 0 && y < 0 ? Math.max(x, y) : Math.hypot(Math.max(0, x), Math.max(0, y))) * r.mpp; };
+    const here = room(region);
+    if (here > 7000) return;
+    const best = REGIONS.filter((r) => r.id !== region.id && !(failed.get(r.id) > now)).reduce((a, r) => (!a || room(r) > room(a) ? r : a), null);
+    if (!best || room(best) < here + (room(best) > 0 ? 4000 : 15000)) return; // between areas, the nearest one
+    failed.set(best.id, now + 20000); // whatever comes of it, not again at once
+    onWander(best.id).then((ok) => { if (ok) failed.delete(best.id); }, () => {});
   }
 
   // The panel covers part of the page, so the picture is centred on what is left.
@@ -295,10 +345,12 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   }
 
   function setHuts(list) { huts = list; drawHuts(); }
-  /** A marker for each hut on this map, which takes in some of the neighbouring areas' huts. */
+  /** Whether a place is on this area's map or within so many metres of it. */
+  const around = (lat, lon, wide = 40000) => { const { x, z } = toWorld(region, lat, lon); return Math.abs(x) < region.sx / 2 + wide && Math.abs(z) < region.sz / 2 + wide; };
+  /** A marker for each hut on this map and on the land around it. */
   function drawHuts() {
     pins.forEach((p) => p.el.remove());
-    pins = (region ? huts.filter((h) => onMap(region.id, h.lat, h.lon)) : []).map((h) => {
+    pins = (region ? huts.filter((h) => around(h.lat, h.lon, 150000)) : []).map((h) => {
       const el = document.createElement('button');
       el.className = 'm';
       el.innerHTML = HUT;
@@ -407,12 +459,12 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   /** Works out where a marker falls on the screen, and whether it can be seen. */
   function aim(p) {
     p.show = false;
-    if (!region || (p.end && p.h.region !== region.id) || !height) return false;
+    if (!region || (p.end && !around(p.h.lat, p.h.lon)) || !height) return false;
     V.copy(place(p.h.lat, p.h.lon, 40));
     p.d = V.distanceTo(camera.position);
     V.project(camera);
     p.x = (V.x + 1) / 2 * view.w; p.y = (1 - V.y) / 2 * view.h;
-    p.show = V.z < 1 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
+    p.show = V.z < 1 && p.d < scene.fog.far * 0.9 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
     return p.show;
   }
   function drawPins() {
@@ -420,11 +472,13 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
     seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || a.d - b.d);
     const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
+    let named = 0;
+    marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
       const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
       const clash = boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      p.quiet = p.h.id !== chosen && (!names || clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
-      if (!p.quiet) boxes.push([...b, null]);
+      p.quiet = p.h.id !== chosen && (!names || named > 40 || clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
+      if (!p.quiet) { boxes.push([...b, null]); named++; }
     }
     for (const p of pins) {
       p.el.style.display = p.show ? '' : 'none';
@@ -440,7 +494,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   let prints = [];
   function setPhotos(list) {
     prints.forEach((p) => p.el?.remove());
-    prints = list.map((p) => ({ ...p, region: regionOf([[p.lat, p.lon]]), el: null }));
+    prints = list.map((p) => ({ ...p, el: null }));
     dirty = true;
   }
   function makePrint(p) {
@@ -455,7 +509,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     const seen = [];
     for (const p of prints) {
       p.ids = null;
-      if (!region || p.region !== region.id || !height) continue;
+      if (!region || !height || !around(p.lat, p.lon)) continue;
       V.copy(place(p.lat, p.lon, 40));
       const d = V.distanceTo(camera.position);
       V.project(camera);
@@ -539,7 +593,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
       const formed = kind === 'track', unofficial = kind === 'unofficial';
       const xyz = [];
       for (const r of routes) {
-        if (r.region !== region.id || r.formed !== formed || !!r.unofficial !== unofficial) continue;
+        if (r.formed !== formed || !!r.unofficial !== unofficial) continue;
+        const mid = r.points[r.points.length >> 1];
+        if (r.region !== region.id && (onMap(region.id, mid[0], mid[1]) || !around(mid[0], mid[1]))) continue; // neighbours overlap, so each track is drawn once
         const vs = trace(r.points, 25);
         for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
       }
@@ -663,6 +719,18 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     if (Math.abs(twist.sum) > 0.12) spin(by); // a plain pinch is never quite straight
   });
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { fingers.delete(e.pointerId); twist = null; });
+  // A drag, pinch or scroll that starts on a hut or sign moves the map as if it had started on the ground beside it.
+  let held = null, dragged = false;
+  const letGo = () => { const e = held; held = null; dragged = true; el.dispatchEvent(new PointerEvent('pointerdown', e)); };
+  addEventListener('pointerdown', (e) => {
+    if (held) letGo(); // a second finger
+    dragged = false;
+    if (marks.contains(e.target)) held = e;
+  }, true);
+  addEventListener('pointermove', (e) => { if (held?.pointerId === e.pointerId && Math.hypot(e.clientX - held.clientX, e.clientY - held.clientY) > 6) letGo(); }, true);
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { held = null; }, true);
+  marks.addEventListener('click', (e) => { if (dragged && e.detail) e.stopPropagation(); }, true);
+  marks.addEventListener('wheel', (e) => { e.preventDefault(); el.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
   // Trackpads: Chrome and Firefox don't tell pages about a twist, so two fingers sideways turn the map there. Up and down still zooms.
   let swipe = { at: 0, side: false };
   el.addEventListener('wheel', (e) => {
@@ -714,10 +782,13 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     if (sky.tick(dt)) dirty = true;
     if (rivers.tick(dt, dirty)) dirty = true;
     if (filming) dirty = true;
+    wander(now);
     if (!dirty) return;
     dirty = false;
     if (!fly && !glide && !drift) {
-      const q = ctl.target, x = THREE.MathUtils.clamp(q.x, -region.sx * 0.45, region.sx * 0.45), z = THREE.MathUtils.clamp(q.z, -region.sz * 0.45, region.sz * 0.45);
+      const q = ctl.target, to = q.clone();
+      if (beyond.ready) beyond.clamp(to); else { to.x = THREE.MathUtils.clamp(q.x, -region.sx * 0.45, region.sx * 0.45); to.z = THREE.MathUtils.clamp(q.z, -region.sz * 0.45, region.sz * 0.45); }
+      const { x, z } = to;
       const shift = new THREE.Vector3(x - q.x, (heightAt(x, z) * LIFT - q.y) * 0.25, z - q.z);
       if (shift.lengthSq() > 1) { q.add(shift); camera.position.add(shift); dirty = true; }
     }
@@ -733,6 +804,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
       const k = d < 9000 * fine ? 0 : d < 34000 * fine ? 1 : d < 70000 ? 2 : 3;
       if (g.index !== indexes[k]) g.setIndex(indexes[k]);
     }
+    const near = Math.max(60, reach * 0.008), far = Math.max(260000, scene.fog.far * 1.2);
+    if (camera.near !== near || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
+    if (beyond.before(camera, ctl.target, scene.fog.far, reach)) dirty = true;
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     drawPins();

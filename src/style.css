@@ -4,9 +4,10 @@ html,body{height:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--haze);color:var(--tus);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}#stage:active{cursor:grabbing}
 canvas{display:block}
-#marks{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#marks{position:fixed;inset:0;overflow:hidden;pointer-events:none}#marks *{touch-action:none;user-select:none}
 .m{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:#fff;font:600 15px/1 var(--h);pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform}
 .m svg{width:22px;height:22px;flex:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 1px 1px #0008)}
+.far .m:not(.on) svg{width:13px;height:13px;margin:-6px 0 0 -6px}.far .m.end{display:none!important}
 .m span{margin-top:-11px;padding:3px 7px 4px;border-radius:3px;background:var(--tag)}
 .m.quiet span{display:none}.m.on span{background:var(--tus);color:var(--bush)}
 .m.on svg{width:32px;height:32px;margin:-16px 0 0 -16px}

@@ -38,17 +38,17 @@ export function createSky({ scene, dome, lift, sharp }) {
   const u = {
     skyOn: { value: 0 }, plainMap: { value: blank(128) }, slopeMap: { value: blank(128) }, shadeMap: { value: blank(255) },
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunLight: { value: new THREE.Vector3() }, skyLight: { value: new THREE.Vector3() }, hazeRaw: { value: new THREE.Vector3() },
-    snowLine: { value: 1e5 }, cloudy: { value: 0 }, mistTop: { value: 0 }, skyTime: { value: 0 }, flash: { value: 0 }, size: { value: new THREE.Vector2(1, 1) },
+    snowLine: { value: 1e5 }, cloudy: { value: 0 }, mistTop: { value: 0 }, skyTime: { value: 0 }, flash: { value: 0 },
   };
   Object.assign(dome, { sunDir: u.sunDir, disc: { value: new THREE.Vector3() }, stars: { value: 0 }, flash: u.flash });
   let on = false, want = null, region = null, grid = null, top = 0, shade = null, rough = null, ticket = 0, kept = null, nextFlash = 3;
 
   /** Adds the relighting to the ground's shader, before its own close-up grain. */
-  function patch(s) {
-    Object.assign(s.uniforms, u);
+  function patch(s, own = {}) {
+    Object.assign(s.uniforms, u, own);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       uniform float skyOn, snowLine, cloudy, mistTop, skyTime, flash; uniform sampler2D plainMap, slopeMap, shadeMap;
-      uniform vec3 sunDir, sunLight, skyLight, hazeRaw; uniform vec2 size;`)
+      uniform vec3 sunDir, sunLight, skyLight, hazeRaw;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       if (skyOn > 0.5) {
         vec3 base = texture2D(plainMap, vMapUv).rgb, face = texture2D(slopeMap, vMapUv).rgb;
@@ -72,8 +72,6 @@ export function createSky({ scene, dome, lift, sharp }) {
           float depth = 1.0 - vAt.y / (mistTop * ${lift.toFixed(2)}) + wave;
           c = mix(c, hazeRaw * (0.94 + wave * 0.12), smoothstep(-0.05, 0.55, depth) * 0.93);
         }
-        vec2 edge = min(vMapUv, 1.0 - vMapUv) * size;
-        c = mix(hazeRaw, c, smoothstep(4.0, 210.0, min(edge.x, edge.y)));
         diffuseColor.rgb = pow(clamp(c, 0.0, 1.0), vec3(2.2));
       }`);
   }
@@ -130,7 +128,6 @@ export function createSky({ scene, dome, lift, sharp }) {
     shade.magFilter = shade.minFilter = THREE.LinearFilter;
     shade.unpackAlignment = 1;
     u.shadeMap.value = shade;
-    u.size.value.set(r.w, r.h);
     rough?.map.dispose(); rough = null;
     if (on) { u.skyOn.value = 0; return apply(); }
   }
