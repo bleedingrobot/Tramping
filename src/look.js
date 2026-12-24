@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, ends: true, photos: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, ends: true, photos: true, pins: true, badges: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -26,6 +26,8 @@ export const SWITCHES = [
   ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, from © OpenStreetMap contributors or your own GPS recordings.'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
+  ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
+  ['badges', 'Badges', 'Challenges to work on, and a patch when you finish one'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];
 
@@ -71,15 +73,18 @@ export const artwork = () => art;
 export const posters = () => poster;
 
 /** Presses a stamp onto the middle of the screen, then clears itself. */
-export function press(hut, date) {
+export function press(hut, date) { return onScreen(`<div class="ink">${stamp(hut, { bagged: true, date })}</div>`); }
+/** Drops a badge's patch onto the middle of the screen. */
+export const award = (patch) => onScreen(`<div class="sewn-on">${patch}</div>`, 2900);
+function onScreen(html, ms = 2100) {
   if (!look.press || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
   document.getElementById('press')?.remove();
   const el = document.createElement('div');
   el.id = 'press';
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<div class="ink">${stamp(hut, { bagged: true, date })}</div>`;
+  el.innerHTML = html;
   document.body.append(el);
   setTimeout(() => navigator.vibrate?.(35), 260);
-  setTimeout(() => el.remove(), 2100);
+  setTimeout(() => el.remove(), ms);
   return true;
 }

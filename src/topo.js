@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { REGIONS } from './geo.js';
 import { tile } from './packs.js';
+import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 
@@ -40,7 +41,7 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -48,7 +49,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
-  const height = () => parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight; // where it is heading, if it is still moving
+  const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const pad = () => (innerWidth <= 760 ? { paddingTopLeft: [30, 40], paddingBottomRight: [70, height() + 20] } : { paddingTopLeft: [panel.offsetWidth + 40, 40], paddingBottomRight: [80, 40] });
   function centre(ll, zoom = map.getZoom(), animate = true) {
     const shift = innerWidth <= 760 ? L.point(0, height() / 2) : L.point(-panel.offsetWidth / 2, 0);
@@ -114,7 +115,19 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
       setThumb(m.getElement().querySelector('img'), first.id);
     }
   }
+  // ---- Track notes -------------------------------------------------------
+  let pins = [];
+  const flags = L.layerGroup().addTo(map);
+  function drawPins() {
+    flags.clearLayers();
+    for (const g of gather(pins.map((p) => ({ ...map.project([p.lat, p.lon]), p })), 26)) {
+      const all = g.items.map((x) => x.p), first = all[0], name = all.length > 1 ? `${all.length} track notes` : pinKind(first).name;
+      L.marker([first.lat, first.lon], { title: name, alt: name, icon: L.divIcon({ className: 'pinflag', html: `${pinSign(first)}${all.length > 1 ? `<b>${all.length}</b>` : ''}`, iconSize: [34, 34], iconAnchor: [17, 40] }), zIndexOffset: 300 })
+        .on('click', () => onPins(all.map((x) => x.id))).addTo(flags);
+    }
+  }
   map.on('zoomend', drawPhotos);
+  map.on('zoomend', drawPins);
   const size = () => { box.classList.toggle('far', map.getZoom() < 11.5); box.classList.toggle('farther', map.getZoom() < 8.5); };
   map.on('zoomend', size);
   size();
@@ -146,6 +159,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
       for (const r of routes) L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
     },
     setPhotos(list) { photos = list; drawPhotos(); },
+    setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),

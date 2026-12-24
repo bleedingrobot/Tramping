@@ -1,4 +1,4 @@
-// Keeps this device's record and the online copy the same, one hut, plan, tramp, photo or leg time at a time.
+// Keeps this device's record and the online copy the same, one hut, plan, tramp, photo, track note or leg time at a time.
 // Each item carries the time it was last changed, and the latest change wins. The record on the
 // device is always the one in use, so everything works offline and catches up later.
 import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
