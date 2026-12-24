@@ -31,7 +31,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** map() gives the 3D map or null. ended() runs once the tour is over, to put the page back. */
 export function createSaver({ box, look, huts, visits, stamp, art, map, ended }) {
-  let run = 0, lock = null, full = false, from = null, begun = 0;
+  let run = 0, lock = null, full = false, from = null, begun = 0, grace = 0;
 
   const wait = (ms, mine) => new Promise((ok, no) => { setTimeout(() => (mine === run ? ok() : no(STOP)), ms); });
   const alive = (mine) => { if (mine !== run) throw STOP; };
@@ -158,7 +158,7 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
     const mine = ++run;
     box.replaceChildren(); box.hidden = false; box.style.opacity = '';
     box.focus();
-    from = null; begun = performance.now();
+    from = null; begun = performance.now(); grace = byHand ? 3000 : 1000;
     if (byHand) {
       document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => { full = true; }, () => {});
       navigator.wakeLock?.request('screen').then((l) => { if (mine === run) lock = l; else l.release(); }, () => {});
@@ -178,10 +178,12 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
     Promise.resolve(ended()).catch(() => {}).then(() => { if (!veil.isConnected) return; box.replaceChildren(); box.hidden = true; });
   }
   for (const e of ['pointerdown', 'wheel']) box.addEventListener(e, (x) => { x.stopPropagation(); if (performance.now() - begun > 500) stop(); }, { passive: true });
+  // A hand still settling after the click, or a nudged desk, should not end it. A real move should.
   box.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || performance.now() - begun < 1500) return;
-    from ??= [e.clientX, e.clientY];
-    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) stop();
+    const now = performance.now();
+    if (e.pointerType !== 'mouse' || now - begun < grace) return;
+    if (!from || now - from[2] > 800) from = [e.clientX, e.clientY, now];
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 20) stop();
   });
   addEventListener('keydown', (e) => { if (!box.hidden) { e.preventDefault(); e.stopPropagation(); stop(); } }, true);
   document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) full = true; else if (full && !box.hidden) { full = false; stop(); } });
