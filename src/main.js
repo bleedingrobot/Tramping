@@ -8,11 +8,12 @@ import './style.css';
 import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
+import record from './data/record.json';
 import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { state, load, save, backup, restore, newId } from './store.js';
+import { state, load, save, seed, backup, restore, newId } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -490,6 +491,7 @@ async function start() {
   dress();
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
+  if (seed(record, hutIds)) save().catch(() => {});
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
   draw();
   try {

@@ -8,7 +8,7 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
-Records are kept in the browser (IndexedDB). Backups are made and loaded from the Garmin tab. No personal record is stored in this repository.
+Records are kept in the browser (IndexedDB). Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
 
 ## Run it
 

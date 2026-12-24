@@ -1,5 +1,5 @@
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], times: {} });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], times: {}, seeded: false });
 let db = null;
 export let state = blank();
 
@@ -21,8 +21,17 @@ export function save() {
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+/** Puts the starting record in once per browser, so huts removed later stay removed. */
+export function seed(record, hutIds) {
+  if (state.seeded) return false;
+  restore(JSON.stringify(record), hutIds);
+  state.seeded = true;
+  return true;
+}
+
 export function backup() {
-  return JSON.stringify({ kind: 'tramping-record', ...state });
+  const { seeded, ...record } = state;
+  return JSON.stringify({ kind: 'tramping-record', ...record });
 }
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);

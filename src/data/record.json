@@ -1,0 +1,477 @@
+{
+ "kind": "tramping-record",
+ "version": 1,
+ "visits": {
+  "aorangi/kawakawa-hut": {
+   "date": "",
+   "note": ""
+  },
+  "aorangi/mangatoetoe-hut": {
+   "date": "",
+   "note": ""
+  },
+  "aorangi/pararaki-hut": {
+   "date": "",
+   "note": ""
+  },
+  "aorangi/sutherlands-hut": {
+   "date": "",
+   "note": ""
+  },
+  "aorangi/waikuku-lodge": {
+   "date": "",
+   "note": ""
+  },
+  "aorangi/washpool-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/alpha-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/aokaparangi-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/arete-forks-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/arete-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/atiwhakatu-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/blue-range-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/burn-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/cattle-ridge-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/cone-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/cow-creek-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/dorset-ridge-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/dundas-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/field-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/herepai-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/holdsworth-lodge": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/jumbo-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/kapakapanui-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/kime-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/maungahuka-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/mcgregor-bivvy": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/mid-king-bivvy": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/mid-waiohine-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/mitre-flats-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/neill-forks-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/parawai-lodge": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/powell-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/renata-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/roaring-stag-lodge": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/sayer-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/tarn-ridge-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/te-matawai-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/totara-flats-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/tutuwai-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/waiopehu-hut": {
+   "date": "",
+   "note": ""
+  },
+  "tararua/waiotauru-hut": {
+   "date": "",
+   "note": ""
+  }
+ },
+ "plans": [
+  {
+   "id": "sheet-m1",
+   "name": "Multi 1: Carkeek, Nichols and Dracophyllum",
+   "region": "tararua",
+   "start": "",
+   "notes": "To Nichols Hut: from the Park Forks, the old track leads up the spur to Nichols approximately 75 metres upstream from the forks. The route is mostly well marked with permolat (mainly downhill). Allow 2 hours plus from Park Forks.",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "Poads Road",
+       "to": "Te Matawai Hut",
+       "hours": 6
+      },
+      {
+       "from": "Te Matawai Hut",
+       "to": "Arete Hut",
+       "hours": 5
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Arete Hut",
+       "to": "Carkeek Hut",
+       "hours": 5
+      },
+      {
+       "from": "Carkeek Hut",
+       "to": "Nichols Hut",
+       "hours": 4
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Nichols Hut",
+       "to": "Dracophyllum Hut",
+       "hours": 3
+      },
+      {
+       "from": "Dracophyllum Hut",
+       "to": "Te Matawai Hut",
+       "hours": 4
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Te Matawai Hut",
+       "to": "Poads Road",
+       "hours": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-m2",
+   "name": "Multi 2: Anderson Memorial and Waitewaewae",
+   "region": "tararua",
+   "start": "",
+   "notes": "2 nights",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Waitewaewae Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Waitewaewae Hut",
+       "to": "Anderson Memorial Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Anderson Memorial Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-m3",
+   "name": "Multi 3: Elder",
+   "region": "tararua",
+   "start": "",
+   "notes": "1 or 2 nights",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Elder Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Elder Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-o2",
+   "name": "Overnight 2: Mangahao Flats and South Ohau",
+   "region": "tararua",
+   "start": "",
+   "notes": "Extra night for South Ohau Hut",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Mangahao Flats Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Mangahao Flats Hut",
+       "to": "South Ohau Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "South Ohau Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-o4",
+   "name": "Overnight 4: Penn Creek",
+   "region": "tararua",
+   "start": "",
+   "notes": "Big day in via Otaki F",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Penn Creek Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Penn Creek Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-d1",
+   "name": "Day trip: North Ohau",
+   "region": "tararua",
+   "start": "",
+   "notes": "Good weather",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "North Ohau Hut",
+       "hours": ""
+      },
+      {
+       "from": "North Ohau Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-s1",
+   "name": "Summer river trip: Island Forks",
+   "region": "tararua",
+   "start": "",
+   "notes": "",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Island Forks Hut",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-g1",
+   "name": "North Mangahao Bivvy",
+   "region": "tararua",
+   "start": "",
+   "notes": "Oh god...",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "North Mangahao Bivvy",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-r1",
+   "name": "Ruahine trip 1: Te Ekaou and Forks",
+   "region": "ruahine",
+   "start": "",
+   "notes": "",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Te Ekaou Hut",
+       "hours": ""
+      },
+      {
+       "from": "Te Ekaou Hut",
+       "to": "Forks Hut",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet-r2",
+   "name": "Ruahine overnight: Kiritaki",
+   "region": "ruahine",
+   "start": "",
+   "notes": "",
+   "days": [
+    {
+     "legs": [
+      {
+       "from": "",
+       "to": "Kiritaki Hut",
+       "hours": ""
+      }
+     ]
+    },
+    {
+     "legs": [
+      {
+       "from": "Kiritaki Hut",
+       "to": "",
+       "hours": ""
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tramps": [],
+ "times": {
+  "poads road|te matawai": 6,
+  "te matawai|arete": 5,
+  "arete|carkeek": 5,
+  "carkeek|nichols": 4,
+  "nichols|dracophyllum": 3,
+  "dracophyllum|te matawai": 4,
+  "te matawai|poads road": 6
+ }
+}

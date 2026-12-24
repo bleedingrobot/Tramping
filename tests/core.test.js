@@ -96,3 +96,17 @@ test('restoring a backup keeps what is already recorded', () => {
   assert.equal(store.state.visits[B.id].date, '');
   assert.throws(() => store.restore('{}', ids), /not a hut record/);
 });
+
+test('the starting record loads once and does not bring removed huts back', () => {
+  const ids = new Set(huts.map((h) => h.id));
+  const record = JSON.parse(readFileSync(new URL('../src/data/record.json', import.meta.url)));
+  for (const id of Object.keys(record.visits)) assert.ok(ids.has(id), id);
+  for (const id of Object.keys(store.state.visits)) delete store.state.visits[id];
+  assert.equal(store.seed(record, ids), true);
+  const n = (r) => Object.keys(store.state.visits).filter((id) => id.startsWith(r)).length;
+  assert.deepEqual([n('tararua'), n('aorangi')], [35, 6]);
+  delete store.state.visits['tararua/alpha-hut'];
+  assert.equal(store.seed(record, ids), false);
+  assert.equal(n('tararua'), 34);
+  assert.ok(!('seeded' in JSON.parse(store.backup())));
+});
