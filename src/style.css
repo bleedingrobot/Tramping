@@ -72,6 +72,15 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:6px}
 #tools svg,#hud .ic svg{width:22px;height:22px;fill:none;stroke:var(--tus);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tools [hidden]{display:none}#tools [aria-pressed=true]{background:var(--tus)}#tools [aria-pressed=true] svg{stroke:var(--bush)}#tools .follow .c{fill:var(--bush)}
 #topobox{position:fixed;inset:0;z-index:0;visibility:hidden}#topomap{position:absolute;inset:0;background:#e9ecdf;font:inherit}
+/* The slider between an old map and today's */
+#sweep{position:absolute;z-index:900;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;user-select:none;outline:0}#sweep::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;background:var(--tus);box-shadow:0 0 0 1px #14281f99,0 0 10px #0006}
+#sweep i{position:absolute;left:0;top:var(--mid,50%);width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--bush);border:3px solid var(--tus);box-shadow:0 2px 10px #0007;display:grid;place-items:center}#sweep svg{width:24px;height:24px;fill:none;stroke:var(--tus);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#sweep:focus-visible i{outline:3px solid #d6400f;outline-offset:2px}
+#sweep b{position:absolute;top:calc(var(--mid,50%) - 62px);padding:2px 10px 4px;border-radius:4px;background:var(--bush);color:var(--tus);font:700 20px/1.2 var(--h);white-space:nowrap;pointer-events:none;right:32px}#sweep b+b{right:auto;left:32px}#sweep.atleft b:first-child,#sweep.atright b+b{display:none}
+#years{position:absolute;z-index:900;right:0;width:max-content;max-width:calc(100% - 20px);margin:0 auto 14px;padding:4px 4px 7px;border-radius:6px;background:var(--bush);box-shadow:0 4px 18px #0005;text-align:center}
+#yearpick{display:flex}#yearpick button{flex:1;min-width:62px;min-height:44px;border:0;border-radius:4px;background:none;color:var(--tus);font:700 20px var(--h);cursor:pointer}#yearpick [aria-pressed=true]{background:var(--tus);color:var(--bush)}
+#yearnote{display:block;margin:4px 8px 0;color:var(--tus);max-width:300px;line-height:1.35}
+#topomap .paper{position:absolute;background:#efe8d6}#topomap .paper[hidden]{display:none}
+#sweep[hidden],#years[hidden],body:not(.topo) #old,:is(.placing,.saving,.fly) :is(#sweep,#years),body:not(.sweeping) .then{display:none}
 .topo #topobox{visibility:visible}.topo #tilt,.topo #rot,.topo #foot{display:none!important}
 .credit{position:absolute;z-index:1000;top:0;left:var(--sheet);padding:3px 8px;background:#ffffffd9;color:#10241a;font-size:13px;max-width:calc(100% - var(--sheet) - 64px)}.credit a{color:inherit}
 .hutpin svg{width:30px;height:30px;display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #0007)}.far .hutpin svg{transform:scale(.6)}.farther .hutpin svg{transform:scale(.36)}.farther .endpin{display:none}.hutpin.open svg,.far .hutpin.open svg{transform:scale(1.4)}

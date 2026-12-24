@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAPS } from './geo.js';
 import { tile } from './packs.js';
+import { createSweep } from './sweep.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
 import { gather } from './near.js';
@@ -16,10 +17,10 @@ const SEA = '#d0e7f4'; // as LINZ draws it. Tiles of open sea are not packed
 
 const TopoLayer = L.GridLayer.extend({
   createTile({ x, y, z }, done) {
-    const box = document.createElement('div');
+    const { year } = this.options, box = document.createElement('div');
     box.stop = new AbortController();
-    find(z + SHARP, x, y, box.stop.signal).then((got) => {
-      if (!got) { box.style.background = SEA; return done(null, box); }
+    find(z + SHARP, x, y, box.stop.signal, year).then((got) => {
+      if (!got) { if (!year) box.style.background = SEA; return done(null, box); }
       const img = document.createElement('img'), url = URL.createObjectURL(got.blob), wide = 100 * 2 ** got.up;
       img.alt = '';
       img.style.cssText = `position:absolute;width:${wide}%;height:${wide}%;left:${-100 * (x % 2 ** got.up)}%;top:${-100 * (y % 2 ** got.up)}%`;
@@ -32,11 +33,11 @@ const TopoLayer = L.GridLayer.extend({
   },
 });
 /** A tile, or the wider one that takes it in where the maps have no closer look, or it can't be fetched. up is how many zooms out it came from. */
-async function find(z, x, y, signal) {
+async function find(z, x, y, signal, year) {
   let missed = null;
   for (let up = 0; up < 6 && z - up >= WIDEST; up++) {
     try {
-      const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal);
+      const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal, year);
       if (blob) return { blob, up };
     } catch (e) { if (signal.aborted) throw e; missed = e; }
   }
@@ -55,16 +56,17 @@ const LandLayer = L.GridLayer.extend({
 });
 
 export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
+  // The panel covers part of the map, so "the middle" is the middle of what can be seen.
+  const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
   const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
   map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
+  const old = createSweep({ map, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
-  // The panel covers part of the map, so "the middle" is the middle of what can be seen.
-  const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const pad = () => (innerWidth <= 760 ? { paddingTopLeft: [30, 40], paddingBottomRight: [70, height() + 20] } : { paddingTopLeft: [panel.offsetWidth + 40, 40], paddingBottomRight: [80, 40] });
   function centre(ll, zoom = map.getZoom(), animate = true) {
     const shift = innerWidth <= 760 ? L.point(0, height() / 2) : L.point(-panel.offsetWidth / 2, 0);
@@ -231,6 +233,7 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
     resize: () => map.invalidateSize({ animate: false }),
+    old,
     setHere,
   };
 }

@@ -1,0 +1,75 @@
+// The line that slides across the topo map, with an old map to the left of it and today's to the right.
+import L from 'leaflet';
+import { YEARS } from './old.js';
+import { areasAt, oldAreas } from './packs.js';
+
+const $ = (id) => document.getElementById(id);
+const EDGE = 26; // px the line keeps from the sides, so its handle can always be reached
+const BUTTONS = 62; // px the map buttons take up on the right
+
+/** tiles(year) makes the layer for a year, in the pane "old". */
+export function createSweep({ map, height, tiles }) {
+  const pane = map.createPane('old'), line = $('sweep'), bar = $('years');
+  pane.style.zIndex = 250; // over today's map, under tracks and huts
+  const paper = pane.appendChild(L.DomUtil.create('div', 'paper')); // so today's map never shows through while old tiles load
+  let on = false, year = 1969, layer = null, share = 0.5;
+
+  const phone = () => innerWidth <= 760;
+  /** The part of the map that is not under the panel. */
+  const room = () => { const left = phone() ? 0 : $('panel').offsetWidth; return { left, width: map.getSize().x - left, bottom: phone() ? height() : 0 }; };
+  function place() {
+    if (!on) return;
+    const { left, width, bottom } = room(), x = Math.round(left + Math.min(width - EDGE - BUTTONS, Math.max(EDGE, width * share))), size = map.getSize();
+    const a = map.containerPointToLayerPoint([-size.x, -size.y]), b = map.containerPointToLayerPoint([size.x * 2, size.y * 2]), m = map.containerPointToLayerPoint([x, 0]).x;
+    const part = (l, r) => `polygon(${l}px ${a.y}px,${r}px ${a.y}px,${r}px ${b.y}px,${l}px ${b.y}px)`;
+    pane.style.clipPath = part(a.x, m);
+    L.DomUtil.setPosition(paper, a);
+    paper.style.width = `${b.x - a.x}px`; paper.style.height = `${b.y - a.y}px`;
+    paper.hidden = false;
+    map.getPane('overlayPane').style.clipPath = part(m, b.x); // today's tracks would hide the old ones
+    line.style.left = `${x}px`;
+    line.style.setProperty('--mid', `${(size.y - bottom) / 2}px`);
+    line.classList.toggle('atleft', x - left < 110); // no room for a label on that side
+    line.classList.toggle('atright', left + width - x < 110 + BUTTONS);
+    line.setAttribute('aria-valuenow', Math.round(share * 100));
+    bar.style.left = `${left}px`;
+    bar.style.bottom = `${bottom}px`;
+  }
+  /** What the year's map is, or why there is none to see. */
+  function note() {
+    if (!on) return;
+    const { left, width, bottom } = room(), size = map.getSize(), c = map.containerPointToLatLng([left + width / 2, (size.y - bottom) / 2]);
+    const n = 2 ** 12, r = c.lat * Math.PI / 180, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n);
+    const has = oldAreas(), here = navigator.onLine || areasAt(12, x, y).some((id) => has.includes(id));
+    $('yearnote').textContent = here ? YEARS.find(([k]) => k === year)[1] : 'Old maps here need a connection.';
+  }
+  function draw() {
+    layer?.off('tileunload', drop).remove();
+    layer = on ? tiles(year).on('tileunload', drop).addTo(map) : null;
+    line.hidden = bar.hidden = !on;
+    document.body.classList.toggle('sweeping', on);
+    for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.year === year);
+    $('then').textContent = year;
+    line.setAttribute('aria-valuetext', `${year} on the left, today on the right`);
+    if (on) { place(); note(); } else { paper.hidden = true; pane.style.clipPath = map.getPane('overlayPane').style.clipPath = ''; }
+  }
+  const drop = (e) => e.tile.stop.abort();
+
+  $('yearpick').innerHTML = YEARS.map(([y]) => `<button data-year="${y}">${y}</button>`).join('');
+  bar.addEventListener('click', (e) => { const y = +e.target.closest('[data-year]')?.dataset.year; if (y && y !== year) { year = y; draw(); } });
+  const slide = (x) => { const { left, width } = room(); share = Math.min(1, Math.max(0, (x - left) / width)); place(); };
+  line.addEventListener('pointerdown', (e) => { line.setPointerCapture(e.pointerId); e.preventDefault(); line.focus({ preventScroll: true }); });
+  line.addEventListener('pointermove', (e) => { if (line.hasPointerCapture(e.pointerId)) slide(e.clientX); });
+  line.addEventListener('keydown', (e) => {
+    const to = { ArrowLeft: share - 0.05, ArrowRight: share + 0.05, Home: 0, End: 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); e.stopPropagation();
+    share = Math.min(1, Math.max(0, to));
+    place();
+  });
+  map.on('move zoom viewreset resize', place);
+  map.on('moveend', note);
+  new ResizeObserver(place).observe($('panel'));
+
+  return { toggle(to = !on) { if (to !== on) { on = to; draw(); } return on; }, isOn: () => on };
+}

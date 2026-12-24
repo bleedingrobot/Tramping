@@ -3,8 +3,10 @@
 // /topo/index.json: {ranges: {id: {v, parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
 // Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
 // and one for each sheet between the hut areas (scripts/pack_gaps.py).
+// "old-<area>-<year>" packs are the old maps of the home areas (scripts/pack_old.py). Elsewhere those come from MapsPast.
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
 import { GAPS, REGIONS } from './geo.js';
+import { oldPacks, oldTile } from './old.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
 let db = null, live = {}; // live: the newest edition of each area, { v, parts }
@@ -62,8 +64,9 @@ export function packsAt(z, x, y) {
   const areas = areasAt(z, x, y);
   return z <= 10 ? ['nz', ...areas] : [...areas, 'nz-between'];
 }
-export async function tile(key, signal) {
-  const near = packsAt(...key.split('/').map(Number));
+/** One tile, from today's map or from an old one. */
+export async function tile(key, signal, year = null) {
+  const at = key.split('/').map(Number), near = year ? oldPacks(areasAt(...at), [year]) : packsAt(...at);
   for (const id of near) {
     const h = held[id], t = h?.index[key];
     if (t && h.blobs[t[0]]) return h.blobs[t[0]].slice(t[1], t[1] + t[2], 'image/webp');
@@ -79,8 +82,11 @@ export async function tile(key, signal) {
     return new Blob([await r.arrayBuffer()], { type: 'image/webp' });
   }
   if (missed) throw missed;
-  return null;
+  return year && !near.some((id) => live[id] || held[id]) ? oldTile(year, key, signal) : null;
 }
+
+/** The areas whose old maps are packed. */
+export const oldAreas = () => REGIONS.filter((r) => oldPacks([r.id]).some((id) => live[id] || held[id])).map((r) => r.id);
 
 /** Bytes saved and wanted for the areas named. An older edition that is all here counts, as it works. */
 export function progress(ids) {
