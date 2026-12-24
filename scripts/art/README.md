@@ -37,3 +37,12 @@ ComfyUI saves `<region>/<hut>-<try>_00001_.png` and `poster/<region>-<try>_00001
 
 crops the rough paper edge and writes `public/art/huts/<region>/<hut>.webp` and `public/art/posters/<region>.webp`. It takes
 the newest try of each, unless `picks.json` names another.
+
+## The rest of New Zealand
+
+`huts-nz.txt` describes the 813 huts outside the four home ranges, by DOC's asset id (`doc` in `src/data/huts.json`). DOC has no
+photo of the last 32, so their shapes and colours are a guess. These were painted in one pass at 1216x880 (9 steps, seed 4242 plus
+the hut's place in the list), cropped to 1058x767 from 79, 34, and laid out in sheets for `moods.py huts SHEET ids...`. The 29
+posters were painted at 960x1440 (12 steps) and cropped by 6% at the sides and 5% at the top and bottom.
+
+When a painting or poster is added, take the `"art": false` or `"poster": false` flag off its hut or area in the same commit.
