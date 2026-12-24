@@ -6,6 +6,7 @@ import { tile } from './packs.js';
 import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { paintLand } from './land.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -41,10 +42,22 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
+/** Public access land, painted between the map and the tracks. */
+const LandLayer = L.GridLayer.extend({
+  createTile({ x, y, z }) {
+    const c = document.createElement('canvas'), dot = Math.min(devicePixelRatio, 2), wide = 256 * 2 ** (12 - z);
+    c.width = c.height = 256 * dot;
+    paintLand(c.getContext('2d'), this.lands ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
+    return c;
+  },
+});
+
+export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
+  const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
+  map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
@@ -167,6 +180,10 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
         L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
       }
     },
+    /** The access land to shade, or none. */
+    setLand(lands) { land.lands = lands; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
+    /** Shows some words at a place, or puts them away. */
+    tell(lat, lon, html) { if (html) L.popup({ className: 'landtip', maxWidth: 290, autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).setLatLng([lat, lon]).setContent(html).openOn(map); else map.closePopup(); },
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
