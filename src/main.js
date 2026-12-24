@@ -13,7 +13,7 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, sendLink, signOut } from './sync.js';
+import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId } from './store.js';
@@ -353,9 +353,8 @@ function garminView() {
 const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
-  if (ui.sent) return `<div class="msg" role="status"><p>Check ${esc(ui.sent)} for a sign-in link, and open it on this device.</p></div><button class="link" data-resend>Use another address</button>`;
   return `<p>Sign in on each device and your huts, plans and tramps stay the same on all of them.</p>
-    <form id="signin"><label for="email">Email</label><input type="email" id="email" autocomplete="email" required><button class="alt">Email me a sign-in link</button></form>`;
+    <button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.2.7-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>`;
 }
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
@@ -553,7 +552,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('topopause' in d) return packs.pauseSaving();
   if ('sync' in d) return syncNow();
   if ('signout' in d) return signOut();
-  if ('resend' in d) { ui.sent = ''; return synced(false); }
+  if ('signin' in d) { b.disabled = true; try { await signIn(); } catch (err) { b.disabled = false; toast('Not signed in', err.message); } return; }
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
   if ('deltramp' in d) {
@@ -611,12 +610,6 @@ $('panel').addEventListener('change', (e) => {
     if (+el.value > 0) state.times[k] = +el.value; else delete state.times[k];
     keep(); draw();
   }
-});
-$('panel').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = $('email').value.trim(), b = e.target.querySelector('button');
-  b.disabled = true;
-  try { await sendLink(email); ui.sent = email; synced(false); } catch (err) { b.disabled = false; toast('Not sent', err.message); }
 });
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));

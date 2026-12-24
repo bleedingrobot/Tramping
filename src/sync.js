@@ -78,11 +78,11 @@ export function syncSoon() {
   timer = setTimeout(syncNow, 2000);
 }
 
-/** Signs in from an emailed link or an earlier visit. onChange(recordChanged) is called when there is something to redraw. */
+/** Picks up a sign-in: coming back from Google, or from an earlier visit. onChange(recordChanged) is called when there is something to redraw. */
 export async function startSync(ids, onChange) {
   hutIds = ids;
   changed = onChange;
-  const failed = new URLSearchParams(location.hash.slice(1)).get('error_code');
+  const failed = new URLSearchParams(location.hash.slice(1)).has('error') || new URLSearchParams(location.search).has('error');
   const { createClient } = await import('@supabase/supabase-js');
   client = createClient(URL, KEY);
   client.auth.onAuthStateChange((event, session) => {
@@ -97,15 +97,17 @@ export async function startSync(ids, onChange) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   if (!failed) return '';
   history.replaceState(null, '', location.pathname);
-  return 'That sign-in link has expired or was already used. Ask for a new one.';
+  return 'Google sign-in did not finish. Try again from the Garmin tab.';
 }
 
-export async function sendLink(email) {
-  if (!client) throw new Error('Sign-in needs a connection. Try again when you are online.');
-  const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/` } });
-  if (!error) return;
-  if (error.status === 429) throw new Error('Too many sign-in emails were sent. Wait an hour, then try again.');
-  if (error.code === 'email_address_not_authorized') throw new Error('This site can only email the address used for its Supabase account.');
-  throw new Error('The sign-in email was not sent. Check the address and your connection.');
+/** Whether the Supabase project has Google sign-in switched on yet. Null when it cannot be asked. */
+export async function googleReady() {
+  try { return (await (await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: KEY } })).json()).external.google === true; } catch { return null; }
+}
+export async function signIn() {
+  if (!client || !navigator.onLine) throw new Error('Sign-in needs a connection. Try again when you are online.');
+  if (await googleReady() === false) throw new Error('Google sign-in is not switched on in Supabase yet.');
+  const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/`, queryParams: { prompt: 'select_account' } } });
+  if (error) throw new Error('Google did not answer. Check your connection and try again.');
 }
 export const signOut = () => client.auth.signOut({ scope: 'local' });
