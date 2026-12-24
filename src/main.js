@@ -895,6 +895,17 @@ async function setRegion(id) {
     if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
   } catch { if (id === ui.region) $('load').textContent = !navigator.onLine && !isKept(id) ? `${areaName(id)} is not saved on this device. Tap its name at the top and save it while you have reception.` : 'The map did not load. Your huts and plans still work.'; }
 }
+/** The 3D map has been scrolled into another area. It carries on there, and so does the panel unless something is open that belongs to the last one. */
+async function wander(id) {
+  if (ui.open && !ui.open.hut && !ui.open.end) return false;
+  if (!await map.setRegion(id, true)) return false;
+  ui.region = id; ui.find = '';
+  try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
+  skybar.moved(); $('load').textContent = '';
+  if (!ui.open || !$('body').contains(document.activeElement)) { const at = ui.open ? $('body').scrollTop : 0; draw(); $('body').scrollTop = at; } else need(id).catch(() => {});
+  drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null);
+  return true;
+}
 const byId = (list, id) => list.find((x) => x.id === id);
 
 $('panel').addEventListener('click', async (e) => {
@@ -1206,7 +1217,7 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb, onWander: wander });
     album.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
