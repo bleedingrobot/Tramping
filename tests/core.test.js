@@ -12,7 +12,7 @@ registerHooks({
 });
 const { readRecording, joinDays, thin } = await import('../src/tracks.js');
 const { legsOf, measure, findPlace, planTotals, planHuts } = await import('../src/analyse.js');
-const { regionOf } = await import('../src/geo.js');
+const { distance, regionOf } = await import('../src/geo.js');
 const store = await import('../src/store.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
 const hut = (n) => huts.find((h) => h.name === n);
@@ -388,4 +388,14 @@ test('routes from OpenStreetMap and James2\'s recordings join up with the tracks
   assert.ok(!(findWay(west, id('Holly Hut'), id('Syme Hut'))?.top[2] > 2000)); // not over the summit
   const kept = findWay(net, id('Atiwhakatu Hut'), id('Holdsworth Lodge'));
   assert.equal(kept.unofficialKm, 0);
+});
+
+test('saved forecasts cover the four ranges and are adjusted for height', async () => {
+  const { spread } = await import('../src/ahead.js'), points = spread(huts);
+  assert.ok(points.length > 20 && points.length < 60, `${points.length} places`);
+  for (const h of huts) assert.ok(points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < 6000), h.name);
+  const { ago } = await import('../src/ready.js'), now = 1e12;
+  assert.equal(ago(now - 30e3, now), 'just now');
+  assert.equal(ago(now - 3600e3, now), '1 hour ago');
+  assert.equal(ago(now - 72 * 3600e3, now), '3 days ago');
 });

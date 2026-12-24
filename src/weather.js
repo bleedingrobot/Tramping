@@ -10,7 +10,7 @@ export const GRADES = ['go', 'care', 'stop'];
 export async function getForecasts(points) {
   const q = new URLSearchParams({
     latitude: points.map((p) => p.lat.toFixed(3)).join(), longitude: points.map((p) => p.lon.toFixed(3)).join(), elevation: points.map((p) => Math.round(p.alt)).join(),
-    hourly: 'temperature_2m,apparent_temperature,precipitation,snowfall,wind_gusts_10m,wind_speed_925hPa,wind_speed_850hPa,freezing_level_height,weather_code',
+    hourly: 'temperature_2m,apparent_temperature,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_speed_925hPa,wind_speed_850hPa,freezing_level_height,weather_code',
     timezone: 'Pacific/Auckland', forecast_days: DAYS_AHEAD,
   });
   const r = await fetch(`${FORECAST}?${q}`, { signal: AbortSignal.timeout(20000) });

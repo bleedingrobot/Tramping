@@ -6,17 +6,22 @@ const serviceWorker = {
   name: 'service-worker',
   apply: 'build',
   generateBundle(_, bundle) {
-    const stamp = (dir) => { // changes whenever a file in the folder does, so a new version replaces the saved one
-      const hash = createHash('sha256'), files = existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()) : [];
-      for (const f of files.map((x) => `${x.parentPath}/${x.name}`).sort()) hash.update(f).update(readFileSync(f));
-      return hash.digest('hex').slice(0, 10);
-    };
+    // Every painting and 3D map file, as { address: [fingerprint, bytes] }, so only what changes is fetched again.
+    const list = {};
+    for (const dir of ['terrain', 'art']) {
+      const found = existsSync(`public/${dir}`) ? readdirSync(`public/${dir}`, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()) : [];
+      for (const f of found.map((x) => `${x.parentPath}/${x.name}`).sort()) {
+        const data = readFileSync(f);
+        list[f.replace(/^public/, '')] = [createHash('sha256').update(data).digest('hex').slice(0, 10), data.length];
+      }
+    }
+    this.emitFile({ type: 'asset', fileName: 'files.json', source: JSON.stringify(list) });
     const files = Object.keys(bundle).filter((f) => !/\.woff$/.test(f)).map((f) => `/${f}`).filter((f) => f !== '/index.html');
-    const core = ['/', '/manifest.webmanifest', '/icon-192.png', ...files];
-    const page = createHash('sha256').update(core.join() + readFileSync('index.html')).digest('hex').slice(0, 10);
+    const core = ['/', '/manifest.webmanifest', '/icon-192.png', '/files.json', ...files];
+    const page = createHash('sha256').update(core.join() + JSON.stringify(list) + readFileSync('index.html')).digest('hex').slice(0, 10);
     this.emitFile({
       type: 'asset', fileName: 'sw.js',
-      source: `const CORE = ${JSON.stringify(core)}, SITE = 'site-${page}', TERRAIN = 'terrain-${stamp('public/terrain')}', ART = 'art-${stamp('public/art')}';\n${readFileSync('src/sw.js', 'utf8')}`,
+      source: `const CORE = ${JSON.stringify(core)}, SITE = 'site-${page}', FILES = ${JSON.stringify(Object.fromEntries(Object.entries(list).map(([k, v]) => [k, v[0]])))};\n${readFileSync('src/sw.js', 'utf8')}`,
     });
   },
 };
