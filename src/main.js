@@ -17,7 +17,7 @@ import { isKept, keepAreas, keptAreas, keptMaps } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { createMap } from './map.js';
-import { loadHeights } from './heights.js';
+import { heightIn, loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
 import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
 import { sunAt } from './look/sun.js';
@@ -50,6 +50,7 @@ import { createReady } from './ready.js';
 import { dropFiles, fileSizes, saveFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
+import { courseOf, gpxText } from './gpx.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
 import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './home.js';
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
@@ -132,7 +133,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -465,6 +466,7 @@ function planView(p) {
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
     <button class="alt" data-home>Someone at home${homeNote(p)}</button>
     <button class="alt" data-sheet>Trip sheet to print</button>
+    <button class="alt" data-watch>Send to your watch</button>
     <div style="height:14px"></div>
     <button class="go" data-doneplan>Done it: bag these huts</button>
     <button class="link danger" data-delplan>Delete this plan</button>`;
@@ -474,7 +476,7 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, inRegion,
   hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Where to next? --------------------------------------------------------
 const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
@@ -738,6 +740,35 @@ function pressShared(d) {
   return true;
 }
 
+// ---- A course for a watch ------------------------------------------------
+/** The whole plan as a line to follow, or one day of it. */
+const courseFor = (p, day = null) => courseOf(planLegs(p).filter((l) => day === null || l.day === day), (x) => hutIds.has(x.id));
+function watchView(p) {
+  const back = '<button class="back" data-toplan>Back to the plan</button><h2>Send to your watch</h2>';
+  if (!networks[p.region]) return `${back}<p>The tracks are still loading. If you have no reception and this area is not saved, try again when you are online.</p>`;
+  const all = courseFor(p), far = (c) => `${c.km.toFixed(1)} km`;
+  const days = p.days.length > 1 ? p.days.map((_, i) => [i, courseFor(p, i)]).filter(([, c]) => c.points.length > 1) : [];
+  if (all.points.length < 2) return `${back}<p>A course needs at least two places. Fill in where you start or finish in the plan first, such as a road end.</p>`;
+  return `${back}<p>Save the way as a GPX file and Garmin Connect makes it a course, which the watch can follow with no reception.</p>
+    ${all.straight.length ? `<p class="access"><b>Part of this has no mapped track.</b> The course is only a straight line here, so don't follow it on the ground: ${all.straight.map(([a, b]) => esc(`${a} to ${b}`)).join('; ')}.</p>` : ''}
+    ${all.unknown.length ? `<p class="access"><b>Left out, as the map doesn't have ${all.unknown.length === 1 ? 'it' : 'them'}:</b> ${all.unknown.map(esc).join(', ')}.</p>` : ''}
+    ${all.blank.length ? `<p class="access"><b>This is not the whole way yet.</b> The plan has a stop missing ${esc(all.blank.join(' and '))}. Fill it in to get that part too.</p>` : ''}
+    <button class="go" data-gpx="all">Save ${days.length > 1 ? 'the whole trip' : 'the course'}, ${far(all)}</button>
+    ${days.length > 1 ? `<h3>Or a day at a time</h3><p>The watch then counts down to that night's hut.</p>${days.map(([i, c]) => `<button class="alt" data-gpx="${i}">Day ${i + 1}: ${esc(`${c.stops[0].name} to ${endOf(p, i)}`)}, ${far(c)}</button>`).join('')}` : ''}
+    <h3>On your phone</h3><ol><li>Save the course here.</li><li>Open the Files app, then Downloads, and tap the file. Choose Garmin Connect.</li><li>Pick hiking as the type and save it.</li><li>In the course, choose Send to Device and pick your watch, then sync.</li></ol>
+    <h3>On a computer</h3><p>Save it here, then use Import on the <a href="https://connect.garmin.com/modern/courses" target="_blank" rel="noopener">Garmin Connect courses page</a>.</p>
+    <p>Saving the file works without reception, but Garmin Connect needs a connection, so do this before you leave. The line comes from the map, not from someone's GPS, so carry a map as well.</p>`;
+}
+/** Where a day finishes: the last stop on it that the map knows. */
+const endOf = (p, day) => planLegs(p).filter((l) => l.day === day && l.from && l.to).at(-1).to.name;
+async function saveCourse(p, which) {
+  const day = which === 'all' ? null : +which, name = `${p.name || 'Tramp'}${day === null ? '' : ` day ${day + 1}`}`, course = courseFor(p, day), region = REGIONS.find((r) => r.id === p.region);
+  const grid = await loadHeights(p.region).catch(() => null); // without the area's heights Garmin Connect works out its own
+  const text = gpxText({ name, course, height: (lat, lon) => (grid ? heightIn(grid, region, lat, lon) : null) });
+  download(new Blob([text], { type: 'application/gpx+xml' }), `${fileName(name)}.gpx`);
+  toast('Course saved', 'Open it from your downloads with Garmin Connect.');
+}
+
 // ---- Tracks --------------------------------------------------------------
 const routes = [];
 const ways = new Map();
@@ -759,12 +790,13 @@ function planLines(p) {
   const near = nearPlaces(p.region);
   return p.days.flatMap((d) => d.legs).map((l) => ({ from: findPlace(l.from, near), to: findPlace(l.to, near), way: wayOf(l, p.region) })).filter(({ from, to }) => from && to && from !== to);
 }
-/** The track notes a plan passes, in order. */
-function metOn(p) {
-  if (!state.pins.length) return [];
+/** Every leg with its day and places, which are null when the name is not on the map. */
+function planLegs(p) {
   const near = nearPlaces(p.region);
-  return pinsAlong(state.pins, p.days.flatMap((d, day) => d.legs.map((leg) => ({ day, leg, from: findPlace(leg.from, near), to: findPlace(leg.to, near), way: wayOf(leg, p.region) }))).filter((l) => l.from && l.to));
+  return p.days.flatMap((d, day) => d.legs.map((leg) => ({ day, leg, from: findPlace(leg.from, near), to: findPlace(leg.to, near), way: wayOf(leg, p.region) })));
 }
+/** The track notes a plan passes, in order. */
+const metOn = (p) => (state.pins.length ? pinsAlong(state.pins, planLegs(p).filter((l) => l.from && l.to)) : []);
 const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, esc, hrs });
 function drawEnds() {
@@ -1268,11 +1300,13 @@ $('panel').addEventListener('click', async (e) => {
   if ('swaps' in d) return check.swaps(checked, { dayHours: trip.dayHours, pace: myPace() ?? 1 });
   if (d.startday) { checked.start = d.startday; keep(); return check.run(checked); }
   if (d.swap) { const { region, t } = check.chosen(checked, d.swap); if (region !== ui.region) await setRegion(region); return takeTrip(t, checked.start); }
+  if (d.gpx) return saveCourse(ui.open.watch, d.gpx);
   if ('sharesheet' in d) return shareSheet(sheet);
   if ('printsheet' in d) return printSheet(sheet);
   if (!plan) return;
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
+  if ('watch' in d) return go({ watch: plan }, 'plan');
   if ('home' in d) { if (plan.start && !plan.alarm) { Object.assign(plan, usualTimes(plan)); keep(); } return go({ home: plan }, 'plan'); }
   if ('gocheck' in d) return go({ check: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
