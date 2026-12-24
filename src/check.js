@@ -13,7 +13,7 @@ const ICON = ['<path d="M5 12l5 5 9-10"/>', '<path d="M12 4v10M12 18.5v.5"/>', '
 export const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
 const SAY = ['Looks good so far', 'Think twice', 'No-go'];
 
-export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion, hutOf, alerts, redraw }) {
+export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion, hutOf, isShut, alerts, redraw }) {
   const seen = new Map(); // plan id -> the last check, also kept on the device for when there is no reception
   const recall = (p) => { if (!seen.has(p.id)) { try { const c = JSON.parse(localStorage.getItem(`check:${p.id}`)); if (c) seen.set(p.id, c); } catch { /* none kept */ } } return seen.get(p.id); };
   let busy = '', trouble = '';
@@ -83,7 +83,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     try {
       const areas = [...new Set([...keptAreas(), p.region])];
       await Promise.allSettled(areas.map(need));
-      const trips = areas.filter((id) => networks[id]).flatMap((id) => suggestTrips(networks[id], { huts: inRegion(id).filter((h) => !h.closed), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
+      const trips = areas.filter((id) => networks[id]).flatMap((id) => suggestTrips(networks[id], { huts: inRegion(id).filter((h) => !isShut(h)), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
       const lists = trips.map(({ t }) => dayTops(t, hutOf));
       const { lists: forecasts } = await fetchFor(lists);
       c.others = trips.map((x, i) => { const g = gradeTrip(lists[i], forecasts[i], p.start); return { ...x, grade: g.grade, whole: g.whole, gust: Math.max(...g.days.filter((d) => d && !d.far).map((d) => d.gust)), rain: g.days.reduce((s, d) => s + (d?.rain ?? 0), 0) }; })

@@ -11,6 +11,9 @@ const AT_HUT = 300, SHARED = 400;
 export const isClosure = (a) => /\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title);
 /** Whether it is the hut itself that is shut, not a track or road to it. */
 const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
+const DATED = /\d ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bfrom\b/i;
+/** Whether the hut is closed now, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
+export const closedNow = (a) => hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title));
 
 function boxOf(points) {
   let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
@@ -126,5 +129,6 @@ export function createAlerts({ esc, plural, huts, redraw }) {
   const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
   /** In plain words, for the trip sheet. */
   const words = (a) => `${named(a.on)}: ${a.title}${a.date ? ` (${a.date})` : ''}`;
-  return { load, take, atHut, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  const shut = (h) => !!own.get(h.id)?.alerts.some(closedNow);
+  return { load, take, shut, atHut, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }

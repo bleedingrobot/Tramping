@@ -34,7 +34,7 @@ export function bestTrips(ideas, start, count = 6) {
     .filter((x) => (used[x.region] = (used[x.region] ?? 0) + 1) <= 2).slice(0, count);
 }
 
-export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, networks, need, inRegion, isBagged, pace, startName, startOf, carNote, trip, redraw }) {
+export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, networks, need, inRegion, isBagged, isShut, pace, startName, startOf, carNote, trip, redraw }) {
   let areas = keptAreas().length && keptAreas().length <= 8 ? keptAreas() : HOME;
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) areas = saved.filter((id) => REGIONS.some((r) => r.id === id)); } catch { /* storage blocked */ }
   let start = '', choosing = false, busy = '', weather = null, lost = [], shown = [], turn = 0;
@@ -54,7 +54,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
   }
   /** Trips worth doing in each area, with the forecast for every day of them. */
   function ideas() {
-    const p = pace() ?? 1, hour = nzHour(), key = [areas, trip.nights, trip.dayHours, p.toFixed(3), hour, areas.map((id) => !!networks[id]), areas.flatMap(inRegion).map((h) => +isBagged(h.id)).join('')].join('|');
+    const p = pace() ?? 1, hour = nzHour(), key = [areas, trip.nights, trip.dayHours, p.toFixed(3), hour, areas.map((id) => !!networks[id]), areas.flatMap(inRegion).map((h) => +isBagged(h.id) + 2 * isShut(h)).join('')].join('|');
     if (made.key === key || !weather) return made.ideas;
     const read = new Map();
     const daysAt = (id, pt) => {
@@ -63,7 +63,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
       if (!read.has(k)) { const f = weather.of(id, pt); read.set(k, f && readDays(f, pt.alt, hour)); }
       return read.get(k);
     };
-    made = { key, ideas: areas.filter((id) => networks[id]).flatMap((region) => suggestTrips(networks[region], { huts: inRegion(region).filter((h) => !h.closed), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: p, count: IDEAS })
+    made = { key, ideas: areas.filter((id) => networks[id]).flatMap((region) => suggestTrips(networks[region], { huts: inRegion(region).filter((h) => !isShut(h)), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: p, count: IDEAS })
       .map((t) => ({ region, t, days: dayTops(t, hutOf).map((pt) => daysAt(region, pt)) }))) };
     return made.ideas;
   }
