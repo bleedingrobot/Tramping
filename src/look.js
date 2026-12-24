@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, walked: true, ends: true, camps: true, land: false, photos: true, pins: true, badges: true, today: true, memories: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, ends: true, camps: true, land: false, photos: true, pins: true, badges: true, today: true, memories: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -14,6 +14,7 @@ export const SWITCHES = [
   ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],
   ['skyline', 'View from the hut', 'The ridges you would see from the door, on each hut page'],
   ['around', 'What am I looking at?', 'The button that names the peaks and huts around you, turning with your phone'],
+  ['stars', 'Night sky', 'The stars, moon and Milky Way over the hills, on each hut page and for each night of a plan'],
   ['lines', 'Line print', 'Your range drawn in lines, to save or print any time'],
   ['year', 'Your tramping year', 'Your huts, climb and best day as cards to share'],
   ['light', 'Moving sun', 'Slide from dawn to night on the 3D map and watch the shadows'],

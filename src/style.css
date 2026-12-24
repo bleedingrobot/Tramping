@@ -281,6 +281,28 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 .lines span small{display:block;font:400 14px/1.2 Barlow,"Segoe UI",sans-serif}.lines span small:empty{display:none}
 .meter{display:block;height:8px;margin:6px 0;border-radius:4px;background:var(--bush2);overflow:hidden}.meter i{display:block;height:100%;background:var(--hut)}
 .walk{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;width:100%;min-height:56px;padding:9px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;text-align:left;cursor:pointer}.walk strong{font:600 19px/1.15 var(--h);overflow-wrap:anywhere}.walk b{font:600 17px var(--h);color:var(--tus);white-space:nowrap}.walk .meter,.walk small{grid-column:1/-1}.walk:hover strong,.walk[aria-pressed=true] strong{text-decoration:underline;text-underline-offset:3px}.walk[aria-pressed=true]{box-shadow:inset 4px 0 #2f86e0;padding-left:12px}
+
+/* Night sky */
+#nightsky .view{position:relative;display:block;width:calc(100% + 40px);aspect-ratio:380/250;margin:0 -20px 8px;padding:0;border:0;background:linear-gradient(#070d1c,#17243c 80%,#0d1a17);cursor:pointer;overflow:hidden;outline-offset:-3px}
+#nightsky .view canvas{display:block;width:100%;height:100%}#nightsky .view span{position:absolute;left:20px;bottom:10px;font:600 18px/1.2 var(--h);color:#f3e6c4;text-shadow:0 1px 6px #04080f}
+#night{position:fixed;inset:0;z-index:8;overflow:hidden;background:linear-gradient(#070d1c,#17243c 80%,#0d1a17);color:#f3e6c4;color-scheme:dark;outline:0;touch-action:none;user-select:none;-webkit-user-select:none}#night[hidden],#night [hidden]{display:none}
+#night .sky,#night .sky canvas,#night .over{position:absolute;inset:0;width:100%;height:100%}#night .over{cursor:grab}#night .over:active{cursor:grabbing}
+#night .redlight{position:absolute;inset:0;z-index:3;background:#ff1500;mix-blend-mode:multiply;pointer-events:none}
+#night .top{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 10px 40px 18px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;pointer-events:none;background:linear-gradient(#050a14b8,#050a1400)}
+#night h2{margin:0;font:700 30px/1.05 var(--h);color:inherit}#night .say{margin:4px 0 0;max-width:56ch;font-size:15px;line-height:1.35;text-shadow:0 1px 5px #04080f}
+#night .shut{pointer-events:auto;width:44px;height:44px;flex:none;border:0;border-radius:4px;background:#0d1a17c7;display:grid;place-items:center;cursor:pointer}#night .shut svg{width:20px;fill:none;stroke:#f3e6c4;stroke-width:2.4;stroke-linecap:round}
+#night .foot{position:absolute;left:0;right:0;bottom:0;padding:44px 18px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#050a1000,#050a10d9 42%);pointer-events:none}#night .foot>*{pointer-events:auto;max-width:860px}
+#night .when{display:flex;align-items:baseline;gap:12px;pointer-events:none}#night output{font:700 44px/1 var(--h);font-variant-numeric:tabular-nums}#night .face{font:600 19px var(--h)}
+#night .river{position:relative;height:44px;margin:8px 0 10px}#night .river canvas{width:100%;height:100%;border-radius:4px;box-shadow:0 0 0 1px #f3e6c433}
+#night .river input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:ew-resize;touch-action:none}
+#night .river input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:52px;border-radius:3px;background:#f3e6c4;box-shadow:0 0 0 2px #050a10}#night .river input::-moz-range-thumb{width:6px;height:52px;border:0;border-radius:3px;background:#f3e6c4;box-shadow:0 0 0 2px #050a10}
+#night .acts{display:flex;flex-wrap:wrap;gap:8px}#night .acts button,#night .date label{min-height:44px;padding:0 13px;border:1px solid #f3e6c43d;border-radius:4px;background:#0d1a17c7;color:#f3e6c4;font:600 17px var(--h);cursor:pointer}
+#night .acts svg{display:block;width:20px;fill:#f3e6c4}#night .acts [aria-pressed=true]{background:#f3e6c4;color:#14281f}
+#night .date{display:flex}#night .date button{padding:0 12px;font-size:24px}#night .date button:first-child{border-radius:4px 0 0 4px}#night .date button:last-child{border-radius:0 4px 4px 0}
+#night .date label{position:relative;margin:0;border-radius:0;border-inline:0;display:grid;place-items:center;min-width:112px}#night .date input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}#night .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}#night .date label:focus-within{outline:2px solid #f3e6c4;outline-offset:-3px}
+#night details{margin-top:6px;font-size:14px;color:#c9cdbb}#night summary{min-height:28px;display:flex;align-items:center;cursor:pointer}#night details p{margin:2px 0 6px}#night .link{padding:0;color:#ffd0b8;font-size:14px}
+.saving #night{display:none}
+
 /* Public access land */
 html:not([data-land=on]) .landcredit{display:none}
 .lot{display:inline-block;width:18px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--c) 55%,#fff);border:2px solid var(--c);vertical-align:-3px;margin-right:8px;flex:none}

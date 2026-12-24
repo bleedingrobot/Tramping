@@ -23,6 +23,7 @@ import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
 import { sunAt } from './look/sun.js';
 import { createFilm } from './look/film.js';
 import { createAround } from './look/around.js';
+import { createNightSky } from './look/nighthut.js';
 import { createSkyBar } from './look/skybar.js';
 import { holdForNames } from './look/tips.js';
 import { createSaver } from './look/saver.js';
@@ -224,6 +225,7 @@ async function savePoster() {
 async function drawExtras(open) {
   if (open?.home) return drawHome(open.home);
   if (open?.year !== undefined) return drawCards(open.year);
+  if (open?.hut) night.fill(open.hut);
   const sky = $('skyline'), sheet = $('sheet');
   if (!sky && !sheet) return;
   const region = REGIONS.find((r) => r.id === (open.hut?.region ?? ui.region));
@@ -368,7 +370,7 @@ function hutView(h) {
     ${alerts.atHut(h)}${pins.atHut(h)}
     ${ends.hutSection(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
-    ${sky}${stand}<button class="alt" data-wxhere="${h.id}">Weather here</button>
+    ${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
@@ -475,7 +477,7 @@ function planView(p) {
   const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
     ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small></div>`).join('')}</div>
-    <button class="link" data-addleg="${i}">Add a stop</button></div>`).join('');
+    <button class="link" data-addleg="${i}">Add a stop</button>${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
     <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
@@ -1463,6 +1465,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan } }); }
   if ('getready' in d) return ready.go();
   if ('around' in d) return around.open(ui.open.hut);
+  if (d.night) { const [id, day] = d.night.split(','); return night.open(byId(huts, id), day); }
   if ('toposave' in d) return saveTopo();
   if ('topopause' in d) return packs.pauseSaving();
   if (d.garmin) return garmin.click(d.garmin);
@@ -1644,7 +1647,7 @@ const saver = createSaver({
 });
 let wasFlat = false; // the topo map was open, so go back to it afterwards
 async function playSaver(byHand = false) {
-  if (saver.on || flying || around.on || film.on) return;
+  if (saver.on || flying || around.on || night.on || film.on) return;
   wasFlat = document.body.classList.contains('topo');
   if (wasFlat) await setTopo(false);
   document.body.classList.add('saving');
@@ -1686,6 +1689,7 @@ function filmRange() {
 
 // ---- What am I looking at? -------------------------------------------------
 const around = createAround({ box: $('around'), huts, isBagged, onHut: (h) => pickHut(h) });
+const night = createNightSky({ box: $('night'), look, huts, isBagged, visits: () => state.visits, findPlace, addDays, download, trouble: toast, onHut: (h) => pickHut(h) });
 $('around-me').onclick = () => around.open();
 
 $('play-saver').onclick = () => playSaver(true);

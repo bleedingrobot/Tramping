@@ -44,6 +44,11 @@ export function createCompass(moved) {
       now = Object.fromEntries(['out', 'up'].map((k) => [k, now[k].map((v, i) => v + (raw[k][i] - v) * by)]));
       return true;
     },
+    /** Which way the phone looks and which way its top points, as [east, north, up] from true north, turned by drift degrees. */
+    axes(drift = 0) {
+      const a = (north + drift) * RAD, turn = ([e, n, u]) => [e * Math.cos(a) + n * Math.sin(a), n * Math.cos(a) - e * Math.sin(a), u];
+      return { out: turn(now.out), up: turn(now.up) };
+    },
     /** Where a bearing and height sit in the camera's picture. f is the lens in pixels; drift and tip are corrections by hand. */
     camera(drift, W, H, f, tip) {
       const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
