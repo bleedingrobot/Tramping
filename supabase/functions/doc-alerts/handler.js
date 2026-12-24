@@ -1,4 +1,4 @@
-// Reads the alerts DOC has put on huts and tracks and hands them to anyone, as they are public. DOC's key stays here.
+// Reads the alerts DOC has put on huts, tracks and campsites and hands them to anyone, as they are public. DOC's key stays here.
 // Kept apart from index.ts so the tests can run it.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -60,16 +60,17 @@ export function createDocHandler({ fetch, key, get, claim, put, now = Date.now }
     } catch (e) { console.error(e.message); return had; }
   }
   async function renew(old) {
-    const at = now(), [huts, tracks] = await Promise.allSettled([ask('v2/huts/alerts').then(readAlerts), ask('v1/tracks/alerts').then(readAlerts)]);
-    for (const x of [huts, tracks]) if (x.status === 'rejected') console.error(x.reason?.message);
-    if (huts.status === 'rejected' && tracks.status === 'rejected') return null;
-    // If only one came, the other stays as it was, with the time it is from.
-    const data = { huts: huts.value ? { at, list: huts.value } : old?.huts ?? null, tracks: tracks.value ? { at, list: tracks.value } : old?.tracks ?? null, shapes: old?.shapes ?? null };
+    const at = now(), [huts, tracks, camps] = await Promise.allSettled(['v2/huts/alerts', 'v1/tracks/alerts', 'v2/campsites/alerts'].map((path) => ask(path).then(readAlerts)));
+    for (const x of [huts, tracks, camps]) if (x.status === 'rejected') console.error(x.reason?.message);
+    if ([huts, tracks, camps].every((x) => x.status === 'rejected')) return null;
+    // One that did not come stays as it was, with the time it is from.
+    const or = (x, had) => (x.value ? { at, list: x.value } : had ?? null);
+    const data = { huts: or(huts, old?.huts), tracks: or(tracks, old?.tracks), camps: or(camps, old?.camps), shapes: old?.shapes ?? null };
     if (tracks.value) data.shapes = await shapes(tracks.value, old?.shapes) ?? null;
     await put(data, at);
     return data;
   }
-  const show = ({ huts, tracks, shapes: s }) => answer({ huts, tracks: tracks && { at: tracks.at, list: tracks.list.map((t) => ({ ...t, lines: s?.of[t.id] ?? [] })) } });
+  const show = ({ huts, tracks, camps = null, shapes: s }) => answer({ huts, camps, tracks: tracks && { at: tracks.at, list: tracks.list.map((t) => ({ ...t, lines: s?.of[t.id] ?? [] })) } });
   return async (req) => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
     if (req.method !== 'GET') return answer({ error: 'method' }, 405);

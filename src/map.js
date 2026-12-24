@@ -5,11 +5,13 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { paintLand } from './land.js';
 import { REGIONS, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { TENT } from './camps.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
@@ -21,7 +23,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -37,7 +39,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
   let style = 'dawn', names = true;
   const sunny = { value: 0 }, fade = { value: new THREE.Vector3(1, 1, 4) };
-  const skyColours = {};
+  const skyColours = {}, landMap = { value: new THREE.Texture() }, landOn = { value: 0 };
   let filming = null; // { W, H, after }: a video is being made at that size
   let dirty = true, glide = null, fly = null, drift = null, last = 0, ticket = 0;
   const small = matchMedia('(max-width:760px)').matches;
@@ -153,6 +155,10 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true });
     mat.onBeforeCompile = (s) => {
       dress(s);
+      s.uniforms.landMap = landMap; s.uniforms.landOn = landOn;
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D landMap; uniform float landOn;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          if (landOn > 0.5) { vec4 lot = texture2D(landMap, vMapUv); if (lot.a > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lot.rgb / lot.a, vec3(2.2)), lot.a); }`);
       s.uniforms.fade = fade; s.uniforms.hazePaint = { value: new THREE.Color(HAZE).convertLinearToSRGB() };
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 fade, hazePaint;')
         .replace('#include <map_fragment>', `#include <map_fragment>
@@ -200,6 +206,62 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     const mat = ground.children[0].material;
     mat.map.dispose(); mat.dispose();
     ground = null; tiles = []; height = null;
+  }
+
+  // ---- Public access land ------------------------------------------------
+  let lands = [], shaded = false;
+  /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. */
+  function setLand(list) { lands = list; drawLand(); }
+  function drawLand() {
+    dirty = true;
+    landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
+    if (!lands.length || !region) return;
+    const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
+    c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
+    if (!paintLand(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
+    const t = landMap.value = new THREE.CanvasTexture(c);
+    t.premultiplyAlpha = true;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    shaded = true;
+  }
+  let tip = null; // words standing at a place on the ground
+  /** Shows some words at a place, or puts them away. */
+  function tell(lat, lon, html) {
+    tip?.el.remove(); tip = null; dirty = true;
+    if (!html) return;
+    const box = document.createElement('div');
+    box.className = 'landtip'; box.setAttribute('role', 'status');
+    box.innerHTML = `<div>${html}</div><button aria-label="Close">×</button>`;
+    box.lastChild.onclick = () => tell();
+    tip = { lat, lon, el: box };
+    marks.append(box);
+  }
+  function drawTip() {
+    if (!tip || !region || !height) return;
+    V.copy(place(tip.lat, tip.lon, 20)).project(camera);
+    const seen = V.z < 1 && Math.abs(V.x) < 1.1 && Math.abs(V.y) < 1.1, half = tip.el.offsetWidth / 2 + 8, x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
+    tip.el.style.visibility = seen ? '' : 'hidden';
+    const at = Math.min(view.w - half, Math.max(view.left + half, x));
+    tip.el.style.setProperty('--tip', `${x - at}px`);
+    tip.el.style.transform = `translate(${at.toFixed(1)}px,${Math.max(tip.el.offsetHeight + 18, y).toFixed(1)}px) translate(-50%,calc(-100% - 10px))`;
+  }
+  /** The place on the ground under a point of the screen, or null for the sky. */
+  function under(px, py) {
+    const ray = new THREE.Vector3(px / view.w * 2 - 1, 1 - py / view.h * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = camera.position.clone();
+    const above = (p) => p.y - heightAt(p.x, p.z) * LIFT;
+    for (let i = 0, far = 0, step = 0; i < 600 && far < scene.fog.far; i++) {
+      const gap = above(at);
+      if (gap <= 0) {
+        let lo = -step, hi = 0; // it went under on the last step, so close in on where
+        for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (above(at.clone().addScaledVector(ray, mid)) > 0) lo = mid; else hi = mid; }
+        at.addScaledVector(ray, hi);
+        const n = 256 * 4096, x = at.x / region.mpp + region.x0 + region.w / 2, y = at.z / region.mpp + region.y0 + region.h / 2;
+        return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lon: x / n * 360 - 180, far };
+      }
+      step = Math.max(15, gap * 0.35);
+      at.addScaledVector(ray, step); far += step;
+    }
+    return null;
   }
 
   const pause = () => new Promise((ok) => setTimeout(ok));
@@ -257,6 +319,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     drawPaths();
     drawRoads();
     drawRing();
+    drawLand();
     beyond.start().then(() => { laid++; drawRing(); dirty = true; }, () => {});
     return true;
   }
@@ -402,26 +465,28 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     return done;
   }
 
-  // ---- Road ends -----------------------------------------------------------
+  // ---- Road ends and campsites ---------------------------------------------
   let openEnd = null, signs = [], roads = [], tarmac = [];
-  function setEnds(list) {
-    signs.forEach((p) => p.el.remove());
-    signs = list.map((h) => {
+  function setEnds(list) { putSigns(list, false, SIGN, 'road end', onEnd); }
+  /** Campsites show anywhere in the country, as huts do. */
+  function setCamps(list) { putSigns(list, true, TENT, 'campsite', onCamp); }
+  function putSigns(list, camp, art, what, pick) {
+    signs = signs.filter((p) => { if (p.camp === camp) p.el.remove(); return p.camp !== camp; }).concat(list.map((h) => {
       const el = document.createElement('button');
-      el.className = 'm end';
-      el.innerHTML = SIGN;
+      el.className = `m end${camp ? ' tent' : ''}`;
+      el.innerHTML = art;
       const label = document.createElement('span');
       label.textContent = h.name;
       el.append(label);
-      el.setAttribute('aria-label', `${h.name}, road end`);
-      el.addEventListener('click', () => onEnd(h));
+      el.setAttribute('aria-label', `${h.name}, ${what}`);
+      el.addEventListener('click', () => pick(h));
       el.style.display = 'none';
       marks.append(el);
-      return { h, el, end: true, wide: h.name.length * 7 + 30 };
-    });
+      return { h, el, camp, end: !camp, wide: h.name.length * 7 + 30 };
+    }));
     dirty = true;
   }
-  /** The road end whose page is open always shows, and its name too. */
+  /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
   function drawSigns(boxes) {
@@ -808,6 +873,16 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
     if (Math.abs(twist.sum) > 0.12) spin(by); // a plain pinch is never quite straight
   });
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { fingers.delete(e.pointerId); twist = null; });
+  // A tap on the ground, not the end of a drag or a pinch.
+  let down = null;
+  el.addEventListener('pointerdown', (e) => { down = down && e.pointerType === 'touch' && !e.isPrimary ? null : e; });
+  el.addEventListener('pointerup', (e) => {
+    const from = down;
+    down = null;
+    if (from?.pointerId !== e.pointerId || e.button || Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 6 || e.timeStamp - from.timeStamp > 600 || !region || !height || fly || drift || filming) return;
+    const at = under(e.clientX, e.clientY);
+    if (at) onTap(at.lat, at.lon, Math.min(200, at.far * 0.008));
+  });
   // A drag, pinch or scroll that starts on a hut or sign moves the map as if it had started on the ground beside it.
   let held = null, dragged = false;
   const letGo = () => { const e = held; held = null; dragged = true; el.dispatchEvent(new PointerEvent('pointerdown', e)); };
@@ -899,12 +974,14 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
     const near = Math.max(60, reach * 0.008), far = Math.max(260000, scene.fog.far * 1.2);
     if (camera.near !== near || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
     if (beyond.before(camera, ctl.target, scene.fog.far, reach)) dirty = true;
+    landOn.value = shaded && !fly && !filming && !document.body.classList.contains('saving') ? 1 : 0; // flybys, videos and the screen saver go without
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     drawPins();
     if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name }))); return; }
     drawPhotos();
     drawHere();
+    drawTip();
   }
 
   addEventListener('resize', resize);
@@ -913,5 +990,5 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setHere, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

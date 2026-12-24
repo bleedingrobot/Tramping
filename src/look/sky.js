@@ -26,7 +26,7 @@ const SKIES = { // how much light is left, and the colour the horizon turns to
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-function lightFor(alt) {
+export function lightFor(alt) {
   let i = 0;
   while (i < LIGHT.length - 2 && alt > LIGHT[i + 1][0]) i++;
   const [a, b] = [LIGHT[i], LIGHT[i + 1]], t = Math.min(1, Math.max(0, (alt - a[0]) / (b[0] - a[0])));

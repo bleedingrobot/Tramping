@@ -4,6 +4,7 @@ Usage: python scripts/birds/likely.py   (about 950 requests the first time; answ
 
 Counts are of records within about 10 km since 2000. Only birds in src/data/birds.json are used. The answer for a hut is
 '<bird number in base 36><1 to 3>' for each bird, the most recorded first: 3 often, 2 sometimes, 1 now and then.
+A bird with an "isle" lives only there, so a record on the other side of Cook Strait is taken as a mistake.
 """
 import json, math, pathlib, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).parents[2]
 CACHE = ROOT / 'scripts/.cache/birds'
 API = 'https://api.gbif.org/v1/'
+NORTH = set('tararua aorangi ruahine taranaki northland coromandel pureora raukumara te-urewera kaweka tongariro whanganui remutaka'.split())
 KM, ENOUGH = 10, 40  # how far to look, and the fewest records that say anything
 
 
@@ -57,9 +59,10 @@ def main():
     out, unknown = {}, {}
     for h, c in zip(huts, found):
         n = [0] * len(birds)
+        isle = 'N' if h['region'] in NORTH else 'S'
         for k, v in c.items():
             if k in keys:
-                n[keys[k]] += v
+                n[keys[k]] += v if birds[keys[k]].get('isle', isle) == isle else 0
             else:
                 unknown[k] = unknown.get(k, 0) + v
         if sum(n) < ENOUGH:
@@ -67,7 +70,7 @@ def main():
             continue
         top = sorted(n, reverse=True)[2]  # the third most recorded stands for a bird met on nearly every visit
         rate = [min(1, v / top) for v in n]
-        out[h['id']] = ' '.join(f'{code(i)}{3 if rate[i] >= 0.4 else 2 if rate[i] >= 0.12 else 1}' for i in sorted(range(len(n)), key=lambda i: -n[i]) if n[i] >= 2 and rate[i] >= 0.02)
+        out[h['id']] = ' '.join(f'{code(i)}{3 if rate[i] >= 0.4 and n[i] >= 8 else 2 if rate[i] >= 0.12 and n[i] >= 4 else 1}' for i in sorted(range(len(n)), key=lambda i: -n[i]) if n[i] >= 2 and rate[i] >= 0.02)
     (ROOT / 'public/birds').mkdir(exist_ok=True)
     (ROOT / 'public/birds/huts.json').write_text(json.dumps({'birds': [b['id'] for b in birds], 'huts': out}, separators=(',', ':')))
     print(len(out), 'of', len(huts), 'huts. Left out most:', sorted(unknown.items(), key=lambda x: -x[1])[:25])

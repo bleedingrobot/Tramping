@@ -209,7 +209,7 @@
    {
     "by": "Mike Bowie",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/5622078"
+    "src": "https://www.inaturalist.org/observations/5622078"
    },
    {
     "by": "Julia Palmer",
@@ -414,7 +414,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/189169649"
    }
-  ]
+  ],
+  "isle": "N"
  },
  {
   "id": "brown-creeper",
@@ -453,7 +454,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/118469885"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "mohua",
@@ -489,7 +491,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/254677174"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "kaka",
@@ -530,7 +533,7 @@
    {
     "by": "John Barkla",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/2676480"
+    "src": "https://www.inaturalist.org/observations/2676480"
    }
   ]
  },
@@ -563,14 +566,15 @@
    {
     "by": "Jon Sullivan",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/337614"
+    "src": "https://www.inaturalist.org/observations/337614"
    },
    {
     "by": "Mark Fraser",
     "lic": "CC0",
     "src": "https://www.inaturalist.org/observations/217439596"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "kakariki-red",
@@ -600,7 +604,7 @@
    {
     "by": "John Barkla",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/363318"
+    "src": "https://www.inaturalist.org/observations/363318"
    },
    {
     "by": "Genevieve Early",
@@ -645,7 +649,7 @@
    {
     "by": "Stewart Armstrong",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/6168280"
+    "src": "https://www.inaturalist.org/observations/6168280"
    }
   ]
  },
@@ -796,7 +800,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/42036177"
    }
-  ]
+  ],
+  "isle": "N"
  },
  {
   "id": "kiwi-spotted",
@@ -837,7 +842,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/148506050"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "kiwi-little",
@@ -869,7 +875,7 @@
    {
     "by": "Peter de Lange",
     "lic": "CC0",
-    "src": "http://naturewatch.org.nz/observations/5983299"
+    "src": "https://www.inaturalist.org/observations/5983299"
    },
    {
     "by": "Henry Hart",
@@ -905,9 +911,10 @@
    {
     "by": "Wendy Bailey",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/7141487"
+    "src": "https://www.inaturalist.org/observations/7141487"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "rowi",
@@ -940,9 +947,10 @@
    {
     "by": "anna-mac",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/6788468"
+    "src": "https://www.inaturalist.org/observations/6788468"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "weka",
@@ -1022,7 +1030,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/18797358"
    }
-  ]
+  ],
+  "isle": "N"
  },
  {
   "id": "saddleback-ni",
@@ -1052,14 +1061,15 @@
    {
     "by": "Jon Sullivan",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/416833"
+    "src": "https://www.inaturalist.org/observations/416833"
    },
    {
     "by": "Mike Bowie",
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/338017981"
    }
-  ]
+  ],
+  "isle": "N"
  },
  {
   "id": "stitchbird",
@@ -1097,7 +1107,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/326159403"
    }
-  ]
+  ],
+  "isle": "N"
  },
  {
   "id": "shining-cuckoo",
@@ -1170,7 +1181,7 @@
    {
     "by": "Emily Roberts",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/4789753"
+    "src": "https://www.inaturalist.org/observations/4789753"
    },
    {
     "by": "Peter Hancock",
@@ -1566,7 +1577,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/229185758"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "dotterel-banded",
@@ -1882,7 +1894,8 @@
     "lic": "CC BY 4.0",
     "src": "https://www.inaturalist.org/observations/263726742"
    }
-  ]
+  ],
+  "isle": "S"
  },
  {
   "id": "fernbird",
@@ -2320,7 +2333,7 @@
    {
     "by": "Pierre Tellier",
     "lic": "CC BY 4.0",
-    "src": "http://www.inaturalist.org/observations/23547"
+    "src": "https://www.inaturalist.org/observations/23547"
    },
    {
     "by": "Jacqui Geux",
@@ -2519,7 +2532,7 @@
    {
     "by": "Jon Sullivan",
     "lic": "CC BY 4.0",
-    "src": "http://naturewatch.org.nz/observations/1200468"
+    "src": "https://www.inaturalist.org/observations/1200468"
    }
   ]
  },
