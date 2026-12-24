@@ -158,6 +158,9 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 @media(hover:hover){#tools:hover{z-index:2}:is(#tools button,#hud .ic):hover::after{opacity:1;visibility:visible;transform:translateY(-50%)}#hud .ic:hover::after{transform:none}}
 [data-map=sun] :is(#tools button,#hud .ic)::after{background:#10241a;color:#fff}
 
+#tools #zin{border-radius:4px 4px 0 0}#tools #zout{margin-top:-6px;border-top:1px solid var(--line);border-radius:0 0 4px 4px}
+@media(max-width:760px){#tools{gap:5px}}
+
 /* Screen saver */
 #saver{position:fixed;inset:0;z-index:9;overflow:hidden;cursor:none;outline:0;color:var(--tus);font-family:var(--h);user-select:none;touch-action:none}#saver[hidden]{display:none}
 #saver>div{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}#saver>div.on{opacity:1}

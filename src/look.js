@@ -17,7 +17,7 @@ export const SWITCHES = [
   ['year', 'Your tramping year', 'Your huts, climb and best day as cards to share'],
   ['light', 'Moving sun', 'Slide from dawn to night on the 3D map and watch the shadows'],
   ['weather', 'Weather on the 3D map', 'Cloud, mist, storm and snow, or what the forecast says now'],
-  ['saver', 'Screen saver', 'After 3 minutes untouched, tours the four ranges in changing light'],
+  ['saver', 'Screen saver starts by itself', 'After 3 minutes untouched. The screen button beside the map plays it any time.'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
   ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, © OpenStreetMap contributors.'],
