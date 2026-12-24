@@ -49,6 +49,7 @@ import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
 import { createPins, pinsAlong } from './pins.js';
 import { createPlacer } from './placer.js';
+import { createLand, landAt, loadLand, stretches } from './land.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
 import { createForecast } from './forecast.js';
@@ -145,7 +146,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -387,7 +388,7 @@ function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
   return `${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
     <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button><button class="alt" data-next>Find my next trip</button>
-    <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
+    <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-land>Public access land</button><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
 // ---- Next trip and pace ----------------------------------------------------
@@ -480,7 +481,7 @@ function planView(p) {
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
     <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
-    <div id="p-sum">${planSummary(p)}</div><div id="p-pins">${alertsOn(p)}${pinsOn(p)}</div>${days}
+    <div id="p-sum">${planSummary(p)}</div><div id="p-pins">${alertsOn(p)}${landOn(p)}${pinsOn(p)}</div>${days}
     <button class="alt" data-addday>Add a day</button>
     ${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
@@ -850,6 +851,38 @@ const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 /** Shows what has come in, unless someone is typing or has an alert open to read. */
 const alerts = createAlerts({ esc, plural, huts, camps, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
 const alertsOn = (p) => alerts.planSection(planLegs(p));
+// ---- Public access land ----------------------------------------------------
+const access = createLand({ esc, when, look }), lands = new Map(); // area -> its land, or null if it did not load
+const landOn = (p) => { if (!lands.has(p.region)) needLand(p.region); return access.onPlan(lands.get(p.region), planLegs(p), p.days.length); };
+/** Loads an area's land, and shows it if the layer is on. */
+async function needLand(id) {
+  if (lands.get(id)) return;
+  const land = await loadLand(id).catch(() => null), first = !lands.has(id);
+  if (lands.get(id)) return;
+  lands.set(id, land);
+  if (land && look.land) drawLand();
+  const p = ui.open?.plan;
+  if (p?.region === id && (land || first) && $('p-pins')) $('p-pins').innerHTML = alertsOn(p) + landOn(p) + pinsOn(p);
+}
+function drawLand() {
+  const on = look.land ? [...lands.values()].filter(Boolean) : [];
+  if (!look.land) show('tell');
+  show('setLand', on);
+}
+/** The land in view, when the layer is on. */
+function seeLand(ids) { if (look.land) for (const id of ids) needLand(id); }
+/** A tap on the ground of either map. reach is how many metres wide of it a finger may be. */
+function tapGround(lat, lon, reach) {
+  if (!look.land || placer.isPlacing()) return;
+  (flat() ? topo : map).tell(lat, lon, access.spot(landAt([...lands.values()].filter(Boolean), lat, lon, reach), lat, lon));
+}
+/** Turns the layer on and goes to where a plan leaves public land. */
+function showOff(p) {
+  if (!look.land) { setLook('land', true); drawLand(); }
+  const off = planLegs(p).filter((l) => l.way).flatMap((l) => stretches(lands.get(p.region), l.way)).sort((a, b) => b.km - a.km);
+  if (innerWidth <= 760) snap(stops()[0]);
+  show('frame', off.flatMap((s) => s.points));
+}
 const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, esc, hrs });
 function drawEnds() {
   show('setEnds', look.ends ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
@@ -1188,6 +1221,7 @@ function gpsChanged({ on, follow, error }) {
 let seen = []; // the areas on the topo map that are still to load
 /** Loads the tracks of the areas in view one at a time, so the map stays smooth. */
 async function loadSeen(ids) {
+  seeLand(ids);
   const busy = seen.length > 0;
   seen = ids.filter((id) => !networks[id]);
   if (busy) return;
@@ -1196,10 +1230,10 @@ async function loadSeen(ids) {
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onDrag: () => gps.loose(), onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onDrag: () => gps.loose(), onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
-    drawEnds(); drawCamps();
+    drawEnds(); drawCamps(); drawLand();
     album.redrawMarks(); pins.redrawMarks();
     album.drawMarks(look.photos); pins.drawMarks(look.pins);
   }
@@ -1329,6 +1363,7 @@ async function setRegion(id) {
   ui.region = id;
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   draw();
+  seeLand([id]);
   topo?.setRegion(id);
   if (!map) return drawLines();
   $('load').textContent = `Loading ${areaName(id)}…`;
@@ -1344,6 +1379,7 @@ async function wander(id) {
   try { done = await map.setRegion(id, true); } finally { clearTimeout(slow); if ($('load').textContent.startsWith('Loading')) $('load').textContent = ''; }
   if (!done) return false;
   ui.region = id; ui.find = '';
+  seeLand([id]);
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   skybar.moved(); $('load').textContent = '';
   if (!ui.open || !$('body').contains(document.activeElement)) { const at = ui.open ? $('body').scrollTop : 0; draw(); $('body').scrollTop = at; } else need(id).catch(() => {});
@@ -1384,7 +1420,9 @@ $('panel').addEventListener('click', async (e) => {
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if ('land' in d) return go({ land: true }, 'plan');
+  if ('offland' in d) return showOff(plan);
+  if (d.switch) { setLook(d.switch, !look[d.switch]); if (d.switch === 'land') { drawLand(); seeLand([ui.region]); } map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
@@ -1513,7 +1551,7 @@ $('panel').addEventListener('input', (e) => {
     const t = planTotals(plan);
     $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
     $('p-sum').innerHTML = planSummary(plan);
-    $('p-pins').innerHTML = alertsOn(plan) + pinsOn(plan);
+    $('p-pins').innerHTML = alertsOn(plan) + landOn(plan) + pinsOn(plan);
   } else return;
   keep();
 });
@@ -1715,7 +1753,7 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: loadSeen, onDrag: () => gps.loose() });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: loadSeen, onDrag: () => gps.loose() });
     album.redrawMarks(); pins.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
