@@ -71,6 +71,7 @@ LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or afte
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
 python scripts/bake_nz.py                        # the map of the whole country
+python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.

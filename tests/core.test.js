@@ -94,6 +94,15 @@ test('every hut is on the map of its area, and a walk belongs to the area whose 
   assert.equal(new Set(huts.map((h) => h.id)).size, huts.length);
 });
 
+test('what DOC says about each hut is in the shape the pages expect', () => {
+  for (const h of huts) {
+    assert.ok(!h.link || /^[0-9a-f]{32}$/.test(h.link), h.id);
+    assert.ok(!h.bunks || (Number.isInteger(h.bunks) && h.bunks < 100), h.id);
+    assert.ok(!h.type || ['basic', 'standard', 'serviced', 'great walk', 'serviced alpine', 'lodge'].includes(h.type), h.id);
+  }
+  assert.ok(huts.filter((h) => h.link && h.bunks).length > 900);
+});
+
 test('files are told apart by area', () => {
   assert.equal(areaOf('/terrain/te-urewera-dawn2.webp'), 'te-urewera');
   assert.equal(areaOf('/art/huts/tararua/powell-hut.webp'), 'tararua');
