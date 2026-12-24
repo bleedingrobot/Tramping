@@ -9,6 +9,7 @@ import { toWorld, regionById, regionOf } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
 import { createSky } from './look/sky.js';
+import { createRivers } from './look/rivers.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -40,6 +41,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   const dome = makeSky();
   scene.add(dome);
   const sky = createSky({ scene, dome: skyColours, lift: LIFT, sharp });
+  const rivers = createRivers({ scene, sky, heightAt, lift: LIFT, small });
   const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
   walker.scale.setScalar(0.034);
   walker.renderOrder = 10;
@@ -188,6 +190,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     if (next === style && ground) return;
     const swap = (next === 'swiss') !== (style === 'swiss');
     style = next;
+    rivers.setStyle(next);
     sunny.value = next === 'sun' ? 1 : 0;
     paths.forEach((l) => l.material.color.set(pathColour()));
     const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
@@ -209,6 +212,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     const [h, tex] = await Promise.all([loadHeights(id), picture(id)]);
     if (mine !== ticket) { tex.dispose(); return false; }
     dropGround();
+    rivers.clear();
     clearLines();
     region = next; height = h.data; gw = h.w; gh = h.h;
     ground = buildGround(tex);
@@ -216,6 +220,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     sky.setGround(region, h);
     drawLamps();
     drawPaths();
+    rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
     home(true);
@@ -558,6 +563,54 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     dirty = true;
   }
 
+  // ---- Turning with two fingers ------------------------------------------
+  /** Turns the map clockwise under the camera, by radians. */
+  function spin(by) {
+    if (!region || fly || drift || !by) return;
+    glide = null;
+    camera.position.sub(ctl.target).applyAxisAngle(camera.up, by).add(ctl.target);
+    camera.lookAt(ctl.target);
+    dirty = true;
+  }
+  const el = renderer.domElement;
+  // Touch screens: the controls already pinch and tilt, and this adds the twist.
+  const fingers = new Map();
+  let twist = null;
+  const slant = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
+  const touch = (e) => { if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); return true; } };
+  el.addEventListener('pointerdown', (e) => { if (touch(e)) twist = fingers.size === 2 ? { was: slant(), sum: 0 } : null; });
+  addEventListener('pointermove', (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    touch(e);
+    if (!twist || fingers.size !== 2) return;
+    const now = slant(), by = Math.atan2(Math.sin(now - twist.was), Math.cos(now - twist.was));
+    twist.was = now; twist.sum += by;
+    if (Math.abs(twist.sum) > 0.12) spin(by); // a plain pinch is never quite straight
+  });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { fingers.delete(e.pointerId); twist = null; });
+  // Trackpads: Chrome and Firefox don't tell pages about a twist, so two fingers sideways turn the map there. Up and down still zooms.
+  let swipe = { at: 0, side: false };
+  el.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return; // a pinch
+    if (e.timeStamp - swipe.at > 180) swipe.side = Math.abs(e.deltaX) > Math.abs(e.deltaY); // one swipe does one thing
+    swipe.at = e.timeStamp;
+    if (!swipe.side) return;
+    e.preventDefault(); e.stopImmediatePropagation(); // and not the browser's own swipe back a page
+    spin(e.deltaX * (e.deltaMode === 1 ? 0.06 : 0.0035));
+  }, { passive: false, capture: true });
+  // Safari does tell pages about a twist, and about a pinch in the same way.
+  let hold = null;
+  el.addEventListener('gesturestart', (e) => { e.preventDefault(); if (!fingers.size) hold = { turn: e.rotation, size: e.scale }; });
+  el.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (!hold || fly || drift) return;
+    spin((e.rotation - hold.turn) * Math.PI / 180);
+    const far = camera.position.distanceTo(ctl.target), to = THREE.MathUtils.clamp(far * hold.size / e.scale, ctl.minDistance, ctl.maxDistance);
+    camera.position.sub(ctl.target).multiplyScalar(to / far).add(ctl.target);
+    hold = { turn: e.rotation, size: e.scale }; dirty = true;
+  });
+  el.addEventListener('gestureend', (e) => { e.preventDefault(); hold = null; });
+
   // ---- Loop --------------------------------------------------------------
   ctl.addEventListener('change', () => { dirty = true; });
   ctl.addEventListener('start', () => { glide = null; });
@@ -579,6 +632,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
       dirty = true;
     } else ctl.update();
     if (sky.tick(dt)) dirty = true;
+    if (rivers.tick(dt, dirty)) dirty = true;
     if (!dirty) return;
     dirty = false;
     if (!fly && !glide && !drift) {
@@ -598,6 +652,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
       const k = d < 9000 * fine ? 0 : d < 34000 * fine ? 1 : d < 70000 ? 2 : 3;
       if (g.index !== indexes[k]) g.setIndex(indexes[k]);
     }
+    rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     drawPins();
     drawPhotos();
@@ -607,5 +662,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   resize();
   setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setStyle, setSky, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, tour, fly: flyer };
+  const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
+  setRivers(look.rivers);
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, get turn() { return where().turn; }, fly: flyer };
 }
