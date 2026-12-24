@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { nzTime, sunAt, daylight, castShadows } from '../src/look/sun.js';
-import { readWeather } from '../src/look/weather.js';
+
+// Vite reads JSON imports by itself; Node needs telling.
+registerHooks({
+  load(url, ctx, next) {
+    return url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: `export default ${readFileSync(new URL(url), 'utf8')}` } : next(url, ctx);
+  },
+});
+const { readWeather } = await import('../src/look/weather.js');
 
 test('New Zealand clock times allow for daylight saving', () => {
   assert.equal(nzTime('2026-06-21', 12).toISOString(), '2026-06-21T00:00:00.000Z');
