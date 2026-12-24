@@ -14,7 +14,9 @@
 <div id="stage" tabindex="0" role="application" aria-label="3D map. Drag to move, arrow keys to pan, plus and minus to zoom."></div>
 <div id="marks"></div>
 <div id="load" role="status"></div>
-<div id="topobox"><div id="topomap" role="application" aria-label="Topo map"></div><div class="credit">Topo50 map: <a href="https://www.linz.govt.nz/linz-copyright" target="_blank" rel="noopener">LINZ, CC BY 4.0</a>. Dotted routes: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+<div id="topobox"><div id="topomap" role="application" aria-label="Topo map"></div><div class="credit">Topo50 map: <a href="https://www.linz.govt.nz/linz-copyright" target="_blank" rel="noopener">LINZ, CC BY 4.0</a>. Dotted routes: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span class="then">. Old maps: LINZ, <a href="https://creativecommons.org/licenses/by/3.0/nz/" target="_blank" rel="noopener">CC BY 3.0 NZ</a>, by way of <a href="https://mapspast.org.nz" target="_blank" rel="noopener">MapsPast</a></span></div>
+  <div id="sweep" role="slider" tabindex="0" aria-label="Slide between the old map and today's" aria-valuemin="0" aria-valuemax="100" hidden><b id="then"></b><b>Today</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i></div>
+  <div id="years" hidden><div id="yearpick" role="group" aria-label="Year of the old map"></div><small id="yearnote" role="status"></small></div></div>
 <section id="panel" aria-label="Hut tracker">
   <button id="grip" aria-label="Resize the panel"></button>
   <header>
@@ -33,6 +35,7 @@
 </section>
 <div id="tools">
   <button id="topo" aria-label="Topo map" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg></button>
+  <button id="old" aria-label="Old maps" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 7.5V12l3 2"/></svg></button>
   <button id="gps" aria-label="Show where I am" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle class="c" cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   <button id="photos" aria-label="Photos"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <button id="pins" aria-label="Track notes"><svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/></svg></button>

@@ -95,7 +95,7 @@ def pressed(key):
     return min(data, out.getvalue(), key=len)
 
 
-def pack(region, names):
+def pack(region, names, get=pressed):
     index, parts, buf, digest = {}, [], bytearray(), hashlib.sha256()
 
     def close():
@@ -106,7 +106,7 @@ def pack(region, names):
     for old in OUT.glob(f'{region}-[0-9]*.bin'):
         old.unlink()
     with cf.ThreadPoolExecutor(12) as pool:
-        for key, data in zip(names, pool.map(pressed, names)):
+        for key, data in zip(names, pool.map(get, names)):
             if not data:
                 continue
             if len(buf) + len(data) > PART:

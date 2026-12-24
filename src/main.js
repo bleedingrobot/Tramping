@@ -13,7 +13,7 @@ import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import record from './data/record.json';
 import { REGIONS, onMap, regionOf } from './geo.js';
-import { isKept, keepAreas, keptAreas, keptMaps } from './areas.js';
+import { isKept, keepAreas, keepOld, keptAreas, keptMaps } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { createMap } from './map.js';
@@ -1172,6 +1172,7 @@ async function setTopo(on) {
   }
   document.body.classList.toggle('topo', on);
   $('topo').setAttribute('aria-pressed', on);
+  oldButton();
   if (!on) return showHere(gps.here, gps.follow);
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
@@ -1183,7 +1184,14 @@ async function setTopo(on) {
   topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
   showHere(gps.here, gps.follow);
 }
+/** The slider over the topo map. It steps aside with the button, and when the topo map closes. */
+function oldButton(on = false) {
+  $('old').hidden = !look.old || !packs?.oldAreas().length;
+  $('old').setAttribute('aria-pressed', !!topo?.old.toggle(on && flat() && !$('old').hidden));
+}
+$('old').onclick = () => oldButton(!topo?.old.isOn());
 async function startTopo() {
+  keepOld(look.old);
   packs = await import('./packs.js');
   if (!await packs.openPacks()) { packs = null; return; }
   $('topo').hidden = false;
@@ -1196,6 +1204,15 @@ async function startTopo() {
 function autoTopo() {
   const net = navigator.connection;
   if (packs.wants(keptMaps()) && !packs.saving() && navigator.onLine && net?.type !== 'cellular' && !net?.saveData) saveTopo();
+}
+
+/** Old maps are saved with the rest of an area, and taken off this device when they are turned off. */
+async function switchOld() {
+  const before = keptMaps();
+  keepOld(look.old);
+  oldButton();
+  if (look.old) autoTopo(); else { packs?.pauseSaving(); for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); }
+  drawSaving();
 }
 
 // ---- All of New Zealand ----------------------------------------------------
@@ -1347,7 +1364,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks' || d.switch === 'walked') { drawRoutes(); drawLines(); } if (d.switch === 'ends') drawEnds(); if (d.switch === 'old') await switchOld(); if (d.switch === 'camps') drawCamps(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
