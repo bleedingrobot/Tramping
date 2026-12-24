@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 
 // Vite reads JSON imports without an attribute; give Node the same behaviour.
@@ -109,6 +109,8 @@ test('files are told apart by area', () => {
   assert.equal(areaOf('/art/posters/south-fiordland.webp'), 'south-fiordland');
   assert.equal(areaOf('/range/remutaka.json'), 'remutaka');
   assert.equal(areaOf('/art/nz.webp'), null);
+  assert.equal(areaOf('/terrain/nz/all-dawn.webp'), null); // the land between the areas is kept everywhere
+  assert.equal(areaOf('/terrain/nz/6-3-plain.webp'), null);
 });
 
 test('topo maps saved before areas had their own editions still count as saved', async () => {
@@ -447,4 +449,16 @@ test('the weather tab reads days, three-hour steps and this hour from a forecast
   assert.equal(dayCode([0, 0, 2, 3, 3, 51], 0.2), 2);
   assert.equal(dayCode([0, 0, 61, 63, 80], 6), 80);
   assert.equal(pictureOf(0, true), 'moon');
+});
+
+test('the 3D land beyond the areas has every picture it lists and lies under every area', () => {
+  const grid = JSON.parse(readFileSync(new URL('../src/data/beyond.json', import.meta.url))), have = new Set(readdirSync(new URL('../public/terrain/nz/', import.meta.url)));
+  const areas = JSON.parse(readFileSync(new URL('../src/data/regions.json', import.meta.url)));
+  assert.ok(have.has('height.png'));
+  for (const id of ['all', ...grid.land]) for (const kind of ['dawn', 'swiss', 'plain', 'slope']) assert.ok(have.has(`${id}-${kind}.webp`), `${id}-${kind}`);
+  assert.equal(have.size, 1 + 4 * (1 + grid.land.length));
+  for (const a of areas) {
+    assert.ok(a.x0 / 4 >= grid.x0 && a.y0 / 4 >= grid.y0, a.id);
+    assert.ok((a.x0 + a.w) / 4 <= grid.x0 + grid.cols * grid.side && (a.y0 + a.h) / 4 <= grid.y0 + grid.rows * grid.side, a.id);
+  }
 });

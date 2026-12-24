@@ -201,7 +201,7 @@ def slope(z, res, k):
     return np.dstack([128 - 127 * gx / norm, 128 - 127 * gy / norm, 255 * open_sky]).round().astype(np.uint8)
 
 
-def _paint(z, res, region, mist, k, light_it=True):
+def _paint(z, res, region, mist, k, light_it=True, fade=True):
     """`res` is metres per pixel; `k`, 2 for the pictures with twice the detail, keeps features the same size at either detail."""
     h, w = z.shape
     sea = ndi.binary_opening(z <= 0.3, iterations=2 * k)
@@ -288,7 +288,9 @@ def _paint(z, res, region, mist, k, light_it=True):
         wet = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 0.7 * k), 0, 1)
         col = mix(col, mix(np.broadcast_to(np.array([150, 188, 184], np.float32), (h, w, 3)), [94, 146, 156], smooth(ndi.distance_transform_edt(lake).astype(np.float32), 0, 14 * k)), wet)
 
-    # Dissolve the borders into the dawn haze the page uses as its sky.
+    if not fade:
+        return np.clip(col, 0, 255).astype(np.uint8)
+    # Dissolve the borders into the dawn haze the page uses as its sky. src/map.js takes the haze out again, to blend them into the land beyond.
     xx, yy = np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)[:, None]
     edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
     col = mix(col, HAZE, 1 - smooth(edge, 4 * k, 210 * k / region.get("step", 1)))

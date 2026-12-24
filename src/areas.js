@@ -21,7 +21,7 @@ export function keepAreas(ids, on) {
 
 /** The area a painting, 3D map or track file belongs to, or null if it is for the whole site. */
 export function areaOf(path) {
-  const m = /^\/terrain\/(.+)-(?:height|dawn|swiss|slope|plain)2?\.\w+$/.exec(path) ?? /^\/art\/(?:huts|night|snow)\/([^/]+)\//.exec(path)
+  const m = /^\/terrain\/([^/]+)-(?:height|dawn|swiss|slope|plain)2?\.\w+$/.exec(path) ?? /^\/art\/(?:huts|night|snow)\/([^/]+)\//.exec(path)
     ?? /^\/art\/posters\/([^/]+)\.\w+$/.exec(path) ?? /^\/range\/([^/]+)\.json$/.exec(path);
   return m?.[1] ?? null;
 }

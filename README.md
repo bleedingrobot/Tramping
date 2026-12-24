@@ -72,6 +72,7 @@ LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the firs
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
+LINZ_KEY=... python scripts/bake_beyond.py       # the 3D land under and between the areas
 LINZ_KEY=... python scripts/pack_country.py      # the topo map under and between the areas, after pack_topo.py
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
