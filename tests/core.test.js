@@ -150,3 +150,39 @@ test('a browser from before syncing sends its real changes, not the starting rec
   assert.deepEqual(edited.map(([k, x]) => [k, x[0]]), [['visit/tararua/alpha-hut', '']]);
   assert.ok(!('sync' in JSON.parse(store.backup())));
 });
+
+test('the way between huts takes the quickest open track and says how much is a route', async () => {
+  const { buildNetwork, findWay, decode } = await import('../src/network.js');
+  assert.deepEqual(decode('_p~iF~ps|U_ulLnnqC_mqNvxq`@'), [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]);
+  const edge = (a, b, kind, km, up, down, name = '') => ({ a, b, kind, km, up, down, name, line: '_p~iF~ps|U_ulLnnqC_mqNvxq`@' });
+  const net = buildNetwork({
+    places: { x: 0, y: 1, z: 3, far: 9 },
+    edges: [edge(0, 1, 'track', 4, 100, 600, 'Ridge Track'), edge(1, 2, 'route', 2, 0, 0), edge(3, 2, 'vehicle', 2, 0, 500), edge(1, 3, 'track', 20, 0, 0), edge(0, 3, 'closed', 0.1, 0, 0), edge(8, 9, 'track', 1, 0, 0)],
+  });
+  const way = findWay(net, 'x', 'z');
+  assert.deepEqual([way.km, way.up, way.routeKm, way.names], [8, 600, 2, ['Ridge Track']]);
+  assert.deepEqual(way.parts.map((p) => p.formed), [true, false, true]);
+  assert.deepEqual(way.parts[2].points[0], [43.252, -126.453], 'walked backwards');
+  assert.ok(findWay(net, 'y', 'x').hours > findWay(net, 'x', 'y').hours, 'uphill takes longer');
+  assert.equal(findWay(net, 'x', 'x'), null);
+  assert.equal(findWay(net, 'x', 'far'), null);
+  assert.equal(findWay(net, 'x', 'nowhere'), null);
+});
+
+test('trip ideas fit the longest day and are worth the walk', async () => {
+  const { buildNetwork, roadPlaces } = await import('../src/network.js');
+  const { suggestTrips } = await import('../src/suggest.js');
+  const read = (r) => JSON.parse(readFileSync(new URL(`../src/data/tracks/${r}.json`, import.meta.url)));
+  for (const r of ['tararua', 'aorangi', 'ruahine', 'taranaki']) {
+    const net = buildNetwork(read(r)), here = huts.filter((h) => h.region === r);
+    for (const id of Object.keys(net.places)) assert.ok(id.startsWith(r), id);
+    const roads = roadPlaces(net, r, here, huts);
+    assert.equal(new Set(roads.map((p) => p.name)).size, roads.length, 'every road end has its own name');
+    for (const p of roads) assert.ok(here.some((h) => Math.hypot(h.lat - p.lat, h.lon - p.lon) < 0.4), p.name);
+    for (const nights of [0, 1, 2]) for (const t of suggestTrips(net, { huts: here, isBagged: () => false, nights, dayHours: 6 })) {
+      assert.equal(t.days.length, Math.max(1, nights + 1));
+      assert.ok(t.huts.length && t.days.every((d) => d.hours <= 6));
+      assert.ok(Math.abs(t.days.reduce((s, d) => s + d.hours, 0) - t.hours) < 1e-6);
+    }
+  }
+});

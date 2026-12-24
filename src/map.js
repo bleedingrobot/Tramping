@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { toWorld, regionById } from './geo.js';
 
@@ -23,7 +25,7 @@ export function createMap({ stage, marks, onPick, look }) {
   Object.assign(ctl, { enableDamping: true, dampingFactor: 0.12, minDistance: 1500, maxPolarAngle: 1.32, zoomToCursor: true });
 
   let region = null, height = null, gw = 0, gh = 0, ground = null, tiles = [];
-  let huts = [], pins = [], lines = [], chosen = null;
+  let huts = [], pins = [], lines = [], paths = [], routes = [], chosen = null;
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
   let style = 'dawn', names = true;
   const sunny = { value: 0 };
@@ -184,6 +186,7 @@ export function createMap({ stage, marks, onPick, look }) {
     const swap = (next === 'swiss') !== (style === 'swiss');
     style = next;
     sunny.value = next === 'sun' ? 1 : 0;
+    paths.forEach((l) => l.material.color.set(pathColour()));
     const sky = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
     ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(sky[i]));
     scene.fog.color.set(sky[0]);
@@ -206,6 +209,7 @@ export function createMap({ stage, marks, onPick, look }) {
     region = next; height = h.data; gw = h.w; gh = h.h;
     ground = buildGround(tex);
     scene.add(ground);
+    drawPaths();
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
     home(true);
@@ -221,7 +225,7 @@ export function createMap({ stage, marks, onPick, look }) {
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
     camera.updateProjectionMatrix();
-    lines.forEach((l) => l.material.resolution.set(w, h));
+    [...lines, ...paths].forEach((l) => l.material.resolution.set(w, h));
     dirty = true;
   }
   function panelInset() {
@@ -365,13 +369,54 @@ export function createMap({ stage, marks, onPick, look }) {
       addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3.5 });
     }
   }
-  /** Planned legs are straight, dashed lines: they show the order of stops, not the track. */
+  /** Each leg is a way along the tracks, or a straight dashed line when no track joins its two stops. */
   function showPlan(legs) {
     clearLines();
     if (!region) return;
-    for (const [a, b] of legs) {
-      const vs = Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90));
-      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3, dashed: true, dashSize: 260, gapSize: 180, depthTest: false });
+    const color = sunny.value ? 0x1b3f8f : 0xffe9b8, dash = { dashed: true, dashSize: 260, gapSize: 180 };
+    for (const { from: a, to: b, way } of legs) {
+      if (way) for (const p of way.parts) addLine(trace(p.points), { color, linewidth: 4, depthTest: false, ...(p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
+      else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color, linewidth: 2, depthTest: false, ...dash });
+    }
+  }
+
+  // ---- The track network, under everything else --------------------------
+  const pathColour = () => (sunny.value ? 0x4b3324 : 0xfff3d6);
+  /** Follows the ground between points, which can be far apart on a straight track. */
+  function trace(points, up = 35) {
+    const out = [];
+    points.forEach((p, i) => {
+      const q = points[i + 1];
+      if (!q) { out.push(place(p[0], p[1], up)); return; }
+      const a = toWorld(region, p[0], p[1]), b = toWorld(region, q[0], q[1]);
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 80));
+      for (let k = 0; k < n; k++) out.push(place(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, up));
+    });
+    return out;
+  }
+  /** routes: [{region, points, formed}]. Formed tracks and routes are each drawn in one go. */
+  function setRoutes(list) { routes = list; drawPaths(); }
+  function drawPaths() {
+    paths.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+    paths = [];
+    dirty = true;
+    if (!region || !height) return;
+    for (const formed of [true, false]) {
+      const xyz = [];
+      for (const r of routes) {
+        if (r.region !== region.id || r.formed !== formed) continue;
+        const vs = trace(r.points, 25);
+        for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
+      }
+      if (!xyz.length) continue;
+      const g = new LineSegmentsGeometry().setPositions(xyz);
+      const l = new LineSegments2(g, new LineMaterial({ color: pathColour(), transparent: true, fog: false, linewidth: formed ? 1.8 : 1.5, opacity: 0.85, dashed: !formed, dashSize: 110, gapSize: 90 }));
+      l.material.resolution.set(view.w, view.h);
+      l.computeLineDistances();
+      l.frustumCulled = false;
+      l.renderOrder = -1;
+      scene.add(l);
+      paths.push(l);
     }
   }
 
@@ -480,5 +525,5 @@ export function createMap({ stage, marks, onPick, look }) {
   resize();
   setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setStyle, setRegion, setHuts, paintHuts, showTracks, showPlan, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+  return { setStyle, setRegion, setHuts, paintHuts, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
 }

@@ -13,7 +13,7 @@ const TopoLayer = L.GridLayer.extend({
     img.alt = '';
     img.stop = new AbortController();
     tile(`${z + SHARP}/${x}/${y}`, img.stop.signal).then((blob) => {
-      if (!blob) return done(null, img);
+      if (!blob) { img.style.visibility = 'hidden'; return done(null, img); }
       const url = URL.createObjectURL(blob);
       img.onload = img.onerror = () => { URL.revokeObjectURL(url); done(null, img); };
       img.src = url;
@@ -26,6 +26,7 @@ export function createTopo({ box, panel, icon, onPick, onGps }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 9, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: 9, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
+  const paths = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
@@ -74,6 +75,9 @@ export function createTopo({ box, panel, icon, onPick, onGps }) {
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     tell();
   }
+  const size = () => box.classList.toggle('far', map.getZoom() < 11.5);
+  map.on('zoomend', size);
+  size();
   map.on('dragstart', () => { if (follow) { follow = false; tell(); } });
 
   return {
@@ -95,7 +99,18 @@ export function createTopo({ box, panel, icon, onPick, onGps }) {
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
     showTracks(tracks) { lines.clearLayers(); for (const t of tracks) line(t.map((p) => [p[0], p[1]])); },
-    showPlan(pairs) { lines.clearLayers(); for (const [a, b] of pairs) line([[a.lat, a.lon], [b.lat, b.lon]], { dashArray: '8 8' }); },
+    showPlan(legs) {
+      lines.clearLayers();
+      for (const { from: a, to: b, way } of legs) {
+        if (way) for (const p of way.parts) line(p.points, p.formed ? {} : { dashArray: '7 7' });
+        else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
+      }
+    },
+    /** routes: [{points, formed, label}], where label is ready-made HTML for the pop-up. */
+    setRoutes(routes) {
+      paths.clearLayers();
+      for (const r of routes) L.polyline(r.points, { renderer: brush, color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
+    },
     zoom: (by) => map.zoomIn(by),
     resize: () => map.invalidateSize({ animate: false }),
     gps, stopGps,

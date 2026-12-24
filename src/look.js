@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, orange: true, names: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, orange: true, names: true, tracks: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -14,6 +14,7 @@ export const SWITCHES = [
   ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
+  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked.'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];
 
