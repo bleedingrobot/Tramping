@@ -104,8 +104,9 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
+  $('panel').classList.toggle('deep', !!open);
   $('body').innerHTML = view;
   if (!open && ui.tab === 'garmin') garmin.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
@@ -302,15 +303,29 @@ function nextView() {
 }
 const startOf = (t) => places.find((p) => p.region === ui.region && !hutIds.has(p.id) && networks[ui.region].places[p.id] === t.start);
 const startName = (t) => startOf(t)?.name ?? 'the road end';
+/** Shows a suggested trip on the map and in the panel. It becomes a plan only when it is saved. */
 function takeTrip(t, start = '') {
   const road = startName(t), name = (id) => (id ? byId(huts, id).name : road);
   const days = t.days.length === 1
     ? [{ legs: legsVia(road, t.days[0].passes.map(name).concat(road)) }]
     : t.days.map((d) => ({ legs: legsVia(name(d.from), [...d.passes.map(name).filter((n) => n !== name(d.to)), name(d.to)]) }));
   const p = { id: newId(), name: t.huts.map((id) => byId(huts, id).name.replace(/ (Hut|Bivvy)$/, '')).join(', '), region: ui.region, start, notes: '', days };
+  go({ peek: p, from: ui.open }, 'plan');
+  show('frame', planLines(p).flatMap((x) => x.way?.parts.flatMap((q) => q.points) ?? [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]));
+}
+function peekView(p) {
+  const t = planTotals(p), end = planEnds(p);
+  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
+    <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}<small>${wayNote(l, p.region)}</small></li>`).join('')}</ol></div>`).join('');
+  return `<button class="back" data-unpeek>Other trips</button><h2>${esc(p.name)}</h2>
+    ${planSummary(p)}${days}${end}
+    <button class="go" data-keeptrip>Save as a plan</button><button class="alt" data-unpeek>Not this one</button>`;
+}
+function keepTrip() {
+  const p = ui.open.peek;
   state.plans.unshift(p);
   keep(); go({ plan: p }, 'plan');
-  show('frame', planLines(p).flatMap((x) => x.way?.parts.flatMap((q) => q.points) ?? [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]));
+  toast('Plan saved', 'Change the stops, times and first day here.');
 }
 function legsVia(from, stops) {
   return stops.map((to) => {
@@ -325,7 +340,7 @@ function planSummary(p) {
   const t = planTotals(p), fresh = newHuts(p);
   const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
   const after = had + fresh.filter((x) => x.hut.region === p.region).length;
-  return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new huts</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>`;
+  return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>`;
 }
 function planView(p) {
   const t = planTotals(p);
@@ -357,7 +372,7 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, isBagged, planLines, inRegion,
   hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Weather ---------------------------------------------------------------
 let forecastFor = null; // the range whose forecast has been asked for since the tab was opened
@@ -590,7 +605,7 @@ function synced(recordChanged) {
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
-  const { tramp } = ui.open ?? {}, plan = openPlan();
+  const { tramp, peek } = ui.open ?? {}, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
@@ -658,10 +673,10 @@ function topoSaveView() {
   return `<p>${saveTrouble || 'Save the maps for all four ranges, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
 const drawSaving = () => { if ($('toposave')) $('toposave').innerHTML = topoSaveView(); };
-async function saveTopo(onProgress = () => {}) {
+async function saveTopo(onProgress = () => {}, only = null) {
   saveTrouble = '';
   try {
-    const job = packs.saveAll(() => { drawSaving(); onProgress(); });
+    const job = packs.saveAll(() => { drawSaving(); onProgress(); }, only);
     drawSaving();
     await job;
     await saveFiles();
@@ -701,9 +716,14 @@ async function startTopo() {
   $('topo').onclick = () => setTopo(!document.body.classList.contains('topo'));
   $('gps').onclick = () => topo.gps();
   if (ui.open?.look) draw();
-  // A phone on Wi-Fi saves the maps by itself. On mobile data it waits to be asked.
-  const net = navigator.connection, { have, total } = packs.progress();
-  if (have < total && matchMedia('(pointer:coarse)').matches && net?.type === 'wifi' && !net.saveData) saveTopo();
+  autoTopo();
+  addEventListener('online', autoTopo);
+}
+// The maps save by themselves on every device, and carry on when reception comes back. On mobile data, or with data saving on, they wait to be asked.
+const AUTO = REGIONS.map((r) => r.id); // the ranges saved without asking
+function autoTopo() {
+  const net = navigator.connection, { have, total } = packs.progress(AUTO);
+  if (have < total && !packs.saving() && navigator.onLine && net?.type !== 'cellular' && !net?.saveData) saveTopo(undefined, AUTO);
 }
 
 // ---- Photos --------------------------------------------------------------
@@ -784,6 +804,8 @@ $('panel').addEventListener('click', async (e) => {
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
+  if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
+  if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'ends') drawEnds(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
@@ -949,8 +971,10 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
 // On phones the panel drags between the header alone, half the screen and nearly all of it.
 const grip = $('grip'), panel = $('panel');
 const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
+// The map buttons read the height too, so that none of them ends up under the panel.
+const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); };
 function snap(h) {
-  panel.style.setProperty('--ph', `${h}px`);
+  setHeight(`${h}px`);
   setTimeout(() => show('resize'), calm.matches ? 0 : 320);
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -1031,7 +1055,7 @@ grip.addEventListener('pointermove', (e) => {
   if (!drag.moved) return;
   panel.classList.add('drag');
   const [lo, , hi] = stops();
-  panel.style.setProperty('--ph', `${Math.min(hi, Math.max(lo, drag.h + drag.y - e.clientY))}px`);
+  setHeight(`${Math.min(hi, Math.max(lo, drag.h + drag.y - e.clientY))}px`);
 });
 const nearest = () => stops().reduce((a, b) => (Math.abs(b - panel.offsetHeight) < Math.abs(a - panel.offsetHeight) ? b : a));
 function letGo() {
@@ -1048,7 +1072,7 @@ grip.addEventListener('click', () => { // a tap steps through the sizes, which a
   const s = stops();
   snap(s[(s.indexOf(nearest()) + 1) % 3]);
 });
-addEventListener('resize', () => panel.style.removeProperty('--ph'));
+addEventListener('resize', () => setHeight(null));
 
 async function start() {
   dress();
