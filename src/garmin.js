@@ -1,4 +1,4 @@
-// The direct Garmin link: finds activities in the four ranges and brings in the ones that are chosen.
+// The direct Garmin link: finds activities that began in one of the site's areas and brings in the ones that are chosen.
 // The key goes once to the garmin function in supabase/functions, which keeps it. It is never stored here.
 import { distance, regionOf } from './geo.js';
 
@@ -19,7 +19,7 @@ export function utc(text) {
   const t = Date.parse(`${String(text ?? '').replace(' ', 'T').replace(/Z$/, '')}Z`);
   return Number.isNaN(t) ? null : t / 1000;
 }
-/** Tidies Garmin's list: drops repeats, tramps already here and anything that began outside the four ranges, newest first, and picks the likely tramps. */
+/** Tidies Garmin's list: drops repeats, tramps already here and anything that began outside every area, newest first, and picks the likely tramps. */
 export function sortOut(activities, tramps, places) {
   const seen = new Set(), out = [];
   for (const a of activities) {
@@ -53,7 +53,7 @@ export function createGarmin({ esc, plural, when, hrs, isoDay, state, places, ac
     if (!linked) return `${note}<ol><li><a href="${KEY_PAGE}" target="_blank" rel="noopener">Open Garmin's key page</a>, sign in and choose Create Key. One year is the longest it can last.</li><li>Copy the key. Garmin shows it only once.</li><li>Paste it here.</li></ol>
       <form id="garminkey"><label for="gkey">Garmin key</label><input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="go">Link Garmin</button></form>
       <p><small>The key is kept on your Supabase server and is never sent back to a phone or computer. It can only read from Garmin.</small></p>`;
-    const list = !found ? '' : !found.length ? '<p role="status">Nothing new on Garmin in the four ranges.</p>'
+    const list = !found ? '' : !found.length ? '<p role="status">Nothing new on Garmin near any hut area.</p>'
       : `<p role="status">${plural(found.length, 'recording')} on Garmin ${found.length === 1 ? 'is' : 'are'} not here yet. The likely tramps are ticked.</p><ul class="found">${found.map((a) => `<li><label><input type="checkbox" data-garmin-pick="${esc(a.id)}"${a.pick ? ' checked' : ''}><span><b>${esc(a.name)}</b><small>${[when(isoDay(new Date(a.t * 1000))), a.km ? `${a.km.toFixed(1)} km` : '', a.hours ? hrs(a.hours) : '', a.type.replace(/_/g, ' ')].filter(Boolean).map(esc).join(' · ')}</small></span></label></li>`).join('')}</ul>
         <button class="go" data-garmin="add"${chosen().length ? '' : ' disabled'}>${addLabel()}</button>`;
     return `${note}${list}<button class="${found?.length ? 'alt' : 'go'}" data-garmin="check">${found ? 'Check again' : 'Check Garmin for tramps'}</button><button class="link" data-garmin="unlink">Unlink Garmin</button>`;

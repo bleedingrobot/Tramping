@@ -7,12 +7,14 @@ import { suggestTrips } from '../src/suggest.js';
 import { findPlace } from '../src/analyse.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
-const huts = read('huts'), listed = read('roadends'), roads = read('roads'), access = read('hut-access');
+const huts = read('huts'), listed = read('roadends'), access = read('hut-access');
 const RANGES = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
+const ranges = Object.fromEntries(RANGES.map((r) => [r, JSON.parse(readFileSync(new URL(`../public/range/${r}.json`, import.meta.url)))]));
 const places = [...huts, ...listed], networks = {};
-for (const r of RANGES) networks[r] = buildNetwork(read(`tracks/${r}`));
+for (const r of RANGES) networks[r] = buildNetwork(ranges[r]);
 for (const r of RANGES) places.push(...roadPlaces(networks[r], r, huts.filter((h) => h.region === r), places));
-const ends = createRoadends({ places, networks, huts, roads, access, pace: () => null, esc: String, hrs: (h) => `${h} h` });
+const ends = createRoadends({ places, networks, huts, access, pace: () => null, esc: String, hrs: (h) => `${h} h` });
+for (const r of RANGES) ends.learn(r, ranges[r].access);
 const hut = (name) => huts.find((h) => h.name === name);
 
 test('no trip starts at a hut that has no road', () => {
@@ -42,7 +44,7 @@ test('listed road ends are complete and lead to real huts', () => {
     assert.ok(e.id.startsWith(`${e.region}/`) && ['any', '4wd', 'permit', 'permission', 'foot'].includes(e.car), e.id);
     for (const h of Object.keys(e.huts ?? {})) assert.ok(ids.has(h), h);
     if (e.go || e.notes || e.huts) assert.match(e.src, /^https:\/\/www\.(doc|kapiticoast)\.govt\.nz\//);
-    assert.ok(roads[e.region].ends[e.id], `${e.name} has a road to it`);
+    assert.ok(ranges[e.region].access.ends[e.id], `${e.name} has a road to it`);
   }
   for (const h of Object.keys(access)) assert.ok(ids.has(h), h);
 });

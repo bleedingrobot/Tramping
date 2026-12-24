@@ -1,5 +1,6 @@
-// The screen saver: a slow tour of the four ranges, each in its own weather, with the posters, line prints, hut views and stamps.
-import { REGIONS } from '../geo.js';
+// The screen saver: a slow tour of the areas kept on this device, each in its own weather, with the posters, line prints, hut views and stamps.
+import { keptAreas } from '../areas.js';
+import { REGIONS, regionById } from '../geo.js';
 import { loadHeights } from '../heights.js';
 import { nzTime, sunAt } from './sun.js';
 import { clock } from './skybar.js';
@@ -26,6 +27,10 @@ const SHOTS = {
     { day: '08-14', hours: [17.2, 20.4], weather: 'clear', snowLine: 1250, far: 16500, from: 0.5, to: 0.5, turn: [0.3, 1.9], tilt: [1.3, 1.38] },
   ],
 };
+const ANYWHERE = [
+  { day: '02-12', hours: [6.6, 9.4], weather: 'clear', far: 26000, from: 0.25, to: 0.6, turn: [0.6, 0], tilt: [1.1, 1.2] },
+  { day: '04-20', hours: [15, 17.9], weather: 'cloud', far: 23000, from: 0.7, to: 0.4, turn: [-0.8, -0.3], tilt: [1.12, 1.22] },
+];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const STOP = Symbol('stop');
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -135,16 +140,17 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
 
   async function play(mine) {
     if (map()) await map().setStyle('dawn', look.names);
-    for (let i = Math.floor(Math.random() * REGIONS.length); ; i++) {
-      const region = REGIONS[i % REGIONS.length];
+    const list = keptAreas().length ? keptAreas().map(regionById) : REGIONS, shots = (id) => SHOTS[id] ?? ANYWHERE;
+    for (let i = Math.floor(Math.random() * list.length); ; i++) {
+      const region = list[i % list.length];
       await title(region, mine);
       const least = wait(innerWidth > innerHeight ? 7500 : 5000, mine);
       let grid = null, flies = false;
       try { grid = await loadHeights(region.id); alive(mine); flies = !!map() && await map().setRegion(region.id); } catch (e) { if (e === STOP) throw e; }
       await least;
       for (const scene of [
-        () => flies && flight(region, SHOTS[region.id][0], mine), () => grid && look.lines && lines(region, grid, mine),
-        () => flies && flight(region, SHOTS[region.id][1], mine), () => grid && look.skyline && view(region, grid, mine),
+        () => flies && flight(region, shots(region.id)[0], mine), () => grid && look.lines && lines(region, grid, mine),
+        () => flies && flight(region, shots(region.id)[1], mine), () => grid && look.skyline && view(region, grid, mine),
       ]) {
         // One picture that will not draw should not end the tour.
         try { await scene(); } catch (e) { if (e === STOP) throw e; }

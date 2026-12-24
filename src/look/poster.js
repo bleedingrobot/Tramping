@@ -2,6 +2,7 @@
 import huts from '../data/huts.json' with { type: 'json' };
 import regions from '../data/regions.json' with { type: 'json' };
 import bold from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import boldExt from '@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-700-normal.woff2?url';
 import semi from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
 import semiExt from '@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-600-normal.woff2?url';
 import { ART, esc } from './stamps.js';
@@ -26,8 +27,9 @@ export function posterSvg(region, { visits = {}, art = `${ART}posters/${region}.
   const when = all && dates.length ? `Finished ${day(dates.at(-1))}` : '';
   const items = list.map((h, i) => {
     const x = 78 + Math.floor(i / rows) * colW, y = top + 104 + (i % rows) * line, v = visits[h.id];
-    const k = type / 18;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"${v ? '' : ' opacity=".55"'}><path transform="translate(${(7 * k).toFixed(1)} ${(-6 * k).toFixed(1)}) scale(${(0.8 * k).toFixed(2)})" d="${HOUSE}" fill="${v ? '#f2622e' : 'none'}" stroke="${v ? '#f2622e' : '#f3e6c4'}" stroke-width="1.4"/><text x="${(21 * k).toFixed(1)}" font-size="${type}">${esc(h.name.replace(' Memorial Heritage', '').replace(/ Hut$/, ''))}</text></g>`;
+    const k = type / 18, name = h.name.replace(' Memorial Heritage', '').replace(/ Hut$/, '');
+    const fit = Math.min(type, (colW - 21 * k - 8) / (name.length * 0.44)); // long names get smaller type
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"${v ? '' : ' opacity=".55"'}><path transform="translate(${(7 * k).toFixed(1)} ${(-6 * k).toFixed(1)}) scale(${(0.8 * k).toFixed(2)})" d="${HOUSE}" fill="${v ? '#f2622e' : 'none'}" stroke="${v ? '#f2622e' : '#f3e6c4'}" stroke-width="1.4"/><text x="${(21 * k).toFixed(1)}" font-size="${fit.toFixed(1)}">${esc(name)}</text></g>`;
   }).join('');
   const title = r.name.toUpperCase(), size = Math.min(236, 850 / (title.length * 0.5));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(r.long)} poster, ${esc(head)}">${style ? `<style>${style}</style>` : ''}
@@ -48,9 +50,9 @@ const dataUrl = async (url) => {
 
 /** A PNG big enough for a sharp A4 print or a good A3 one. An SVG drawn as a picture can't fetch, so its art and type go inside it. */
 export async function posterPng(region, { visits = {}, width = 2480 } = {}) {
-  const [art, b, s, x] = await Promise.all([`${ART}posters/${region}.webp`, bold, semi, semiExt].map(dataUrl));
+  const [art, b, bx, s, x] = await Promise.all([`${ART}posters/${region}.webp`, bold, boldExt, semi, semiExt].map(dataUrl));
   const face = (src, w, range = '') => `@font-face{font-family:'Barlow Condensed';font-weight:${w};src:url(${src}) format('woff2');${range}}`;
-  const style = face(x, 600) + face(s, 600, 'unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D;') + face(b, 700);
+  const style = face(x, 600) + face(s, 600, 'unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D;') + face(bx, 700) + face(b, 700, 'unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D;');
   const url = URL.createObjectURL(new Blob([posterSvg(region, { visits, art, style })], { type: 'image/svg+xml' }));
   try {
     const img = new Image();

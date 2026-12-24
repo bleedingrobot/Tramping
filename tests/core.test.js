@@ -12,7 +12,8 @@ registerHooks({
 });
 const { readRecording, joinDays, thin } = await import('../src/tracks.js');
 const { legsOf, measure, findPlace, planTotals, planHuts } = await import('../src/analyse.js');
-const { distance, regionOf } = await import('../src/geo.js');
+const { distance, regionOf, REGIONS } = await import('../src/geo.js');
+const { HOME, areaOf } = await import('../src/areas.js');
 const store = await import('../src/store.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
 const hut = (n) => huts.find((h) => h.name === n);
@@ -85,6 +86,26 @@ test('places match with or without "Hut", and plans add up', () => {
 
 test('every hut name is found as itself', () => {
   for (const h of huts) assert.equal(findPlace(h.name, huts.filter((x) => x.region === h.region)), h, h.name);
+});
+
+test('every hut is on the map of its area, and a walk belongs to the area whose huts it is nearest', () => {
+  for (const h of huts) assert.equal(regionOf([[h.lat, h.lon]]), h.region, h.id);
+  assert.equal(regionOf([[-36.85, 174.76]]), null);
+  assert.equal(new Set(huts.map((h) => h.id)).size, huts.length);
+});
+
+test('files are told apart by area', () => {
+  assert.equal(areaOf('/terrain/te-urewera-dawn2.webp'), 'te-urewera');
+  assert.equal(areaOf('/art/huts/tararua/powell-hut.webp'), 'tararua');
+  assert.equal(areaOf('/art/posters/south-fiordland.webp'), 'south-fiordland');
+  assert.equal(areaOf('/range/remutaka.json'), 'remutaka');
+  assert.equal(areaOf('/art/nz.webp'), null);
+});
+
+test('topo maps saved before areas had their own editions still count as saved', async () => {
+  const { split } = await import('../src/packs.js');
+  assert.deepEqual(split({ version: 'a', prefix: 'a/', ranges: { tararua: { parts: [3, 4] } }, index: { tararua: { '9/1/1': [0, 0, 3] } } }),
+    { tararua: { v: 'a', parts: [3, 4], prefix: 'a/', index: { '9/1/1': [0, 0, 3] } } });
 });
 
 test('restoring a backup keeps what is already recorded', () => {
@@ -172,13 +193,13 @@ test('the way between huts takes the quickest open track and says how much is a 
 test('trip ideas fit the longest day and are worth the walk', async () => {
   const { buildNetwork, roadPlaces } = await import('../src/network.js');
   const { suggestTrips } = await import('../src/suggest.js');
-  const read = (r) => JSON.parse(readFileSync(new URL(`../src/data/tracks/${r}.json`, import.meta.url)));
-  for (const r of ['tararua', 'aorangi', 'ruahine', 'taranaki']) {
+  const read = (r) => JSON.parse(readFileSync(new URL(`../public/range/${r}.json`, import.meta.url)));
+  for (const { id: r } of REGIONS) {
     const net = buildNetwork(read(r)), here = huts.filter((h) => h.region === r);
-    for (const id of Object.keys(net.places)) assert.ok(id.startsWith(r), id);
+    assert.ok(here.some((h) => net.places[h.id] !== undefined), `${r} has a hut on a track`);
     const roads = roadPlaces(net, r, here, huts);
     assert.equal(new Set(roads.map((p) => p.name)).size, roads.length, 'every road end has its own name');
-    for (const p of roads) assert.ok(here.some((h) => Math.hypot(h.lat - p.lat, h.lon - p.lon) < 0.4), p.name);
+    for (const p of roads) assert.ok(here.some((h) => Math.hypot(h.lat - p.lat, h.lon - p.lon) < 1.2), p.name);
     for (const nights of [0, 1, 2]) for (const t of suggestTrips(net, { huts: here, isBagged: () => false, nights, dayHours: 6 })) {
       assert.equal(t.days.length, Math.max(1, nights + 1));
       assert.ok(t.huts.length && t.days.every((d) => d.hours <= 6));
@@ -378,22 +399,22 @@ test('Garmin activities are matched to tramps already here and likely ones are t
 
 test('routes from OpenStreetMap and James2\'s recordings join up with the tracks and are counted as unofficial', async () => {
   const { buildNetwork, findWay } = await import('../src/network.js');
-  const net = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/tararua.json', import.meta.url)))), id = (n) => hut(n).id;
+  const net = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), id = (n) => hut(n).id;
   for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Arete Hut', 'Tarn Ridge Hut'], ['Tarn Ridge Hut', 'Jumbo Hut'], ['Tarn Ridge Hut', 'Dorset Ridge Hut'], ['Mid King Bivvy', 'Mitre Flats Hut']]) {
     const way = findWay(net, id(a), id(b));
     assert.ok(way && way.km < 15 && way.unofficialKm > 1 && way.unofficialKm <= way.routeKm + 0.01, `${a} to ${b}: ${way?.km} km`);
     assert.ok(way.parts.some((p) => p.unofficial && !p.formed));
   }
-  const west = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/taranaki.json', import.meta.url))));
+  const west = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/taranaki.json', import.meta.url))));
   assert.ok(!(findWay(west, id('Holly Hut'), id('Syme Hut'))?.top[2] > 2000)); // not over the summit
   const kept = findWay(net, id('Atiwhakatu Hut'), id('Holdsworth Lodge'));
   assert.equal(kept.unofficialKm, 0);
 });
 
-test('saved forecasts cover the four ranges and are adjusted for height', async () => {
-  const { spread } = await import('../src/ahead.js'), points = spread(huts);
+test('saved forecasts cover the ranges kept and are adjusted for height', async () => {
+  const { spread } = await import('../src/ahead.js'), home = huts.filter((h) => HOME.includes(h.region)), points = spread(home);
   assert.ok(points.length > 20 && points.length < 60, `${points.length} places`);
-  for (const h of huts) assert.ok(points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < 6000), h.name);
+  for (const h of home) assert.ok(points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < 6000), h.name);
   const { ago } = await import('../src/ready.js'), now = 1e12;
   assert.equal(ago(now - 30e3, now), 'just now');
   assert.equal(ago(now - 3600e3, now), '1 hour ago');

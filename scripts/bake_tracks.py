@@ -1,12 +1,12 @@
-"""Builds the walking track network for the four ranges from LINZ Topo50 track lines,
+"""Builds the walking track network for each region from LINZ Topo50 track lines,
 and adds the routes that only OpenStreetMap has, then those only the site's owner has walked and recorded
 (scripts/walked.json: lines alone, with no dates, times or trailheads, as this repository is public).
 
   pip install numpy pillow mapbox-vector-tile pyarrow
-  LINZ_KEY=... python scripts/bake_tracks.py
+  LINZ_KEY=... python scripts/bake_tracks.py          # or name regions to bake just those
 
-Writes src/data/tracks/<range>.json: {"places": {hut or road end id: node}, "edges": [{a, b, kind,
-name, km, up, down, top, line}], "roads": {node: road name}}, where line is an encoded polyline (5 decimals) from node a to node b
+Fills in public/range/<region>.json with {"places": {hut or road end id: node}, "edges": [{a, b, kind,
+name, km, up, down, top, line}], "roads": {node: road name}}. Places are every hut and road end on the region's map, its neighbours' too. A line is an encoded polyline (5 decimals) from node a to node b
 and top is its highest point as [lat, lon, metres].
 A road end in roadends.json can have "join", the place on the track it leads to when that is some way off.
 "roads" lists the nodes where a track meets a road that goes somewhere, which is where a tramp can start.
@@ -20,6 +20,7 @@ import heapq
 import json
 import math
 import pathlib
+import sys
 
 import mapbox_vector_tile
 import numpy as np
@@ -30,12 +31,28 @@ import osm
 import roads as roadnet
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'src/data/tracks'
-Z, EXTENT = 14, 4096
-UNIT = 40075016.686 / 2 ** Z / EXTENT * math.cos(math.radians(40.3))  # metres in one tile unit, near enough
-SNAP = 12 / UNIT  # loose ends this close to another line join it
+OUT = ROOT / 'public/range'
+EXTENT = 4096
 PLACE = 350  # metres from a hut to the track that serves it
 STEP = 10  # climbs smaller than this are noise in the height grid
+
+
+def aim(region):
+    """Sets the tile zoom and the size of its units for a region. Call it before anything else here."""
+    global Z, UNIT, SNAP
+    Z = region.get('tiles', 14)
+    UNIT = 40075016.686 / 2 ** Z / EXTENT * math.cos(math.radians(region['lat'] if 'tiles' in region else 40.3))  # metres in one tile unit, near enough
+    SNAP = 12 / UNIT  # loose ends this close to another line join it
+
+
+def fill(region, **parts):
+    """Puts these parts into the region's file, and leaves the rest of it alone."""
+    OUT.mkdir(exist_ok=True)
+    path = OUT / f"{region['id']}.json"
+    data = json.loads(path.read_text()) if path.exists() else {}
+    data.update(parts)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    return path.stat().st_size
 
 
 def load(name):
@@ -351,34 +368,43 @@ def encode(points):
 
 
 def main():
-    places = load('huts.json') + load('roadends.json')
-    OUT.mkdir(exist_ok=True)
+    huts = load('huts.json')
+    places, hut_ids = huts + load('roadends.json'), {h['id'] for h in huts}
     regions = load('regions.json')
-    extra = osm.fetch({r['id']: box(r) for r in regions})
+    walks = json.loads((ROOT / 'scripts/walked.json').read_text())
+    boxes = {}
+    for r in regions:
+        aim(r)
+        boxes[r['id']] = box(r)
+    extra = osm.fetch(boxes)
     for region in regions:
+        if sys.argv[1:] and region['id'] not in sys.argv[1:]:
+            continue
+        aim(region)
+        west, south, east, north = boxes[region['id']]
         (lines, roads), height = read_lines(region), heights(region)
         roads = roadnet.linked(roads, region)
         paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
         lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT)
-        walked = [{**w, 'points': [unit(*p) for p in w['points']]} for w in json.loads((ROOT / 'scripts/walked.json').read_text()) if w['region'] == region['id']]
+        walked = [{**w, 'points': [unit(*p) for p in w['points']]} for w in walks if w['region'] == region['id']]
         lines += osm.extra(walked, Finder(lines), Finder(roads), 1 / UNIT, 'walked')
-        spots = {p['id']: unit(*p.get('join', (p['lat'], p['lon']))) for p in places if p['region'] == region['id']}
-        edges, at, starts = network(lines, roads, spots, [p['id'] for p in places if p['id'] in spots and 'bunks' in p],
-                                   [unit(*q) for p in places if p['region'] == region['id'] for q in p.get('also', [])])
+        here = [p for p in places if p['region'] == region['id'] or (west < p['lon'] < east and south < p['lat'] < north)]
+        spots = {p['id']: unit(*p.get('join', (p['lat'], p['lon']))) for p in here}
+        edges, at, starts = network(lines, roads, spots, [k for k in spots if k in hut_ids], [unit(*q) for p in here for q in p.get('also', [])])
         out = []
         for a, b, kind, name, pts in edges:
             km = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT / 1000
             up, down = climb(pts, height)
             peak = max(pts, key=height)
             out.append({'a': a, 'b': b, 'kind': kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'top': [round(v, 4) for v in latlon(peak)] + [round(height(peak))], 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
-        text = '{"places":' + json.dumps(at) + ',"edges":[\n' + ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in out) + '\n],"roads":' + json.dumps(starts, ensure_ascii=False) + '}\n'
-        (OUT / f"{region['id']}.json").write_text(text)
+        size = fill(region, places=at, edges=out, roads=starts)
         kinds = collections.Counter()
         for e in out:
             kinds[e['kind']] += e['km']
-        print(region['id'], len(lines), 'pieces,', len(out), 'edges,', {k: round(v) for k, v in kinds.items()}, 'km,', f"{len(at)}/{len(spots)} places on a track, {len(starts)} road ends, {len(text) // 1024} KB",
-              'without:', [k for k in spots if k not in at], flush=True)
+        print(region['id'], len(lines), 'pieces,', len(out), 'edges,', {k: round(v) for k, v in kinds.items()}, 'km,', f"{len(at)}/{len(spots)} places on a track, {len(starts)} road ends, {size // 1024} KB",
+              'without:', [k for k in spots if k not in at and k.startswith(region['id'])], flush=True)
 
 
 if __name__ == '__main__':
-    main()
+    import bake_tracks  # so that roads.py shares this module's zoom and units
+    bake_tracks.main()

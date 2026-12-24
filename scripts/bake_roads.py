@@ -2,14 +2,14 @@
 
   LINZ_KEY=... python scripts/bake_roads.py     # after bake_tracks.py, which fetches the same tiles
 
-Writes src/data/roads.json: {range: {"lines": [{surface, line}], "ends": {road end id: {km, rough, to}}}}.
+Puts "access" into public/range/<region>.json: {"lines": [{surface, line}], "ends": {road end id: {km, rough, to}}}.
 The lines are the easiest ways from the road ends to a state highway, or to the edge of the map where it shows no
 highway. km is that distance, rough how much of it is unsealed, and to the highway's number ("" for the edge).
 surface is sealed, gravel or rough (unmetalled). Data: LINZ, CC BY 4.0.
 """
 import collections
-import json
 import math
+import sys
 
 import bake_tracks as bake
 import roads as roadnet
@@ -19,8 +19,11 @@ SURFACES = {'metalled': 'gravel', 'unmetalled': 'rough'}
 
 
 def main():
-    ends, out = bake.load('roadends.json'), {}
+    ends = bake.load('roadends.json')
     for region in bake.load('regions.json'):
+        if sys.argv[1:] and region['id'] not in sys.argv[1:]:
+            continue
+        bake.aim(region)
         nodes, edges, highway, rim = roadnet.build(roadnet.linked(bake.read_lines(region)[1], region), region)
         finder = bake.Finder([(e[2], e[3], e[4]) for e in edges])
         best = roadnet.ways_out(nodes, edges, highway, rim)
@@ -68,11 +71,8 @@ def main():
             use[far].discard(j)
             use[far].add(i)
         lines = [{'surface': s, 'line': bake.encode([bake.latlon(q) for q in bake.simplify(pts, 6 / bake.UNIT)])} for _, _, s, pts in parts.values()]
-        out[region['id']] = {'lines': lines, 'ends': facts}
+        bake.fill(region, access={'lines': lines, 'ends': facts})
         print(region['id'], len(lines), 'lines', facts, flush=True)
-    text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
-    (bake.ROOT / 'src/data/roads.json').write_text(text + '\n')
-    print(len(text) // 1024, 'KB')
 
 
 if __name__ == '__main__':

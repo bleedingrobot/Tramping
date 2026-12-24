@@ -20,7 +20,8 @@ export function survey(hut, region, grid, huts) {
   };
   const o = toWorld(region, hut.lat, hut.lon), eye = (at(o.x, o.z) ?? hut.alt) + EYE;
   const slope = (up, d) => (up - eye) / d - d * DROP;
-  const others = huts.filter((x) => x.region === hut.region && x.id !== hut.id).map((x) => {
+  const onMap = (x) => { const p = toWorld(region, x.lat, x.lon); return Math.abs(p.x) < region.sx / 2 && Math.abs(p.z) < region.sz / 2; };
+  const others = huts.filter((x) => x.id !== hut.id && onMap(x)).map((x) => {
     const p = toWorld(region, x.lat, x.lon), dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
     const bearing = (Math.atan2(dx, -dz) * DEG + 360) % 360;
     return { hut: x, d, bearing, k: Math.round(bearing / 360 * N) % N, s: slope((at(p.x, p.z) ?? x.alt) + (x.peak ? 20 : 4), d), seen: d > (x.peak ? 400 : 800) };

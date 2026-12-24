@@ -63,10 +63,11 @@ export function legsOf(points, huts, m = measure(points)) {
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/\(.*?\)|\bno\.? ?\d+\b/g, ' ').replace(/\b(hut|lodge|bivvy|bivy|biv)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 
+const same = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
 /** Finds a hut or road end from what someone typed, with or without "Hut", or by a name it used to have here. */
 export function findPlace(text, places) {
   const want = plain(text || '');
-  return want ? places.find((p) => plain(p.name) === want) ?? places.find((p) => p.aka?.some((a) => plain(a) === want)) ?? null : null;
+  return want ? places.find((p) => same(p.name, text.trim())) ?? places.find((p) => plain(p.name) === want) ?? places.find((p) => p.aka?.some((a) => plain(a) === want)) ?? null : null;
 }
 
 /** Same key in both directions would be wrong uphill and down, so keys are one-way. */

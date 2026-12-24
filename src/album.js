@@ -17,7 +17,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
   function where(p) {
     if (p.lat === null) return 'No place yet';
     const { hut, m } = nearestHut(huts, p.lat, p.lon);
-    return m <= AT_HUT ? hut.name : m < 30000 ? `${m < 1000 ? `${Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(1)} km`} from ${hut.name}` : 'Outside the four ranges';
+    return m <= AT_HUT ? hut.name : m < 30000 ? `${m < 1000 ? `${Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(1)} km`} from ${hut.name}` : `${Math.round(m / 1000)} km from ${hut.name}`;
   }
   const told = (p) => [where(p), p.t && `${when(photoDay(p))}, ${clock(p)}`].filter(Boolean).join('. ');
   const byTime = (list) => [...list].sort((a, b) => a.t - b.t);
@@ -66,7 +66,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
       <div id="upwait"></div>
       ${none.length ? `<div class="lost"><h3>${plural(none.length, 'photo')} with no place</h3>${none.length > 1 ? `<button class="alt" data-place="${none.map((p) => p.id).join()}">Put them all in one place</button>` : ''}${none.map(lostRow).join('')}</div>` : ''}
       ${[...days].map(([d, list]) => `<h3>${d ? when(d) : 'No date'}</h3>${grid(byTime(list))}`).join('') || '<p>No photos in this range yet.</p>'}
-      ${away.length ? `<h3>Outside the four ranges</h3>${grid(away)}` : ''}
+      ${away.length ? `<h3>Away from the huts</h3>${grid(away)}` : ''}
       <h3>Google Photos</h3><button class="alt" data-takeout>Find my tramping photos</button>`;
   }
   function lostRow(p) {
@@ -234,7 +234,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
   // ---- Google Takeout ----------------------------------------------------
   const found = { list: [], on: new Set(), busy: null, text: '' };
   let near = null;
-  function wanted({ t, lat, lon }) { // close to a hut or track in the four ranges, or taken while a recorded tramp was under way
+  function wanted({ t, lat, lon }) { // close to a hut or track in any area, or taken while a recorded tramp was under way
     if (lat == null) return placeAt(state.tramps, t);
     if (!regionOf([[lat, lon]])) return null;
     return nearestHut(huts, lat, lon).m < 500 || near(lat, lon) ? { lat, lon } : null;
@@ -250,7 +250,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
         ${[...groups].sort(([a], [b]) => b.localeCompare(a)).map(([d, ids]) => `<div class="found"><h3>${d ? when(d) : 'No date'}<small> near ${esc([...new Set(ids.map((i) => foundName(found.list[i])))].slice(0, 2).join(' and '))}</small></h3><button class="link" data-foundday="${ids.join()}">${ids.every((i) => found.on.has(i)) ? 'None' : 'All'} of these</button>
           <div class="shots">${ids.map((i) => `<button data-found="${i}" aria-pressed="${found.on.has(i)}" aria-label="${esc(found.list[i].name)}"><img data-foundthumb="${i}" alt=""></button>`).join('')}</div></div>`).join('')}
         <div class="stick" id="t-add">${picks()}</div>`
-      : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track in the four ranges. Only the ones you choose are added.</p>
+      : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track. Only the ones you choose are added.</p>
         <ol><li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a>, choose Deselect all, then tick Google Photos.</li><li>To make it smaller, choose only the yearly albums with tramps in them.</li><li>Ask for zip files. Google emails you when they are ready, which can take hours or days.</li><li>Download them all to a computer and choose them here together.</li></ol>
         <button class="go" data-zips>Choose Takeout zips</button>`}`;
   }
@@ -270,7 +270,7 @@ export function createAlbum({ esc, plural, when, huts, networks, ui, keep, draw,
         onStep: (done, total) => { found.text = `<p>Looked at ${done.toLocaleString('en-NZ')} of ${total.toLocaleString('en-NZ')} files. ${plural(found.list.length, 'photo')} found.</p>`; if ($('t-say')) $('t-say').innerHTML = found.text; },
       });
       found.list.sort((a, b) => a.t - b.t);
-      found.text = `<p>${found.list.length ? `Found ${plural(found.list.length, 'photo')} near huts and tracks, from ${photos.toLocaleString('en-NZ')}.` : `None of these ${photos.toLocaleString('en-NZ')} photos were taken near a hut or track in the four ranges.`}${already ? ` ${already} more are already on the site.` : ''}${unplaced ? ` ${unplaced.toLocaleString('en-NZ')} have no place saved, so they could not be checked.` : ''}</p>`;
+      found.text = `<p>${found.list.length ? `Found ${plural(found.list.length, 'photo')} near huts and tracks, from ${photos.toLocaleString('en-NZ')}.` : `None of these ${photos.toLocaleString('en-NZ')} photos were taken near a hut or track.`}${already ? ` ${already} more are already on the site.` : ''}${unplaced ? ` ${unplaced.toLocaleString('en-NZ')} have no place saved, so they could not be checked.` : ''}</p>`;
     } catch (e) { found.list = []; found.text = e.name === 'AbortError' ? '' : `<p>${esc(e.message)}</p>`; }
     found.busy = null;
     redraw();

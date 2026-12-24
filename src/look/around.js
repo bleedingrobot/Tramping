@@ -1,7 +1,7 @@
 // What am I looking at? The skyline from where you stand, turning with the phone, with its peaks and huts named.
 // Works with no reception: the shape of the land, the peaks and the huts are all on the device.
-import peaks from '../data/peaks.json' with { type: 'json' };
 import { REGIONS, regionById, regionOf, distance } from '../geo.js';
+import { loadRange } from '../range.js';
 import { loadHeights } from '../heights.js';
 import { survey, COLOURS } from './skyline.js';
 import { createCompass } from './compass.js';
@@ -15,7 +15,7 @@ const turnTo = (a, b) => ((b - a + 540) % 360) - 180; // the short way round
 const km = (d) => `${d < 9950 ? (d / 1000).toFixed(1) : Math.round(d / 1000)} km`;
 
 /** Everything with a name for one range, in the shape the survey wants. */
-const summits = (id) => (peaks[id] ?? []).map(([name, lat, lon, alt]) => ({ id: `peak/${name}/${lat}`, region: id, name, lat, lon, alt, peak: true }));
+const summits = (id, peaks = []) => peaks.map(([name, lat, lon, alt]) => ({ id: `peak/${name}/${lat}`, region: id, name, lat, lon, alt, peak: true }));
 
 /** How much a name deserves its place: big on the skyline, near, and huts ahead of small tops. */
 export function worth(s) {
@@ -67,16 +67,16 @@ export function createAround({ box, huts, isBagged, onHut, onClose }) {
     if (!found) say('Working out the view…');
     trouble = '';
     try {
-      const region = regionById(at.region), grid = await loadHeights(region.id);
+      const region = regionById(at.region), [grid, { peaks }] = await Promise.all([loadHeights(region.id), loadRange(region.id)]);
       if (mine !== job || !on) return;
-      const got = survey({ alt: 0, id: 'me', ...at }, region, grid, [...huts, ...summits(region.id)]);
+      const got = survey({ alt: 0, id: 'me', ...at }, region, grid, [...huts, ...summits(region.id, peaks)]);
       const fresh = !found || place?.id !== at.id || distance(place.lat, place.lon, at.lat, at.lon) > 1000;
       found = got; place = { ...at };
-      compass.setNorth(region.id);
+      compass.setNorth(region.east);
       if (fresh && !compass.live) turn = got.best;
       arrange();
       say(hut ? `From ${at.name}` : at.rough > 150 ? `Where you are, give or take ${Math.round(at.rough)} m` : 'From where you are');
-    } catch { if (mine === job && on) { trouble = 'The terrain is not on this device yet. Open this range once with a connection.'; say(trouble); } }
+    } catch { if (mine === job && on) { trouble = 'This area is not on this device yet. Open it once with a connection.'; say(trouble); } }
   }
   function arrange() {
     if (!found || !cx) return;
@@ -93,7 +93,7 @@ export function createAround({ box, huts, isBagged, onHut, onClose }) {
     let first = true;
     watch = navigator.geolocation.watchPosition(({ coords: c }) => {
       const region = regionOf([[c.latitude, c.longitude]]);
-      if (!region) { stopWatching(); return astray('You are not in one of the four ranges. Choose a hut to stand at.'); }
+      if (!region) { stopWatching(); return astray('You are not near any of the huts on this site. Choose a hut to stand at.'); }
       if (!first && place && distance(place.lat, place.lon, c.latitude, c.longitude) < Math.max(60, c.accuracy)) return;
       first = false;
       stand({ lat: c.latitude, lon: c.longitude, region, rough: c.accuracy });

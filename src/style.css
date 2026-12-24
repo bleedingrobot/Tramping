@@ -18,13 +18,14 @@ h3{font:600 21px/1.2 var(--h);margin:26px 0 8px}
 p{margin:0 0 10px}
 .count{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px}.count b{font:700 46px/1 var(--h);color:var(--hut)}
 #ticks{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}#ticks svg{width:100%;display:block}#ticks .g{fill:var(--unbagged);stroke:none}#ticks .v .g{fill:var(--hut)}
-#regions{display:flex;gap:6px;margin-top:14px}
-#regions button{flex:1 1 auto;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer;font:600 17px var(--h)}
-#regions [aria-pressed=true]{background:var(--tus);border-color:var(--tus);color:var(--bush)}
+#title button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}#title svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--hut);stroke-width:3;transition:transform .2s}#title [aria-expanded=true] svg{transform:rotate(180deg)}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.mine button{min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer;font:600 17px var(--h)}
+.mine [aria-pressed=true]{background:var(--tus);border-color:var(--tus);color:var(--bush)}
 nav{display:flex;margin-top:8px;border-bottom:1px solid var(--line)}
 button,input,textarea,select{font:inherit;color:inherit}
 nav button{flex:1;min-height:46px;background:none;border:0;border-bottom:4px solid transparent;font:600 19px var(--h);cursor:pointer;color:var(--dim)}
-nav button[aria-selected=true]{color:var(--tus);border-color:var(--tus)}[data-orange=off] nav button[aria-selected=true]{border-color:var(--hut)}[data-orange=off] #regions [aria-pressed=true]{background:var(--hut);border-color:var(--hut);color:var(--hutink)}
+nav button[aria-selected=true]{color:var(--tus);border-color:var(--tus)}[data-orange=off] nav button[aria-selected=true]{border-color:var(--hut)}[data-orange=off] .mine [aria-pressed=true]{background:var(--hut);border-color:var(--hut);color:var(--hutink)}
 #grip{display:none}
 #body{flex:1;overflow-y:auto;padding:16px 20px 28px;scrollbar-color:var(--line) transparent}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -117,7 +118,7 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:6px}
 #panel{z-index:2;width:auto;right:0;top:auto;height:var(--ph,56%);border-radius:14px 14px 0 0;transition:transform .5s,height .3s}#panel.drag{transition:none}
 #grip{display:block;flex:none;width:100%;height:26px;padding:0;border:0;background:none;touch-action:none;cursor:grab}#grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;margin:auto;background:#8ba37c}
 #zin,#zout,#rot{display:none!important}.fly #panel{transform:translateY(105%)}
-header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:center}h1{font-size:26px}.count{margin:0}.count b{font-size:32px}#ticks{grid-column:1/-1;grid-template-columns:repeat(var(--n),minmax(0,14px));gap:1px;margin-top:6px}#regions,nav{grid-column:1/-1;margin-top:8px}nav{margin-top:0}
+header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:center}h1{font-size:26px}.count{margin:0}.count b{font-size:32px}#ticks{grid-column:1/-1;grid-template-columns:repeat(var(--n),minmax(0,14px));gap:1px;margin-top:6px}nav{grid-column:1/-1;margin-top:0}
 #body{padding:12px 16px 24px}#foot{display:none}#load{bottom:56%}
 #press{bottom:56%}.ink{width:min(230px,56vw)}
 #hud{padding:12px 16px}#hud .st{gap:16px;order:3;width:100%;justify-content:space-between}#hud .st b{font-size:23px}#hud .nm{flex-basis:120px}#hud .nm strong{font-size:22px}#prof{height:76px}}
@@ -205,7 +206,7 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 .sign .post{fill:#6b5138}.sign .board{fill:#f3e6c4;stroke:#14281f;stroke-width:1.6}.sign .p{fill:#14281f}
 .m.end svg{width:20px;height:20px;margin:-20px 0 0 -10px}.m.end span{margin-top:-20px;font-size:14px;background:#f3e6c4e6;color:#14281f}[data-map=sun] .m.end span{box-shadow:0 0 0 1px #14281f}.saving .m.end,.fly .m.end{display:none!important}
 .endpin svg{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 2px #0007)}.far .endpin svg{transform:scale(.6);transform-origin:50% 96%}
-a.drive{display:flex;align-items:center;justify-content:center;text-decoration:none}.access{margin:0 0 6px;color:var(--link)}
+a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-content:center;text-decoration:none}.access{margin:0 0 6px;color:var(--link)}
 /* Making a video */
 #film{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:#0d1c15;outline:0;text-align:center}#film[hidden]{display:none}
 #film .reel{width:min(100%,calc((100dvh - 170px)*.5625));min-width:min(100%,260px)}#film canvas,#film video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:6px;background:#14281f}#film p{margin:10px 0 6px}
@@ -222,8 +223,19 @@ a.drive{display:flex;align-items:center;justify-content:center;text-decoration:n
 .pday{border-top:1px solid var(--line);padding:14px 0 4px}.peek{margin:6px 0 10px;padding-left:22px}.peek li{padding:3px 0;font:600 20px/1.25 var(--h)}.peek small{display:block;font:400 14px/1.35 Barlow;color:var(--dim)}
 @media(max-width:760px){
 /* With a hut, plan or other page open, the range buttons and tabs step aside to leave it room. Its own back button leads out. */
-#panel.deep :is(#ticks,#regions,nav){display:none}#panel.deep header{padding-bottom:6px;border-bottom:1px solid var(--line)}#panel.deep h1{font-size:21px}#panel.deep .count b{font-size:24px}
+#panel.deep :is(#ticks,nav){display:none}#panel.deep header{padding-bottom:6px;border-bottom:1px solid var(--line)}#panel.deep h1{font-size:21px}#panel.deep .count b{font-size:24px}
 /* The map buttons keep to the map: those that do not fit above the panel start a second column. */
 #tools{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,42px);direction:rtl;height:calc(100dvh - var(--ph,56dvh) - 22px);min-height:42px;align-content:start}#tools button{direction:ltr}
 .credit{font-size:11px;padding:2px 6px;max-width:calc(100% - 60px)}
 }
+/* The page for the whole country */
+.nz{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer}.nz img,.nz svg{display:block;width:100%;height:auto}.nz svg{position:absolute;inset:0;overflow:visible}
+.nz path{fill:none;stroke-linecap:round}.nz .todo{stroke:#fff3d6;stroke-width:12;opacity:.9}.nz .done{stroke:var(--hut);stroke-width:34;filter:drop-shadow(0 0 5px #0c1611)}
+.areas{list-style:none;margin:0;padding:0}.areas li{display:grid;grid-template-columns:1fr 84px;border-bottom:1px solid var(--rule)}.areas .here strong{color:var(--hut)}
+.areas .row{position:relative;padding:8px 8px 10px 0;min-height:60px}.areas .row span{display:block}.areas .row strong{font:600 19px/1.15 var(--h)}.areas .row small{display:block}
+.areas .row i{position:absolute;left:0;right:12px;bottom:-1px;height:3px;background:linear-gradient(var(--hut),var(--hut)) 0 0/calc(var(--k)*100%) 100% no-repeat}
+.keep{display:grid;place-content:center;justify-items:center;gap:1px;padding:4px 0;background:none;border:0;cursor:pointer;color:var(--dim)}.keep svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}.keep small{font-size:13px;white-space:nowrap}.keep[aria-checked=true]{color:var(--tus)}
+.apart h3{margin:22px 0 4px}
+/* A road end, with the drive there beside it */
+.endrow{display:grid;grid-template-columns:1fr 62px;gap:10px;border-bottom:1px solid var(--line);margin:0 0 16px;padding:0 0 12px}.endrow .trip{border:0;margin:0;padding:0}
+.endrow a{display:grid;justify-items:center;align-content:center;min-height:56px;border:1px solid var(--line);border-radius:4px;color:var(--tus);text-decoration:none;font:600 15px/1.1 var(--h)}.endrow a:hover{border-color:var(--tus)}.endrow svg{width:26px;height:26px;fill:none;stroke:var(--hut);stroke-width:2;stroke-linejoin:round}

@@ -1,7 +1,6 @@
 // Which way the back of the phone points, from its compass and tilt sensors.
 const RAD = Math.PI / 180;
-// A compass points east of true north by this much (World Magnetic Model 2025, for the start of 2027).
-const EAST = { tararua: 23.1, aorangi: 23.5, ruahine: 22.4, taranaki: 21.8 };
+// A compass points east of true north by region.east degrees (World Magnetic Model 2025, for the start of 2027).
 
 /** The phone's way out through its back and up its screen, as [east, north, up], from the browser's three angles. */
 export function pointing(alpha, beta, gamma, turned = 0) {
@@ -29,7 +28,7 @@ export function createCompass(moved) {
   return {
     get live() { return !!now; },
     get heading() { return now ? (bearingOf(now) + north) % 360 : 0; },
-    setNorth(region) { north = EAST[region] ?? 22.7; },
+    setNorth(east) { north = east; },
     start() {
       addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', feel);
       window.DeviceOrientationEvent?.requestPermission?.().catch(() => {}); // iPhones ask first, and stay quiet until allowed
