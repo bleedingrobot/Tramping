@@ -1,6 +1,8 @@
 """Builds the walking track network for each region from LINZ Topo50 track lines,
-and adds the routes that only OpenStreetMap has, then those only the site's owner has walked and recorded
-(scripts/walked.json: lines alone, with no dates, times or trailheads, as this repository is public).
+and adds the tracks that only the Department of Conservation's own data has (scripts/doc.py), the routes that only
+OpenStreetMap has, those from NZ Route Guides (scripts/guides.json, used with its owner's permission), old tracks
+traced from LINZ's 1999 maps (scripts/old.json), and those only
+the site's owner has walked and recorded (scripts/walked.json: lines alone, with no dates, times or trailheads, as this repository is public).
 
   pip install numpy pillow mapbox-vector-tile pyarrow
   LINZ_KEY=... python scripts/bake_tracks.py          # or name regions to bake just those
@@ -11,8 +13,9 @@ and top is its highest point as [lat, lon, metres].
 A road end in roadends.json can have "join", the place on the track it leads to when that is some way off.
 "roads" lists the nodes where a track meets a road that goes somewhere, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
-vehicle, closed, osm (only in OpenStreetMap, so unofficial), walked (only in walked.json, so unofficial). The key is the free one https://basemaps.linz.govt.nz gives each visitor.
-Track lines: LINZ, CC BY 4.0, and OpenStreetMap contributors, ODbL 1.0. The files as a whole are under the ODbL.
+vehicle, closed, osm (only in OpenStreetMap), guide (only in guides.json), old (only in old.json) and walked (only in
+walked.json), which are all unofficial. The key is the free one https://basemaps.linz.govt.nz gives each visitor.
+Track lines: LINZ, CC BY 4.0, the Department of Conservation, CC BY, and OpenStreetMap contributors, ODbL 1.0. The files as a whole are under the ODbL.
 """
 import collections
 import concurrent.futures as cf
@@ -26,6 +29,7 @@ import mapbox_vector_tile
 import numpy as np
 from PIL import Image
 
+import doc
 import linz
 import osm
 import roads as roadnet
@@ -33,6 +37,9 @@ import roads as roadnet
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public/range'
 EXTENT = 4096
+UNOFFICIAL = ('osm', 'guide', 'old', 'walked')
+TRAIL = 1000  # metres of LINZ or DOC foot track that make a group of lines worth keeping when it is far from any hut
+LINK = 6000  # metres of vehicle track that can join two groups of walking tracks
 PLACE = 350  # metres from a hut to the track that serves it
 STEP = 10  # climbs smaller than this are noise in the height grid
 
@@ -126,6 +133,30 @@ def read_lines(region):
             for part in [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']:
                 into += [(kind, name, [(px + x * EXTENT, py + y * EXTENT) for px, py in piece]) for piece in clip(part)]
     return lines, roads
+
+
+def walked_on(lines, official):
+    """Marks the stretches of vehicle track that DOC or an old map gives for walking as 'drive', so that they are kept and carry its name."""
+    finder, out = Finder(official), []
+    for kind, name, pts in lines:
+        if kind != 'vehicle':
+            out.append((kind, name, pts))
+            continue
+        fine = [pts[0]]  # short pieces, each judged by its middle
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, math.ceil(math.dist(a, b) * UNIT / 60))
+            fine += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+        run, was = [fine[0]], None
+        for a, b in zip(fine, fine[1:]):
+            hit = finder.near(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 40 / UNIT)
+            now = official[hit[2]][1] if hit else None
+            if len(run) > 1 and now != was:
+                out.append(('vehicle' if was is None else 'drive', name or was or '', run))
+                run = [a]
+            run.append(b)
+            was = now
+        out.append(('vehicle' if was is None else 'drive', name or was or '', run))
+    return out
 
 
 def nearest(p, a, b):
@@ -228,11 +259,11 @@ def network(lines, roads, spots, homes, corners):
             elif n not in starts and any(math.dist(nodes[n], c) * UNIT < 60 for c in corners):
                 starts[n] = ''
 
-    # Most vehicle tracks are farm and forestry roads. Keep the ones that lead from a foot track or hut out to a road.
-    foot = {n for e in edges if e[2] not in ('vehicle', 'closed') for n in e[:2]} | {node(p) for p in at.values()}
+    # Most vehicle tracks are farm and forestry roads. Keep the ones DOC lists for walking ('drive'), and the ones that lead from a foot track or hut out to a road.
+    foot = {n for e in edges if e[2] not in ('vehicle', 'closed', 'spare') for n in e[:2]} | {node(p) for p in at.values()}
     drive = collections.defaultdict(list)
     for i, e in enumerate(edges):
-        if e[2] == 'vehicle':
+        if e[2] in ('vehicle', 'drive', 'spare'):
             size = sum(math.dist(a, b) for a, b in zip(e[4], e[4][1:]))
             drive[e[0]].append((e[1], i, size))
             drive[e[1]].append((e[0], i, size))
@@ -249,11 +280,38 @@ def network(lines, roads, spots, homes, corners):
                     k = best[k][1]
                 break
             for m, i, size in drive[k]:
-                if d + size < min(best.get(m, (math.inf,))[0], 15000 / UNIT):
+                if edges[i][2] != 'spare' and d + size < min(best.get(m, (math.inf,))[0], 15000 / UNIT):
                     best[m] = (d + size, k, i)
                     heapq.heappush(queue, (d + size, m))
-    edges = [e for i, e in enumerate(edges) if e[2] != 'vehicle' or i in keep]
-    # Town walkways and the like: nothing to do with a hut, and nowhere near one.
+    # Keep the ones that join two groups of tracks too, as a trip can go from one to the other. The short bits of OpenStreetMap path left over ('spare') are only wanted for this.
+    side = list(range(len(nodes)))
+
+    def part(n):
+        while side[n] != n:
+            side[n] = n = side[side[n]]
+        return n
+    for i, e in enumerate(edges):
+        if e[2] not in ('vehicle', 'closed', 'spare') or i in keep:
+            side[part(e[0])] = part(e[1])
+    walks = {n for i, e in enumerate(edges) if e[2] not in ('vehicle', 'closed', 'spare') or i in keep for n in e[:2]} | {node(p) for p in at.values()}
+    for n in sorted(walks):
+        best, queue = {n: (0, None, None)}, [(0, n)]
+        while queue:
+            d, k = heapq.heappop(queue)
+            if d > best[k][0]:
+                continue
+            if k in walks and part(k) != part(n):
+                side[part(k)] = part(n)
+                while best[k][1] is not None:
+                    keep.add(best[k][2])
+                    k = best[k][1]
+                break
+            for m, i, size in drive[k]:
+                if d + size < min(best.get(m, (math.inf,))[0], LINK / UNIT):
+                    best[m] = (d + size, k, i)
+                    heapq.heappush(queue, (d + size, m))
+    edges = [[a, b, 'osm' if kind == 'spare' else kind, name, pts] for i, (a, b, kind, name, pts) in enumerate(edges) if kind not in ('vehicle', 'spare') or i in keep]
+    # Scraps of path a long way from any hut are left out.
     group = {}
     for n in range(len(nodes)):
         group[n] = n
@@ -265,7 +323,11 @@ def network(lines, roads, spots, homes, corners):
     for a, b, _, _, _ in edges:
         group[root(a)] = root(b)
     huts = [spots[k] for k in homes]
-    useful = {root(node(at[k])) for k in homes if k in at} | {root(e[0]) for e in edges if e[2] not in ('osm', 'walked') and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
+    size = collections.Counter()
+    for a, _, kind, _, pts in edges:
+        if kind in ('track', 'route', 'drive'):
+            size[root(a)] += sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT
+    useful = {root(node(at[k])) for k in homes if k in at} | {root(e[0]) for e in edges if e[2] not in UNOFFICIAL and min((math.dist(e[4][0], h) for h in huts), default=math.inf) * UNIT < 6000} | {n for n, m in size.items() if m >= TRAIL}
     edges = [e for e in edges if root(e[0]) in useful]
     left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
     starts = {n: r for n, r in starts.items() if n in left}
@@ -371,12 +433,12 @@ def main():
     huts = load('huts.json')
     places, hut_ids = huts + load('roadends.json'), {h['id'] for h in huts}
     regions = load('regions.json')
-    walks = json.loads((ROOT / 'scripts/walked.json').read_text())
+    own = {kind: json.loads((ROOT / 'scripts' / file).read_text()) for kind, file in (('guide', 'guides.json'), ('old', 'old.json'), ('walked', 'walked.json'))}
     boxes = {}
     for r in regions:
         aim(r)
         boxes[r['id']] = box(r)
-    extra = osm.fetch(boxes)
+    extra, official = osm.fetch(boxes), doc.fetch(boxes)
     for region in regions:
         if sys.argv[1:] and region['id'] not in sys.argv[1:]:
             continue
@@ -384,10 +446,18 @@ def main():
         west, south, east, north = boxes[region['id']]
         (lines, roads), height = read_lines(region), heights(region)
         roads = roadnet.linked(roads, region)
+        here_huts = [unit(h['lat'], h['lon']) for h in huts if west - 0.1 < h['lon'] < east + 0.1 and south - 0.1 < h['lat'] < north + 0.1]
+        listed = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in official[region['id']]]
+        old = [('', w['name'], [unit(*p) for p in w['points']]) for w in own['old'] if w['region'] == region['id']]
+        lines = walked_on(lines, [('', p['name'], p['points']) for p in listed if p['kind'] != 'closed'] + old)
+        for kind in ('track', 'route', 'closed'):
+            paths = [p for p in listed if p['kind'] == kind]
+            lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT, kind)
         paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
-        lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT)
-        walked = [{**w, 'points': [unit(*p) for p in w['points']]} for w in walks if w['region'] == region['id']]
-        lines += osm.extra(walked, Finder(lines), Finder(roads), 1 / UNIT, 'walked')
+        lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT, huts=here_huts, spare=True)
+        for kind, drawn in own.items():
+            paths = [{**w, 'points': [unit(*p) for p in w['points']]} for w in drawn if w['region'] == region['id']]
+            lines += osm.extra(paths, Finder(lines), Finder([] if kind == 'old' else roads), 1 / UNIT, kind)  # an old track can be a road by now
         here = [p for p in places if p['region'] == region['id'] or (west < p['lon'] < east and south < p['lat'] < north)]
         spots = {p['id']: unit(*p.get('join', (p['lat'], p['lon']))) for p in here}
         edges, at, starts = network(lines, roads, spots, [k for k in spots if k in hut_ids], [unit(*q) for p in here for q in p.get('also', [])])
@@ -396,7 +466,7 @@ def main():
             km = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT / 1000
             up, down = climb(pts, height)
             peak = max(pts, key=height)
-            out.append({'a': a, 'b': b, 'kind': kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'top': [round(v, 4) for v in latlon(peak)] + [round(height(peak))], 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
+            out.append({'a': a, 'b': b, 'kind': 'vehicle' if kind == 'drive' else kind, 'name': name, 'km': round(km, 2), 'up': up, 'down': down, 'top': [round(v, 4) for v in latlon(peak)] + [round(height(peak))], 'line': encode([latlon(p) for p in simplify(pts, 4 / UNIT)])})
         size = fill(region, places=at, edges=out, roads=starts)
         kinds = collections.Counter()
         for e in out:

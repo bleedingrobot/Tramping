@@ -1,17 +1,18 @@
 // The flat topo map, with this device's position. It takes the same calls as the 3D map in map.js.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { REGIONS } from './geo.js';
+import { MAPS } from './geo.js';
 import { tile } from './packs.js';
 import { createSweep } from './sweep.js';
 import { pinKind, pinSign } from './pins.js';
+import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { paintLand } from './land.js';
 import { TENT } from './camps.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
-const PAPER = '#efe8d6'; // where there is no old map, as in scripts/pack_old.py
 const SEA = '#d0e7f4'; // as LINZ draws it. Tiles of open sea are not packed
 
 const TopoLayer = L.GridLayer.extend({
@@ -19,7 +20,7 @@ const TopoLayer = L.GridLayer.extend({
     const { year } = this.options, box = document.createElement('div');
     box.stop = new AbortController();
     find(z + SHARP, x, y, box.stop.signal, year).then((got) => {
-      if (!got) { box.style.background = year ? PAPER : SEA; return done(null, box); }
+      if (!got) { if (!year) box.style.background = SEA; return done(null, box); }
       const img = document.createElement('img'), url = URL.createObjectURL(got.blob), wide = 100 * 2 ** got.up;
       img.alt = '';
       img.style.cssText = `position:absolute;width:${wide}%;height:${wide}%;left:${-100 * (x % 2 ** got.up)}%;top:${-100 * (y % 2 ** got.up)}%`;
@@ -44,12 +45,24 @@ async function find(z, x, y, signal, year) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, onMove, onPhotos, onPins, setThumb }) {
+/** Public access land, painted between the map and the tracks. */
+const LandLayer = L.GridLayer.extend({
+  createTile({ x, y, z }) {
+    const c = document.createElement('canvas'), dot = Math.min(devicePixelRatio, 2), wide = 256 * 2 ** (12 - z);
+    c.width = c.height = 256 * dot;
+    paintLand(c.getContext('2d'), this.lands ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
+    return c;
+  },
+});
+
+export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
+  const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
+  map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
   const old = createSweep({ map, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
@@ -98,13 +111,25 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, on
       dress(h.id, made);
     }
   }
-  map.on('moveend', () => { drawHuts(); onMove(inView()); });
+  // ---- Place names with a story ------------------------------------------
+  let tales = [], openName = null;
+  const told = new Map(), telling = L.layerGroup().addTo(map);
+  function drawNames() {
+    const near = map.getBounds().pad(0.3), close = map.getZoom() >= 12;
+    for (const s of tales) {
+      const here = (close || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
+      if (m && !here) { m.remove(); told.delete(s.id); }
+      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.name, alt: `${s.name}, the story of its name`, zIndexOffset: -200, icon: L.divIcon({ className: 'namepin', html: nameSign(s), iconSize: [26, 26] }) }).on('click', () => onName(s)).addTo(telling));
+      told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
+    }
+  }
+  map.on('moveend', () => { drawHuts(); drawNames(); onMove(inView()); });
   const n = 2 ** 20, at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
   const boxOf = (r) => L.latLngBounds(at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h));
   /** The areas on the screen, the nearest to its middle first. Far out there are too many to load, so only the one in the middle. */
   function inView() {
     const c = map.getCenter(), b = map.getBounds(), away = (r) => boxOf(r).getCenter().distanceTo(c);
-    return REGIONS.filter((r) => (map.getZoom() < 7.5 ? boxOf(r).contains(c) : boxOf(r).intersects(b))).sort((x, y) => away(x) - away(y)).map((r) => r.id);
+    return MAPS.filter((r) => (map.getZoom() < 7.5 ? boxOf(r).contains(c) : boxOf(r).intersects(b))).sort((x, y) => away(x) - away(y)).map((r) => r.id);
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
@@ -162,6 +187,9 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, on
       pitch();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
     },
+    setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
+    /** The place whose page is open: its sign is larger, and stays when the others go. */
+    setOpenEnd(id) { openName = id; drawNames(); },
     setCamps(camps) {
       tents.clearLayers();
       pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)).addTo(tents) }));
@@ -169,7 +197,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, on
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
-      map.fitBounds(boxOf(REGIONS.find((r) => r.id === id)), { ...pad(), animate: false });
+      map.fitBounds(boxOf(MAPS.find((r) => r.id === id)), { ...pad(), animate: false });
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
@@ -195,6 +223,10 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onCamp, onDrag, on
         L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
       }
     },
+    /** The access land to shade, or none. */
+    setLand(lands) { land.lands = lands; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
+    /** Shows some words at a place, or puts them away. */
+    tell(lat, lon, html) { if (html) L.popup({ className: 'landtip', maxWidth: 290, autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).setLatLng([lat, lon]).setContent(html).openOn(map); else map.closePopup(); },
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },

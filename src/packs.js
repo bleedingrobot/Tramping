@@ -1,11 +1,12 @@
 // Topo map tiles, packed into a few files for each area. An area saved on this device works with no
 // reception; until then single tiles are read out of the same files over the network.
 // /topo/index.json: {ranges: {id: {v, parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
-// Beside the areas are "nz" and "nz-between", the map under and between them (scripts/pack_country.py).
-// "old-<area>-<year>" packs are the old maps (scripts/pack_old.py), there for a few areas only.
+// Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
+// and one for each sheet between the hut areas (scripts/pack_gaps.py).
+// "old-<area>-<year>" packs are the old maps of the home areas (scripts/pack_old.py). Elsewhere those come from MapsPast.
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
-import { REGIONS } from './geo.js';
-import { oldPacks } from './old.js';
+import { GAPS, REGIONS } from './geo.js';
+import { oldPacks, oldTile } from './old.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
 let db = null, live = {}; // live: the newest edition of each area, { v, parts }
@@ -53,12 +54,12 @@ const listOf = (id) => {
   if (!indexes.has(id)) { const job = getJson(`${id}.json?v=${live[id].v}`); indexes.set(id, job); job.catch(() => indexes.delete(id)); }
   return indexes.get(id);
 };
-/** The areas whose map can hold a tile. */
+/** The areas whose map can hold a tile, then the sheets between them. */
 export function areasAt(z, x, y) {
   const k = 256 * 2 ** (12 - z);
-  return REGIONS.filter((r) => x * k < r.x0 + r.w && (x + 1) * k > r.x0 && y * k < r.y0 + r.h && (y + 1) * k > r.y0).map((r) => r.id);
+  return [...REGIONS, ...GAPS].filter((r) => x * k < r.x0 + r.w && (x + 1) * k > r.x0 && y * k < r.y0 + r.h && (y + 1) * k > r.y0).map((r) => r.id);
 }
-/** The packs that may hold a tile, best first. "nz" is the whole country out to zoom 10, and "nz-between" is closer in, where no area reaches. */
+/** The packs that may hold a tile, best first. "nz" is the whole country out to zoom 10, and "nz-between" is closer in, where no hut area reaches. */
 export function packsAt(z, x, y) {
   const areas = areasAt(z, x, y);
   return z <= 10 ? ['nz', ...areas] : [...areas, 'nz-between'];
@@ -81,10 +82,10 @@ export async function tile(key, signal, year = null) {
     return new Blob([await r.arrayBuffer()], { type: 'image/webp' });
   }
   if (missed) throw missed;
-  return null;
+  return year && !near.some((id) => live[id] || held[id]) ? oldTile(year, key, signal) : null;
 }
 
-/** The areas that have old maps. */
+/** The areas whose old maps are packed. */
 export const oldAreas = () => REGIONS.filter((r) => oldPacks([r.id]).some((id) => live[id] || held[id])).map((r) => r.id);
 
 /** Bytes saved and wanted for the areas named. An older edition that is all here counts, as it works. */

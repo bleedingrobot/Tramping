@@ -26,7 +26,7 @@ const SKIES = { // how much light is left, and the colour the horizon turns to
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-function lightFor(alt) {
+export function lightFor(alt) {
   let i = 0;
   while (i < LIGHT.length - 2 && alt > LIGHT[i + 1][0]) i++;
   const [a, b] = [LIGHT[i], LIGHT[i + 1]], t = Math.min(1, Math.max(0, (alt - a[0]) / (b[0] - a[0])));
@@ -142,7 +142,7 @@ export function createSky({ scene, dome, lift, sharp }) {
   async function pictures() {
     if (kept === region.id) return true;
     const mine = ++ticket, id = region.id, load = (f) => new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}terrain/${id}-${f}.webp`);
-    const [plain, slope] = await Promise.all([load('plain'), load(sharp ? 'slope2' : 'slope')]);
+    const [plain, slope] = await Promise.all([load('plain'), load(sharp && !region.gap ? 'slope2' : 'slope')]);
     if (mine !== ticket) { plain.dispose(); slope.dispose(); return false; }
     u.plainMap.value.dispose(); u.slopeMap.value.dispose();
     plain.anisotropy = slope.anisotropy = 4;

@@ -4,7 +4,7 @@ import { account, asMe } from './sync.js';
 import { esc } from './look/stamps.js';
 import { nzTime, tellTime } from './home.js';
 
-const KEPT = 'shares', OUT = 'saidout';
+const KEPT = 'shares', OUT = 'saidout', OFF = 'linksoff';
 const COLUMNS = 'id,kind,about,mark,out_at,ends,changed,name:data->>name';
 const recall = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const keep = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* storage blocked */ } };
@@ -44,6 +44,7 @@ export function createShare({ toast, redraw, prepare }) {
     try {
       const { client } = await asMe();
       await sendOut(client);
+      await sendOff(client);
       const { data, error } = await client.from('shares').select(COLUMNS).order('changed', { ascending: false });
       if (error) throw error;
       const old = data.filter((r) => !live(r)).map((r) => r.id), before = JSON.stringify(list);
@@ -92,6 +93,24 @@ export function createShare({ toast, redraw, prepare }) {
     list = list.filter((r) => r.id !== row.id);
     store();
   }
+  /** Turns off the link to a plan or tramp that has been deleted. With no reception it waits here until it can. */
+  function drop(kind, about) {
+    const row = find(kind, about);
+    if (!row) return;
+    keep(OFF, { owner, list: [...dropped(), row.id] });
+    list = list.filter((r) => r.id !== row.id);
+    store();
+    asMe().then(({ client }) => sendOff(client)).catch(() => {});
+  }
+  const dropped = () => { const o = recall(OFF); return o?.owner === account.email ? o.list : []; };
+  async function sendOff(client) {
+    const ids = dropped();
+    if (!ids.length) return;
+    const { error } = await client.from('shares').delete().in('id', ids);
+    if (error) throw error;
+    const left = dropped().filter((id) => !ids.includes(id));
+    keep(OFF, left.length ? { owner: account.email, list: left } : null);
+  }
   async function hand(row, text) {
     const url = addressOf(row);
     try {
@@ -138,5 +157,5 @@ export function createShare({ toast, redraw, prepare }) {
     return true;
   }
   addEventListener('online', () => setTimeout(() => refresh(true), 3000));
-  return { box, all, press, refresh, find, outAt, sayOut, count: () => { settle(); return list.filter(live).length; } };
+  return { box, all, press, drop, refresh, find, outAt, sayOut, count: () => { settle(); return list.filter(live).length; } };
 }

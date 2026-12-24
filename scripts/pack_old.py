@@ -2,14 +2,13 @@
 
   python scripts/pack_old.py <area> [<area> ...]     # or --count to see how many tiles that is
 
-Makes a pack for each year, "old-<area>-<year>", beside the area's own (see scripts/pack_topo.py). Zoom 13 covers the
-whole crop and zoom 14 follows the huts and tracks. The wider zooms are drawn from zoom 13. Tiles are kept in .cache/old.
+Makes a pack for each year, "old-<area>-<year>", beside the area's own (see scripts/pack_topo.py). Zooms 9 to 13
+cover the whole crop and zoom 14 follows the huts and tracks. Tiles are kept in .cache/old.
 
-The scans are served by one person's site, https://mapspast.org.nz, so they are fetched slowly and the page never
-loads them from there. Maps: LINZ and its predecessors, CC BY 3.0 NZ. Scanned by the University of Auckland,
-georeferenced by them and MapsPast.
+The scans come from https://mapspast.org.nz, whose owner said yes to this on 25 December 2026 and asked that requests
+name the site. Outside the areas packed, the page loads them from there itself (src/old.js).
+Maps: LINZ and its predecessors, CC BY 3.0 NZ. Scanned by the University of Auckland, georeferenced by them and MapsPast.
 """
-import concurrent.futures as cf
 import io
 import sys
 import threading
@@ -32,10 +31,11 @@ YEARS = {
     1979: ['nzms1-1979'],
     1999: ['nzms260-1999'],
 }
-PAPER = (239, 232, 214)  # where no sheet was printed, as in src/topo.js
-WIDE, FULL, CLOSE = 9, 13, 14
+PAPER = (239, 232, 214)  # where no sheet was printed, as in src/style.css
+WIDE, CLOSE = 9, 14
 QUALITY = 38
-PER_SECOND = 6
+PER_SECOND = 24
+AGENT = 'tramping.vercel.app old map copier'
 lock, next_slot = threading.Lock(), [0.0]
 
 
@@ -49,7 +49,7 @@ def fetch(series, key):
             slot = next_slot[0] = max(next_slot[0] + 1 / PER_SECOND, time.time())
         time.sleep(max(0, slot - time.time()))
         try:
-            with urllib.request.urlopen(f'{SITE}/{series}/{key}.png', timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(f'{SITE}/{series}/{key}.png', headers={'User-Agent': AGENT}), timeout=30) as r:
                 data = r.read()
             break
         except urllib.error.HTTPError as e:
@@ -64,7 +64,9 @@ def fetch(series, key):
     else:
         raise RuntimeError(f'{series} {key} did not arrive')
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    part = path.with_suffix(f'.{threading.get_ident()}')
+    part.write_bytes(data)
+    part.rename(path)
     return data
 
 
@@ -84,38 +86,22 @@ def sheet(year, key):
     return None if gap.mean() > 0.995 else Image.fromarray(out)
 
 
-def webp(img):
-    out = io.BytesIO()
-    img.save(out, 'webp', quality=QUALITY, method=5)
+def drawn(year, key):
+    """A year's tile as webp."""
+    img, out = sheet(year, key), io.BytesIO()
+    if img:
+        img.save(out, 'webp', quality=QUALITY, method=5)
     return out.getvalue()
 
 
-def draw(year, keys):
-    """Every tile of a year as webp, by key: the ones named, and the wider ones over them."""
-    out, level = {}, {}
-    with cf.ThreadPoolExecutor(4) as pool:
-        for key, img in zip(keys, pool.map(lambda k: sheet(year, k), keys)):
-            if img:
-                out[key] = webp(img)
-                z, x, y = map(int, key.split('/'))
-                if z == FULL:
-                    level[x, y] = img
-    for z in range(FULL - 1, WIDE - 1, -1):
-        wider = {}
-        for (x, y), img in level.items():
-            to = wider.setdefault((x >> 1, y >> 1), Image.new('RGB', (256, 256), PAPER))
-            to.paste(img.resize((128, 128), Image.LANCZOS), (x % 2 * 128, y % 2 * 128))
-        out.update({f'{z}/{x}/{y}': webp(img) for (x, y), img in wider.items()})
-        level = wider
-    return out
-
-
 def tiles(region, places):
-    k = 2 ** (FULL - 12) / 256
-    x0, x1 = int(region['x0'] * k), int((region['x0'] + region['w'] - 1) * k)
-    y0, y1 = int(region['y0'] * k), int((region['y0'] + region['h'] - 1) * k)
-    whole = [f'{FULL}/{x}/{y}' for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
-    return whole + [k for k in wanted(region, places) if k.startswith(f'{CLOSE}/')]
+    out = []
+    for z in range(WIDE, CLOSE):
+        k = 2 ** (z - 12) / 256
+        x0, x1 = int(region['x0'] * k), int((region['x0'] + region['w'] - 1) * k)
+        y0, y1 = int(region['y0'] * k), int((region['y0'] + region['h'] - 1) * k)
+        out += [f'{z}/{x}/{y}' for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+    return out + [k for k in wanted(region, places) if k.startswith(f'{CLOSE}/')]
 
 
 def main():
@@ -128,9 +114,7 @@ def main():
         if '--count' in sys.argv:
             continue
         for year in YEARS:
-            drawn = draw(year, keys)
-            if drawn:
-                pack_topo.pack(f"old-{r['id']}-{year}", sorted(drawn, key=lambda k: tuple(map(int, k.split('/')))), drawn.get)
+            pack_topo.pack(f"old-{r['id']}-{year}", keys, lambda key: drawn(year, key))
 
 
 if __name__ == '__main__':

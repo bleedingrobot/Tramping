@@ -1,5 +1,5 @@
 // The page for the whole country: a map of every hut, and a list of the areas to go to or keep on this device.
-import { REGIONS } from './geo.js';
+import { GAPS, MAPS, REGIONS } from './geo.js';
 
 const BOX = { x: 63042, y: 39424, w: 2240, h: 3170 }; // the corners of public/art/nz.webp in zoom 8 pixels, from scripts/bake_nz.py
 const WORLD = 65536;
@@ -27,7 +27,7 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
   const dots = (cls, list) => `<path class="${cls}" d="${list.map(dot).join('')}"/>`;
   const row = (r) => {
     const list = huts.filter((h) => h.region === r.id), n = count(list), on = isKept(r.id), name = esc(r.long);
-    return `<li${r.id === here ? ' class="here"' : ''}><button class="row" data-area="${r.id}"><span><strong>${name}</strong><small>${n} of ${plural(list.length, 'hut')}</small></span><i style="--k:${n / list.length}"></i></button>`
+    return `<li${r.id === here ? ' class="here"' : ''}><button class="row" data-area="${r.id}"><span><strong>${name}</strong>${r.gap ? '' : `<small>${n} of ${plural(list.length, 'hut')}</small>`}</span>${r.gap ? '' : `<i style="--k:${n / list.length}"></i>`}</button>`
       + `<button class="keep" data-keep="${r.id}" role="switch" aria-checked="${on}" aria-label="Keep ${name} on this device">${on ? TICK : SAVE}<small data-saved="${r.id}">${savedNote(r.id)}</small></button></li>`;
   };
   const island = (south) => REGIONS.filter((r) => !!r.south === south).sort((a, b) => b.lat - a.lat).map(row).join('');
@@ -39,5 +39,6 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
     ${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}
     <h3>North Island</h3><ul class="areas">${island(false)}</ul>
     <h3>South Island and Rakiura</h3><ul class="areas">${island(true)}</ul>
-    ${REGIONS.every((r) => isKept(r.id)) ? '<p>Every area is kept on this device.</p>' : `<button class="go" data-keepall>Save all of New Zealand${all ? ` (${all < 995e6 ? `${Math.round(all / 1e6)} MB` : `${(all / 1e9).toFixed(1)} GB`})` : ''}</button>`}`;
+    <details class="gaps"><summary>Places between the hut areas</summary><p>These have 3D and topo maps, tracks and main roads, but no huts in the list.</p><ul class="areas">${GAPS.map(row).join('')}</ul></details>
+    ${MAPS.every((r) => isKept(r.id)) ? '<p>Everything is kept on this device.</p>' : `<button class="go" data-keepall>Save all of New Zealand${all ? ` (${all < 995e6 ? `${Math.round(all / 1e6)} MB` : `${(all / 1e9).toFixed(1)} GB`})` : ''}</button>`}`;
 }

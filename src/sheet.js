@@ -1,14 +1,16 @@
 // The gear list for a plan, and the trip sheet to leave with someone at home.
+import { FOOD, GAS } from './food.js';
+
 const BASE = ['Pack and liner', 'Rain jacket', 'Overtrousers', 'Warm layer', 'Spare dry clothes', 'Warm hat and gloves', 'Sun hat and sunscreen', 'Boots and gaiters',
   'Map and compass', 'Head torch and spare batteries', 'Locator beacon', 'First aid kit', 'Survival blanket or shelter', 'Lighter and firelighters', 'Water bottle',
-  'Food for each day, and spare', 'Phone, charged, with maps saved', 'Rubbish bag'];
-const NIGHT = ['Sleeping bag', 'Cooker, fuel and pot', 'Mug, bowl and spoon', 'Toothbrush and toiletries', 'Toilet paper and trowel', 'Hut tickets or pass', 'Hut shoes', 'Earplugs'];
+  FOOD, 'Phone, charged, with maps saved', 'Rubbish bag'];
+const NIGHT = ['Sleeping bag', 'Cooker and pot', GAS, 'Mug, bowl and spoon', 'Toothbrush and toiletries', 'Toilet paper and trowel', 'Hut tickets or pass', 'Hut shoes', 'Earplugs'];
 const COLD = ['Ice axe and crampons, and how to use them', 'Extra warm layer', 'Snow goggles or sunglasses'];
 
 /** A fresh list: the last one this person used, unpacked, or a starting one for the length and season. */
 export function startGear(plan, plans) {
   const last = plans.find((p) => p !== plan && p.gear?.length && (p.days.length > 1) === (plan.days.length > 1));
-  if (last) return last.gear.map((g) => ({ name: g.name, packed: false }));
+  if (last) return last.gear.map((g) => ({ name: g.name, packed: false, ...(g.g >= 0 && { g: g.g }) }));
   const month = plan.start ? +plan.start.slice(5, 7) : 0;
   return [...BASE, ...(plan.days.length > 1 ? NIGHT : []), ...(month >= 5 && month <= 10 ? COLD : [])].map((name) => ({ name, packed: false }));
 }

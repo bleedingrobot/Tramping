@@ -1,6 +1,8 @@
+import { cleanLoad } from './food.js';
+
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, seeded: false, sync: null });
-let db = null;
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, birds: {}, seeded: false, sync: null });
+let db = null, rev = '', channel = null; // rev: which saved copy of the record this page last read or wrote
 export let state = blank();
 
 const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
@@ -9,16 +11,71 @@ export async function load() {
   const req = indexedDB.open('tramping', 1);
   req.onupgradeneeded = () => req.result.createObjectStore('record');
   db = await wait(req);
-  const saved = await wait(db.transaction('record').objectStore('record').get('all'));
+  const box = db.transaction('record').objectStore('record'), [saved, last] = await Promise.all([wait(box.get('all')), wait(box.get('rev'))]);
   if (saved) state = { ...blank(), ...saved };
+  rev = last ?? '';
   navigator.storage?.persist?.();
 }
 
 export function save() {
   if (state.sync) stampEdits();
   if (!db) return Promise.reject(new Error('Storage is not available.'));
-  return wait(db.transaction('record', 'readwrite').objectStore('record').put(state, 'all'));
+  return swap('readwrite').then((news) => { channel?.postMessage('saved'); return news; });
 }
+
+// ---- The same record open twice --------------------------------------------
+// The site can be open in two tabs, or on the home screen and in a tab. Each holds the whole record, so before one saves
+// it takes in whatever the other has saved since, item by item, and the latest change to each item wins.
+/** Reads what another page has saved, if anything, and with 'readwrite' saves the two together. True if there was news. */
+function swap(mode) {
+  return new Promise((ok, no) => {
+    const job = db.transaction('record', mode), box = job.objectStore('record');
+    let news = false;
+    job.oncomplete = () => ok(news);
+    job.onerror = job.onabort = () => no(job.error);
+    const put = () => { if (mode === 'readwrite') { rev = newId(); box.put(state, 'all'); box.put(rev, 'rev'); } };
+    box.get('rev').onsuccess = ({ target: { result: last = '' } }) => {
+      if (last === rev) return put();
+      box.get('all').onsuccess = ({ target: { result: saved } }) => { news = takeIn(saved); rev = last; put(); };
+    };
+  });
+}
+/** Takes every item that was changed later in another copy of the record. True if anything here changed. */
+export function takeIn(saved) {
+  if (!saved?.sync || !state.sync) return false;
+  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins' }, maps = { visit: 'visits', time: 'times', bird: 'birds' };
+  let news = false;
+  for (const [key, [mark, at]] of Object.entries(saved.sync)) {
+    const mine = state.sync[key];
+    if (!(at > (mine?.[1] ?? -1)) || (mark && !(key in theirs))) continue;
+    state.sync[key] = [mark, at];
+    if (mine?.[0] === mark) continue;
+    const cut = key.indexOf('/'), kind = key.slice(0, cut), id = key.slice(cut + 1), map = state[maps[kind]], list = state[lists[kind]];
+    if (map) { if (mark) map[id] = theirs[key]; else delete map[id]; }
+    if (list) {
+      const i = list.findIndex((x) => x.id === id);
+      if (!mark) { if (i >= 0) list.splice(i, 1); } else if (i < 0) list.push(theirs[key]);
+      else { for (const k of Object.keys(list[i])) if (!(k in theirs[key])) delete list[i][k]; Object.assign(list[i], theirs[key]); } // it may be open on screen, so keep the same object
+    }
+    news = true;
+  }
+  return news;
+}
+/** Reads anything another page has saved. True if there was news. */
+export function catchUp() {
+  if (!db || !state.sync) return Promise.resolve(false);
+  stampEdits();
+  return swap('readonly');
+}
+/** Keeps this page up with others that have the record open. onNews is called when they changed something. */
+export function listen(onNews) {
+  let timer;
+  const look = () => { clearTimeout(timer); if (!document.hidden) timer = setTimeout(() => catchUp().then((news) => news && onNews(), () => {}), 200); };
+  if (globalThis.BroadcastChannel) { channel = new BroadcastChannel('tramping'); channel.onmessage = look; }
+  document.addEventListener('visibilitychange', look);
+}
+/** Whether a photo was in the record once and has been taken out of it. */
+export const photoGone = (id) => state.sync?.[`photo/${id}`]?.[0] === '';
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -45,6 +102,7 @@ export function itemsOf(s) {
   for (const p of s.photos) out[`photo/${p.id}`] = p;
   for (const p of s.pins) out[`pin/${p.id}`] = p;
   for (const [k, v] of Object.entries(s.times)) out[`time/${k}`] = v;
+  for (const [k, v] of Object.entries(s.birds)) out[`bird/${k}`] = v;
   return out;
 }
 const sorted = (k, v) => (isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v);
@@ -67,7 +125,7 @@ export function stampEdits(now = Date.now()) {
 export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   const key = `${kind}/${id}`;
   if (!(edited > (state.sync[key]?.[1] ?? -1))) return false;
-  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins }[kind], map = { visit: state.visits, time: state.times }[kind];
+  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins }[kind], map = { visit: state.visits, time: state.times, bird: state.birds }[kind];
   if (!list && !map) return false;
   const i = list?.findIndex((x) => x.id === id);
   if (deleted) {
@@ -76,7 +134,7 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
     return true;
   }
   const clean = blank(); // the same checks a backup file gets
-  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data] }, hutIds);
+  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, birds: kind === 'bird' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data] }, hutIds);
   const item = itemsOf(clean)[key];
   if (item === undefined) return false;
   if (map) map[id] = item;
@@ -111,7 +169,7 @@ export function restore(text, hutIds) {
   return merge(state, d, hutIds);
 }
 function merge(into, d, hutIds) {
-  let huts = 0, plans = 0, tramps = 0, pins = 0;
+  let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0;
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
@@ -122,7 +180,8 @@ function merge(into, d, hutIds) {
   for (const p of Array.isArray(d.plans) ? d.plans : []) {
     if (!isObj(p) || !Array.isArray(p.days) || into.plans.some((q) => q.id === p.id)) continue;
     const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue', 'due', 'alarm'].map((k) => [k, k === 'due' || k === 'alarm' ? moment(p[k]) : str(p[k], 1000)]).filter(([, v]) => v));
-    if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true })).filter((g) => g.name);
+    if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true, ...(g.g >= 0 && g.g <= 50000 && { g: +g.g }) })).filter((g) => g.name);
+    if (isObj(p.load)) extra.load = cleanLoad(p.load);
     into.plans.push({
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
       days: p.days.filter(isObj).map((x) => ({
@@ -151,5 +210,11 @@ function merge(into, d, hutIds) {
     pins++;
   }
   for (const [k, v] of Object.entries(isObj(d.times) ? d.times : {})) if (!(k in into.times) && +v > 0) into.times[k] = +v;
-  return { huts, plans, tramps, pins };
+  for (const [k, v] of Object.entries(isObj(d.birds) ? d.birds : {})) { // 'hut id|bird id'
+    const at = k.lastIndexOf('|');
+    if (into.birds[k] || !isObj(v) || !hutIds.has(k.slice(0, at)) || !/^[a-z-]{2,40}$/.test(k.slice(at + 1)) || (v.heard !== true && v.seen !== true)) continue;
+    into.birds[k] = { heard: v.heard === true, seen: v.seen === true, date: day(v.date) };
+    birds++;
+  }
+  return { huts, plans, tramps, pins, birds };
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 
 // Vite reads JSON imports without an attribute; give Node the same behaviour.
@@ -12,7 +12,7 @@ registerHooks({
 });
 const { readRecording, joinDays, thin } = await import('../src/tracks.js');
 const { legsOf, measure, findPlace, planTotals, planHuts } = await import('../src/analyse.js');
-const { distance, nextArea, regionOf, REGIONS } = await import('../src/geo.js');
+const { distance, GAPS, isGap, MAPS, middleOf, nearestArea, nextArea, regionOf, REGIONS } = await import('../src/geo.js');
 const { HOME, areaOf } = await import('../src/areas.js');
 const store = await import('../src/store.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
@@ -108,15 +108,26 @@ test('files are told apart by area', () => {
   assert.equal(areaOf('/art/huts/tararua/powell-hut.webp'), 'tararua');
   assert.equal(areaOf('/art/posters/south-fiordland.webp'), 'south-fiordland');
   assert.equal(areaOf('/range/remutaka.json'), 'remutaka');
+  assert.equal(areaOf('/names/remutaka.json'), 'remutaka');
   assert.equal(areaOf('/art/nz.webp'), null);
   assert.equal(areaOf('/terrain/nz/all-dawn.webp'), null); // the land between the areas is kept everywhere
   assert.equal(areaOf('/terrain/nz/6-3-plain.webp'), null);
 });
 
+test('the topo map of a place between the hut areas is saved only once it is chosen', async () => {
+  const { keepAreas, keptAreas, keptMaps } = await import('../src/areas.js');
+  assert.ok(!keptMaps().some(isGap));
+  keepAreas(['near-rotorua'], true);
+  assert.deepEqual(keptMaps().filter(isGap), ['near-rotorua']);
+  assert.ok(!keptAreas().includes('near-rotorua'));
+  keepAreas(['near-rotorua'], false);
+  assert.ok(!keptMaps().some(isGap));
+});
+
 test('topo maps saved before areas had their own editions still count as saved', async () => {
   const { split, packsAt } = await import('../src/packs.js');
   assert.equal(packsAt(8, 252, 160)[0], 'nz'); // far out, one pack has it all
-  assert.deepEqual(packsAt(12, 4037, 2504), ['nz-between']); // farmland south of Auckland
+  assert.deepEqual(packsAt(12, 4037, 2504), ['near-auckland', 'nz-between']); // farmland south of Auckland
   assert.deepEqual(split({ version: 'a', prefix: 'a/', ranges: { tararua: { parts: [3, 4] } }, index: { tararua: { '9/1/1': [0, 0, 3] } } }),
     { tararua: { v: 'a', parts: [3, 4], prefix: 'a/', index: { '9/1/1': [0, 0, 3] } } });
 });
@@ -125,7 +136,7 @@ test('restoring a backup keeps what is already recorded', () => {
   const ids = new Set(huts.map((h) => h.id));
   store.state.visits[A.id] = { date: '2020-01-01', note: 'mine' };
   const text = JSON.stringify({ kind: 'tramping-record', visits: { [A.id]: {}, [B.id]: { date: '<b>' }, nope: {} }, plans: [{ id: 'p', days: [{ legs: [{ from: 'x', to: 3 }] }] }], tramps: [{ points: [['a']] }] });
-  assert.deepEqual(store.restore(text, ids), { huts: 1, plans: 1, tramps: 0, pins: 0 });
+  assert.deepEqual(store.restore(text, ids), { huts: 1, plans: 1, tramps: 0, pins: 0, birds: 0 });
   assert.equal(store.state.visits[A.id].note, 'mine');
   assert.equal(store.state.visits[B.id].date, '');
   assert.throws(() => store.restore('{}', ids), /not a hut record/);
@@ -411,14 +422,15 @@ test('Garmin activities are matched to tramps already here and likely ones are t
   assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
 });
 
-test('routes from OpenStreetMap and James2\'s recordings join up with the tracks and are counted as unofficial', async () => {
+test('routes from OpenStreetMap, NZ Route Guides and James2\'s recordings join up with the tracks and are counted as unofficial', async () => {
   const { buildNetwork, findWay } = await import('../src/network.js');
   const net = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), id = (n) => hut(n).id;
-  for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Arete Hut', 'Tarn Ridge Hut'], ['Tarn Ridge Hut', 'Jumbo Hut'], ['Tarn Ridge Hut', 'Dorset Ridge Hut'], ['Mid King Bivvy', 'Mitre Flats Hut']]) {
+  for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Tarn Ridge Hut', 'Jumbo Hut'], ['Carkeek Hut', 'Dorset Ridge Hut'], ['Tarn Ridge Hut', 'Dorset Ridge Hut'], ['Mid King Bivvy', 'Mitre Flats Hut']]) {
     const way = findWay(net, id(a), id(b));
     assert.ok(way && way.km < 15 && way.unofficialKm > 1 && way.unofficialKm <= way.routeKm + 0.01, `${a} to ${b}: ${way?.km} km`);
     assert.ok(way.parts.some((p) => p.unofficial && !p.formed));
   }
+  assert.equal(findWay(net, id('Arete Hut'), id('Tarn Ridge Hut')).unofficialKm, 0); // DOC lists it, though Topo50 does not
   const west = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/taranaki.json', import.meta.url))));
   assert.ok(!(findWay(west, id('Holly Hut'), id('Syme Hut'))?.top[2] > 2000)); // not over the summit
   const kept = findWay(net, id('Atiwhakatu Hut'), id('Holdsworth Lodge'));
@@ -471,4 +483,21 @@ test('scrolling out of an area goes to the one under the view, and never wanders
   rooms.a = -90000; rooms.b = -30000; rooms.c = -40000; // between areas
   assert.equal(nextArea(areas, 'a', room).id, 'b');
   assert.equal(nextArea(areas, 'a', room, (id) => id === 'b'), null); // it waits for the nearest one
+});
+
+test('the map sheets between the hut areas have their files, hold no hut areas and lead to the nearest one', () => {
+  const ids = new Set(MAPS.map((r) => r.id));
+  assert.equal(ids.size, REGIONS.length + GAPS.length);
+  const topoPacks = JSON.parse(readFileSync(new URL('../public/topo/index.json', import.meta.url))).ranges;
+  for (const g of GAPS) {
+    assert.ok(isGap(g.id) && !REGIONS.some((r) => r.id === g.id));
+    for (const f of ['height.png', 'dawn.webp', 'swiss.webp', 'plain.webp', 'slope.webp']) assert.ok(existsSync(new URL(`../public/terrain/${g.id}-${f}`, import.meta.url)), `${g.id}-${f}`);
+    const range = JSON.parse(readFileSync(new URL(`../public/range/${g.id}.json`, import.meta.url)));
+    assert.deepEqual([range.places, range.roads, range.access.ends], [{}, {}, {}], g.id); // nothing is planned there
+    const topo = topoPacks[g.id].parts;
+    topo.forEach((size, i) => assert.equal(statSync(new URL(`../public/topo/${g.id}-${i}.bin`, import.meta.url)).size, size, g.id));
+    const { lat, lon } = middleOf(g);
+    assert.ok(Math.abs(lat - g.lat) < 0.01 && REGIONS.some((r) => r.id === nearestArea(lat, lon)));
+  }
+  assert.equal(regionOf([[-36.85, 174.76]]), null); // Auckland is on a sheet, and still in no hut area
 });

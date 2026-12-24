@@ -1,0 +1,2620 @@
+[
+ {
+  "id": "tui",
+  "name": "Tūī",
+  "maori": "",
+  "latin": [
+   "Prosthemadera novaeseelandiae"
+  ],
+  "kind": "endemic",
+  "look": "Glossy blue-black with two white tufts at the throat. Noisy, whirring wings.",
+  "listen": "Clear notes broken up by clicks, coughs and wheezes. Often the first and last bird of the day.",
+  "calls": [
+   {
+    "file": "tui-song-42",
+    "say": "Talking to each other"
+   },
+   {
+    "file": "46-tui-morning-chorus",
+    "say": "Dawn chorus"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "black",
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "Di and Gordon Purdie",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/272855084"
+   },
+   {
+    "by": "wild_wind",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/36212410"
+   }
+  ]
+ },
+ {
+  "id": "bellbird",
+  "name": "Bellbird",
+  "maori": "Korimako",
+  "latin": [
+   "Anthornis melanura"
+  ],
+  "kind": "endemic",
+  "look": "Olive green, slim, with a curved bill and a slightly forked tail. Females have a thin white line under the eye.",
+  "listen": "Pure, liquid, bell-like notes without the coughs of a tūī.",
+  "calls": [
+   {
+    "file": "bellbird-56",
+    "say": "Adult male"
+   },
+   {
+    "file": "10-bellbird-morning-chorus",
+    "say": "Dawn chorus"
+   },
+   {
+    "file": "bellbird-04",
+    "say": "Alarm call"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/391046446"
+   },
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/24431147"
+   }
+  ]
+ },
+ {
+  "id": "kereru",
+  "name": "New Zealand pigeon",
+  "maori": "Kererū",
+  "latin": [
+   "Hemiphaga novaeseelandiae"
+  ],
+  "kind": "endemic",
+  "look": "Very large, with a white singlet and a green and purple sheen.",
+  "listen": "Listen for the wings: a loud, slow whoosh through the trees. The voice is a soft, single “coo”.",
+  "calls": [
+   {
+    "file": "nz-pigeon-song",
+    "say": "Calls and wings"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/180818597"
+   },
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/305483690"
+   }
+  ]
+ },
+ {
+  "id": "fantail",
+  "name": "Fantail",
+  "maori": "Pīwakawaka",
+  "latin": [
+   "Rhipidura fuliginosa"
+  ],
+  "kind": "native",
+  "look": "Tiny, with a long tail it fans as it chases insects around you. Some in the South Island are all black.",
+  "listen": "A quick, high “cheet, cheet”, like a squeaky toy.",
+  "calls": [
+   {
+    "file": "fantail-02",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-fantail",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "brown",
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/242638674"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/33504554"
+   },
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/271399434"
+   }
+  ]
+ },
+ {
+  "id": "tomtit",
+  "name": "Tomtit",
+  "maori": "Miromiro",
+  "latin": [
+   "Petroica macrocephala"
+  ],
+  "kind": "endemic",
+  "look": "Small, big-headed and upright. The male is black above and white or yellow below.",
+  "listen": "A short, cheerful, high warble, repeated from a perch in the bush.",
+  "calls": [
+   {
+    "file": "north-island-tomtit-song-18ni",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-tomtit-song-24yb",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "black",
+   "white",
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/209912437"
+   },
+   {
+    "by": "Mike Bowie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5622078"
+   },
+   {
+    "by": "Julia Palmer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/257782008"
+   }
+  ]
+ },
+ {
+  "id": "robin",
+  "name": "Robin",
+  "maori": "Toutouwai",
+  "latin": [
+   "Petroica australis",
+   "Petroica longipes"
+  ],
+  "kind": "endemic",
+  "look": "Dark grey, upright and long-legged. Often hops right up to your boots when you stop.",
+  "listen": "A loud run of clear notes that can go on for many minutes.",
+  "calls": [
+   {
+    "file": "north-island-robin-song",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-robin-song-48",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "grey",
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/335459921"
+   },
+   {
+    "by": "Tom Field",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/202120506"
+   }
+  ]
+ },
+ {
+  "id": "warbler",
+  "name": "Grey warbler",
+  "maori": "Riroriro",
+  "latin": [
+   "Gerygone igata"
+  ],
+  "kind": "endemic",
+  "look": "Tiny and plain grey, usually high in the leaves. Heard far more than seen.",
+  "listen": "A thin, wandering, sweet trill that rises and falls.",
+  "calls": [
+   {
+    "file": "grey-warbler-song",
+    "say": "Song"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "grey"
+  ],
+  "photos": [
+   {
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/405684472"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19838797"
+   }
+  ]
+ },
+ {
+  "id": "silvereye",
+  "name": "Silvereye",
+  "maori": "Tauhou",
+  "latin": [
+   "Zosterops lateralis"
+  ],
+  "kind": "native",
+  "look": "Small and green with a neat white ring round the eye. Moves in chattering flocks.",
+  "listen": "High, plaintive “tseep” calls from a flock passing through.",
+  "calls": [
+   {
+    "file": "silvereye-song-22sy",
+    "say": "Calls and song"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "green"
+  ],
+  "photos": [
+   {
+    "by": "BIHNZ",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/177752681"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/251258745"
+   }
+  ]
+ },
+ {
+  "id": "rifleman",
+  "name": "Rifleman",
+  "maori": "Tītitipounamu",
+  "latin": [
+   "Acanthisitta chloris"
+  ],
+  "kind": "endemic",
+  "look": "New Zealand’s smallest bird, with almost no tail. Spirals up tree trunks.",
+  "listen": "A very high, sharp “zipt”, so high that some people cannot hear it.",
+  "calls": [
+   {
+    "file": "rifleman-call",
+    "say": "Call",
+    "by": "Halema J",
+    "src": "https://www.inaturalist.org/observations/276391810",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/256206801"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263726723"
+   }
+  ]
+ },
+ {
+  "id": "whitehead",
+  "name": "Whitehead",
+  "maori": "Pōpokotea",
+  "latin": [
+   "Mohoua albicilla"
+  ],
+  "kind": "endemic",
+  "look": "A white head on a small brown and cream bird. Lives in noisy family groups, only in the North Island.",
+  "listen": "Busy chattering, with a loud canary-like song.",
+  "calls": [
+   {
+    "file": "whitehead-song-56",
+    "say": "A flock"
+   },
+   {
+    "file": "whitehead-territorial-call-male-60",
+    "say": "Male"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "white",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Robbie Graham",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/193848186"
+   },
+   {
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/189169649"
+   }
+  ],
+  "isle": "N"
+ },
+ {
+  "id": "brown-creeper",
+  "name": "Brown creeper",
+  "maori": "Pīpipi",
+  "latin": [
+   "Mohoua novaeseelandiae"
+  ],
+  "kind": "endemic",
+  "look": "Small, brown and grey-faced, in fast-moving flocks. Only in the South Island and Rakiura.",
+  "listen": "A flock keeps up a harsh chatter. The male’s song slides between musical and rasping notes.",
+  "calls": [
+   {
+    "file": "brown-creeper-call",
+    "say": "Call",
+    "by": "Nathan Odgers",
+    "src": "https://www.inaturalist.org/observations/183742715",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/323377918"
+   },
+   {
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/118469885"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "mohua",
+  "name": "Yellowhead",
+  "maori": "Mohua",
+  "latin": [
+   "Mohoua ochrocephala"
+  ],
+  "kind": "endemic",
+  "look": "A bright yellow head and breast. Rare, and only in some southern beech valleys.",
+  "listen": "A loud, ringing chatter from high in the beech.",
+  "calls": [
+   {
+    "file": "yellowhead-song",
+    "say": "Song"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Flavien Saboureau",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/265941243"
+   },
+   {
+    "by": "Genevieve Early",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/254677174"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "kaka",
+  "name": "Kākā",
+  "maori": "",
+  "latin": [
+   "Nestor meridionalis"
+  ],
+  "kind": "endemic",
+  "look": "A big olive-brown parrot with a red belly and underwings.",
+  "listen": "Harsh “kraak” calls, and liquid whistles, mostly near dawn and dusk.",
+  "calls": [
+   {
+    "file": "north-island-kaka",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "south-island-kaka",
+    "say": "South Island",
+    "isle": "S"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "brown",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Di and Gordon Purdie",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/294264351"
+   },
+   {
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2676480"
+   }
+  ]
+ },
+ {
+  "id": "kea",
+  "name": "Kea",
+  "maori": "",
+  "latin": [
+   "Nestor notabilis"
+  ],
+  "kind": "endemic",
+  "look": "The mountain parrot: olive green with bright orange under the wings. Hide your boots, and never feed it.",
+  "listen": "A long, falling “keee-aa” over the tops.",
+  "calls": [
+   {
+    "file": "kea-song",
+    "say": "Calls"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "open",
+   "bush"
+  ],
+  "colours": [
+   "green",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/337614"
+   },
+   {
+    "by": "Mark Fraser",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/217439596"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "kakariki-red",
+  "name": "Red-crowned parakeet",
+  "maori": "Kākāriki",
+  "latin": [
+   "Cyanoramphus novaezelandiae"
+  ],
+  "kind": "endemic",
+  "look": "Bright green with a red cap that carries on behind the eye. Rare on the mainland.",
+  "listen": "A fast, laughing chatter in flight.",
+  "calls": [
+   {
+    "file": "red-crowned-parakeet-song-8",
+    "say": "Calls"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/363318"
+   },
+   {
+    "by": "Genevieve Early",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/254677177"
+   }
+  ]
+ },
+ {
+  "id": "kakariki-yellow",
+  "name": "Yellow-crowned parakeet",
+  "maori": "Kākāriki",
+  "latin": [
+   "Cyanoramphus auriceps"
+  ],
+  "kind": "endemic",
+  "look": "Bright green with a yellow crown and a red band above the bill. Usually high in the trees.",
+  "listen": "A quick, high chatter, often in flight.",
+  "calls": [
+   {
+    "file": "kakariki-yellow-call",
+    "say": "Call",
+    "by": "Kate McAlpine",
+    "src": "https://www.inaturalist.org/observations/104937683",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green",
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Alan Bell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/197370326"
+   },
+   {
+    "by": "Stewart Armstrong",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/6168280"
+   }
+  ]
+ },
+ {
+  "id": "falcon",
+  "name": "New Zealand falcon",
+  "maori": "Kārearea",
+  "latin": [
+   "Falco novaeseelandiae"
+  ],
+  "kind": "endemic",
+  "look": "Fast and compact, with a streaked breast. Dives at people who come near its nest.",
+  "listen": "A piercing “kek-kek-kek”.",
+  "calls": [
+   {
+    "file": "nz-falcon-song-12",
+    "say": "Female"
+   },
+   {
+    "file": "nz-falcon-song-10",
+    "say": "Young female"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "open",
+   "bush"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Carey_Knox_Southern_Scales",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/99307591"
+   },
+   {
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/277870985"
+   }
+  ]
+ },
+ {
+  "id": "harrier",
+  "name": "Swamp harrier",
+  "maori": "Kāhu",
+  "latin": [
+   "Circus approximans"
+  ],
+  "kind": "native",
+  "look": "A large brown hawk gliding with its wings held up in a shallow V.",
+  "listen": "Mostly silent. A thin, high “kee-a” in spring.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Bevan Weir",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/307903717"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/293044688"
+   }
+  ]
+ },
+ {
+  "id": "morepork",
+  "name": "Morepork",
+  "maori": "Ruru",
+  "latin": [
+   "Ninox novaeseelandiae"
+  ],
+  "kind": "native",
+  "look": "A small brown owl with big yellow eyes. Sits still by day in thick bush.",
+  "listen": "“More-pork” after dark, and a rising, vibrating “cree”.",
+  "calls": [
+   {
+    "file": "morepork-song",
+    "say": "Calls"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "night",
+   "bush"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Possums' End",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/116538226"
+   },
+   {
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/353408454"
+   }
+  ]
+ },
+ {
+  "id": "kiwi-ni",
+  "name": "North Island brown kiwi",
+  "maori": "Kiwi-nui",
+  "latin": [
+   "Apteryx mantelli"
+  ],
+  "kind": "endemic",
+  "look": "Spiky brown feathers and a long bill. Out only at night.",
+  "listen": "The male gives a long run of rising whistles. The female answers, lower and hoarse.",
+  "calls": [
+   {
+    "file": "male-ni-brown-kiwi",
+    "say": "Male"
+   },
+   {
+    "file": "female-ni-brown-kiwi",
+    "say": "Female"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "night"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/64585683"
+   },
+   {
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/42036177"
+   }
+  ],
+  "isle": "N"
+ },
+ {
+  "id": "kiwi-spotted",
+  "name": "Great spotted kiwi",
+  "maori": "Roroa",
+  "latin": [
+   "Apteryx haastii",
+   "Apteryx maxima"
+  ],
+  "kind": "endemic",
+  "look": "Grey, large and mottled. Lives in the high country of the north-western South Island.",
+  "listen": "Long, slow, rising whistles after dark. The female’s are lower and rougher.",
+  "calls": [
+   {
+    "file": "kiwi-spotted-call",
+    "say": "Call",
+    "by": "Brett Sandford",
+    "src": "https://www.inaturalist.org/observations/27492280",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "night"
+  ],
+  "colours": [
+   "grey",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Christine Braaten",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/149535453"
+   },
+   {
+    "by": "chrystal1914",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/148506050"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "kiwi-little",
+  "name": "Little spotted kiwi",
+  "maori": "Kiwi pukupuku",
+  "latin": [
+   "Apteryx owenii"
+  ],
+  "kind": "endemic",
+  "look": "The smallest kiwi, pale grey and mottled. Mostly on islands and in fenced reserves.",
+  "listen": "A fast, high, rippling run of whistles after dark.",
+  "calls": [
+   {
+    "file": "kiwi-little-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/304434331",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "night"
+  ],
+  "colours": [
+   "grey"
+  ],
+  "photos": [
+   {
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/5983299"
+   },
+   {
+    "by": "Henry Hart",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/336044923"
+   }
+  ]
+ },
+ {
+  "id": "tokoeka",
+  "name": "Tokoeka",
+  "maori": "",
+  "latin": [
+   "Apteryx australis"
+  ],
+  "kind": "endemic",
+  "look": "A large brown kiwi of Fiordland, Haast and Rakiura. On Rakiura it is sometimes out by day.",
+  "listen": "Repeated whistles from the male, hoarser from the female, mostly at night.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "night"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Genevieve Early",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263737931"
+   },
+   {
+    "by": "Wendy Bailey",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/7141487"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "rowi",
+  "name": "Rowi",
+  "maori": "",
+  "latin": [
+   "Apteryx rowi"
+  ],
+  "kind": "endemic",
+  "look": "Greyish brown, sometimes with white on the face. The rarest kiwi, from Ōkārito.",
+  "listen": "Rising whistles after dark, with a lower call from the female.",
+  "calls": [
+   {
+    "file": "rowi-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/143911911",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "night"
+  ],
+  "colours": [
+   "brown",
+   "grey"
+  ],
+  "photos": [
+   {
+    "by": "anna-mac",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/6788468"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "weka",
+  "name": "Weka",
+  "maori": "",
+  "latin": [
+   "Gallirallus australis"
+  ],
+  "kind": "endemic",
+  "look": "A bold, brown, flightless rail about the size of a hen. Will steal your spoon.",
+  "listen": "A loud, rising “coo-eet”, often as a duet at dusk.",
+  "calls": [
+   {
+    "file": "north-island-weka-song",
+    "say": "North Island",
+    "isle": "N"
+   },
+   {
+    "file": "western-weka-song",
+    "say": "Western weka",
+    "isle": "S"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/225810925"
+   },
+   {
+    "by": "Max G.W. Verheij",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/100490238"
+   }
+  ]
+ },
+ {
+  "id": "kokako",
+  "name": "North Island kōkako",
+  "maori": "",
+  "latin": [
+   "Callaeas wilsoni"
+  ],
+  "kind": "endemic",
+  "look": "Slate grey with a black mask and blue wattles. Bounds and glides rather than flies.",
+  "listen": "Slow, rich, organ-like notes near dawn.",
+  "calls": [
+   {
+    "file": "kokako-song",
+    "say": "Song"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "grey",
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "Spencer McIntyre",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/40053594"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/18797358"
+   }
+  ],
+  "isle": "N"
+ },
+ {
+  "id": "saddleback-ni",
+  "name": "North Island saddleback",
+  "maori": "Tīeke",
+  "latin": [
+   "Philesturnus rufusater"
+  ],
+  "kind": "endemic",
+  "look": "Glossy black with a chestnut saddle and orange wattles. Lives on islands and in fenced reserves.",
+  "listen": "Loud, repeated, chattering phrases.",
+  "calls": [
+   {
+    "file": "north-island-saddleback-song",
+    "say": "Song"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "black",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/416833"
+   },
+   {
+    "by": "Mike Bowie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/338017981"
+   }
+  ],
+  "isle": "N"
+ },
+ {
+  "id": "stitchbird",
+  "name": "Stitchbird",
+  "maori": "Hihi",
+  "latin": [
+   "Notiomystis cincta"
+  ],
+  "kind": "endemic",
+  "look": "The male has a black head, white ear tufts and a yellow band. Rare, and kept going by careful management.",
+  "listen": "A sharp “tzit” like two stones knocked together.",
+  "calls": [
+   {
+    "file": "stitchbird-song",
+    "say": "Calls"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "black",
+   "yellow",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "GrahamC57",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/35950728"
+   },
+   {
+    "by": "Patrick Lam",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/326159403"
+   }
+  ],
+  "isle": "N"
+ },
+ {
+  "id": "shining-cuckoo",
+  "name": "Shining cuckoo",
+  "maori": "Pīpīwharauroa",
+  "latin": [
+   "Chrysococcyx lucidus",
+   "Chalcites lucidus"
+  ],
+  "kind": "native",
+  "look": "Iridescent green above and barred below. Here from about September to February.",
+  "listen": "A run of upward whistles that ends in one or two long, falling notes.",
+  "calls": [
+   {
+    "file": "shining-cuckoo-call",
+    "say": "Call",
+    "by": "kiwialli",
+    "src": "https://www.inaturalist.org/observations/321141636",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "green"
+  ],
+  "photos": [
+   {
+    "by": "Tom",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/149451655"
+   },
+   {
+    "by": "Alan Bell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/261867617"
+   }
+  ]
+ },
+ {
+  "id": "long-tailed-cuckoo",
+  "name": "Long-tailed cuckoo",
+  "maori": "Koekoeā",
+  "latin": [
+   "Urodynamis taitensis",
+   "Eudynamys taitensis"
+  ],
+  "kind": "native",
+  "look": "Long, brown and streaked, with a very long tail. Here from about October to February.",
+  "listen": "A harsh, rising screech, by day and night.",
+  "calls": [
+   {
+    "file": "long-tailed-cuckoo-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/159336349",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "bush"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Emily Roberts",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/4789753"
+   },
+   {
+    "by": "Peter Hancock",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/246425555"
+   }
+  ]
+ },
+ {
+  "id": "kingfisher",
+  "name": "Kingfisher",
+  "maori": "Kōtare",
+  "latin": [
+   "Todiramphus sanctus"
+  ],
+  "kind": "native",
+  "look": "Blue-green back, buff front and a heavy bill. Sits still on a lookout perch.",
+  "listen": "A loud, steady “kek-kek-kek-kek”.",
+  "calls": [
+   {
+    "file": "kingfisher-call",
+    "say": "Call",
+    "by": "Svend Hansen",
+    "src": "https://www.inaturalist.org/observations/252250634",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/259263405"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19208145"
+   }
+  ]
+ },
+ {
+  "id": "whio",
+  "name": "Blue duck",
+  "maori": "Whio",
+  "latin": [
+   "Hymenolaimus malacorhynchos"
+  ],
+  "kind": "endemic",
+  "look": "Slate blue with a pale pink bill. Lives only on fast, clean rivers.",
+  "listen": "The male whistles “whi-o”. The female answers with a low rattle.",
+  "calls": [
+   {
+    "file": "blue-duck",
+    "say": "Calls"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "grey",
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "Sebastian Doak",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/159820488"
+   },
+   {
+    "by": "Alan Bell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/193637460"
+   }
+  ]
+ },
+ {
+  "id": "paradise-duck",
+  "name": "Paradise shelduck",
+  "maori": "Pūtangitangi",
+  "latin": [
+   "Tadorna variegata"
+  ],
+  "kind": "endemic",
+  "look": "Nearly always in pairs. The female has a white head and a chestnut body; the male’s head is black.",
+  "listen": "The male honks low, “zonk-zonk”. The female’s call is higher and shriller.",
+  "calls": [
+   {
+    "file": "paradise-duck-song",
+    "say": "Calls"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "black",
+   "white",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/244462952"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/138472509"
+   }
+  ]
+ },
+ {
+  "id": "grey-duck",
+  "name": "Grey duck",
+  "maori": "Pārera",
+  "latin": [
+   "Anas superciliosa"
+  ],
+  "kind": "native",
+  "look": "Brown, with a pale face crossed by two dark stripes. Often mixed with mallard.",
+  "listen": "A quack much like a mallard’s.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Sid Miller",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/404683694"
+   },
+   {
+    "by": "John Cull",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/124521863"
+   }
+  ]
+ },
+ {
+  "id": "scaup",
+  "name": "New Zealand scaup",
+  "maori": "Pāpango",
+  "latin": [
+   "Aythya novaeseelandiae"
+  ],
+  "kind": "endemic",
+  "look": "A small, round, dark diving duck of clear lakes. The male’s eye is yellow.",
+  "listen": "Quiet. The male has a soft, bubbling whistle.",
+  "calls": [],
+  "size": 3,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "black",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/417816095"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/336884548"
+   }
+  ]
+ },
+ {
+  "id": "crested-grebe",
+  "name": "Crested grebe",
+  "maori": "Pūteketeke",
+  "latin": [
+   "Podiceps cristatus"
+  ],
+  "kind": "native",
+  "look": "Slender neck, dark crest and chestnut cheek frills. Found on South Island lakes.",
+  "listen": "Growls, barks and shrill calls over still water.",
+  "calls": [
+   {
+    "file": "southern-crested-grebe-song",
+    "say": "Calls"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "brown",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/418157480"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/417804438"
+   }
+  ]
+ },
+ {
+  "id": "black-shag",
+  "name": "Black shag",
+  "maori": "Kawau",
+  "latin": [
+   "Phalacrocorax carbo"
+  ],
+  "kind": "native",
+  "look": "Large and black, often drying its wings beside a river or lake.",
+  "listen": "Usually silent away from its colony.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "Phil James",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/100005829"
+   },
+   {
+    "by": "rowan_m",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/70246533"
+   }
+  ]
+ },
+ {
+  "id": "little-shag",
+  "name": "Little shag",
+  "maori": "Kawaupaka",
+  "latin": [
+   "Microcarbo melanoleucos",
+   "Phalacrocorax melanoleucos"
+  ],
+  "kind": "native",
+  "look": "A small shag with a short yellow bill. How much is white varies a lot.",
+  "listen": "Usually silent away from its colony.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "black",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/119669731"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/150474464"
+   }
+  ]
+ },
+ {
+  "id": "white-faced-heron",
+  "name": "White-faced heron",
+  "maori": "Matuku moana",
+  "latin": [
+   "Egretta novaehollandiae"
+  ],
+  "kind": "native",
+  "look": "Blue-grey and slender with a white face. Wades in streams and wet paddocks.",
+  "listen": "A harsh, grating croak as it flies.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "grey",
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "Sebastian Doak",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/365677221"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/310134206"
+   }
+  ]
+ },
+ {
+  "id": "black-fronted-tern",
+  "name": "Black-fronted tern",
+  "maori": "Tarapirohe",
+  "latin": [
+   "Chlidonias albostriatus"
+  ],
+  "kind": "endemic",
+  "look": "Grey with a black cap and orange bill. Hunts along braided rivers.",
+  "listen": "A sharp, repeated “ki-ki-kit”.",
+  "calls": [
+   {
+    "file": "black-fronted-tern-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/144515088",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "grey",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/250399094"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/200488254"
+   }
+  ]
+ },
+ {
+  "id": "kaki",
+  "name": "Black stilt",
+  "maori": "Kakī",
+  "latin": [
+   "Himantopus novaezelandiae"
+  ],
+  "kind": "endemic",
+  "look": "All black with long red legs. One of the world’s rarest wading birds, from the Mackenzie Basin.",
+  "listen": "A high, yapping call.",
+  "calls": [
+   {
+    "file": "black-stilt",
+    "say": "Calls"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "Julia Palmer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/337044534"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/229185758"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "dotterel-banded",
+  "name": "Banded dotterel",
+  "maori": "Pohowera",
+  "latin": [
+   "Charadrius bicinctus",
+   "Anarhynchus bicinctus"
+  ],
+  "kind": "native",
+  "look": "A small runner with a black band and a chestnut band across the breast.",
+  "listen": "A loud, short “pit”, and a rolling “che-ree-a-ree”.",
+  "calls": [],
+  "size": 1,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/417818573"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/310158206"
+   }
+  ]
+ },
+ {
+  "id": "oystercatcher-si",
+  "name": "South Island pied oystercatcher",
+  "maori": "Tōrea",
+  "latin": [
+   "Haematopus finschi"
+  ],
+  "kind": "endemic",
+  "look": "Black and white with a long orange bill. Nests on riverbeds and farmland inland.",
+  "listen": "A loud, piping “kleep”, by day and night.",
+  "calls": [
+   {
+    "file": "oystercatcher-si-call",
+    "say": "Call",
+    "by": "eklemp",
+    "src": "https://www.inaturalist.org/observations/413104734",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "black",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/413691071"
+   }
+  ]
+ },
+ {
+  "id": "spur-winged-plover",
+  "name": "Spur-winged plover",
+  "maori": "",
+  "latin": [
+   "Vanellus miles"
+  ],
+  "kind": "native",
+  "look": "Brown and white with a yellow face. Common in paddocks and on river flats.",
+  "listen": "A loud, harsh rattle, often at night.",
+  "calls": [
+   {
+    "file": "spur-winged-plover-call",
+    "say": "Call",
+    "by": "Alan Weakley",
+    "src": "https://www.inaturalist.org/observations/336933606",
+    "lic": "CC0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "white",
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Philipp Hoenle",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/189947280"
+   },
+   {
+    "by": "Barb",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/178331609"
+   }
+  ]
+ },
+ {
+  "id": "black-backed-gull",
+  "name": "Black-backed gull",
+  "maori": "Karoro",
+  "latin": [
+   "Larus dominicanus"
+  ],
+  "kind": "native",
+  "look": "A large white gull with black wings and back. Ranges up onto the tops.",
+  "listen": "A long, laughing series of cries.",
+  "calls": [
+   {
+    "file": "black-backed-gull-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/319704964",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "white",
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "Diego González Dopico",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/330842121"
+   },
+   {
+    "by": "Shaun Swanepoel",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/63649057"
+   }
+  ]
+ },
+ {
+  "id": "pukeko",
+  "name": "Pūkeko",
+  "maori": "",
+  "latin": [
+   "Porphyrio melanotus",
+   "Porphyrio porphyrio"
+  ],
+  "kind": "native",
+  "look": "Deep blue with a red bill, flicking a white tail. Likes wet, grassy places.",
+  "listen": "A loud, harsh screech.",
+  "calls": [
+   {
+    "file": "pukeko-call",
+    "say": "Call",
+    "by": "boytouchgrass",
+    "src": "https://www.inaturalist.org/observations/210618344",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "blue",
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "Mark Bolnik",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/99693368"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/136107076"
+   }
+  ]
+ },
+ {
+  "id": "welcome-swallow",
+  "name": "Welcome swallow",
+  "maori": "Warou",
+  "latin": [
+   "Hirundo neoxena"
+  ],
+  "kind": "native",
+  "look": "Fast and fork-tailed, with a rusty face. Often nests under hut eaves and bridges.",
+  "listen": "A quick, twittering chatter.",
+  "calls": [
+   {
+    "file": "welcome-swallow-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/259453205",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open",
+   "water"
+  ],
+  "colours": [
+   "blue",
+   "black",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/403214334"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/259162544"
+   }
+  ]
+ },
+ {
+  "id": "pipit",
+  "name": "New Zealand pipit",
+  "maori": "Pīhoihoi",
+  "latin": [
+   "Anthus novaeseelandiae"
+  ],
+  "kind": "native",
+  "look": "Like a slim, streaky sparrow that walks and flicks its tail. Common along open tops.",
+  "listen": "A drawn-out “scree”, or a sharp “pi-pit”.",
+  "calls": [
+   {
+    "file": "pipit-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/395646436",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/252216989"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/278306525"
+   }
+  ]
+ },
+ {
+  "id": "rock-wren",
+  "name": "Rock wren",
+  "maori": "Pīwauwau",
+  "latin": [
+   "Xenicus gilviventris"
+  ],
+  "kind": "endemic",
+  "look": "Tiny, round and long-legged. Bobs among rocks above the bushline, in the South Island only.",
+  "listen": "A very thin, high three-note call.",
+  "calls": [
+   {
+    "file": "rock-wren-contact-call",
+    "say": "Contact call"
+   },
+   {
+    "file": "rock-wren-chicks-begging",
+    "say": "Chicks begging"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "green",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263726741"
+   },
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263726742"
+   }
+  ],
+  "isle": "S"
+ },
+ {
+  "id": "fernbird",
+  "name": "Fernbird",
+  "maori": "Mātātā",
+  "latin": [
+   "Poodytes punctatus",
+   "Bowdleria punctata",
+   "Megalurus punctatus"
+  ],
+  "kind": "endemic",
+  "look": "Streaky brown with a long, tattered tail. Keeps low in wetlands and scrub.",
+  "listen": "A sharp “u-tick”, often shared between a pair.",
+  "calls": [
+   {
+    "file": "fernbird-call",
+    "say": "Call",
+    "by": "Michael Berardozzi",
+    "src": "https://www.inaturalist.org/observations/329667726",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/382193358"
+   },
+   {
+    "by": "Svend Hansen",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/209890769"
+   }
+  ]
+ },
+ {
+  "id": "blackbird",
+  "name": "Blackbird",
+  "maori": "",
+  "latin": [
+   "Turdus merula"
+  ],
+  "kind": "introduced",
+  "look": "The male is black with an orange bill, the female brown. Found right up to the bushline.",
+  "listen": "A rich, mellow song, and a loud rattle when startled.",
+  "calls": [
+   {
+    "file": "04-blackbird-morning-chorus",
+    "say": "Dawn chorus"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "black",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Scott",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/403136329"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19473155"
+   }
+  ]
+ },
+ {
+  "id": "song-thrush",
+  "name": "Song thrush",
+  "maori": "",
+  "latin": [
+   "Turdus philomelos"
+  ],
+  "kind": "introduced",
+  "look": "Brown with a spotted cream breast.",
+  "listen": "Clear phrases, each repeated two to four times.",
+  "calls": [
+   {
+    "file": "song-thrush-call",
+    "say": "Call",
+    "by": "Emily Roberts",
+    "src": "https://www.inaturalist.org/observations/14859111",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "cwriggy",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/279083690"
+   },
+   {
+    "by": "Carey_Knox_Southern_Scales",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/329547172"
+   }
+  ]
+ },
+ {
+  "id": "chaffinch",
+  "name": "Chaffinch",
+  "maori": "",
+  "latin": [
+   "Fringilla coelebs"
+  ],
+  "kind": "introduced",
+  "look": "White wing bars show as it flies. The male has a pinkish breast.",
+  "listen": "A bright, falling rattle with a flourish at the end.",
+  "calls": [
+   {
+    "file": "chaffinch-call",
+    "say": "Call",
+    "by": "Brett Sandford",
+    "src": "https://www.inaturalist.org/observations/420229827",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/179482170"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/417787066"
+   }
+  ]
+ },
+ {
+  "id": "dunnock",
+  "name": "Dunnock",
+  "maori": "",
+  "latin": [
+   "Prunella modularis"
+  ],
+  "kind": "introduced",
+  "look": "Small, brown and grey, and easily missed at the edge of the scrub.",
+  "listen": "A quick, thin, squeaky warble.",
+  "calls": [
+   {
+    "file": "dunnock-call",
+    "say": "Call",
+    "by": "Eric Knight",
+    "src": "https://www.inaturalist.org/observations/197284507",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "grey"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/301650381"
+   },
+   {
+    "by": "Hanwen",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/307170673"
+   }
+  ]
+ },
+ {
+  "id": "redpoll",
+  "name": "Redpoll",
+  "maori": "",
+  "latin": [
+   "Acanthis flammea",
+   "Carduelis flammea",
+   "Acanthis cabaret"
+  ],
+  "kind": "introduced",
+  "look": "A tiny streaky finch with a red forehead. Flocks feed on the tops and in scrub.",
+  "listen": "A dry, buzzing “chich-chich-chich” in flight.",
+  "calls": [
+   {
+    "file": "redpoll-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/259099861",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "red"
+  ],
+  "photos": [
+   {
+    "by": "Андрей Агафонов",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/415467736"
+   },
+   {
+    "by": "Vladimir Kharuk",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/69131230"
+   }
+  ]
+ },
+ {
+  "id": "goldfinch",
+  "name": "Goldfinch",
+  "maori": "",
+  "latin": [
+   "Carduelis carduelis"
+  ],
+  "kind": "introduced",
+  "look": "A red face and bold gold wing bars.",
+  "listen": "A light, tinkling twitter.",
+  "calls": [
+   {
+    "file": "goldfinch-call",
+    "say": "Call",
+    "by": "William Harland",
+    "src": "https://www.inaturalist.org/observations/203072451",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "yellow",
+   "red",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Halema J",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/272800463"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/417764323"
+   }
+  ]
+ },
+ {
+  "id": "greenfinch",
+  "name": "Greenfinch",
+  "maori": "",
+  "latin": [
+   "Chloris chloris",
+   "Carduelis chloris"
+  ],
+  "kind": "introduced",
+  "look": "A chunky olive finch with yellow in the wing and a heavy pale bill.",
+  "listen": "A long, wheezy “dzweee”.",
+  "calls": [
+   {
+    "file": "greenfinch-call",
+    "say": "Call",
+    "by": "Henry Hart",
+    "src": "https://www.inaturalist.org/observations/418158975",
+    "lic": "CC0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "green",
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Hanwen",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/309890572"
+   },
+   {
+    "by": "Pierre Tellier",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/234224121"
+   }
+  ]
+ },
+ {
+  "id": "yellowhammer",
+  "name": "Yellowhammer",
+  "maori": "",
+  "latin": [
+   "Emberiza citrinella"
+  ],
+  "kind": "introduced",
+  "look": "The male has a bright yellow head. Seen in open country and farmland.",
+  "listen": "A quick rattle that ends in one long note.",
+  "calls": [
+   {
+    "file": "yellowhammer-call",
+    "say": "Call",
+    "by": "Ria",
+    "src": "https://www.inaturalist.org/observations/101913474",
+    "lic": "CC0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "yellow",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/311210628"
+   },
+   {
+    "by": "Jonno Downes",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/414117960"
+   }
+  ]
+ },
+ {
+  "id": "skylark",
+  "name": "Skylark",
+  "maori": "",
+  "latin": [
+   "Alauda arvensis"
+  ],
+  "kind": "introduced",
+  "look": "Streaky brown with a small crest. Sings high above open tussock and paddocks.",
+  "listen": "An unbroken stream of trills from high in the sky.",
+  "calls": [
+   {
+    "file": "skylark-call",
+    "say": "Call",
+    "by": "Benni",
+    "src": "https://www.inaturalist.org/observations/334074251",
+    "lic": "CC0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Phil James",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/109762308"
+   },
+   {
+    "by": "Kelvin Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/142111519"
+   }
+  ]
+ },
+ {
+  "id": "magpie",
+  "name": "Magpie",
+  "maori": "Makipae",
+  "latin": [
+   "Gymnorhina tibicen"
+  ],
+  "kind": "introduced",
+  "look": "Large and black and white. Dives at people in spring.",
+  "listen": "A musical, flute-like warble.",
+  "calls": [
+   {
+    "file": "magpie-call",
+    "say": "Call",
+    "by": "Alan Weakley",
+    "src": "https://www.inaturalist.org/observations/336847500",
+    "lic": "CC0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "black",
+   "white"
+  ],
+  "photos": [
+   {
+    "by": "Pierre Tellier",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/23547"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/15163630"
+   }
+  ]
+ },
+ {
+  "id": "starling",
+  "name": "Starling",
+  "maori": "",
+  "latin": [
+   "Sturnus vulgaris"
+  ],
+  "kind": "introduced",
+  "look": "Glossy and speckled, in flocks around farmland.",
+  "listen": "Whistles, clicks and copies of other birds.",
+  "calls": [
+   {
+    "file": "starling-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/303936461",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/176923739"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/21073078"
+   }
+  ]
+ },
+ {
+  "id": "myna",
+  "name": "Myna",
+  "maori": "",
+  "latin": [
+   "Acridotheres tristis"
+  ],
+  "kind": "introduced",
+  "look": "Brown with a yellow bill and eye patch, and white wing flashes. Common in the northern North Island.",
+  "listen": "A loud jumble of squawks and whistles.",
+  "calls": [
+   {
+    "file": "myna-call",
+    "say": "Call",
+    "by": "Richard Littauer",
+    "src": "https://www.inaturalist.org/observations/142326929",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 2,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "yellow"
+  ],
+  "photos": [
+   {
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/260114926"
+   },
+   {
+    "by": "Shaun Lee",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/227379531"
+   }
+  ]
+ },
+ {
+  "id": "house-sparrow",
+  "name": "House sparrow",
+  "maori": "",
+  "latin": [
+   "Passer domesticus"
+  ],
+  "kind": "introduced",
+  "look": "The male has a grey cap and a black bib. Common near farms and towns.",
+  "listen": "A steady “chirrup”.",
+  "calls": [
+   {
+    "file": "house-sparrow-call",
+    "say": "Call",
+    "by": "Danielle",
+    "src": "https://www.inaturalist.org/observations/99759004",
+    "lic": "CC0"
+   }
+  ],
+  "size": 1,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "grey"
+  ],
+  "photos": [
+   {
+    "by": "rempson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/273682832"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/260356186"
+   }
+  ]
+ },
+ {
+  "id": "rosella",
+  "name": "Eastern rosella",
+  "maori": "",
+  "latin": [
+   "Platycercus eximius"
+  ],
+  "kind": "introduced",
+  "look": "A bright parrot with a red head and white cheeks. Mostly in the North Island.",
+  "listen": "Ringing whistles and a sharp “pee-pee”.",
+  "calls": [
+   {
+    "file": "rosella-call",
+    "say": "Call",
+    "by": "Kirsty Myron",
+    "src": "https://www.inaturalist.org/observations/247431939",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "bush",
+   "open"
+  ],
+  "colours": [
+   "red",
+   "yellow",
+   "green",
+   "blue"
+  ],
+  "photos": [
+   {
+    "by": "wild_wind",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/32310410"
+   },
+   {
+    "by": "Mike Bowie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/305370289"
+   }
+  ]
+ },
+ {
+  "id": "mallard",
+  "name": "Mallard",
+  "maori": "Rakiraki",
+  "latin": [
+   "Anas platyrhynchos"
+  ],
+  "kind": "introduced",
+  "look": "The male has a green head. Common on lakes and slow rivers.",
+  "listen": "The female’s loud, falling quack.",
+  "calls": [],
+  "size": 4,
+  "where": [
+   "water"
+  ],
+  "colours": [
+   "brown",
+   "green"
+  ],
+  "photos": [
+   {
+    "by": "Sam Kieschnick",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/9564663"
+   },
+   {
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1200468"
+   }
+  ]
+ },
+ {
+  "id": "canada-goose",
+  "name": "Canada goose",
+  "maori": "",
+  "latin": [
+   "Branta canadensis"
+  ],
+  "kind": "introduced",
+  "look": "Large and brown with a black neck and a white chin strap. Grazes river flats and lake edges.",
+  "listen": "A loud double honk.",
+  "calls": [
+   {
+    "file": "canada-goose-call",
+    "say": "Call",
+    "by": "Jacqui Geux",
+    "src": "https://www.inaturalist.org/observations/63462187",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 4,
+  "where": [
+   "water",
+   "open"
+  ],
+  "colours": [
+   "brown",
+   "black"
+  ],
+  "photos": [
+   {
+    "by": "catchwords",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/251534161"
+   },
+   {
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/31769079"
+   }
+  ]
+ },
+ {
+  "id": "california-quail",
+  "name": "California quail",
+  "maori": "",
+  "latin": [
+   "Callipepla californica"
+  ],
+  "kind": "introduced",
+  "look": "Plump, with a black plume that curls over the forehead.",
+  "listen": "A clear three-note “chi-ca-go”.",
+  "calls": [
+   {
+    "file": "california-quail-call",
+    "say": "Call",
+    "by": "Joe Potter Butler",
+    "src": "https://www.inaturalist.org/observations/144652108",
+    "lic": "CC BY 4.0"
+   }
+  ],
+  "size": 3,
+  "where": [
+   "open"
+  ],
+  "colours": [
+   "grey",
+   "brown"
+  ],
+  "photos": [
+   {
+    "by": "Thomas Wilson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/337407703"
+   },
+   {
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/339677433"
+   }
+  ]
+ }
+]

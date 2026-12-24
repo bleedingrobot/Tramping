@@ -1,7 +1,7 @@
 // Keeps this device's record and the online copy the same, one hut, plan, tramp, photo, track note or leg time at a time.
 // Each item carries the time it was last changed, and the latest change wins. The record on the
 // device is always the one in use, so everything works offline and catches up later.
-import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
+import { state, save, catchUp, itemsOf, photoGone, stampEdits, applyItem } from './store.js';
 import { photosOnline, syncPictures } from './photos.js';
 import { URL, KEY } from './supabase.js';
 
@@ -40,6 +40,7 @@ async function run() {
   if (!(await client.auth.getSession()).data.session) throw new Error(NOT_YET);
   const began = Date.now();
   stampEdits();
+  if (await catchUp()) changed(true); // the site may be open twice on this device
   const table = () => client.from('items');
   const remote = await rows(() => table().select('kind,id,edited'));
   const { fetch, send } = compare(state.sync, remote);
@@ -68,7 +69,8 @@ async function run() {
   }
   account.at = began;
   try { localStorage.setItem(DONE, String(began)); } catch { /* storage blocked */ }
-  await syncPictures(() => new Set(state.photos.map((p) => p.id)), () => changed(false));
+  if (await catchUp()) changed(true);
+  await syncPictures(() => new Set(state.photos.map((p) => p.id)), photoGone, () => changed(false));
 }
 
 export function syncNow() {
@@ -116,7 +118,7 @@ export async function startSync(ids, onChange) {
   addEventListener('online', syncNow);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   if (!failed) return '';
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(history.state, '', location.pathname);
   return 'Google sign-in did not finish. Try again from the Garmin tab.';
 }
 

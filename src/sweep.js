@@ -1,7 +1,6 @@
 // The line that slides across the topo map, with an old map to the left of it and today's to the right.
 import L from 'leaflet';
 import { YEARS } from './old.js';
-import { REGIONS } from './geo.js';
 import { areasAt, oldAreas } from './packs.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +11,7 @@ const BUTTONS = 62; // px the map buttons take up on the right
 export function createSweep({ map, height, tiles }) {
   const pane = map.createPane('old'), line = $('sweep'), bar = $('years');
   pane.style.zIndex = 250; // over today's map, under tracks and huts
+  const paper = pane.appendChild(L.DomUtil.create('div', 'paper')); // so today's map never shows through while old tiles load
   let on = false, year = 1969, layer = null, share = 0.5;
 
   const phone = () => innerWidth <= 760;
@@ -23,6 +23,9 @@ export function createSweep({ map, height, tiles }) {
     const a = map.containerPointToLayerPoint([-size.x, -size.y]), b = map.containerPointToLayerPoint([size.x * 2, size.y * 2]), m = map.containerPointToLayerPoint([x, 0]).x;
     const part = (l, r) => `polygon(${l}px ${a.y}px,${r}px ${a.y}px,${r}px ${b.y}px,${l}px ${b.y}px)`;
     pane.style.clipPath = part(a.x, m);
+    L.DomUtil.setPosition(paper, a);
+    paper.style.width = `${b.x - a.x}px`; paper.style.height = `${b.y - a.y}px`;
+    paper.hidden = false;
     map.getPane('overlayPane').style.clipPath = part(m, b.x); // today's tracks would hide the old ones
     line.style.left = `${x}px`;
     line.style.setProperty('--mid', `${(size.y - bottom) / 2}px`);
@@ -32,14 +35,13 @@ export function createSweep({ map, height, tiles }) {
     bar.style.left = `${left}px`;
     bar.style.bottom = `${bottom}px`;
   }
-  /** Says so where the map in view has no old one. */
+  /** What the year's map is, or why there is none to see. */
   function note() {
     if (!on) return;
     const { left, width, bottom } = room(), size = map.getSize(), c = map.containerPointToLatLng([left + width / 2, (size.y - bottom) / 2]);
     const n = 2 ** 12, r = c.lat * Math.PI / 180, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n);
-    const has = oldAreas(), names = REGIONS.filter((k) => has.includes(k.id)).map((k) => k.name);
-    const here = areasAt(12, x, y).some((id) => has.includes(id));
-    $('yearnote').textContent = here ? YEARS.find(([k]) => k === year)[1] : `No old maps here. They cover ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`;
+    const has = oldAreas(), here = navigator.onLine || areasAt(12, x, y).some((id) => has.includes(id));
+    $('yearnote').textContent = here ? YEARS.find(([k]) => k === year)[1] : 'Old maps here need a connection.';
   }
   function draw() {
     layer?.off('tileunload', drop).remove();
@@ -49,7 +51,7 @@ export function createSweep({ map, height, tiles }) {
     for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.year === year);
     $('then').textContent = year;
     line.setAttribute('aria-valuetext', `${year} on the left, today on the right`);
-    if (on) { place(); note(); } else { pane.style.clipPath = map.getPane('overlayPane').style.clipPath = ''; }
+    if (on) { place(); note(); } else { paper.hidden = true; pane.style.clipPath = map.getPane('overlayPane').style.clipPath = ''; }
   }
   const drop = (e) => e.tile.stop.abort();
 
