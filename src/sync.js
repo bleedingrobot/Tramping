@@ -3,10 +3,8 @@
 // device is always the one in use, so everything works offline and catches up later.
 import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
 import { photosOnline, syncPictures } from './photos.js';
+import { URL, KEY } from './supabase.js';
 
-// The publishable key is meant to be public: the table's rules only let people reach their own rows.
-const URL = import.meta.env?.VITE_SUPABASE_URL || 'https://iiyvjiorwfsroejrevdr.supabase.co';
-const KEY = import.meta.env?.VITE_SUPABASE_KEY || 'sb_publishable_FhhQ3_Q9Og-sqggN40YZVg_yVO4asAh';
 export const account = { email: '', status: '', at: 0 }; // at: when everything last got through, in ms
 const STORED = `sb-${new globalThis.URL(URL).hostname.split('.')[0]}-auth-token`, DONE = 'syncedAt';
 const recall = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -131,6 +129,13 @@ export async function signIn() {
   if (await googleReady() === false) throw new Error('Google sign-in is not switched on in Supabase yet.');
   const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/`, queryParams: { prompt: 'select_account' } } });
   if (error) throw new Error('Google did not answer. Check your connection and try again.');
+}
+/** The signed-in person's connection. Throws 'offline' or 'signed-out'. */
+export async function asMe() {
+  if (!navigator.onLine) throw new Error('offline');
+  const session = (await client?.auth.getSession())?.data.session;
+  if (!session) throw new Error('signed-out');
+  return { client, uid: session.user.id };
 }
 /** Calls the garmin function as the signed-in person. Throws an Error with the function's short reason. */
 export async function callGarmin(body) {
