@@ -61,7 +61,7 @@ Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": 
 
 ## DOC alerts
 
-`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
+`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
 
 ## Photos
 

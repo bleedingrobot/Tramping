@@ -10,7 +10,11 @@ const AT_HUT = 300, SHARED = 400;
 /** Whether an alert says a place or the way to it is shut or unsafe, going by its title. A closed fireplace or toilet does not count. */
 export const isClosure = (a) => /\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title);
 /** Whether it is the hut itself that is shut, not a track or road to it. */
-const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter|camp(site|ground)?)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
+const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
+const campShut = (a) => isClosure(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
+const DATED = /\d ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bfrom\b/i;
+/** Whether the hut is closed now, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
+export const closedNow = (a) => hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title));
 
 function boxOf(points) {
   let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
@@ -131,8 +135,9 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
       <p><small>These are the alerts DOC has put on a hut, a campsite or a track. It also has some for whole parks and roads, which are only on <a href="${DOC_PAGE}" target="_blank" rel="noopener">its alerts page</a>. Alerts: Crown copyright, Department of Conservation Te Papa Atawhai, CC BY 4.0.</small></p>`;
   }
   /** A word for a hut or campsite in a list, or ''. */
-  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
+  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(h.camp ? campShut : hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
   /** In plain words, for the trip sheet. */
   const words = (a) => `${named(a.on)}: ${a.title}${a.date ? ` (${a.date})` : ''}`;
-  return { load, take, atHut, atCamp, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  const shut = (h) => !!own.get(h.id)?.alerts.some(closedNow);
+  return { load, take, shut, atHut, atCamp, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }

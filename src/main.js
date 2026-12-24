@@ -77,6 +77,8 @@ const places = [...huts, ...roadends];
 const networks = {}; // range id -> network
 const hutIds = new Set(huts.map((h) => h.id));
 const isBagged = (id) => !!state.visits[id];
+/** Closed on DOC's list, or by one of its alerts since. No trip is suggested to these. */
+const isShut = (h) => !!h.closed || alerts.shut(h);
 const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
@@ -397,7 +399,7 @@ const trip = { nights: 1, dayHours: 7, found: [] };
 function nextView() {
   const net = networks[ui.region], pace = myPace();
   if (!net) return '<button class="back" data-back>All plans</button><p>The tracks are still loading.</p>';
-  trip.found = suggestTrips(net, { huts: nearHuts(ui.region).filter((h) => !h.closed), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: pace ?? 1 });
+  trip.found = suggestTrips(net, { huts: nearHuts(ui.region).filter((h) => !isShut(h)), isBagged, nights: trip.nights, dayHours: trip.dayHours, pace: pace ?? 1 });
   const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-trip="${key},${v}" aria-pressed="${trip[key] === v}">${t}</button>`).join('')}</div>`;
   const name = (id) => byId(huts, id).name;
   const cards = trip.found.map((t, i) => `<button class="trip" data-take="${i}"><strong>${t.huts.map((id) => esc(name(id))).join(', ')}</strong>
@@ -487,14 +489,14 @@ function planView(p) {
 // ---- Go or no-go ---------------------------------------------------------
 const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion,
-  hutOf: (id) => byId(huts, id), alerts: () => alerts, redraw: () => { if (ui.open?.check) draw(); },
+  hutOf: (id) => byId(huts, id), isShut, alerts: () => alerts, redraw: () => { if (ui.open?.check) draw(); },
 });
 const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Where to next? --------------------------------------------------------
-const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
+const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, isShut, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
 const where = createWhere({
-  esc, plural, hrs, isoDay, badge, links: check.links, hutOf: (id) => byId(huts, id), networks, need, inRegion, isBagged, pace: myPace, startName, startOf, carNote, trip,
+  esc, plural, hrs, isoDay, badge, links: check.links, hutOf: (id) => byId(huts, id), networks, need, inRegion, isBagged, isShut, pace: myPace, startName, startOf, carNote, trip,
   redraw: () => { if (ui.open?.where) redrawHere(); },
 });
 /** Draws the page again without moving what is being read, or losing the keyboard's place. */

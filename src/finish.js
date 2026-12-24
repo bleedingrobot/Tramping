@@ -89,7 +89,7 @@ export function joined(net) {
   return met;
 }
 
-export function createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near, isBagged, pace, areaName, startName, startOf, tripPlan, planLines, closed }) {
+export function createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near, isBagged, isShut, pace, areaName, startName, startOf, tripPlan, planLines, closed }) {
   const set = { nights: 3, dayHours: 7 };
   let made = { key: '' };
   const hutOf = (id) => huts.find((h) => h.id === id), named = (list) => list.map((h) => `<button class="link" data-hut="${h.id}">${esc(h.name)}</button>`).join(' ');
@@ -97,12 +97,12 @@ export function createFinish({ esc, plural, hrs, metres, carNote, huts, networks
   function plan(region) {
     const net = networks[region];
     if (!net) return null;
-    const todo = huts.filter((h) => h.region === region && !isBagged(h.id)), open = todo.filter((h) => !h.closed), p = pace() ?? 1;
-    const key = [region, set.nights, set.dayHours, p.toFixed(3), todo.map((h) => h.id)].join('|');
+    const todo = huts.filter((h) => h.region === region && !isBagged(h.id)), open = todo.filter((h) => !isShut(h)), p = pace() ?? 1;
+    const key = [region, set.nights, set.dayHours, p.toFixed(3), todo.map((h) => h.id), todo.filter(isShut).map((h) => h.id)].join('|');
     if (made.key !== key) {
       const on = joined(net), linked = open.filter((h) => on.has(net.places[h.id]));
-      const found = finishArea(net, { huts: near(region).filter((h) => !h.closed), goals: linked.map((h) => h.id), isBagged, ...set, pace: p });
-      made = { key, region, ...found, todo, shut: todo.filter((h) => h.closed), apart: open.filter((h) => !linked.includes(h)), far: found.out.map(hutOf) };
+      const found = finishArea(net, { huts: near(region).filter((h) => !isShut(h)), goals: linked.map((h) => h.id), isBagged, ...set, pace: p });
+      made = { key, region, ...found, todo, shut: todo.filter(isShut), apart: open.filter((h) => !linked.includes(h)), far: found.out.map(hutOf) };
     }
     return made;
   }
@@ -128,7 +128,7 @@ export function createFinish({ esc, plural, hrs, metres, carNote, huts, networks
       ${m.trips.length ? `<p><small>${m.proven ? 'The fewest round trips that reach these huts' : 'The fewest round trips we could find for these huts'}, with the best value first. Each colour is on the map. Tap one to see its days.</small></p><ul class="stages">${m.trips.map((t, i) => card(t, i, region)).join('')}</ul>` : '<p>No round trip this short reaches a new hut. Try more nights or longer days.</p>'}
       ${m.far.length ? `<h3>Too far for these settings</h3><p>${named(m.far)}</p><p><small>${set.nights < 3 || set.dayHours < 9 ? 'Try more nights or a longer day.' : 'These need a longer trip than this page plans, or one that ends at another road.'}</small></p>` : ''}
       ${m.apart.length ? `<h3>No mapped track</h3><p>${named(m.apart)}</p><p><small>No open track on our map joins these to a road end, so you would plan them yourself.</small></p>` : ''}
-      ${m.shut.length ? `<h3>Closed</h3><p>${named(m.shut)}</p><p><small>On DOC's list of closed huts, ${closed}.</small></p>` : ''}
+      ${m.shut.length ? `<h3>Closed</h3><p>${named(m.shut)}</p><p><small>On DOC's list of closed huts of ${closed}, or closed by a DOC alert since. Tap one to read more.</small></p>` : ''}
       <p><small>The trips do not know about closed bridges, high rivers, weather or private land, so check before you go.</small></p>`;
   }
   return { view, lines, plan, choose(key, v) { set[key] = v; }, trip: (i) => made.trips[i] };
