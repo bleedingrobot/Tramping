@@ -20,7 +20,7 @@ export const SWITCHES = [
   ['saver', 'Screen saver starts by itself', 'After 3 minutes untouched. The screen button beside the map plays it any time.'],
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
-  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, © OpenStreetMap contributors.'],
+  ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map, from © OpenStreetMap contributors or your own GPS recordings.'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];

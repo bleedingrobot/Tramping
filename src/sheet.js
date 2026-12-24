@@ -22,7 +22,7 @@ export function wayMap(lines, stops, esc) {
   const W = 640, H = 340, pad = 46, k = Math.min((W - pad * 2) / (w || 1e-3), (H - pad * 2) / (h || 1e-3));
   const ox = (W - w * k) / 2, oy = (H - h * k) / 2;
   const xy = (p) => [ox + (p[1] - left) * squash * k, oy + (top - p[0]) * k];
-  const paths = lines.map((l) => `<path d="M${l.points.map((p) => xy(p).map((v) => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#c93f0c" stroke-width="3" stroke-linejoin="round" ${l.formed ? '' : `stroke-dasharray="${l.straight || l.osm ? '2 7' : '7 5'}"`}/>`).join('');
+  const paths = lines.map((l) => `<path d="M${l.points.map((p) => xy(p).map((v) => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="#c93f0c" stroke-width="3" stroke-linejoin="round" ${l.formed ? '' : `stroke-dasharray="${l.straight || l.unofficial ? '2 7' : '7 5'}"`}/>`).join('');
   const km = [1, 2, 5, 10, 20].find((n) => n / 111.32 * k > 60) ?? 20, bar = km / 111.32 * k, boxes = [];
   const marks = stops.map((s) => {
     const [x, y] = xy([s.lat, s.lon]), wide = s.name.length * 7.2 + 14;
