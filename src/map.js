@@ -582,6 +582,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
     seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || a.d - b.d);
     const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
+    const me = dotAt(); // no name over the walker either: in a video names are larger, so they start further off
+    if (me) boxes.push(filming ? [me.x - 100, me.y - 32, me.x + 30, me.y + 32, null] : [me.x - 18, me.y - 18, me.x + 18, me.y + 18, null]);
     let named = 0;
     marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
@@ -949,6 +951,12 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   // ---- Video -------------------------------------------------------------
   /** Draws at the video's size and hands over every picture with the huts in it, until called with null. */
   function film(to) { filming = to; resize(); }
+  /** Where the walker's dot is in the picture, or null when there is none. */
+  function dotAt() {
+    if (!walker.visible) return null;
+    const p = walker.position.clone().project(camera);
+    return { x: (p.x + 1) / 2 * view.w, y: (1 - p.y) / 2 * view.h };
+  }
 
   // ---- Loop --------------------------------------------------------------
   ctl.addEventListener('change', () => { dirty = true; });
@@ -1006,7 +1014,7 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     drawPins();
-    if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name }))); return; }
+    if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name })), dotAt()); return; }
     drawPhotos();
     drawHere();
     drawTip();
