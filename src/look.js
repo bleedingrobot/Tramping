@@ -1,0 +1,71 @@
+// The Look menu: how the site is dressed, kept per device.
+const KEY = 'look';
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, orange: true, names: true, stats: true };
+export const look = { ...DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  for (const k of Object.keys(DEFAULTS)) if (typeof saved[k] === typeof DEFAULTS[k]) look[k] = saved[k];
+  if (!['dawn', 'swiss', 'sun'].includes(look.map)) look.map = 'dawn';
+} catch { /* storage blocked */ }
+
+export const MAPS = [['dawn', 'Dawn'], ['swiss', 'Swiss mist'], ['sun', 'Bright sun']];
+export const SWITCHES = [
+  ['stamps', 'Hut stamps', 'A stamp for each hut, dated when you bag it'],
+  ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],
+  ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
+  ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
+  ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
+];
+
+export function setLook(key, value) {
+  look[key] = value;
+  try { localStorage.setItem(KEY, JSON.stringify(look)); } catch { /* storage blocked */ }
+  dress();
+}
+export function dress() {
+  const d = document.documentElement.dataset;
+  d.map = look.map;
+  for (const [k] of SWITCHES) d[k] = look[k] ? 'on' : 'off';
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const short = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** A plain ring stamp for any hut without its own drawing. */
+function ringStamp(hut, { bagged = true, date = '' } = {}) {
+  const c = bagged ? '#f2622e' : '#8ba37c', id = `ring-${hut.id.replace(/\W/g, '-')}`;
+  const name = hut.name.toUpperCase(), size = Math.min(23, 390 / name.length);
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="${esc(hut.name)} stamp"><defs><path id="${id}" d="M34 120a86 86 0 0 1 172 0"/></defs>
+    <g fill="none" stroke="${c}"><circle cx="120" cy="120" r="114" stroke-width="5"/><circle cx="120" cy="120" r="105" stroke-width="1.5"/><circle cx="120" cy="120" r="72" stroke-width="1.5"/></g>
+    <path d="M120 74 76 112h13v38h62v-38h13z" fill="${bagged ? c : 'none'}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="${c}" font-family="Barlow Condensed, sans-serif" font-weight="700" text-anchor="middle"><text font-size="${size}" letter-spacing="1"><textPath href="#${id}" startOffset="50%">${esc(name)}</textPath></text>
+    <text x="120" y="172" font-size="16">${hut.alt} m</text>${bagged && date ? `<text x="120" y="212" font-size="17">${esc(short(date))}</text>` : ''}</g></svg>`;
+}
+
+// The drawn stamps and posters are optional extras: the site works before they arrive.
+const extras = import.meta.glob('./look/{stamps,poster}.js');
+let drawn = null, poster = null;
+export async function loadArt() {
+  const [s, p] = await Promise.all(['./look/stamps.js', './look/poster.js'].map((f) => extras[f]?.().catch(() => null)));
+  drawn = s?.stampSvg ?? null;
+  poster = p?.posterSvg ? p : null;
+}
+export const stamp = (hut, opt) => {
+  try { if (drawn) return drawn(hut, opt); } catch { /* fall back to the ring */ }
+  return ringStamp(hut, opt);
+};
+export const posters = () => poster;
+
+/** Presses a stamp onto the middle of the screen, then clears itself. */
+export function press(hut, date) {
+  if (!look.press || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
+  document.getElementById('press')?.remove();
+  const el = document.createElement('div');
+  el.id = 'press';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="ink">${stamp(hut, { bagged: true, date })}</div>`;
+  document.body.append(el);
+  setTimeout(() => navigator.vibrate?.(35), 260);
+  setTimeout(() => el.remove(), 2100);
+  return true;
+}
