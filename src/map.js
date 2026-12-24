@@ -10,6 +10,7 @@ import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
+import { TENT } from './camps.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
@@ -21,7 +22,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onPick, onEnd, onCamp, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -402,26 +403,28 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     return done;
   }
 
-  // ---- Road ends -----------------------------------------------------------
+  // ---- Road ends and campsites ---------------------------------------------
   let openEnd = null, signs = [], roads = [], tarmac = [];
-  function setEnds(list) {
-    signs.forEach((p) => p.el.remove());
-    signs = list.map((h) => {
+  function setEnds(list) { putSigns(list, false, SIGN, 'road end', onEnd); }
+  /** Campsites show anywhere in the country, as huts do. */
+  function setCamps(list) { putSigns(list, true, TENT, 'campsite', onCamp); }
+  function putSigns(list, camp, art, what, pick) {
+    signs = signs.filter((p) => { if (p.camp === camp) p.el.remove(); return p.camp !== camp; }).concat(list.map((h) => {
       const el = document.createElement('button');
-      el.className = 'm end';
-      el.innerHTML = SIGN;
+      el.className = `m end${camp ? ' tent' : ''}`;
+      el.innerHTML = art;
       const label = document.createElement('span');
       label.textContent = h.name;
       el.append(label);
-      el.setAttribute('aria-label', `${h.name}, road end`);
-      el.addEventListener('click', () => onEnd(h));
+      el.setAttribute('aria-label', `${h.name}, ${what}`);
+      el.addEventListener('click', () => pick(h));
       el.style.display = 'none';
       marks.append(el);
-      return { h, el, end: true, wide: h.name.length * 7 + 30 };
-    });
+      return { h, el, camp, end: !camp, wide: h.name.length * 7 + 30 };
+    }));
     dirty = true;
   }
-  /** The road end whose page is open always shows, and its name too. */
+  /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
   function drawSigns(boxes) {
@@ -913,5 +916,5 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setHere, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setHere, setEnds, setCamps, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
