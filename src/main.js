@@ -14,6 +14,7 @@ import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
 import { createSkyBar } from './look/skybar.js';
+import { createSaver } from './look/saver.js';
 import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, joinDays, thin } from './tracks.js';
@@ -199,6 +200,7 @@ function lookView() {
     <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
     <small>Bright sun is a pale, high-contrast map and panel for reading outdoors.</small>
     <h3>Details</h3>${SWITCHES.map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('')}
+    <button class="alt" data-playsaver>Play the screen saver now</button>
     ${packs ? `<h3>Topo maps</h3><div id="toposave">${topoSaveView()}</div>` : ''}`;
 }
 function hutList() {
@@ -696,6 +698,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
+  if ('playsaver' in d) return playSaver(true);
   if ('print' in d) return go({ print: true });
   if ('year' in d) return go({ year: d.year });
   if (d.card) { b.disabled = true; await shareCard(d.card, ui.open.year); b.disabled = false; return; }
@@ -838,6 +841,34 @@ function snap(h) {
   setTimeout(() => show('resize'), calm.matches ? 0 : 320);
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+// ---- Screen saver --------------------------------------------------------
+const saver = createSaver({
+  box: $('saver'), look, huts, visits: () => state.visits, stamp, art: artwork, map: () => map,
+  ended: async () => { // put the map back as it was
+    document.body.classList.remove('saving');
+    if (!map) return;
+    map.resize();
+    await setRegion(ui.region);
+    await map.setStyle(look.map, look.names);
+    if (!skybar.open) await map.setSky(null);
+    if (ui.open?.hut) map.focus(ui.open.hut.lat, ui.open.hut.lon); else if (ui.open?.tramp) map.frame(ui.open.tramp.points);
+  },
+});
+async function playSaver(byHand = false) {
+  if (saver.on || flying) return;
+  if (document.body.classList.contains('topo')) await setTopo(false);
+  document.body.classList.add('saving');
+  map?.resize();
+  saver.start(byHand);
+}
+let touched = Date.now();
+for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
+setInterval(() => {
+  const busy = document.hidden || !document.hasFocus() || calm.matches || document.body.matches('.topo,.placing') || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select');
+  if (busy) touched = Date.now(); else if (look.saver && Date.now() - touched > 180000) playSaver();
+}, 5000);
+
 let drag = null;
 grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
 grip.addEventListener('pointermove', (e) => {

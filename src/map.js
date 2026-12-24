@@ -33,7 +33,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   let style = 'dawn', names = true;
   const sunny = { value: 0 };
   const skyColours = {};
-  let dirty = true, glide = null, fly = null, last = 0, ticket = 0;
+  let dirty = true, glide = null, fly = null, drift = null, last = 0, ticket = 0;
   const small = matchMedia('(max-width:760px)').matches;
   const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
   const indexes = [1, 2, 4, 8].map(makeIndex);
@@ -225,7 +225,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   // The panel covers part of the page, so the picture is centred on what is left.
   function resize() {
     const w = innerWidth, h = innerHeight;
-    const inset = document.body.classList.contains('fly') ? { left: 0, bottom: 0 } : panelInset();
+    const inset = document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
     view = { w, h, ...inset };
     renderer.setSize(w, h);
     camera.aspect = w / h;
@@ -533,6 +533,30 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     seek(at) { if (fly) { fly.at = at; fly.turn = null; tickFly(0); } },
   };
 
+  // ---- Screen saver ------------------------------------------------------
+  /** Drifts the camera slowly round the huts for `secs`, passing `far` metres off. Null hands the map back. */
+  function tour(shot) {
+    drift = null;
+    ctl.enabled = !shot;
+    if (!shot || !region) return;
+    glide = null;
+    paths.forEach((l) => { l.material.opacity = 0.42; }); // the ground is the picture here
+    const list = huts.filter((h) => h.region === region.id).map((h) => toWorld(region, h.lat, h.lon)), along = (k, f) => { const a = list.map((p) => p[k]).sort((x, y) => x - y); return a[Math.round((a.length - 1) * f)]; };
+    const spot = (f) => { const x = along('x', 0.5), z = along('z', f); return new THREE.Vector3(x, heightAt(x, z) * LIFT * 0.8, z); };
+    drift = { t: 0, secs: 40, far: 30000, tilt: [1.05, 1.2], turn: [-0.5, 0.5], ...shot, a: spot(shot.from ?? 0.3), b: spot(shot.to ?? 0.7) };
+    tickTour(0);
+  }
+  function tickTour(dt) {
+    const d = drift, still = calm.matches;
+    d.t = Math.min(1, d.t + (still ? 0 : dt / d.secs));
+    const f = still ? 0.5 : d.t, mix = ([a, b]) => a + (b - a) * f, wide = Math.max(1, 1.15 / Math.sqrt(camera.aspect)); // a tall screen needs to stand further back
+    ctl.target.lerpVectors(d.a, d.b, f);
+    camera.position.setFromSphericalCoords(d.far * wide * (1 - 0.18 * f), mix(d.tilt), mix(d.turn)).add(ctl.target);
+    camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) * LIFT + 700);
+    camera.lookAt(ctl.target);
+    dirty = true;
+  }
+
   // ---- Loop --------------------------------------------------------------
   ctl.addEventListener('change', () => { dirty = true; });
   ctl.addEventListener('start', () => { glide = null; });
@@ -543,6 +567,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     last = now;
     if (!region || !ground) { if (dirty) { renderer.render(scene, camera); dirty = false; } return; }
     if (fly) { if (fly.playing) tickFly(dt); }
+    else if (drift) tickTour(dt);
     else if (glide) {
       glide.t = Math.min(1, glide.t + dt / 0.9);
       const e = 1 - (1 - glide.t) ** 3;
@@ -555,7 +580,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     if (sky.tick(dt)) dirty = true;
     if (!dirty) return;
     dirty = false;
-    if (!fly && !glide) {
+    if (!fly && !glide && !drift) {
       const q = ctl.target, x = THREE.MathUtils.clamp(q.x, -region.sx * 0.45, region.sx * 0.45), z = THREE.MathUtils.clamp(q.z, -region.sz * 0.45, region.sz * 0.45);
       const shift = new THREE.Vector3(x - q.x, (heightAt(x, z) * LIFT - q.y) * 0.25, z - q.z);
       if (shift.lengthSq() > 1) { q.add(shift); camera.position.add(shift); dirty = true; }
@@ -581,5 +606,5 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   resize();
   setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setStyle, setSky, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+  return { setStyle, setSky, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, tour, fly: flyer };
 }

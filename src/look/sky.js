@@ -8,14 +8,14 @@ const RAD = Math.PI / 180;
 
 // Light for each height of the sun: [degrees, sky light, sunlight, horizon, band above it, overhead].
 const LIGHT = [
-  [-14, [.13, .17, .30], [0, 0, 0], '#101a2c', '#17243c', '#070d1c'],
-  [-6, [.22, .25, .40], [0, 0, 0], '#4a4a66', '#97606a', '#1d2c4e'],
+  [-14, [.15, .18, .28], [0, 0, 0], '#101a2c', '#17243c', '#070d1c'],
+  [-6, [.24, .27, .38], [0, 0, 0], '#4a4a66', '#97606a', '#1d2c4e'],
   [-1, [.36, .37, .48], [.25, .12, .08], '#b98a80', '#ee9a68', '#48648a'],
   [3, [.44, .47, .55], [1.15, .68, .36], '#e3b48c', '#f7b071', '#7c9fb4'],
   [12, [.45, .51, .56], [1.16, .94, .68], '#e9d3b4', '#f4d3a4', '#94bccb'],
   [35, [.42, .47, .51], [.86, .80, .70], '#dde5e0', '#cbdfe6', '#79add0'],
 ];
-const MOON = [.20, .26, .42];
+const MOON = [.23, .27, .37];
 const SKIES = { // how much light is left, and the colour the horizon turns to
   clear: { sun: 1, sky: 1, haze: null, near: 1 },
   cloud: { sun: 1, sky: 1.02, haze: '#d5dcd8', mix: .35, near: 1 },
@@ -41,7 +41,7 @@ export function createSky({ scene, dome, lift, sharp }) {
     snowLine: { value: 1e5 }, cloudy: { value: 0 }, mistTop: { value: 0 }, skyTime: { value: 0 }, flash: { value: 0 }, size: { value: new THREE.Vector2(1, 1) },
   };
   Object.assign(dome, { sunDir: u.sunDir, disc: { value: new THREE.Vector3() }, stars: { value: 0 }, flash: u.flash });
-  let on = false, want = null, region = null, grid = null, top = 0, shade = null, ticket = 0, kept = null, nextFlash = 3;
+  let on = false, want = null, region = null, grid = null, top = 0, shade = null, rough = null, ticket = 0, kept = null, nextFlash = 3;
 
   /** Adds the relighting to the ground's shader, before its own close-up grain. */
   function patch(s) {
@@ -125,13 +125,22 @@ export function createSky({ scene, dome, lift, sharp }) {
 
   function setGround(r, g) {
     region = r; grid = g; top = Math.min(1500, g.data.reduce((m, v) => Math.max(m, v), 0));
-    u.shadeMap.value.dispose();
+    (shade ?? u.shadeMap.value).dispose();
     shade = new THREE.DataTexture(new Uint8Array(g.w * g.h), g.w, g.h, THREE.RedFormat);
     shade.magFilter = shade.minFilter = THREE.LinearFilter;
     shade.unpackAlignment = 1;
     u.shadeMap.value = shade;
     u.size.value.set(r.w, r.h);
+    rough?.map.dispose(); rough = null;
     if (on) { u.skyOn.value = 0; return apply(); }
+  }
+  // Every second point of the grid: a quarter of the work, for light that never stops moving.
+  function makeRough() {
+    const w = (grid.w + 1) >> 1, h = (grid.h + 1) >> 1, data = new Float32Array(w * h);
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) data[r * w + c] = grid.data[r * 2 * grid.w + c * 2];
+    const map = new THREE.DataTexture(new Uint8Array(w * h), w, h, THREE.RedFormat);
+    map.magFilter = map.minFilter = THREE.LinearFilter; map.unpackAlignment = 1;
+    return { grid: { data, w, h }, map };
   }
   async function pictures() {
     if (kept === region.id) return true;
@@ -145,7 +154,7 @@ export function createSky({ scene, dome, lift, sharp }) {
     return true;
   }
 
-  /** look: { az, alt, weather, snowLine } or null to go back to the painted light. True once it shows. */
+  /** look: { az, alt, weather, snowLine, quick } or null to go back to the painted light. True once it shows. */
   async function set(look) {
     want = look; on = !!look;
     if (on) return apply();
@@ -162,8 +171,11 @@ export function createSky({ scene, dome, lift, sharp }) {
     const night = Math.min(1, Math.max(0, (-3 - alt) / 7));
     // Once the sun is well down, the moon takes over from the other side.
     const byMoon = alt < -2, a = byMoon ? (az + 150) % 360 : az, e = byMoon ? 38 : Math.max(alt, 0.6);
-    castShadows(grid, region.sx / (grid.w - 1), lift, a, e, shade.image.data);
-    shade.needsUpdate = true;
+    if (want.quick) rough ??= makeRough();
+    const g = want.quick ? rough.grid : grid, map = want.quick ? rough.map : shade;
+    castShadows(g, region.sx / (g.w - 1), lift, a, e, map.image.data);
+    map.needsUpdate = true;
+    u.shadeMap.value = map;
     u.sunDir.value.set(Math.sin(a * RAD) * Math.cos(e * RAD), Math.sin(e * RAD), -Math.cos(a * RAD) * Math.cos(e * RAD));
     const light = (byMoon ? MOON.map((v) => v * night) : l.sun).map((v) => v * w.sun);
     const bright = Math.min(1, (l.sky[0] + l.sky[1] + l.sky[2]) / 1.5);

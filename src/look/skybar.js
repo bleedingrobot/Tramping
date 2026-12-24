@@ -4,7 +4,7 @@ import { nzTime, sunAt, daylight } from './sun.js';
 import { weatherNow } from './weather.js';
 
 const SEASONS = [['06-21', 'Midwinter'], ['today', 'Today'], ['12-21', 'Midsummer']];
-const clock = (h) => { const m = Math.round(h * 60) % 1440, x = Math.floor(m / 60); return `${x % 12 || 12}:${String(m % 60).padStart(2, '0')} ${x < 12 ? 'am' : 'pm'}`; };
+export const clock = (h) => { const m = Math.round(h * 60) % 1440, x = Math.floor(m / 60); return `${x % 12 || 12}:${String(m % 60).padStart(2, '0')} ${x < 12 ? 'am' : 'pm'}`; };
 const nzNow = () => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, hour: +p.hour + p.minute / 60 };
@@ -64,6 +64,8 @@ export function createSkyBar({ box, look, centre, show, trouble }) {
   return {
     get open() { return open; },
     toggle(to = !open) { if (to === open) return; open = to; draw(); light(); },
+    /** Puts this light back after something else had the map. */
+    again() { return light(); },
     /** The range changed, so a live forecast is for the wrong place. */
     moved() { if (!open) return; if (live) { live = null; goLive(); } else { draw(); light(); } },
     /** A switch in the Look menu changed. */
