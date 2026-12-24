@@ -63,3 +63,10 @@ test('every track that leaves a road end counts as starting there', () => {
     assert.ok(ends.forHut(hut(name)).some((x) => x.end.name === 'North Block Road' && x.hours), name);
   }
 });
+
+test('road ends and huts link to the DOC walks that pass them', () => {
+  const walks = JSON.parse(readFileSync(new URL('../src/data/walks.json', import.meta.url))), ids = new Set(huts.map((h) => h.id));
+  for (const w of walks) assert.ok(/^[0-9a-f]{32}$/.test(w.link) && w.name && w.huts.every((h) => ids.has(h)) && w.huts.length + w.ends.length, w.name);
+  assert.match(ends.hutSection(huts.find((h) => h.id === 'ruahine/rangiwahia-hut')), /Rangiwahia Hut Track/);
+  assert.match(ends.endView(places.find((p) => p.id === 'ruahine/renfrew-road')), /Renfrew Road end to Table Flat/);
+});
