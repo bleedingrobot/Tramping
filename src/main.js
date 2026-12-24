@@ -397,10 +397,12 @@ function planCard(p) {
   const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start && when(p.start), fresh && plural(fresh, 'new hut')].filter(Boolean);
   return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(bits.join(', '))}</small></button>`;
 }
+/** The "Where to next?" buttons are hidden, not removed. Set this to true to show them again. */
+const WHERE_NEXT = false;
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
   return `${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
-    <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button><button class="alt" data-next>Find my next trip</button>
+    ${WHERE_NEXT ? `<h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button><button class="alt" data-next>Find my next trip</button>` : ''}
     <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-land>Public access land</button><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
