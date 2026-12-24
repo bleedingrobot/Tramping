@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nzTime, sunAt, daylight, castShadows } from '../src/look/sun.js';
-import { readWeather } from '../src/look/weather.js';
+import { registerHooks } from 'node:module';
+
+// Vite reads .json without being told what it is; node wants telling.
+registerHooks({ load: (url, ctx, next) => next(url, url.endsWith('.json') ? { ...ctx, importAttributes: { type: 'json' } } : ctx) });
+const { nzTime, sunAt, daylight, castShadows } = await import('../src/look/sun.js');
+const { readWeather } = await import('../src/look/weather.js');
 
 test('New Zealand clock times allow for daylight saving', () => {
   assert.equal(nzTime('2026-06-21', 12).toISOString(), '2026-06-21T00:00:00.000Z');
@@ -36,4 +40,14 @@ test('the forecast picks a weather and a snow line', () => {
   assert.equal(now(63, -1).weather, 'snow');
   assert.equal(now(73, -0.95).snowLine, 1100);
   assert.equal(now(73, 0).text, 'Now at 1,400 m: 0°, snow, wind 40 km/h, gusts 62.');
+});
+
+const { moodOf, paintingOf } = await import('../src/look/moods.js');
+test('hut paintings follow the light and the snow line', () => {
+  const high = { id: 'tararua/a', alt: 1300 }, low = { id: 'tararua/b', alt: 300 };
+  assert.match(paintingOf(high, moodOf({ alt: 30, weather: 'clear' })), /huts\/tararua\/a/);
+  assert.match(paintingOf(high, moodOf({ alt: 30, weather: 'snow' })), /snow\/tararua\/a/);
+  assert.match(paintingOf(low, moodOf({ alt: 30, weather: 'snow' })), /huts\/tararua\/b/);
+  assert.match(paintingOf(high, moodOf({ alt: -10, weather: 'snow' })), /night\/tararua\/a/);
+  assert.match(paintingOf(low, moodOf({ alt: 30, weather: 'clear', snowLine: 200 })), /snow\/tararua\/b/);
 });

@@ -5,6 +5,7 @@ import { nzTime, sunAt } from './sun.js';
 import { clock } from './skybar.js';
 import { drawPrint } from './lineprint.js';
 import { panorama } from './skyline.js';
+import { moodOf } from './moods.js';
 
 // Two flights over each range: the day of the year, the hours that pass, the weather and the way the camera goes.
 const SHOTS = {
@@ -94,7 +95,7 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
         shown = s;
         side.lastChild?.classList.remove('in');
         const hut = mineHuts[s], hold2 = document.createElement('div');
-        hold2.innerHTML = stamp(hut, { bagged: true, date: visits()[hut.id]?.date ?? '' });
+        hold2.innerHTML = stamp(hut, { bagged: true, date: visits()[hut.id]?.date ?? '', ...(look.moods && lit ? { mood: moodOf({ ...sunAt(nzTime(day, at(hour(f))), lat, lon), weather, snowLine: look.weather ? shot.snowLine : undefined }) } : {}) });
         const old = side.lastChild, svg = hold2.firstElementChild;
         side.append(svg); void svg.getBoundingClientRect(); svg.classList.add('in');
         if (old) setTimeout(() => old.remove(), 1300);

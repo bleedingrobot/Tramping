@@ -15,6 +15,8 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
+import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
+import { sunAt } from './look/sun.js';
 import { createFilm } from './look/film.js';
 import { createAround } from './look/around.js';
 import { createSkyBar } from './look/skybar.js';
@@ -783,7 +785,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'ends') drawEnds(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'ends') drawEnds(); if (d.switch === 'moods') followLight(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
@@ -923,8 +925,16 @@ const skybar = createSkyBar({
     const list = inRegion(), mean = (k) => list.reduce((n, h) => n + h[k], 0) / list.length;
     return { id: ui.region, lat: +mean('lat').toFixed(2), lon: +mean('lon').toFixed(2), top: Math.max(...list.map((h) => h.alt)) };
   },
-  show: (sky) => map?.setSky(sky),
+  show: (sky) => { onMap = sky; followLight(); return map?.setSky(sky); },
 });
+// The hut paintings follow the light set on the map, or else the real sun.
+let onMap = null;
+function followLight() {
+  const h = huts[0];
+  setMood(!look.moods ? { night: false, snowLine: null } : moodOf(onMap ?? sunAt(new Date(), h.lat, h.lon)));
+}
+mendPaintings(); followLight();
+setInterval(followLight, 60000);
 function sunButton() {
   $('sun').hidden = !map || look.map === 'sun' || (!look.light && !look.weather);
   $('sun').setAttribute('aria-expanded', skybar.open);
@@ -980,7 +990,7 @@ const film = createFilm({
   },
 });
 const fileName = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tramp';
-const onFilm = (h) => ({ id: h.id, name: h.name, art: `/art/huts/${h.id}.webp` });
+const onFilm = (h) => ({ id: h.id, name: h.name, art: paintingOf(h) });
 function filmTramp(t) {
   if (!map) return;
   const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
