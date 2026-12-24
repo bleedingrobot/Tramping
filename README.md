@@ -2,9 +2,10 @@
 
 A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine ranges and Mt Taranaki, on a 3D map.
 
-- **Huts:** 123 huts. Tap the hut icon to bag one, then add a date and notes.
+- **Huts:** 123 huts. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
 - **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
+- **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
@@ -13,6 +14,10 @@ Records are kept in the browser (IndexedDB) and synced when signed in. Backups a
 ## Syncing
 
 Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
+## Photos
+
+A photo's place, time and caption sync with the rest of the record (`src/album.js`). The pictures are shrunk to 1920 px and lose their hidden camera details, are kept in the browser, and go to a private Supabase Storage bucket when signed in (`src/photos.js`). The place comes from the photo, then from a recorded tramp under way at that time, then from the phone's position for a new photo, then from the hut page it was added on. Android removes the place from photos chosen in its photo picker, so there is also a way to choose through Files and a way to set the place on the map. `src/takeout.js` reads Takeout zips without unpacking them, and nothing is copied until it is chosen.
 
 ## Tracks
 

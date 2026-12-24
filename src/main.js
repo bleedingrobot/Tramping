@@ -16,7 +16,8 @@ import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } f
 import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
-import { state, load, save, seed, backup, restore, newId } from './store.js';
+import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
+import { createAlbum } from './album.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -60,7 +61,7 @@ function bag(hut, date = '') {
 }
 function unbag(hut) {
   const v = state.visits[hut.id];
-  if ((v.note || v.date) && !confirm(`Remove ${hut.name} from your bagged huts? Its date and note will go too.`)) return;
+  if ((v.note || v.date || v.company || v.condition) && !confirm(`Remove ${hut.name} from your bagged huts? Its date and notes will go too. Photos stay.`)) return;
   delete state.visits[hut.id];
 }
 function toggleBag(hut) {
@@ -80,9 +81,11 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
+  album.fill($('body'));
+  album.drawMarks(look.photos);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
 }
 function go(open, tab = ui.tab) {
@@ -143,6 +146,7 @@ function hutList() {
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
+const SHAPE = { good: 'Good', fair: 'Fair', rough: 'Rough' };
 function hutView(h) {
   const v = state.visits[h.id];
   const plans = state.plans.filter((p) => planHuts(p, huts).some((x) => x.hut === h));
@@ -151,9 +155,12 @@ function hutView(h) {
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
     ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
     ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
-      <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, company, what the hut was like">${esc(v.note)}</textarea>
+      <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, who was in, how the walk was">${esc(v.note)}</textarea>
+      <label for="v-company">Who with</label><input id="v-company" value="${esc(v.company)}">
+      <label id="v-cond">What shape was the hut in?</label><div class="seg" role="group" aria-labelledby="v-cond">${CONDITIONS.map((c) => `<button data-condition="${c}" aria-pressed="${v.condition === c}">${SHAPE[c]}</button>`).join('')}</div>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
+    ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
     <button class="alt" data-planto="${h.id}">Plan a tramp here</button>`;
@@ -326,6 +333,7 @@ function trampView(t) {
   return `<button class="back" data-back>All tramps</button><h2>${esc(t.name)}</h2><small>${esc(when(t.date))}</small>
     <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
     <button class="go" data-fly>Fly this tramp</button>
+    ${album.trampPhotos(t)}
     <h3>Legs</h3>${legs.map((l, i) => {
       const g = state.times[legKey(l.from, l.to)];
       return `<div class="leg"><div><span>${esc(l.from)} to ${esc(l.to)}</span><b>${timed ? hrs(l.hours) : ''}</b></div>
@@ -347,22 +355,23 @@ function garminView() {
     <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
     <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
     <h3>Phone and computer</h3><div id="account">${accountView()}</div>
-    <h3>Backup</h3><p>Save a copy of your huts, plans and tramps as a file.</p>
+    <h3>Backup</h3><p>Save a copy of your huts, plans and tramps as a file. Photos are not in it.</p>
     <button class="alt" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button>`;
 }
 const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
-  return `<p>Sign in on each device and your huts, plans and tramps stay the same on all of them.</p>
+  return `<p>Sign in on each device and your huts, plans, tramps and photos stay the same on all of them.</p>
     <button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.2.7-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>`;
 }
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
+  album.refresh();
   if (!recordChanged) return;
   const { plan, tramp } = ui.open ?? {};
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
-  else show('paintHuts', isBagged, ui.open?.hut?.id ?? null);
+  else { album.drawMarks(look.photos); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
 }
 async function addFiles(files) {
   const recs = [], notes = [];
@@ -412,7 +421,7 @@ function download(blob, name) {
 }
 
 // ---- Topo map ------------------------------------------------------------
-const pickHut = (h) => { go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
+const pickHut = (h) => { if (album.isPlacing()) return album.placeHere(h); go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
 const megabytes = (n) => `${Math.round(n / 1e6)} MB`;
 let saveTrouble = '';
 function topoSaveView() {
@@ -440,9 +449,11 @@ function gpsChanged({ on, follow, error }) {
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onGps: gpsChanged });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onGps: gpsChanged, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     topo.setHuts(huts);
     topo.setRoutes(look.tracks ? routes : []);
+    album.redrawMarks();
+    album.drawMarks(look.photos);
   }
   document.body.classList.toggle('topo', on);
   $('topo').setAttribute('aria-pressed', on);
@@ -466,6 +477,16 @@ async function startTopo() {
   const net = navigator.connection, { have, total } = packs.progress();
   if (have < total && matchMedia('(pointer:coarse)').matches && net?.type === 'wifi' && !net.saveData) saveTopo();
 }
+
+// ---- Photos --------------------------------------------------------------
+const album = createAlbum({
+  esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, setRegion,
+  topoMap: async () => { // for placing a photo by hand
+    if (!packs) return null;
+    if (!document.body.classList.contains('topo')) await setTopo(true);
+    return { ...topo, leave: (stay) => { if (stay) topo.resize(); else setTopo(false); } };
+  },
+});
 
 // ---- Flyby ---------------------------------------------------------------
 let flying = null;
@@ -529,13 +550,15 @@ $('panel').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
+  if (album.press(b)) return;
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
-  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
+  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
   if (d.map) { setLook('map', d.map); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
   if (d.filter) { ui.filter = d.filter; return draw(); }
@@ -575,6 +598,7 @@ $('panel').addEventListener('input', (e) => {
     if ($('v-stamp')) $('v-stamp').innerHTML = stamp(hut, { bagged: true, date: el.value });
   }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
+  else if (el.id === 'v-company') { if (el.value) state.visits[hut.id].company = el.value; else delete state.visits[hut.id].company; }
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
   else if (el.id === 't-name') ui.open.tramp.name = el.value;
@@ -613,12 +637,19 @@ $('panel').addEventListener('change', (e) => {
 });
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
-addEventListener('drop', (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
+addEventListener('drop', (e) => {
+  if (!e.dataTransfer?.files.length) return;
+  e.preventDefault();
+  const files = [...e.dataTransfer.files], shots = files.filter((f) => f.type.startsWith('image/')), rest = files.filter((f) => !shots.includes(f));
+  if (shots.length) album.add(shots, { hut: ui.open?.hut ?? null });
+  if (rest.length) addFiles(rest);
+});
 
 $('play').onclick = () => map.fly.toggle();
 $('close').onclick = endFly;
 $('stats').onclick = () => setLook('stats', !look.stats);
 $('look').onclick = () => go({ look: true });
+$('photos').onclick = () => go({ photos: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
@@ -670,9 +701,11 @@ async function start() {
   if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
     // On a first visit the range loads before the service worker is there to keep it, so ask again.
     for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
+    if (!navigator.connection?.saveData) for (const h of huts) fetch(`/art/huts/${h.id}.webp`).catch(() => {}); // the painted stamps are small, so keep them all
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    album.redrawMarks();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; startRoutes().catch(() => {}); return; }
   map.setHuts(huts);
   startRoutes().catch(() => {});

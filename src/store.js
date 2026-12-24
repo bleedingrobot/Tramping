@@ -1,5 +1,5 @@
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], times: {}, seeded: false, sync: null });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], times: {}, seeded: false, sync: null });
 let db = null;
 export let state = blank();
 
@@ -42,6 +42,7 @@ export function itemsOf(s) {
   for (const [id, v] of Object.entries(s.visits)) out[`visit/${id}`] = v;
   for (const p of s.plans) out[`plan/${p.id}`] = p;
   for (const t of s.tramps) out[`tramp/${t.id}`] = t;
+  for (const p of s.photos) out[`photo/${p.id}`] = p;
   for (const [k, v] of Object.entries(s.times)) out[`time/${k}`] = v;
   return out;
 }
@@ -65,7 +66,7 @@ export function stampEdits(now = Date.now()) {
 export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   const key = `${kind}/${id}`;
   if (!(edited > (state.sync[key]?.[1] ?? -1))) return false;
-  const list = { plan: state.plans, tramp: state.tramps }[kind], map = { visit: state.visits, time: state.times }[kind];
+  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos }[kind], map = { visit: state.visits, time: state.times }[kind];
   if (!list && !map) return false;
   const i = list?.findIndex((x) => x.id === id);
   if (deleted) {
@@ -74,7 +75,7 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
     return true;
   }
   const clean = blank(); // the same checks a backup file gets
-  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data] }, hutIds);
+  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data] }, hutIds);
   const item = itemsOf(clean)[key];
   if (item === undefined) return false;
   if (map) map[id] = item;
@@ -84,11 +85,12 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   return true;
 }
 
-export function backup() {
-  const { seeded, sync, ...record } = state;
+export function backup() { // without photos: they are kept online, and a file of them would be huge
+  const { seeded, sync, photos, ...record } = state;
   return JSON.stringify({ kind: 'tramping-record', ...record });
 }
 
+export const CONDITIONS = ['good', 'fair', 'rough'];
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const str = (x, n = 5000) => (typeof x === 'string' ? x.slice(0, n) : '');
 const day = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? x : '');
@@ -105,6 +107,8 @@ function merge(into, d, hutIds) {
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
+    if (str(v.company)) into.visits[id].company = str(v.company, 500);
+    if (CONDITIONS.includes(v.condition)) into.visits[id].condition = v.condition;
     huts++;
   }
   for (const p of Array.isArray(d.plans) ? d.plans : []) {
@@ -124,6 +128,11 @@ function merge(into, d, hutIds) {
     if (!ok || into.tramps.some((q) => q.id === t.id)) continue;
     into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 20), date: day(t.date), points: t.points });
     tramps++;
+  }
+  for (const p of Array.isArray(d.photos) ? d.photos : []) {
+    if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.photos.some((q) => q.id === p.id)) continue;
+    const at = Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Number.isFinite(p.lon);
+    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200) });
   }
   for (const [k, v] of Object.entries(isObj(d.times) ? d.times : {})) if (!(k in into.times) && +v > 0) into.times[k] = +v;
   return { huts, plans, tramps };

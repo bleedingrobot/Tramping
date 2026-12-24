@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { REGIONS } from './geo.js';
 import { tile } from './packs.js';
+import { gather } from './near.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15;
@@ -22,7 +23,7 @@ const TopoLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onPick, onGps }) {
+export function createTopo({ box, panel, icon, onPick, onGps, onPhotos, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 9, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: 9, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -75,6 +76,19 @@ export function createTopo({ box, panel, icon, onPick, onGps }) {
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     tell();
   }
+  // ---- Photos ------------------------------------------------------------
+  let photos = [];
+  const prints = L.layerGroup().addTo(map);
+  function drawPhotos() {
+    prints.clearLayers();
+    for (const g of gather(photos.map((p) => ({ ...map.project([p.lat, p.lon]), p })), 46)) {
+      const all = g.items.map((x) => x.p), first = all[0], html = `<img alt="">${all.length > 1 ? `<b>${all.length}</b>` : ''}`;
+      const m = L.marker([first.lat, first.lon], { title: all.length > 1 ? `${all.length} photos` : 'Photo', icon: L.divIcon({ className: 'print', html, iconSize: [42, 42], iconAnchor: [21, 52] }), zIndexOffset: 200 });
+      m.on('click', () => onPhotos(all.map((x) => x.id))).addTo(prints);
+      setThumb(m.getElement().querySelector('img'), first.id);
+    }
+  }
+  map.on('zoomend', drawPhotos);
   const size = () => box.classList.toggle('far', map.getZoom() < 11.5);
   map.on('zoomend', size);
   size();
@@ -111,6 +125,9 @@ export function createTopo({ box, panel, icon, onPick, onGps }) {
       paths.clearLayers();
       for (const r of routes) L.polyline(r.points, { renderer: brush, color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
     },
+    setPhotos(list) { photos = list; drawPhotos(); },
+    middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
+    jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
     resize: () => map.invalidateSize({ animate: false }),
     gps, stopGps,

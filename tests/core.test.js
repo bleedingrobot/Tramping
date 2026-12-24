@@ -186,3 +186,86 @@ test('trip ideas fit the longest day and are worth the walk', async () => {
     }
   }
 });
+
+const { cameraTime } = await import('../src/photos.js');
+const { nearLines, placeAt, gather } = await import('../src/near.js');
+const { listZip, readEntry, searchTakeout, sidecarKeys } = await import('../src/takeout.js');
+
+test('camera times are New Zealand time unless the photo says otherwise', () => {
+  const utc = (s) => Date.parse(s) / 1000;
+  assert.equal(cameraTime('2026:12:20 09:30:00'), utc('2026-12-19T20:30:00Z')); // summer, +13
+  assert.equal(cameraTime('2026:06:20 09:30:00'), utc('2026-06-19T21:30:00Z')); // winter, +12
+  assert.equal(cameraTime('2026:12:20 09:30:00', '-01:30'), utc('2026-12-20T11:00:00Z'));
+  assert.equal(cameraTime('0000:00:00 00:00:00'), 0);
+  assert.equal(cameraTime(undefined), 0);
+});
+
+test('a photo with only a time is placed from the tramp under way', () => {
+  const a = hut('Alpha Hut'), b = hut('Cone Hut'), pts = walk(a, b, 1e9);
+  const at = placeAt([{ points: pts }], 1e9 + 100 * 30 + 15);
+  assert.ok(Math.abs(at.lat - (a.lat + b.lat) / 2) < 0.001);
+  assert.equal(placeAt([{ points: pts }], 1e9 + 1e6), null);
+  assert.equal(placeAt([{ points: [pts[0], pts[200]] }], 1e9 + 3000), null); // nothing recorded near that time
+  assert.equal(placeAt([{ points: pts.map((p) => [p[0], p[1], p[2], null]) }], 1e9), null);
+});
+
+test('points near a track are told from points away from it', () => {
+  const near = nearLines([[[-40.9, 175.3], [-40.9, 175.4]]], 300); // long straight line: 0.0027 degrees is 300 m
+  assert.ok(near(-40.9025, 175.35));
+  assert.ok(!near(-40.9035, 175.35));
+  assert.ok(near(-40.9, 175.4025));
+  assert.ok(!near(-40.9, 175.41));
+});
+
+test('photos close together on the map are gathered', () => {
+  const g = gather([{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 90, y: 0 }], 46);
+  assert.deepEqual(g.map((x) => x.items.length), [2, 1]);
+});
+
+test('Takeout notes are matched to their photos', () => {
+  assert.ok(sidecarKeys('T/Photos from 2024/a.jpg.supplemental-metadata.json').includes('Photos from 2024/a.jpg'));
+  assert.ok(sidecarKeys('T/Y/a.jpg.supplemental-metadata(1).json').includes('Y/a(1).jpg'));
+  assert.ok(sidecarKeys('T/Y/a.jpg.json').includes('Y/a.jpg'));
+  assert.ok(sidecarKeys('T/Y/a.jpg.suppl.json').includes('Y/a.jpg'));
+});
+
+test('a Takeout zip is searched without unpacking it', async () => {
+  const note = (lat, lon) => Buffer.from(JSON.stringify({ photoTakenTime: { timestamp: '1700000000' }, geoData: { latitude: lat, longitude: lon } }));
+  const file = new Blob([zipMany([['T/Y/in.jpg', Buffer.from('in')], ['T/Y/in.jpg.supplemental-metadata.json', note(-40.9, 175.3)], ['T/Y/out.jpg', Buffer.from('out')], ['T/Y/out.jpg.json', note(-36, 174)], ['T/Y/none.jpg', Buffer.from('?')], ['T/Y/none.jpg.json', note(0, 0)]])]);
+  assert.equal((await listZip(file)).length, 6);
+  assert.equal((await (await readEntry((await listZip(file))[0])).text()), 'in');
+  const found = [];
+  const r = await searchTakeout([file], (x) => (x.lat < -40 ? x : null), { onFind: (f) => found.push(f), onStep() {} });
+  assert.deepEqual(found.map((f) => [f.name, f.t, f.lat]), [['in.jpg', 1700000000, -40.9]]);
+  assert.equal(await (await found[0].load()).text(), 'in');
+  assert.deepEqual(r, { photos: 3, unplaced: 1 });
+  await assert.rejects(listZip(new Blob(['no'])), /not a zip/);
+});
+
+test('photos and the fuller hut log sync, and bad ones are refused', () => {
+  const ids = new Set(huts.map((h) => h.id)), id = hut('Alpha Hut').id;
+  const p = { id: 'abc123def', t: 1700000000, lat: -40.9, lon: 175.3, note: 'Tops', file: 'a.jpg' };
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 5e12 }, ids));
+  assert.deepEqual(store.itemsOf(store.state)[`photo/${p.id}`], p);
+  assert.ok(!store.applyItem({ kind: 'photo', id: '../x', data: { ...p, id: '../x' }, edited: 5e12 }, ids));
+  assert.ok(!('photos' in JSON.parse(store.backup())));
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, deleted: true, edited: 6e12 }, ids));
+  assert.equal(store.state.photos.length, 0);
+  assert.ok(store.applyItem({ kind: 'visit', id, data: { date: '', note: '', company: 'Sam', condition: 'good', x: 1 }, edited: 5e12 }, ids));
+  assert.deepEqual(store.state.visits[id], { date: '', note: '', company: 'Sam', condition: 'good' });
+});
+
+/** A zip with several files, every other one packed. */
+function zipMany(files) {
+  const parts = [], index = [];
+  let at = 0;
+  files.forEach(([name, data], i) => {
+    const n = Buffer.from(name), body = i % 2 ? deflateRawSync(data) : data, h = Buffer.alloc(30), c = Buffer.alloc(46);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(i % 2 ? 8 : 0, 8); h.writeUInt32LE(body.length, 18); h.writeUInt16LE(n.length, 26);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(i % 2 ? 8 : 0, 10); c.writeUInt32LE(body.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
+    parts.push(h, n, body); index.push(c, n); at += 30 + n.length + body.length;
+  });
+  const dir = Buffer.concat(index), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(dir.length, 12); e.writeUInt32LE(at, 16);
+  return Buffer.concat([...parts, dir, e]);
+}

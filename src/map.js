@@ -5,7 +5,8 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { toWorld, regionById } from './geo.js';
+import { toWorld, regionById, regionOf } from './geo.js';
+import { gather } from './near.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -13,7 +14,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, look }) {
+export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -340,6 +341,44 @@ export function createMap({ stage, marks, onPick, look }) {
     }
   }
 
+  // ---- Photos --------------------------------------------------------------
+  let prints = [];
+  function setPhotos(list) {
+    prints.forEach((p) => p.el?.remove());
+    prints = list.map((p) => ({ ...p, region: regionOf([[p.lat, p.lon]]), el: null }));
+    dirty = true;
+  }
+  function makePrint(p) {
+    p.el = document.createElement('button');
+    p.el.className = 'print';
+    p.el.innerHTML = '<img alt=""><b></b>';
+    p.el.addEventListener('click', () => onPhotos(p.ids));
+    marks.append(p.el);
+    setThumb(p.el.firstChild, p.id);
+  }
+  function drawPhotos() {
+    const seen = [];
+    for (const p of prints) {
+      p.ids = null;
+      if (!region || p.region !== region.id || !height) continue;
+      V.copy(place(p.lat, p.lon, 40));
+      const d = V.distanceTo(camera.position);
+      V.project(camera);
+      const x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
+      if (V.z < 1 && x > view.left - 20 && x < view.w + 20 && y > 0 && y < view.h - view.bottom + 50) seen.push({ x, y, d, p });
+    }
+    for (const { x, y, items } of gather(seen, 46)) {
+      const { p, d } = items[0];
+      p.ids = items.map((i) => i.p.id);
+      if (!p.el) makePrint(p);
+      p.el.lastChild.textContent = items.length > 1 ? items.length : '';
+      p.el.setAttribute('aria-label', items.length > 1 ? `${items.length} photos` : 'Photo');
+      p.el.style.transform = `translate(${(x - 21).toFixed(1)}px,${(y - 60).toFixed(1)}px)`;
+      p.el.style.zIndex = Math.max(1, 5000 - Math.round(d / 40));
+    }
+    for (const p of prints) if (p.el) p.el.style.display = p.ids ? '' : 'none';
+  }
+
   function clearLines() {
     lines.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     lines = [];
@@ -519,11 +558,12 @@ export function createMap({ stage, marks, onPick, look }) {
     }
     renderer.render(scene, camera);
     drawPins();
+    drawPhotos();
   }
 
   addEventListener('resize', resize);
   resize();
   setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setStyle, setRegion, setHuts, paintHuts, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+  return { setStyle, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
 }

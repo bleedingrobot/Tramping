@@ -34,6 +34,7 @@
 <div id="tools">
   <button id="topo" aria-label="Topo map" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg></button>
   <button id="gps" aria-label="Show where I am" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle class="c" cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button id="photos" aria-label="Photos"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <button id="look" aria-label="Look and settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -58,6 +59,16 @@
   </div>
   <div id="prof"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position along the tramp"><svg id="psvg" preserveAspectRatio="none"></svg></div>
 </section>
+<div id="cross" aria-hidden="true"></div>
+<div id="placer" role="group" aria-label="Place a photo"></div>
+<dialog id="viewer" aria-label="Photo">
+  <img id="v-img" alt="" draggable="false">
+  <button class="ic" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="ic" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="ic" data-shut aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cap"><input id="v-cap" aria-label="Caption" placeholder="Add a caption"><p><span id="v-told"></span> <span id="v-count"></span></p><p id="v-msg" role="status"></p>
+    <button class="link" data-vplace>Move on the map</button><button class="link danger" data-vdrop>Delete</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 <datalist id="places"></datalist>
 <script type="module" src="/src/main.js"></script>
