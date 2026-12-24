@@ -123,7 +123,7 @@
 100034978|Pinchgut Hut|small olive-brown hut with a bright red gable roof|dry golden clearing, beech forest, blue sky
 100039154|Otamatapaio Hut|white weatherboard hut with a pale pink-red roof, red door under a small timber porch|dry tussock hills
 100034979|Black Hill Hut|small blue-grey hut with a red-edged gable roof, one white window, thin flue|tussock clearing, dark beech forest
-100059804|Lower Salmon Creek Bivvy|tiny round-topped bivvy, arched white end wall with a white door, curved bright red roof wrapping down the sides|bare ground at the forest edge
+100059804|Lower Salmon Creek Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, bright red shell, white front with a white door|bare ground at the forest edge
 100034521|Puketeraki Bivvy|very small old rusty brown bivvy with a yellowish gable roof|golden grass, dark trees and brown hills
 100061399|Wharfedale Hut|brown timber hut with a dark blue gable roof reaching over a deep front porch, dark door in the middle|sunny snow-dusted clearing, distant blue hills
 100059802|Tarn Hut|small dark grey hut with a red gable roof and square chimney at the left end|open brown tussock tops beside a small blue tarn
@@ -231,15 +231,15 @@
 100058315|West Arm Hut|cream hut with a high gable roof on tall dark piles, stairs up to the white door|sunny grass, dark forest
 100061869|Back Valley Hut|small brown-green hut with a grey gable roof|long golden grass, beech trees
 100054490|Big Bay Hut|mustard-brown timber hut with a pale blue roof and cream end|dark grass near the coast, green hills
-100059095|Borland Bivvy|tiny A-frame bivvy, steep green-cream corrugated walls to the ground, dark green door in the triangular end|sunny bush edge
+100059095|Borland Bivvy|tall narrow A-frame hut shaped exactly like a triangular tent: two steep roof slopes run from the ridge right down to the ground, no side walls at all, the whole front is one big triangle, green-cream corrugated iron, dark green door|sunny bush edge
 100058413|Caroline Hut|cream corrugated iron hut with a curved barrel roof, on tall wooden piles|ferny slope in dark forest
 100071868|Caswell Sound Hut|small old silver-blue corrugated iron hut with a rusty red roof and rusty chimney at the left|damp dark bush beside a fiord
 100074877|Clark Hut|very old hut of split grey timber slabs with a rusty red iron roof, red chimney at the left and a leaning lean-to|bright bush clearing
-100074649|Clark Hut - A Frame|dark grey iron A-frame hut, steep roof to the ground, white entrance porch on the side|golden tussock flat, blue hills and lake
+100074649|Clark Hut - A Frame|tall narrow A-frame hut shaped exactly like a triangular tent: two steep roof slopes run from the ridge right down to the ground, no side walls at all, the whole front is one big triangle, dark grey corrugated iron, small white entrance porch|golden tussock flat, blue hills and lake
 100065076|Clinton Hut|long brown board hut with a grey-blue low roof and porch at the right end|sunlit scrub, misty bush-clad mountain
 100058225|Demon Trail Hut|cream hut with a grey gable roof and full-width veranda|mown clearing in rich green rainforest
 100058912|Dumpling Hut|long tan hut with a slatted pale roof over a red deck|lawn under tall dark beech forest, mountain behind
-100034171|Eel Creek Hut|small old A-frame hut, steep grey weathered roof to the ground on both sides, timber porch|mossy dark green grass in thick bush
+100034171|Eel Creek Hut|tall narrow A-frame hut shaped exactly like a triangular tent: two steep roof slopes run from the ridge right down to the ground, no side walls at all, the whole front is one big triangle, grey weathered iron, small timber porch in front|mossy dark green grass in thick bush
 100074675|Freeman Burn Hut|bright red-orange corrugated iron hut with a silver roof, white-framed tall window, white door, timber lean-to porch at the left|stony clearing, green beech forest
 100058625|George Sound Hut|cream corrugated iron hut with a low silver roof, wide window and small deck|dense rainforest
 100043654|Glaisnock Hut|olive green hut with a wide shallow gable roof and front veranda with railings|sunlit clearing with a path, dark bush
@@ -334,10 +334,10 @@
 100063733|Fidgit Bivvy|small round-topped yellow bivvy like half a barrel, curved corrugated roof, on a wooden platform|golden grass, dry scrub
 100039016|Forbes Hut (Previously Seymour Hut)|small cream hut with a low roof and lean-to porch|bright green meadow with a fence, grassy hill
 100064247|Hapuku Hut|cream hut with a grey-green roof, dark-framed windows, small porch at the left end|green shrubs and dark bush
-100061789|Haycocks Bivvy|small round-topped cream and yellow bivvy like half a barrel on a low platform|golden scrubland, dark misty mountains
-100043225|Hornby Bivvy|small round-topped pale yellow bivvy, white arched end wall with a door|dry golden grass, blue sky
+100061789|Haycocks Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, cream and yellow shell, cream front, on a low platform|golden scrubland, dark misty mountains
+100043225|Hornby Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, pale yellow shell, white front with a door|dry golden grass, blue sky
 100061617|Jam Hut|small hut with a blue-grey gable roof, white door, warm brown side wall and open timber porch|frosty scrub
-100064244|Kahutara Bivvy|small round-topped white bivvy with a green door in the arched end|grey-green scrub, deep blue sky
+100064244|Kahutara Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, pale silver white shell, white front with a green door|grey-green scrub, deep blue sky
 100063738|Kowhai Hut|cream hut with a dark gable roof and large open corner porch with a white post|sunny clearing, dark bush
 100064243|Limestone Hut|rough grey plastered hut with a dark gable roof, antlers over the door and tall dark tapering chimney at the right|golden grass, brown hills
 100063735|Mt Fyffe Hut|brown board and batten hut with a snow-covered grey roof|snowy tussock mountainside, rocks
