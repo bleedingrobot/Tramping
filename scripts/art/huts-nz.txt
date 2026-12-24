@@ -337,7 +337,7 @@
 100061789|Haycocks Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, cream and yellow shell, cream front, on a low platform|golden scrubland, dark misty mountains
 100043225|Hornby Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, pale yellow shell, white front with a door|dry golden grass, blue sky
 100061617|Jam Hut|small hut with a blue-grey gable roof, white door, warm brown side wall and open timber porch|frosty scrub
-100064244|Kahutara Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, pale silver white shell, white front with a green door|grey-green scrub, deep blue sky
+100064244|Kahutara Bivvy|hut shaped like half a barrel lying on its side: one smooth curved half-round shell makes the roof and both side walls, the front end is a tall half circle, shiny pale silver corrugated iron shell, white front with a green door|dark green scrub hillside, tall shrubs on both sides, bright blue sky
 100063738|Kowhai Hut|cream hut with a dark gable roof and large open corner porch with a white post|sunny clearing, dark bush
 100064243|Limestone Hut|rough grey plastered hut with a dark gable roof, antlers over the door and tall dark tapering chimney at the right|golden grass, brown hills
 100063735|Mt Fyffe Hut|brown board and batten hut with a snow-covered grey roof|snowy tussock mountainside, rocks
