@@ -7,14 +7,16 @@ import walks from './data/walks.json' with { type: 'json' };
 
 const NEAR = 150, STEP = 100; // metres: DOC's line and Topo50's can differ by this much
 const AT_HUT = 300, SHARED = 400;
+/** Whether an alert says the hut itself is not there any more, rather than its fireplace or a bridge near it. */
+const isGone = (a) => /\b(hut|biv(vy|ouac)?|lodge|shelter)( (has|have|been|was|is|now|temporarily|permanently|completely))* (destroyed|demolished|removed|gone|dismantled|burn(t|ed)( down)?|washed away|no longer (there|exists|standing))\b/i.test(a.title);
 /** Whether an alert says a place or the way to it is shut or unsafe, going by its title. A closed fireplace or toilet does not count. */
-export const isClosure = (a) => /\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title);
+export const isClosure = (a) => isGone(a) || (/\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title));
 /** Whether it is the hut itself that is shut, not a track or road to it. */
-const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
+const hutShut = (a) => isGone(a) || (isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title));
 const campShut = (a) => isClosure(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
 const DATED = /\d ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bfrom\b/i;
-/** Whether the hut is closed now, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
-export const closedNow = (a) => hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title));
+/** Whether the hut is closed now or gone, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
+export const closedNow = (a) => isGone(a) || (hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title)));
 
 function boxOf(points) {
   let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
@@ -138,6 +140,8 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(h.camp ? campShut : hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
   /** In plain words, for the trip sheet. */
   const words = (a) => `${named(a.on)}: ${a.title}${a.date ? ` (${a.date})` : ''}`;
-  const shut = (h) => !!own.get(h.id)?.alerts.some(closedNow);
+  /** DOC puts some alerts on the next hut along too, so one that names another hut and not this one does not shut it. */
+  const aboutOther = (a, h) => !a.title.includes(h.name) && huts.some((x) => x !== h && a.title.includes(x.name));
+  const shut = (h) => !!own.get(h.id)?.alerts.some((a) => closedNow(a) && !aboutOther(a, h));
   return { load, take, shut, atHut, atCamp, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }

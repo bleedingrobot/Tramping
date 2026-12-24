@@ -79,8 +79,8 @@ test('closures are told from other alerts', () => {
 });
 test('trips skip only huts that are closed now', () => {
   const now = (title) => closedNow({ title });
-  for (const t of ['Tauanui Hut closed', 'Jam Hut temporary closure', 'Hut closed until 5 May']) assert.ok(now(t), t);
-  for (const t of ['Tarn Ridge Hut unsafe', 'Kelly Knight Hut Track closed', 'Access from Cape Palliser Road to Washpool Hut closed', 'Kahutara Bivvy closed for repairs 11-17 January', 'Hope Arm Hut closed for repairs 15 to 18 January 2027', 'Jervois Hut fireplace closed']) assert.ok(!now(t), t);
+  for (const t of ['Tauanui Hut closed', 'Jam Hut temporary closure', 'Hut closed until 5 May', 'Pouri Hut destroyed by fire', 'Evangeline Bivvy temporarily removed', 'Old Hut has been demolished']) assert.ok(now(t), t);
+  for (const t of ['Tarn Ridge Hut unsafe', 'Kelly Knight Hut Track closed', 'Access from Cape Palliser Road to Washpool Hut closed', 'Kahutara Bivvy closed for repairs 11-17 January', 'Hope Arm Hut closed for repairs 15 to 18 January 2027', 'Jervois Hut fireplace closed', 'Glaisnock Hut fireplace removed', 'Rakeahua Hut fireplace being removed', 'Bridge destroyed near Top Hut', 'Upper Nina Bivvy relocated', 'Otutu Hut unavailable in February']) assert.ok(!now(t), t);
 });
 test('a track alert is for a plan that walks the track, not one that crosses it', () => {
   const along = [[-40.8, 175.4], [-40.8, 175.42]], across = [[-40.79, 175.41], [-40.81, 175.41]];
@@ -101,7 +101,11 @@ test('alerts reach the hut, the plan and the area, and nothing in them can put c
   assert.deepEqual(alerts.onPlan([leg]).map((a) => a.title), ['Hut closed', 'Slip']);
   assert.deepEqual(alerts.onPlan([{ from: null, to: powell, way: null }]).map((a) => a.title), ['Hut closed'], 'a plan with only its hut filled in');
   assert.ok(alerts.shut(powell) && !alerts.shut(jumbo));
-  assert.equal(alerts.count('tararua'), 2); assert.equal(alerts.count('fiordland'), 0);
+  assert.equal(alerts.count('tararua'), 2);
+  alerts.take({ ...data, huts: { at: Date.now(), list: [{ ...data.huts.list[0], alerts: [{ title: 'Jumbo Hut closed', date: '', text: '' }] }] } });
+  assert.ok(!alerts.shut(powell), 'an alert about the next hut along');
+  alerts.take(data);
+  assert.equal(alerts.count('fiordland'), 0);
   const kiwi = huts.find((h) => h.region === 'fiordland');
   assert.match(alerts.atHut(kiwi), /None for this hut/);
   alerts.take({ ...data, tracks: null });
