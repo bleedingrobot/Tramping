@@ -55,3 +55,12 @@ export function distance(aLat, aLon, bLat, bLon) {
     + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin((bLon - aLon) * r / 2) ** 2;
   return 12742017.6 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
+
+/**
+ * The area to go on into when the view is leaving `here`, or null. `room(area)` is how many metres inside its edge the view is, below nothing
+ * when outside. Between areas it is the nearest one. One that has just `failed` to load is not swapped for one further off, only for one that holds the view too.
+ */
+export function nextArea(areas, here, room, failed = () => false) {
+  const best = areas.filter((a) => a.id !== here).sort((a, b) => room(b) - room(a)).find((a, i) => (i === 0 || room(a) > 0) && !failed(a.id));
+  return best && room(best) > room(areas.find((a) => a.id === here)) + (room(best) > 0 ? 4000 : 15000) ? best : null;
+}
