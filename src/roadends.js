@@ -9,6 +9,12 @@ const CARS = { '4wd': '4WD road', permit: 'Permit and 4WD needed', permission: '
 export const carNote = (end) => CARS[end?.car] ?? '';
 export const SIGN = '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path class="post" d="M10.5 16h3v8h-3z"/><rect class="board" x="2.5" y="1" width="19" height="16" rx="2"/><path class="p" fill-rule="evenodd" d="M8.5 4h4.2a3.6 3.6 0 0 1 0 7.2h-1.7V14H8.5zm2.5 2.2V9h1.5a1.4 1.4 0 0 0 0-2.8z"/></svg>';
 
+const CAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg>';
+/** Opens Google Maps, or its app on a phone, with the drive from wherever the person is. */
+export const driveTo = (end) => `https://www.google.com/maps/dir/?api=1&amp;destination=${end.lat.toFixed(5)},${end.lon.toFixed(5)}&amp;travelmode=driving`;
+/** A road end in a list: its name opens its page, and the car beside it the drive there. `say` is ready-made HTML. */
+export const endRow = (end, say, esc) => `<div class="endrow"><button class="trip" data-end="${esc(end.id)}"><strong>${esc(end.name)}</strong><small>${say}</small></button><a href="${driveTo(end)}" target="_blank" rel="noopener" aria-label="Drive to ${esc(end.name)} with Google Maps">${CAR}Drive</a></div>`;
+
 export function createRoadends({ places, networks, huts, access, pace, esc, hrs }) {
   const roads = {}; // region -> { lines, ends }, once its tracks have loaded
   const served = new Map(); // road end id -> Map of hut id -> hours
@@ -53,7 +59,7 @@ export function createRoadends({ places, networks, huts, access, pace, esc, hrs 
 
   function hutSection(h) {
     const found = forHut(h), extra = access[h.id];
-    const rows = found.map((x) => `<button class="trip" data-end="${esc(x.end.id)}"><strong>${esc(x.end.name)}</strong><small>${times(x)}${carNote(x.end) ? `. <b>${carNote(x.end)}</b>` : ''}</small></button>`).join('');
+    const rows = found.map((x) => endRow(x.end, `${times(x)}${carNote(x.end) ? `. <b>${carNote(x.end)}</b>` : ''}`, esc)).join('');
     return `<h3>Road ends for this hut</h3>${extra ? `<p>${esc(extra.note)} ${doc(extra.src, 'DOC page')}</p>` : ''}${rows || (extra ? '' : '<p>No mapped track joins this hut to a road end within a day, and we have no DOC notes on a way in.</p>')}`;
   }
   function drive(end) {
@@ -67,8 +73,8 @@ export function createRoadends({ places, networks, huts, access, pace, esc, hrs 
       ${drive(end)}${end.go ? `<p>${esc(end.go)}</p>` : ''}
       ${end.notes ? `<h3>Before you go</h3><ul class="why">${end.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${end.car ? '' : '<p>This one comes from the Topo50 map. We have no access notes for it, and it may cross private land, so check first.</p>'}
-      <a class="alt drive" href="https://www.google.com/maps/dir/?api=1&amp;destination=${end.lat.toFixed(5)},${end.lon.toFixed(5)}" target="_blank" rel="noopener">Driving directions</a>
-      <button class="go" data-planfrom="${esc(end.id)}" style="margin-top:8px">Plan a tramp from here</button>
+      <a class="go drive" href="${driveTo(end)}" target="_blank" rel="noopener">Drive there with Google Maps</a>
+      <button class="alt" data-planfrom="${esc(end.id)}" style="margin-top:8px">Plan a tramp from here</button>
       ${near.length ? `<h3>Huts from here</h3>${near.map((x) => `<button class="trip" data-hut="${x.hut.id}"><strong>${esc(x.hut.name)}</strong><small>${times(x)}</small></button>`).join('')}` : ''}
       <p><small>${end.lat.toFixed(5)}, ${end.lon.toFixed(5)}. ${end.src ? `Access notes from the ${doc(end.src, from(end.src))}, read on 24 December 2026. Roads close and rules change, so look again before you go. ` : ''}Google Maps needs reception; the rest of this page does not.</small></p>`;
   }

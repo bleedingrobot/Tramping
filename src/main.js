@@ -34,7 +34,7 @@ import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
-import { createRoadends, carNote } from './roadends.js';
+import { createRoadends, carNote, endRow } from './roadends.js';
 import { createAlbum } from './album.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
@@ -523,7 +523,7 @@ async function pickEnd(end) {
 function planEnds(p) {
   const near = places.filter((x) => x.region === p.region && !hutIds.has(x.id));
   const used = new Set(p.days.flatMap((d) => d.legs).flatMap((l) => [findPlace(l.from, near), findPlace(l.to, near)]).filter(Boolean));
-  return used.size ? `<h3>Getting there</h3>${[...used].map((e) => `<button class="trip" data-end="${esc(e.id)}"><strong>${esc(e.name)}</strong><small>${carNote(e) || 'Directions and access notes'}</small></button>`).join('')}` : '';
+  return used.size ? `<h3>Getting there</h3>${[...used].map((e) => endRow(e, carNote(e) || 'Access notes and huts from here', esc)).join('')}` : '';
 }
 /** The maps of neighbouring areas overlap. The topo map shows them side by side, so it leaves out a track another area has already drawn. */
 const once = (list) => {
