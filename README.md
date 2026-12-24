@@ -21,6 +21,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
+- **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
@@ -37,6 +38,12 @@ Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supa
 `src/badges.js` works badges out from the record each time, so nothing about them is stored or synced. To add one, add a line there with a painting from `public/art` for its patch (`src/look/patches.js`). Season badges need a date: the date a hut was bagged, or a recorded tramp that passed it. Snow is not recorded anywhere, so June to August stands in for it.
 
 `src/pins.js` holds the track notes. A plan lists those within 250 m of its way or 400 m of a stop. `src/placer.js` is the map with a cross, shared with photos.
+
+## Birds
+
+`src/data/birds.json` lists the birds, with credits for each photo and call. `public/birds/` holds the media and `huts.json`, the birds likely at each hut, all saved on every device (about 13 MB). Ticks are kept in the record as `birds`, by hut and bird.
+
+`scripts/birds/likely.py` counts open GBIF records (CC0 and CC BY) within about 10 km of each hut since 2000. Records are thick where people go birding and thin elsewhere, so it is a guide only. To add a bird or change a photo, edit `scripts/birds/sources.json` and `src/data/birds.json`, then run `scripts/birds/media.py <bird>`. Use exact species when searching iNaturalist: its name search mixes up species. Birds with no clear, open recording have no call.
 
 ## Shared links
 
@@ -144,6 +151,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
+- Birds: records from [GBIF](https://www.gbif.org), CC0 and CC BY 4.0. Calls: Department of Conservation, reusable with credit, and iNaturalist observers, CC0 and CC BY 4.0. Photos: iNaturalist observers, CC0 and CC BY 4.0. Each is named on the bird's page.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
