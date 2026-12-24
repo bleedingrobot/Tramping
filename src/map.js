@@ -193,7 +193,7 @@ export function createMap({ stage, marks, onPick }) {
   }
   function panelInset() {
     const r = document.getElementById('panel').getBoundingClientRect();
-    return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: r.height };
+    return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: Math.min(r.height, innerHeight * 0.6) };
   }
 
   function home(jump = false) {
@@ -291,7 +291,7 @@ export function createMap({ stage, marks, onPick }) {
     for (const p of seen) {
       const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
       const clash = boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      p.quiet = p.h.id !== chosen && (clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285));
+      p.quiet = p.h.id !== chosen && (clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
       if (!p.quiet) boxes.push([...b, null]);
     }
     for (const p of pins) {

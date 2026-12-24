@@ -414,6 +414,41 @@ $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
 
+// On phones the panel drags between the header alone, half the screen and nearly all of it.
+const grip = $('grip'), panel = $('panel');
+const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
+function snap(h) {
+  panel.style.setProperty('--ph', `${h}px`);
+  setTimeout(() => map?.resize(), calm.matches ? 0 : 320);
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let drag = null;
+grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
+grip.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (Math.abs(e.clientY - drag.y) > 4) drag.moved = true;
+  if (!drag.moved) return;
+  panel.classList.add('drag');
+  const [lo, , hi] = stops();
+  panel.style.setProperty('--ph', `${Math.min(hi, Math.max(lo, drag.h + drag.y - e.clientY))}px`);
+});
+const nearest = () => stops().reduce((a, b) => (Math.abs(b - panel.offsetHeight) < Math.abs(a - panel.offsetHeight) ? b : a));
+function letGo() {
+  if (!drag) return;
+  panel.classList.remove('drag');
+  if (drag.moved) snap(nearest());
+  grip.dataset.moved = drag.moved ? '1' : '';
+  drag = null;
+}
+grip.addEventListener('pointerup', letGo);
+grip.addEventListener('pointercancel', letGo);
+grip.addEventListener('click', () => { // a tap steps through the sizes, which also works from a keyboard
+  if (grip.dataset.moved) { grip.dataset.moved = ''; return; }
+  const s = stops();
+  snap(s[(s.indexOf(nearest()) + 1) % 3]);
+});
+addEventListener('resize', () => panel.style.removeProperty('--ph'));
+
 async function start() {
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');

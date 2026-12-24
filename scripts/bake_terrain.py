@@ -139,6 +139,10 @@ def paint(z, res, region):
         col = mix(col, [250, 244, 236], smooth(z + noise * 90, 2150, 2380))         # summit snow
     light = (sky * .52)[..., None] * np.array([.86, .98, 1.08]) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74])
     col = col * light
+    # Shaded faces lean blue-green, and pale mist settles in the valley floors.
+    col = mix(col, [38, 84, 92], (1 - smooth(sun, .08, .5)) * .42 * smooth(relief, 80, 240))
+    floor = ndi.zoom(ndi.gaussian_filter(ndi.minimum_filter(z[::4 * k, ::4 * k], 9), 4), 4 * k, order=1)[:h, :w]
+    col = mix(col, [188, 206, 196], (1 - smooth(z - floor, 10, 170)) * smooth(relief, 170, 380) * .26)
 
     # Rivers, sized by the land they drain.
     half = z[::2 * k, ::2 * k]
