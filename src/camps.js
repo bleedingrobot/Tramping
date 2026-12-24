@@ -17,11 +17,11 @@ const or = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} or $
 export const wayIn = (c) => { const w = (c.way ?? '').split(',').map((x) => WAYS[x.trim().toLowerCase()]).filter(Boolean); return w.length ? `You can get here ${or(w)}.` : ''; };
 const DOGS = { 'no dogs': 'No dogs.', 'dogs on a leash only': 'Dogs on a leash only.', 'dogs with doc permit only': 'Dogs only with a DOC permit.', 'dogs allowed - under control': 'Dogs are allowed, under control.', 'dogs with doc permit -hunting': 'Dogs only with a DOC hunting permit.' };
 
-export function createCamps({ esc, plural, metres, hrs, huts, areaName, thingsThere, wayTo, readOn }) {
+export function createCamps({ esc, plural, metres, hrs, huts, areaName, thingsThere, wayTo, readOn, alerts }) {
   const kind = (c) => KINDS[c.type] ?? '';
   function row(c, away = false) {
-    const say = [away && (c.region ? areaName(c.region) : c.near), c.closed && 'Closed', kind(c), !away && c.sites && plural(c.sites, 'site')].filter(Boolean).join(', ');
-    return `<li class="hut"><button class="row camprow" data-camp="${esc(c.id)}">${TENT}<span><strong>${esc(c.name)}</strong><small>${esc(say)}</small></span>${c.alt === undefined ? '' : `<small>${metres(c.alt)}</small>`}</button></li>`;
+    const say = [away && (c.region ? areaName(c.region) : c.near), c.closed && 'Closed', kind(c), !away && c.sites && plural(c.sites, 'site')].filter(Boolean).join(', '), warn = alerts.mark(c);
+    return `<li class="hut"><button class="row camprow" data-camp="${esc(c.id)}">${TENT}<span><strong>${esc(c.name)}</strong><small>${esc(say)}${warn && `${say ? ', ' : ''}<b class="warned">${warn}</b>`}</small></span>${c.alt === undefined ? '' : `<small>${metres(c.alt)}</small>`}</button></li>`;
   }
   const byName = (a, b) => a.name.localeCompare(b.name, 'en-NZ');
   /** The campsites of an area, the ones that take some walking or a boat first. */
@@ -45,6 +45,7 @@ export function createCamps({ esc, plural, metres, hrs, huts, areaName, thingsTh
       ${c.closed ? `<p class="access"><b>Closed, on DOC's list of ${readOn}.</b> Check its page before you go.</p>` : ''}
       ${c.about ? `<p>${esc(c.about)}</p>` : ''}
       <p>${[wayIn(c), dogs].filter(Boolean).join(' ')}</p>
+      ${alerts.atCamp(c)}
       ${c.has ? `<h3>At the campsite</h3><p>${esc(thingsThere(c.has))}</p>` : ''}
       ${c.link ? `<p><a href="https://www.doc.govt.nz/link/${c.link}.aspx" target="_blank" rel="noopener">DOC's page for this campsite</a> has ${c.book ? 'bookings, ' : ''}fees and alerts.</p>` : ''}
       ${drivable(c) ? `<a class="go drive" href="${driveTo(c)}" target="_blank" rel="noopener">Drive there with Google Maps</a>` : ''}

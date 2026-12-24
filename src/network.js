@@ -73,13 +73,13 @@ export function joinCamps(net, camps) {
   for (const [e, on] of cuts) {
     on.sort((a, b) => a.i + a.f - b.i - b.f);
     const spot = (c) => { const [p, q] = [e.points[c.i], e.points[c.i + 1]]; return [p[0] + (q[0] - p[0]) * c.f, p[1] + (q[1] - p[1]) * c.f]; };
-    const whole = long(e.points) || 1, along = (c) => (c.key === e.a ? 0 : c.key === e.b ? 1 : (long(e.points.slice(0, c.i + 1)) + apart(e.points[c.i], spot(c))) / whole);
+    const whole = long(e.points) || 1, along = (c) => Math.min(1, (long(e.points.slice(0, c.i + 1)) + apart(e.points[c.i], spot(c))) / whole);
     const peak = e.top ? nearestOn(e.points, e.top[0], e.top[1]) : null, high = peak ? along(peak) : 1;
     /** How much of the climb, or of the descent, is done by a fraction of the way along. */
     const upBy = (t) => (high > 0.02 ? Math.min(1, t / high) : t), downBy = (t) => (high < 0.98 ? Math.max(0, (t - high) / (1 - high)) : t);
-    const stops = [{ key: e.a }, ...on, { key: e.b }];
+    const stops = [{ key: e.a, t: 0 }, ...on.map((c) => ({ ...c, t: along(c) })), { key: e.b, t: 1 }]; // a loop track has the same place at both ends
     for (let j = 1; j < stops.length; j++) {
-      const a = stops[j - 1], b = stops[j], from = along(a), to = along(b);
+      const a = stops[j - 1], b = stops[j], from = a.t, to = Math.max(a.t, b.t);
       const points = [...(a.camp ? [[a.camp.lat, a.camp.lon], spot(a)] : [e.points[0]]), ...e.points.slice(a.camp ? a.i + 1 : 1, b.camp ? b.i + 1 : -1), ...(b.camp ? [spot(b), [b.camp.lat, b.camp.lon]] : [e.points.at(-1)])];
       const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up: e.up * (upBy(to) - upBy(from)), down: e.down * (downBy(to) - downBy(from)), top: high >= from && high <= to ? e.top : null };
       const add = (n, step) => { if (!net.beside.has(n)) net.beside.set(n, []); net.beside.get(n).push(step); };

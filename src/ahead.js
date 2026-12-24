@@ -1,12 +1,13 @@
-// The forecast and river levels fetched ahead of a trip, kept on this device for when there is no reception.
+// The forecast and river levels and DOC's alerts fetched ahead of a trip, kept on this device for when there is no reception.
 import rivers from './data/rivers.json' with { type: 'json' };
 import huts from './data/huts.json' with { type: 'json' };
 import { isKept } from './areas.js';
 import { distance } from './geo.js';
+import { KEY, URL } from './supabase.js';
 import { getFlow, getForecasts } from './weather.js';
 
 const NAME = 'ahead', FRESH = 3 * 3600e3;
-let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows } }
+let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows }, alerts: { huts, tracks, camps } }
 
 /** Huts spread over the ground these ones cover. The forecast's own grid is coarser than this, so every place is near enough to one. */
 export function spread(list, gap = 6000) {
@@ -18,7 +19,7 @@ const recall = () => (held ??= (async () => {
   const found = {};
   try {
     const c = await caches.open(NAME);
-    for (const k of ['weather', 'rivers']) { const r = await c.match(`/${NAME}/${k}`); if (r) found[k] = await r.json(); }
+    for (const k of ['weather', 'rivers', 'alerts']) { const r = await c.match(`/${NAME}/${k}`); if (r) found[k] = await r.json(); }
   } catch { /* storage blocked */ }
   return found;
 })());
@@ -27,7 +28,7 @@ async function keep(k, data) {
   await (await caches.open(NAME)).put(`/${NAME}/${k}`, new Response(JSON.stringify(data)));
 }
 /** When each was fetched, in ms, or 0. */
-export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0 }; }
+export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0, alerts: Math.min(h.alerts?.huts?.at ?? 0, h.alerts?.tracks?.at ?? 0, h.alerts?.camps?.at ?? 0) }; }
 export const isFresh = (at) => Date.now() - at < FRESH;
 
 /** A long list of places goes in several requests, as an address can only be so long. */
@@ -46,6 +47,17 @@ export async function fetchRivers() {
   if (!got.some(Boolean)) throw new Error('The river levels did not arrive.');
   await keep('rivers', { at: Date.now(), flows: Object.fromEntries(rivers.map((r, i) => [r.site, got[i]])) });
 }
+
+export const ALERTS_OLD = FRESH;
+/** DOC's alerts for the whole country, by way of the doc-alerts function, which asks DOC at most once an hour. */
+export async function fetchAlerts() {
+  const r = await fetch(`${URL}/functions/v1/doc-alerts`, { headers: { apikey: KEY }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error('DOC\'s alerts did not arrive.');
+  const data = await r.json();
+  await keep('alerts', data);
+  return data;
+}
+export const savedAlerts = async () => (await recall()).alerts ?? null;
 
 const LAPSE = 6.5 / 1000; // degrees cooler for each metre up
 function nearest({ points, forecasts }, { lat, lon, alt }) {
