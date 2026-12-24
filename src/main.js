@@ -318,7 +318,7 @@ function badgeView(id) {
 function yearView(year) {
   const s = tally(state, huts, year), years = yearsOf(state);
   return `<button class="back" data-back>Back</button><h2>${year || 'All years'}</h2>
-    ${years.length ? `<div class="seg">${['', ...years.slice(0, 4)].map((y) => `<button data-year="${y}" aria-pressed="${y === year}">${y || 'All years'}</button>`).join('')}</div>` : ''}
+    ${years.length ? `<div class="seg years">${['', ...years.slice(0, 4)].map((y) => `<button data-year="${y}" aria-pressed="${y === year}">${y || 'All years'}</button>`).join('')}</div>` : ''}
     ${s.undated ? `<p>${year ? `${plural(s.undated, 'bagged hut')} without a date ${s.undated === 1 ? 'counts' : 'count'} under All years only.` : `${plural(s.undated, 'hut')} ${s.undated === 1 ? 'has' : 'have'} no date. Add dates on the hut pages and each year gets its own cards.`}</p>` : ''}
     <div class="cards">${cardsFor(s).map(([k, t]) => `<figure><canvas data-draw="${k}" width="1080" height="1350" role="img" aria-label="${t}"></canvas><button class="go" data-card="${k}">${canShare() ? 'Share' : 'Save'} <span class="sr">${t}</span></button></figure>`).join('')}</div>
     <h3>A yearbook to print</h3><p>${year ? `Your ${year}` : 'Everything so far'} as a book: the tramps with their maps, photos and words, and a page of hut stamps.</p><button class="alt" data-book="${year}">Make the yearbook</button>`;
