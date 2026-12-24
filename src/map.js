@@ -34,6 +34,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   let style = 'dawn', names = true;
   const sunny = { value: 0 };
   const skyColours = {};
+  let filming = null; // { W, H, after }: a video is being made at that size
   let dirty = true, glide = null, fly = null, drift = null, last = 0, ticket = 0;
   const small = matchMedia('(max-width:760px)').matches;
   const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
@@ -229,10 +230,11 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
 
   // The panel covers part of the page, so the picture is centred on what is left.
   function resize() {
-    const w = innerWidth, h = innerHeight;
-    const inset = document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
+    const w = filming?.W ?? innerWidth, h = filming?.H ?? innerHeight;
+    const inset = filming ? { left: 0, bottom: 0 } : document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
     view = { w, h, ...inset };
-    renderer.setSize(w, h);
+    renderer.setPixelRatio(filming ? 1 : Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, !filming);
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
     camera.updateProjectionMatrix();
@@ -481,14 +483,14 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   }
 
   // ---- Flyby -------------------------------------------------------------
-  function startFly(points, m, onTick) {
+  function startFly(points, m, onTick, { secs, far = 4300 } = {}) {
     clearLines();
     glide = null;
     const vs = points.map((p) => place(p[0], p[1], 35));
     addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
-    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, secs: Math.min(150, Math.max(30, total * 3)), turn: null };
+    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: secs ?? Math.min(150, Math.max(30, total * 3)), turn: null };
     ctl.enabled = false;
     resize();
     tickFly(0);
@@ -518,7 +520,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     const ease = fly.turn === null || dt === 0 ? 1 : 1 - Math.exp(-dt * 0.9 * fly.speed);
     if (fly.turn === null) fly.turn = want;
     fly.turn += Math.atan2(Math.sin(want - fly.turn), Math.cos(want - fly.turn)) * ease;
-    const eye = new THREE.Vector3().setFromSphericalCoords(4300, 1.2, fly.turn).add(here.v);
+    const eye = new THREE.Vector3().setFromSphericalCoords(fly.far, 1.2, fly.turn).add(here.v);
     eye.y = Math.max(eye.y, heightAt(eye.x, eye.z) * LIFT + 350);
     const look = here.v.clone().lerp(ahead, 0.45);
     look.y = here.v.y + 260;
@@ -611,6 +613,10 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   });
   el.addEventListener('gestureend', (e) => { e.preventDefault(); hold = null; });
 
+  // ---- Video -------------------------------------------------------------
+  /** Draws at the video's size and hands over every picture with the huts in it, until called with null. */
+  function film(to) { filming = to; resize(); }
+
   // ---- Loop --------------------------------------------------------------
   ctl.addEventListener('change', () => { dirty = true; });
   ctl.addEventListener('start', () => { glide = null; });
@@ -633,6 +639,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     } else ctl.update();
     if (sky.tick(dt)) dirty = true;
     if (rivers.tick(dt, dirty)) dirty = true;
+    if (filming) dirty = true;
     if (!dirty) return;
     dirty = false;
     if (!fly && !glide && !drift) {
@@ -655,6 +662,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     drawPins();
+    if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name }))); return; }
     drawPhotos();
   }
 
@@ -664,5 +672,5 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
