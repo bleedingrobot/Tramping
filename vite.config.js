@@ -16,8 +16,8 @@ const serviceWorker = {
       }
     }
     this.emitFile({ type: 'asset', fileName: 'files.json', source: JSON.stringify(list) });
-    const files = Object.keys(bundle).filter((f) => !/\.woff$/.test(f)).map((f) => `/${f}`).filter((f) => f !== '/index.html');
-    const core = ['/', '/manifest.webmanifest', '/icon-192.png', '/files.json', ...files];
+    const files = Object.keys(bundle).filter((f) => !/\.woff$/.test(f)).map((f) => `/${f}`).filter((f) => !/\.html$/.test(f));
+    const core = ['/', '/share.html', '/manifest.webmanifest', '/icon-192.png', '/files.json', ...files];
     const page = createHash('sha256').update(core.join() + JSON.stringify(list) + readFileSync('index.html') + readFileSync('share.html')).digest('hex').slice(0, 10);
     this.emitFile({
       type: 'asset', fileName: 'sw.js',

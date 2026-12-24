@@ -593,14 +593,14 @@ async function openReader(html, stories, { title, book = null }) {
   reader.showModal();
   const print = reader.querySelector('[data-printreader]');
   print.disabled = true;
-  const pic = {};
+  const pic = {}, shape = mine.shape = {};
   for (const p of stories.flatMap((d) => d.photos)) {
     const blob = await fullPicture(p.id);
     if (reading !== mine) return free(mine);
-    if (blob) { pic[p.id] = URL.createObjectURL(blob); mine.urls.push(pic[p.id]); }
+    if (blob) { pic[p.id] = URL.createObjectURL(blob); mine.urls.push(pic[p.id]); const i = new Image(); i.src = pic[p.id]; await i.decode().then(() => { shape[p.id] = i.width / i.height; }, () => {}); }
   }
   mine.pic = pic;
-  $('readerpage').innerHTML = `<div class="${book ? 'pages' : 'sharedpage'}">${html(pic)}</div>`;
+  $('readerpage').innerHTML = `<div class="${book ? 'pages' : 'sharedpage'}">${html(pic, shape)}</div>`;
   $('readerpage').scrollTop = 0;
   if (book) mine.urls.push(...await drawPages($('readerpage'), stories, book, () => reading === mine));
   else { const c = $('readerpage').querySelector('[data-way]'); if (c) await drawWay(c, mapOf(stories[0])).catch(() => {}); }
@@ -612,10 +612,12 @@ async function printReader() {
   const r = reading, title = document.title;
   $('print').className = '';
   if (r.book) $('print').innerHTML = $('readerpage').firstElementChild.innerHTML;
-  else { $('print').innerHTML = storyPages(r.stories[0], r.pic); r.urls.push(...await drawPages($('print'), r.stories, null)); }
+  else { $('print').innerHTML = storyPages(r.stories[0], r.pic, r.shape); r.urls.push(...await drawPages($('print'), r.stories, null)); }
   await Promise.all([...$('print').querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
+  const whole = Object.assign(document.createElement('style'), { textContent: '@page{size:A4;margin:0}' }); // pictures run to the paper's edge
+  document.head.append(whole);
   document.title = r.title; // the name a saved PDF gets
-  addEventListener('afterprint', () => { document.title = title; $('print').innerHTML = ''; $('print').className = 'paper'; }, { once: true });
+  addEventListener('afterprint', () => { document.title = title; $('print').innerHTML = ''; $('print').className = 'paper'; whole.remove(); }, { once: true });
   print();
 }
 reader.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d) return; if ('shutreader' in d) reader.close(); if ('printreader' in d) printReader(); });
@@ -635,7 +637,7 @@ function bookView(year) {
 function openBook(year) {
   const tramps = bookTramps(year).filter((t) => !leftOut.has(t.id)), stories = tramps.map(storyData), s = tally({ visits: state.visits, tramps }, huts, year);
   const cards = cardsFor(s).map(([k]) => k).filter((k) => ['huts', 'high', 'climb', 'day'].includes(k));
-  return openReader((pic) => bookPages({ year, s, stories, cards, visits: state.visits, pic }), stories, { title: year ? `Tramping ${year}` : 'Tramping yearbook', book: (c, k) => drawCard(c, k, s, cardOpt()) });
+  return openReader((pic, shape) => bookPages({ year, s, stories, cards, visits: state.visits, pic, shape }), stories, { title: year ? `Tramping ${year}` : 'Tramping yearbook', book: (c, k) => drawCard(c, k, s, cardOpt()) });
 }
 /** Handles the buttons of these pages. Returns whether it was one. */
 function pressShared(d) {

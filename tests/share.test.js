@@ -4,7 +4,7 @@ import { calendar, cleanTrip, homeHtml, nzToMs, nzTime, stageOf, tellTime, tripE
 import { cleanStory, inStory, storyHtml, storyOf } from '../src/story.js';
 import { measure, hutVisits } from '../src/analyse.js';
 import { distance } from '../src/geo.js';
-import { pagesOf } from '../src/yearbook.js';
+import { pagesOf, rowsOf } from '../src/yearbook.js';
 import { state, itemsOf, applyItem } from '../src/store.js';
 import huts from '../src/data/huts.json' with { type: 'json' };
 import { createShareHandler } from '../supabase/functions/share/handler.js';
@@ -15,7 +15,7 @@ test('a trip moves from leaving, to out, to late, to the time to call, and stops
   assert.deepEqual(['2026-12-25T23:59', '2026-12-26T00:00', '2026-12-27T18:00', '2026-12-27T18:01', '2026-12-27T21:00', '2026-12-27T21:01'].map((t) => stageOf(trip, null, t)), ['before', 'out', 'out', 'late', 'late', 'alarm']);
   assert.equal(stageOf(trip, 1, '2026-12-27T22:00'), 'safe');
   assert.match(homeHtml(trip, { now: '2026-12-26T12:00' }), /Day 1 of 2[\s\S]*Tonight: Powell Hut/);
-  assert.match(homeHtml(trip, { now: '2026-12-29T12:00' }), /Call 111 now/);
+  assert.match(homeHtml(trip, { now: '2026-12-29T12:00' }), /Overdue: call 111/);
 });
 test('trip times are New Zealand clock times, through daylight saving', () => {
   assert.equal(nzTime(Date.UTC(2026, 11, 27, 5, 0)), '2026-12-27T18:00');
@@ -64,6 +64,10 @@ test('the story and trip times sync with the record', () => {
   assert.deepEqual(itemsOf(state)['tramp/tramp1'].story, { words: 'Hi', cover: '', ends: false, notes: true, company: false, pics: { photohut1: false } });
   applyItem({ kind: 'plan', id: 'p1', data: { id: 'p1', days: [], due: trip.due, alarm: 'soon' }, edited: 5 }, new Set());
   assert.equal(state.plans[0].due, trip.due); assert.ok(!state.plans[0].alarm);
+});
+test('tall photos pair up in the yearbook, wide ones do not', () => {
+  const p = (id) => ({ id }), ids = (r) => r.map((x) => x.map((y) => y.id).join('+')).join(' ');
+  assert.equal(ids(rowsOf(['a', 'b', 'c', 'd', 'e'].map(p), { a: 0.75, b: 0.75, c: 0.75, d: 1.33, e: 0.75 })), 'a+b c d e');
 });
 test('long words are split over yearbook pages without losing any', () => {
   const text = Array.from({ length: 900 }, (_, i) => `word${i}`).join(' ') + '\nLast one';

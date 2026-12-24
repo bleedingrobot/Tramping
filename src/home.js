@@ -37,12 +37,13 @@ function banner(data, outAt, now) {
     before: [`Leaves ${date(data.start)}`, `Due out by ${tellTime(data.due)}.`],
     out: [`Day ${i + 1} of ${data.days.length}`, `${d?.hut ? `Tonight: ${d.hut.name}. ` : ''}Due out by ${tellTime(data.due)}.`],
     late: ['Due out, no word yet', `They were due by ${tellTime(data.due)}. Being slow is common, and there may be no reception. Try ringing them. If there is still no word by ${tellTime(data.alarm)}, call 111.`],
-    alarm: ['Call 111 now', `Ask for the Police, say a tramping party is overdue, and read them this page. There was to be word by ${tellTime(data.alarm)}. First ring them once, in case they are out and forgot to say.`],
+    alarm: ['Overdue: call 111', `There was to be word by ${tellTime(data.alarm)}. Ring them once more in case they are out and forgot to say. If there is no answer, call 111, ask for the Police, say a tramping party is overdue and read them this page.`],
     safe: ['Out safe', `They said so on ${tellTime(nzTime(outAt))}.`],
   }[s];
   return `<div class="hp-now ${s}" role="status"><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
 }
 const picture = (id) => { const h = huts.find((x) => x.id === id); return h && h.art !== false ? `<img src="${import.meta.env?.BASE_URL ?? '/'}art/huts/${esc(h.id)}.webp" alt="" loading="lazy">` : '<i></i>'; };
+const CAR = '<svg viewBox="0 0 104 104" aria-hidden="true"><path d="M49 56h6v34h-6z" fill="#6b5138"/><rect x="32" y="18" width="40" height="40" rx="4" fill="#14281f"/><path d="M46 49V27h8a7 7 0 0 1 0 14h-8" fill="none" stroke="#f3e6c4" stroke-width="5"/></svg>';
 const CREDIT = 'Not for navigation. Tracks: LINZ, CC BY 4.0. Huts: Department of Conservation, CC BY 4.0. Terrain: Mapzen, LINZ.';
 
 export function homeHtml(data, { outAt = null, changed = 0, now = nzTime() } = {}) {
@@ -51,7 +52,7 @@ export function homeHtml(data, { outAt = null, changed = 0, now = nzTime() } = {
   return `<article class="hp"><header><h1>${esc(data.name || 'Tramping trip')}</h1><p>${esc([area, last ? `${date(data.start, { day: 'numeric', month: 'long' })} to ${date(addDay(data.start, last), { day: 'numeric', month: 'long', year: 'numeric' })}` : date(data.start)].filter(Boolean).join(', '))}</p></header>
     ${banner(data, outAt, now)}
     <canvas data-way width="1200" height="900" role="img" aria-label="Map of the way"></canvas>
-    <ol class="hp-days">${data.days.map((d, i) => `<li${!outAt && addDay(data.start, i) === now.slice(0, 10) ? ' class="today"' : ''}>${picture(d.hut?.id)}<div><small>${esc(date(addDay(data.start, i)))}</small><b>${esc(d.way)}</b>
+    <ol class="hp-days">${data.days.map((d, i) => `<li${!outAt && addDay(data.start, i) === now.slice(0, 10) ? ' class="today"' : ''}>${d.hut ? picture(d.hut.id) : i === last ? CAR : '<i></i>'}<div><small>${esc(date(addDay(data.start, i)))}</small><b>${esc(d.way)}</b>
       ${d.facts ? `<p>${esc(d.facts)}</p>` : ''}<p>${d.hut ? `Night at ${esc(d.hut.name)}, ${Math.round(+d.hut.alt)} m` : i === last ? `<strong>Due out by ${esc(tellTime(data.due))}</strong>` : ''}</p></div></li>`).join('')}</ol>
     ${outAt ? '' : `<section class="hp-late"><h2>If you have not heard from them</h2><ol><li>From <b>${esc(tellTime(data.due))}</b>, try ringing them.</li><li>At <b>${esc(tellTime(data.alarm))}</b>, call <b>111</b> and ask for the Police.</li><li>Tell them what is on this page: the way, the huts, the car and the beacon.</li></ol>
       <button type="button" data-ics>Put that time in my calendar</button><p><small>This page cannot ring or message you, so set yourself a reminder.</small></p></section>`}

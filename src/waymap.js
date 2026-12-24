@@ -18,7 +18,8 @@ function terrain(src) {
 /** lines: [{ points: [[lat, lon]], kind }] with kind formed, route, unofficial or straight. stops: [{ lat, lon, name, hut }]. dots: [{ lat, lon }] for photos. */
 export async function drawWay(canvas, { region: id, lines, stops = [], dots = [] }) {
   await Promise.all([document.fonts.load("700 30px 'Barlow Condensed'"), document.fonts.load("600 30px 'Barlow Condensed'")]).catch(() => {});
-  const region = regionById(id), W = canvas.width, H = canvas.height, u = W / 1000, cx = canvas.getContext('2d');
+  // u is the size everything is drawn at: larger where the map will be shown small, so its names can be read.
+  const region = regionById(id), W = canvas.width, H = canvas.height, u = W / 1000 * (canvas.dataset.map === undefined && canvas.clientWidth && canvas.clientWidth < 600 ? 1.45 : 1), cx = canvas.getContext('2d');
   cx.fillStyle = '#cdd3b4'; cx.fillRect(0, 0, W, H);
   const at = (p) => { if (region) return toWorld(region, p[0], p[1]); return { x: p[1] * 84000, z: -p[0] * 111000 }; };
   const paths = lines.map((l) => ({ ...l, at: l.points.map(at) })), marks = stops.map((s) => ({ ...s, ...at([s.lat, s.lon]) }));

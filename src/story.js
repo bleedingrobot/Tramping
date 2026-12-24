@@ -85,12 +85,12 @@ export function profileSvg(d) {
   let km = 0;
   for (const l of d.days.flatMap((x) => x.lines)) l.forEach((p, i) => { if (i) km += distance(l[i - 1][0], l[i - 1][1], p[0], p[1]) / 1000; if (p[2] !== null) pts.push([km, +p[2], p]); });
   if (pts.length < 3 || !km) return '';
-  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]), lo + 150), x = (v) => (v / km * 1000).toFixed(1), y = (v) => (190 - (v - lo) / (hi - lo) * 130).toFixed(1);
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]), lo + 150), x = (v) => (v / km * 1000).toFixed(1), y = (v) => (190 - (v - lo) / (hi - lo) * 115).toFixed(1);
   const line = `M${pts.map((p) => `${x(p[0])} ${y(p[1])}`).join('L')}`, top = pts.reduce((a, b) => (b[1] > a[1] ? b : a)), tx = Math.min(900, Math.max(60, +x(top[0])));
   const marks = hutsOf(d).map((h) => { let best = null, m = 400; for (const p of pts) { const q = distance(h.lat, h.lon, p[2][0], p[2][1]); if (q < m) { m = q; best = p; } } return best; }).filter(Boolean);
   return `<svg class="st-prof" viewBox="0 0 1000 220" role="img" aria-label="Heights along the way, from ${num(lo)} to ${num(top[1])} metres"><path d="${line}L1000 220L0 220Z" fill="#8ba37c"/><path d="${line}" fill="none" stroke="#14281f" stroke-width="3" stroke-linejoin="round"/>
     ${marks.map((p) => `<path transform="translate(${x(p[0])} ${+y(p[1]) - 15}) scale(.9)" d="M0-17-20 1h6v16h28V1h6z" fill="#f2622e" stroke="#14281f" stroke-width="2.4"/>`).join('')}
-    <text x="${tx}" y="${+y(top[1]) - (marks.includes(top) ? 40 : 14)}" text-anchor="middle" font-size="27" font-weight="700" fill="#14281f">${num(top[1])} m</text></svg>`;
+    <text x="${tx}" y="${+y(top[1]) - (marks.some((p) => Math.abs(+x(p[0]) - tx) < 80) ? 46 : 14)}" text-anchor="middle" font-size="27" font-weight="700" fill="#14281f">${num(top[1])} m</text></svg>`;
 }
 export const figures = (d) => [[`${(+d.km).toFixed(1)} km`, 'walked'], [`${num(d.climb)} m`, 'climbed'], d.hours > 0.2 && [hours(+d.hours), 'moving'], hutsOf(d).length && [`${hutsOf(d).length}`, hutsOf(d).length === 1 ? 'hut' : 'huts']].filter(Boolean)
   .map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
