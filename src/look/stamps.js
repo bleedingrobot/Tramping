@@ -51,7 +51,11 @@ export function stampSvg(hut, { bagged = true, date = '', mood } = {}) {
     return `${open}<path d="${EDGE}" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6"/>
       <g fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><rect x="20" y="20" width="200" height="145" stroke-dasharray="5 5"/><path transform="translate(120 94) scale(1.9)" stroke-width="1.3" d="${HOUSE}"/></g>${nameText(hut, 'currentColor')}</svg>`;
   }
+  // A hut that has no painting yet gets a plain picture of a house.
+  const picture = hut.art === false
+    ? `<rect x="20" y="20" width="200" height="145" fill="#b9c4a4"/><path transform="translate(120 100) scale(2.4)" d="${HOUSE}" fill="#14281f"/>`
+    : `<image href="${esc(paintingOf(hut, mood))}" data-hut="${esc(hut.id)}" data-alt="${hut.alt}" x="20" y="20" width="200" height="145" preserveAspectRatio="xMidYMid slice"/>`;
   return `${open}<path d="${EDGE}" fill="#f8edd3" stroke="#cdb98c" stroke-width="1"/>
-    <image href="${esc(paintingOf(hut, mood))}" data-hut="${esc(hut.id)}" data-alt="${hut.alt}" x="20" y="20" width="200" height="145" preserveAspectRatio="xMidYMid slice"/>
+    ${picture}
     ${nameText(hut, '#14281f')}${postmark(date)}</svg>`;
 }
