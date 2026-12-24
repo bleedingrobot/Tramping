@@ -108,6 +108,7 @@ test('files are told apart by area', () => {
   assert.equal(areaOf('/art/huts/tararua/powell-hut.webp'), 'tararua');
   assert.equal(areaOf('/art/posters/south-fiordland.webp'), 'south-fiordland');
   assert.equal(areaOf('/range/remutaka.json'), 'remutaka');
+  assert.equal(areaOf('/names/remutaka.json'), 'remutaka');
   assert.equal(areaOf('/art/nz.webp'), null);
   assert.equal(areaOf('/terrain/nz/all-dawn.webp'), null); // the land between the areas is kept everywhere
   assert.equal(areaOf('/terrain/nz/6-3-plain.webp'), null);

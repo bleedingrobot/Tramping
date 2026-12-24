@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { REGIONS } from './geo.js';
 import { tile } from './packs.js';
 import { pinKind, pinSign } from './pins.js';
+import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 
@@ -41,7 +42,7 @@ async function find(z, x, y, signal) {
   return null;
 }
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -94,7 +95,19 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
       dress(h.id, made);
     }
   }
-  map.on('moveend', () => { drawHuts(); onMove(inView()); });
+  // ---- Place names with a story ------------------------------------------
+  let tales = [], openName = null;
+  const told = new Map(), telling = L.layerGroup().addTo(map);
+  function drawNames() {
+    const near = map.getBounds().pad(0.3), close = map.getZoom() >= 12;
+    for (const s of tales) {
+      const here = (close || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
+      if (m && !here) { m.remove(); told.delete(s.id); }
+      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.name, alt: `${s.name}, the story of its name`, zIndexOffset: -200, icon: L.divIcon({ className: 'namepin', html: nameSign(s), iconSize: [26, 26] }) }).on('click', () => onName(s)).addTo(telling));
+      told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
+    }
+  }
+  map.on('moveend', () => { drawHuts(); drawNames(); onMove(inView()); });
   const n = 2 ** 20, at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
   const boxOf = (r) => L.latLngBounds(at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h));
   /** The areas on the screen, the nearest to its middle first. Far out there are too many to load, so only the one in the middle. */
@@ -139,6 +152,9 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
       signs.clearLayers();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
     },
+    setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
+    /** The place whose page is open: its sign is larger, and stays when the others go. */
+    setOpenEnd(id) { openName = id; drawNames(); },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
       map.fitBounds(boxOf(REGIONS.find((r) => r.id === id)), { ...pad(), animate: false });

@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, walked: true, ends: true, photos: true, pins: true, badges: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, orange: true, names: true, tracks: true, walked: true, ends: true, photos: true, pins: true, origins: true, badges: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -28,6 +28,7 @@ export const SWITCHES = [
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
   ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
+  ['origins', 'Place name stories', 'A sign on each peak, river and place whose name has a recorded origin'],
   ['badges', 'Badges', 'Challenges to work on, and a patch when you finish one'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];

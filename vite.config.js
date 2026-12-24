@@ -8,7 +8,7 @@ const serviceWorker = {
   generateBundle(_, bundle) {
     // Every painting, 3D map and track file, as { address: [fingerprint, bytes] }, so only what changes is fetched again.
     const list = {};
-    for (const dir of ['terrain', 'art', 'range']) {
+    for (const dir of ['terrain', 'art', 'range', 'names']) {
       const found = existsSync(`public/${dir}`) ? readdirSync(`public/${dir}`, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()) : [];
       for (const f of found.map((x) => `${x.parentPath}/${x.name}`).sort()) {
         const data = readFileSync(f);
