@@ -5,18 +5,21 @@ import { readTaken } from './photos.js';
 const slice = async (file, from, to) => new DataView(await file.slice(from, to).arrayBuffer());
 const big = (v, at) => Number(v.getBigUint64(at, true));
 
-/** The files in a zip, read from its index at the end. Works for zips over 4 GB. */
+const GIGS4 = 2 ** 32;
+/** The files in a zip, read from its index at the end. Works for zips over 4 GB, also those a Mac makes, which leave out the high part of each position. */
 export async function listZip(file) {
+  const bad = () => new Error(`${file.name ?? 'That'} is not a zip, or it did not finish downloading.`);
   const base = Math.max(0, file.size - 65557), tail = await slice(file, base, file.size);
   let e = tail.byteLength - 22;
   while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('That is not a zip, or it did not finish downloading.');
-  let size = tail.getUint32(e + 12, true), at = tail.getUint32(e + 16, true);
+  if (e < 0) throw bad();
+  let size = tail.getUint32(e + 12, true), at = tail.getUint32(e + 16, true), wraps = false;
   if (e >= 20 && tail.getUint32(e - 20, true) === 0x07064b50) {
     const from = big(tail, e - 12), end = await slice(file, from, from + 56);
     size = big(end, 40); at = big(end, 48);
-  }
+  } else if (base + e - size !== at && (base + e - size - at) % GIGS4 === 0) { at = base + e - size; wraps = true; }
   const v = await slice(file, at, at + size), out = [], text = new TextDecoder();
+  let last = 0, high = 0;
   for (let p = 0; p + 46 <= v.byteLength && v.getUint32(p, true) === 0x02014b50;) {
     const f = { file, method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true) };
     const full = v.getUint32(p + 24, true), n = v.getUint16(p + 28, true), extra = v.getUint16(p + 30, true);
@@ -28,13 +31,16 @@ export async function listZip(file) {
       if (f.size === 0xffffffff) { f.size = big(v, k); k += 8; }
       if (f.at === 0xffffffff) f.at = big(v, k);
     }
+    if (wraps) { if (f.at < last) high += GIGS4; last = f.at; f.at += high; } // they are in order, so one that goes back has passed another 4 GB
     out.push(f);
     p += 46 + n + extra + v.getUint16(p + 32, true);
   }
+  if (!out.length && size) throw bad();
   return out;
 }
 /** One file from a zip. most stops early, for when only the start is wanted. */
 export async function readEntry(f, most = Infinity) {
+  if (f.whole) return f.file.slice(0, Math.min(most, f.file.size)); // from a folder that was unzipped already
   const head = await slice(f.file, f.at, f.at + 30), start = f.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
   const raw = f.file.slice(start, start + f.size);
   if (f.method === 0) return raw.slice(0, Math.min(most, f.size));
@@ -61,38 +67,57 @@ export function sidecarKeys(name) {
   return [...new Set(keys)].map((k) => folder(name) + k);
 }
 
+/** The names a photo's JSON file may be filed under, likeliest first. An edited copy goes by its original, and long names are cut at 46 letters. */
+export function noteKeys(name) {
+  const out = [];
+  for (const own of new Set([leaf(name), leaf(name).replace(/-edited(?=(\(\d+\))?\.\w+$)/, '')])) {
+    const n = /(\(\d+\))\.\w+$/.exec(own)?.[1] ?? '', cut = own.replace(`${n}.`, '.').slice(0, 46);
+    out.push(own, own.slice(0, 46), cut + n, cut.replace(/(\.\w+)$/, `${n}$1`));
+  }
+  return [...new Set(out)].map((k) => folder(name) + k);
+}
+const isZip = (f) => /\.zip$/i.test(f.name);
+const junk = (name) => name.includes('__MACOSX/') || leaf(name).startsWith('._'); // what a Mac adds when it makes a zip
+
 /**
- * Goes through the zips and calls onFind({ name, t, lat, lon, load }) for each photo that wanted({ t, lat, lon }) gives, or promises, a place for.
- * onStep(done, total) is called along the way. Returns counts: { photos, unplaced, alone }, where the alone are the unplaced with no JSON file, as when some of the zips are missing.
+ * Goes through the zips, or files from folders already unzipped, and calls onPhoto({ name, t, lat, lon, load, hit, noted }) for each photo. hit is what
+ * wanted({ t, lat, lon }) gives, or promises, and noted is whether its JSON file was there. One that cannot be read comes as { name, bad: true }.
+ * onStep(photos done, photos) is called along the way, with 0 done while the JSON files are read. Returns { videos }, the number passed over.
  */
-export async function searchTakeout(files, wanted, { onFind, onStep, signal }) {
-  const entries = (await Promise.all(files.map(listZip))).flat(), said = new Map(), images = entries.filter((e) => IMAGE.test(e.name));
-  const notes = entries.filter((e) => /\.json$/i.test(e.name)), total = notes.length + images.length;
-  let done = 0, unplaced = 0, alone = 0;
+export async function searchTakeout(files, wanted, { onPhoto, onStep, signal }) {
+  const loose = files.filter((f) => !isZip(f)).map((file) => ({ name: file.webkitRelativePath || file.name, file, whole: true }));
+  const entries = [...(await Promise.all(files.filter(isZip).map(listZip))).flat(), ...loose].filter((e) => !junk(e.name)), said = new Map();
+  const images = entries.filter((e) => IMAGE.test(e.name)), notes = entries.filter((e) => /\.json$/i.test(e.name));
   const each = async (list, fn) => { // a few at a time
     let i = 0;
-    await Promise.all(Array.from({ length: 6 }, async () => {
-      while (i < list.length) { signal?.throwIfAborted(); const x = list[i++]; await fn(x).catch(() => {}); if (++done % 20 === 0) onStep(done, total); }
-    }));
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < list.length) { signal?.throwIfAborted(); await fn(list[i++]); } }));
   };
+  onStep(0, images.length);
   await each(notes, async (e) => {
-    const j = JSON.parse(await (await readEntry(e)).text());
-    const t = +j.photoTakenTime?.timestamp || 0;
-    const at = [j.geoData, j.geoDataExif].find((g) => g && (g.latitude || g.longitude));
+    let j = null;
+    try { j = JSON.parse(await (await readEntry(e)).text()); } catch { return; }
+    const t = +j?.photoTakenTime?.timestamp || 0;
+    const at = [j?.geoData, j?.geoDataExif].find((g) => g && (g.latitude || g.longitude));
     if (!t && !at) return;
-    for (const k of sidecarKeys(e.name)) said.set(k, { t, lat: at?.latitude ?? null, lon: at?.longitude ?? null });
+    const note = { t, lat: at?.latitude ?? null, lon: at?.longitude ?? null };
+    for (const k of sidecarKeys(e.name)) said.set(k, note);
+    const n = /(\(\d+\))\.json$/i.exec(e.name)?.[1] ?? '', full = typeof j.title === 'string' && folder(e.name) + j.title.replace(/(\.\w+)?$/, `${n}$1`); // the name before it was cut short
+    if (full && !said.has(full)) said.set(full, note);
   });
+  let done = 0;
   await each(images, async (e) => {
-    let x = said.get(folder(e.name) + leaf(e.name).slice(0, 46)) ?? said.get(folder(e.name) + leaf(e.name));
-    const noted = !!x;
-    if (x?.lat == null) { // its note may be in another part of the export, or have no place
-      const own = await readTaken(await readEntry(e, 262144));
-      x = { t: x?.t || own.t, lat: own.lat, lon: own.lon };
-    }
-    const hit = await wanted(x);
-    if (hit) onFind({ name: leaf(e.name), t: x.t, lat: hit.lat, lon: hit.lon, load: () => readEntry(e) });
-    else if (x.lat == null) { unplaced++; if (!noted && !/-edited[.(]/.test(e.name)) alone++; }
+    const name = leaf(e.name);
+    try {
+      const note = said.get(noteKeys(e.name).find((k) => said.has(k)));
+      let x = note;
+      if (x?.lat == null) { // its note may be in another part of the export, or have no place
+        const own = await readTaken(await readEntry(e, /\.hei[cf]$/i.test(name) ? Infinity : 262144)); // HEIC can keep its details at the end
+        x = { t: x?.t || own.t, lat: own.lat, lon: own.lon };
+      }
+      onPhoto({ name, ...x, load: () => readEntry(e), hit: await wanted(x), noted: !!note });
+    } catch (err) { console.warn('Photo not read', err); onPhoto({ name, bad: true }); }
+    if (++done % 20 === 0) onStep(done, images.length);
   });
-  onStep(total, total);
-  return { photos: images.length, unplaced, alone };
+  onStep(images.length, images.length);
+  return { videos: entries.filter((e) => /\.(mp4|mov|m4v|3gp|avi|mkv|webm)$/i.test(e.name)).length };
 }
