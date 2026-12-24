@@ -327,6 +327,7 @@ test('river readings give a trend and skip broken ones', () => {
   assert.equal(parseFlow(xml([['12', 5]])).trend, '');
   assert.equal(parseFlow(xml([['12', -0.12]])), null);
   assert.equal(parseFlow('<Error>No data</Error>'), null);
+  for (const r of JSON.parse(readFileSync(new URL('../src/data/rivers.json', import.meta.url)))) assert.ok(r.usual < r.up && r.up < r.high && [undefined, 'marlborough'].includes(r.by), r.site);
   assert.deepEqual(riversNear([{ lat: -41, lon: 175 }, { lat: -39, lon: 175 }], [[-41.01, 175]]).length, 1);
 });
 

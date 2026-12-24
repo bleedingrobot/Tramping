@@ -123,7 +123,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
       <div style="height:16px"></div><button class="alt" data-check ${busy ? 'disabled' : ''}>Check again</button>${links()}`;
   }
   const links = () => `<h3>Always read these too</h3><ul class="links"><li><a href="https://www.metservice.com/warnings/home" target="_blank" rel="noopener">MetService warnings</a></li><li><a href="https://www.metservice.com/mountains-and-parks/national-parks" target="_blank" rel="noopener">MetService mountain forecasts</a></li><li><a href="https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/alerts/" target="_blank" rel="noopener">DOC alerts for tracks and huts</a></li></ul>
-    <p><small>This is a computer forecast and can be wrong. It does not know about closed tracks, broken bridges, slips, avalanches or your party. Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0. Rivers: Greater Wellington.</small></p>`;
+    <p><small>This is a computer forecast and can be wrong. It does not know about closed tracks, broken bridges, slips, avalanches or your party. Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0. Rivers: Greater Wellington and Marlborough councils.</small></p>`;
   /** One line for the plan page. */
   function summary(p) {
     const c = recall(p);
