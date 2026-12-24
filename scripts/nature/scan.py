@@ -4,7 +4,7 @@ import pyarrow.fs as fs, pyarrow.parquet as pq
 R='/home/user/tramping/'
 B='overturemaps-us-west-2'
 kind=sys.argv[1]
-regs=json.load(open(R+'src/data/regions.json'));W=256*4096
+regs=json.load(open(R+'src/data/regions.json'))+json.load(open(R+'src/data/gaps.json'));W=256*4096
 def ll(px,py): 
     return px/W*360-180, math.degrees(math.atan(math.sinh(math.pi*(1-2*py/W))))
 boxes={}

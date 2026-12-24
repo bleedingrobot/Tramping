@@ -1,4 +1,5 @@
 import regions from './data/regions.json' with { type: 'json' };
+import gaps from './data/gaps.json' with { type: 'json' };
 import huts from './data/huts.json' with { type: 'json' };
 
 // Each area is a Web Mercator crop at zoom 12, and neighbours overlap. World units are metres, with x
@@ -6,11 +7,22 @@ import huts from './data/huts.json' with { type: 'json' };
 const WORLD = 256 * 4096;
 const EARTH = 40075016.686;
 
-export const REGIONS = regions.map((r) => {
+const sized = (r) => {
   const mpp = EARTH * Math.cos(r.lat * Math.PI / 180) / WORLD;
   return { ...r, mpp, sx: r.w * mpp, sz: r.h * mpp };
-});
-export const regionById = (id) => REGIONS.find((r) => r.id === id);
+};
+/** The hut areas. */
+export const REGIONS = regions.map(sized);
+/** The land that lies in no hut area, in sheets that the maps show in the same way. They have no huts, so nothing else counts them as areas. */
+export const GAPS = gaps.map(sized);
+/** Everything there is a close map of. */
+export const MAPS = [...REGIONS, ...GAPS];
+export const isGap = (id) => GAPS.some((r) => r.id === id);
+export const regionById = (id) => MAPS.find((r) => r.id === id);
+/** The hut area with the hut nearest a place. */
+export const nearestArea = (lat, lon) => huts.reduce((a, h) => { const m = distance(lat, lon, h.lat, h.lon); return m < a.m ? { m, id: h.region } : a; }, { m: Infinity }).id;
+/** The place in the middle of a map. */
+export const middleOf = (r) => ({ lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * (r.y0 + r.h / 2) / WORLD))) * 180 / Math.PI, lon: (r.x0 + r.w / 2) / WORLD * 360 - 180 });
 
 function toPixel(region, lat, lon) {
   const s = Math.sin(lat * Math.PI / 180);

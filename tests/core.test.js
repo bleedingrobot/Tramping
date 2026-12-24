@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 
 // Vite reads JSON imports without an attribute; give Node the same behaviour.
@@ -12,7 +12,7 @@ registerHooks({
 });
 const { readRecording, joinDays, thin } = await import('../src/tracks.js');
 const { legsOf, measure, findPlace, planTotals, planHuts } = await import('../src/analyse.js');
-const { distance, nextArea, regionOf, REGIONS } = await import('../src/geo.js');
+const { distance, GAPS, isGap, MAPS, middleOf, nearestArea, nextArea, regionOf, REGIONS } = await import('../src/geo.js');
 const { HOME, areaOf } = await import('../src/areas.js');
 const store = await import('../src/store.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
@@ -473,4 +473,18 @@ test('scrolling out of an area goes to the one under the view, and never wanders
   rooms.a = -90000; rooms.b = -30000; rooms.c = -40000; // between areas
   assert.equal(nextArea(areas, 'a', room).id, 'b');
   assert.equal(nextArea(areas, 'a', room, (id) => id === 'b'), null); // it waits for the nearest one
+});
+
+test('the map sheets between the hut areas have their files, hold no hut areas and lead to the nearest one', () => {
+  const ids = new Set(MAPS.map((r) => r.id));
+  assert.equal(ids.size, REGIONS.length + GAPS.length);
+  for (const g of GAPS) {
+    assert.ok(isGap(g.id) && !REGIONS.some((r) => r.id === g.id));
+    for (const f of ['height.png', 'dawn.webp', 'swiss.webp', 'plain.webp', 'slope.webp']) assert.ok(existsSync(new URL(`../public/terrain/${g.id}-${f}`, import.meta.url)), `${g.id}-${f}`);
+    const range = JSON.parse(readFileSync(new URL(`../public/range/${g.id}.json`, import.meta.url)));
+    assert.deepEqual([range.places, range.roads, range.access.ends], [{}, {}, {}], g.id); // nothing is planned there
+    const { lat, lon } = middleOf(g);
+    assert.ok(Math.abs(lat - g.lat) < 0.01 && REGIONS.some((r) => r.id === nearestArea(lat, lon)));
+  }
+  assert.equal(regionOf([[-36.85, 174.76]]), null); // Auckland is on a sheet, and still in no hut area
 });

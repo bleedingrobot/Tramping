@@ -1,7 +1,7 @@
 // The flat topo map, with this device's position. It takes the same calls as the 3D map in map.js.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { REGIONS } from './geo.js';
+import { MAPS } from './geo.js';
 import { tile } from './packs.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
@@ -127,7 +127,7 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
   /** The areas on the screen, the nearest to its middle first. Far out there are too many to load, so only the one in the middle. */
   function inView() {
     const c = map.getCenter(), b = map.getBounds(), away = (r) => boxOf(r).getCenter().distanceTo(c);
-    return REGIONS.filter((r) => (map.getZoom() < 7.5 ? boxOf(r).contains(c) : boxOf(r).intersects(b))).sort((x, y) => away(x) - away(y)).map((r) => r.id);
+    return MAPS.filter((r) => (map.getZoom() < 7.5 ? boxOf(r).contains(c) : boxOf(r).intersects(b))).sort((x, y) => away(x) - away(y)).map((r) => r.id);
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
@@ -195,7 +195,7 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
-      map.fitBounds(boxOf(REGIONS.find((r) => r.id === id)), { ...pad(), animate: false });
+      map.fitBounds(boxOf(MAPS.find((r) => r.id === id)), { ...pad(), animate: false });
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
