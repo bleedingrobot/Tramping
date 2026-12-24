@@ -12,7 +12,7 @@ export const oldPacks = (areas, years = YEARS.map(([y]) => y)) => areas.flatMap(
 // He asked to be able to tell our requests apart. A page can't set its user agent, so the referrer names the site.
 const MAPSPAST = 'https://object-storage.nz-por-1.catalystcloud.io/v1/AUTH_b1d1ad52024f4f1b909bfea0e41fbff8/mapspast/3857';
 const SERIES = { 1939: ['nzms13-1939'], 1969: ['nzms1-1969', 'nzms1-1959'], 1979: ['nzms1-1979'], 1999: ['nzms260-1999'] }; // best first
-const gone = new Set(); // tiles MapsPast doesn't have, so they are asked for once
+const gone = new Set(); // tiles MapsPast doesn't have, so they are asked for once. Those it has are kept by src/seen.js
 export async function oldTile(year, key, signal) {
   if (!navigator.onLine) throw new Error('Old maps here need a connection');
   for (const series of SERIES[year]) {
