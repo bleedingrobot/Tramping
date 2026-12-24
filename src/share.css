@@ -46,6 +46,6 @@
 .pg .huts{display:flex;flex-wrap:wrap;gap:4mm;margin-top:5mm}.pg .huts svg{width:31mm;height:auto}
 .pg.halves{display:grid;grid-template-rows:1fr 1fr}.pg.halves section{overflow:hidden}.pg.halves .pmap{height:92mm}.pg.halves .pad{padding:6mm 15mm 0;display:grid;grid-template-columns:1fr auto;gap:0 10mm;align-items:start}.pg.halves .st-figs{margin:1mm 0 0;gap:2mm 8mm}.pg.halves .st-figs b{font-size:19pt}
 .pg .prose{columns:2;column-gap:9mm;margin-top:8mm;font-size:11.5pt;line-height:1.6;height:235mm;column-fill:auto}.pg .short{margin-top:6mm;font-size:12pt}
-.pg.pics{display:grid;grid-template-rows:1fr 1fr;gap:6mm;padding:13mm 15mm}.pg.pics>div{display:flex;gap:6mm;justify-content:center;min-height:0}
+.pg.pics{display:grid;grid-template-rows:1fr 1fr;gap:6mm;padding:13mm 15mm 19mm}.pg.pics>div{display:flex;gap:6mm;justify-content:center;min-height:0}
 .pg.pics figure{margin:0;flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}.pg.pics img{width:100%;height:100%;object-fit:contain;min-height:0}.pg.pics figcaption{padding-top:2mm;font-size:10pt;line-height:1.35;text-align:center}
 .pg .end{position:absolute;left:15mm;right:15mm;bottom:12mm;font-size:8.5pt;color:#4b5a45}

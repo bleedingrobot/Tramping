@@ -71,10 +71,10 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:6px}
 #tools svg,#hud .ic svg{width:22px;height:22px;fill:none;stroke:var(--tus);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tools [hidden]{display:none}#tools [aria-pressed=true]{background:var(--tus)}#tools [aria-pressed=true] svg{stroke:var(--bush)}#tools .follow .c{fill:var(--bush)}
 #topobox{position:fixed;inset:0;z-index:0;visibility:hidden}#topomap{position:absolute;inset:0;background:#e9ecdf;font:inherit}
-.topo #topobox{visibility:visible}.topo #tilt,.topo #rot,.topo #foot,body:not(.topo) #gps{display:none!important}
+.topo #topobox{visibility:visible}.topo #tilt,.topo #rot,.topo #foot{display:none!important}
 .credit{position:absolute;z-index:1000;top:0;left:var(--sheet);padding:3px 8px;background:#ffffffd9;color:#10241a;font-size:13px;max-width:calc(100% - var(--sheet) - 64px)}.credit a{color:inherit}
 .hutpin svg{width:30px;height:30px;display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #0007)}.far .hutpin svg{transform:scale(.6)}.farther .hutpin svg{transform:scale(.36)}.farther .endpin{display:none}.hutpin.open svg,.far .hutpin.open svg{transform:scale(1.4)}
-.me i{display:block;width:22px;height:22px;border-radius:50%;background:#1769d2;border:3px solid #fff;box-shadow:0 1px 5px #0009}.me.moving i::before{content:"";position:absolute;left:3px;top:-11px;border:5px solid transparent;border-bottom:8px solid #1769d2}
+#marks .me{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:6000}.saving .me,.fly #marks .me{display:none!important}.me i{display:block;width:22px;height:22px;border-radius:50%;background:#1769d2;border:3px solid #fff;box-shadow:0 1px 5px #0009}.me.moving i::before{content:"";position:absolute;left:3px;top:-11px;border:5px solid transparent;border-bottom:8px solid #1769d2}
 .leaflet-container .leaflet-popup-content{font:15px/1.45 Barlow,sans-serif}.leaflet-container .leaflet-popup-content a{color:#8c2c06}
 #foot{position:fixed;right:14px;bottom:8px;left:calc(var(--sheet) + 14px);text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
 #hud{position:fixed;z-index:2;left:0;right:0;bottom:0;background:var(--bush);padding:14px 20px;transform:translateY(105%);transition:transform .5s;visibility:hidden}
