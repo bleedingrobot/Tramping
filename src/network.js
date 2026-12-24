@@ -67,7 +67,12 @@ export function findWay({ places, steps }, fromId, toId) {
   };
 }
 
-/** Road ends as places a plan can start from, each with a name of its own. */
+const CLAIM = 500; // metres: a track that meets the road this close to a listed road end starts from it
+const apart = (p, q) => Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 85000);
+/**
+ * Road ends as places a plan can start from, each with a name of its own. The ones in `taken` that are
+ * listed road ends (they have `car`) stand for every track that starts beside them.
+ */
 export function roadPlaces(net, region, huts, taken) {
   const at = new Map(), track = new Map();
   for (const e of net.lines) {
@@ -76,9 +81,11 @@ export function roadPlaces(net, region, huts, taken) {
       if (e.name && e.kind !== 'closed' && !track.has(n)) track.set(n, e.name);
     }
   }
-  const used = new Set(taken.map((p) => p.name)), known = new Set(Object.values(net.places)), out = [];
+  const listed = taken.filter((p) => p.car && p.region === region);
+  const used = new Set(taken.flatMap((p) => [p.name, ...(p.aka ?? [])])), known = new Set(Object.values(net.places)), out = [];
   for (const [key, road] of Object.entries(net.roads)) {
     const node = +key, p = at.get(node);
+    if (listed.some((e) => [[e.lat, e.lon], ...(e.also ?? []), ...(e.join ? [e.join] : [])].some((q) => apart(p, q) < CLAIM))) { delete net.roads[key]; continue; }
     if (!p || known.has(node)) continue;
     let base = road.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()); // LINZ has road names in capitals
     if (!base && track.has(node)) base = `${track.get(node)} road end`;
@@ -93,6 +100,24 @@ export function roadPlaces(net, region, huts, taken) {
     const id = `${region}/road-${node}`;
     net.places[id] = node;
     out.push({ id, name, region, lat: p[0], lon: p[1] });
+  }
+  for (const e of listed) {
+    const home = net.places[e.id];
+    if (home === undefined) continue;
+    net.roads[home] = e.name;
+    if (!at.has(home)) at.set(home, e.join ?? [e.lat, e.lon]);
+    // Tracks that leave from different corners of the same road end are joined by the road between them.
+    for (const q of [[e.lat, e.lon], ...(e.also ?? [])]) {
+      let to = null, gap = 100;
+      for (const [n, p] of at) { const d = apart(p, q); if (n !== home && d < gap) { to = n; gap = d; } }
+      const km = to === null ? 0 : 1.2 * apart(at.get(home), at.get(to)) / 1000;
+      if (to === null || km > 1.5) continue;
+      const road = { a: home, b: to, kind: 'vehicle', name: e.name, km, up: 0, down: 0, points: [at.get(home), at.get(to)] }, hours = walkHours('vehicle', km, 0, 0);
+      for (const [x, y, back] of [[home, to, false], [to, home, true]]) {
+        if (!net.steps.has(x)) net.steps.set(x, []);
+        net.steps.get(x).push({ to: y, e: road, back, up: 0, hours });
+      }
+    }
   }
   return out;
 }

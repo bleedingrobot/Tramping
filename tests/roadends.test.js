@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildNetwork, roadPlaces } from '../src/network.js';
+import { createRoadends } from '../src/roadends.js';
+import { suggestTrips } from '../src/suggest.js';
+import { findPlace } from '../src/analyse.js';
+
+const read = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
+const huts = read('huts'), listed = read('roadends'), roads = read('roads'), access = read('hut-access');
+const RANGES = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
+const places = [...huts, ...listed], networks = {};
+for (const r of RANGES) networks[r] = buildNetwork(read(`tracks/${r}`));
+for (const r of RANGES) places.push(...roadPlaces(networks[r], r, huts.filter((h) => h.region === r), places));
+const ends = createRoadends({ places, networks, huts, roads, access, pace: () => null, esc: String, hrs: (h) => `${h} h` });
+const hut = (name) => huts.find((h) => h.name === name);
+
+test('no trip starts at a hut that has no road', () => {
+  for (const name of ['Cow Creek Hut', 'Mitre Flats Hut']) {
+    const h = hut(name), near = places.filter((p) => !huts.includes(p) && Math.hypot(p.lat - h.lat, p.lon - h.lon) < 0.01);
+    assert.deepEqual(near.map((p) => p.name), [], name);
+  }
+  for (const r of RANGES) {
+    const net = networks[r], here = huts.filter((h) => h.region === r);
+    for (const t of suggestTrips(net, { huts: here, isBagged: () => false, nights: 1, dayHours: 8 })) {
+      assert.ok(places.some((p) => !huts.includes(p) && net.places[p.id] === t.start), `${r} trip starts at a named road end`);
+    }
+  }
+});
+
+test('each listed road end is found by its name, and by names it had before', () => {
+  for (const e of listed) {
+    const near = places.filter((p) => p.region === e.region);
+    assert.equal(findPlace(e.name, near), e, e.name);
+    for (const old of e.aka ?? []) assert.equal(findPlace(old, near), e, old);
+  }
+});
+
+test('listed road ends are complete and lead to real huts', () => {
+  const ids = new Set(huts.map((h) => h.id));
+  for (const e of listed) {
+    assert.ok(e.id.startsWith(`${e.region}/`) && ['any', '4wd', 'permit', 'permission', 'foot'].includes(e.car), e.id);
+    for (const h of Object.keys(e.huts ?? {})) assert.ok(ids.has(h), h);
+    if (e.go || e.notes || e.huts) assert.match(e.src, /^https:\/\/www\.(doc|kapiticoast)\.govt\.nz\//);
+    assert.ok(roads[e.region].ends[e.id], `${e.name} has a road to it`);
+  }
+  for (const h of Object.keys(access)) assert.ok(ids.has(h), h);
+});
+
+test('a hut shows the road ends DOC names first, with the walk from the map', () => {
+  const [first] = ends.forHut(hut('Waiopehu Hut'));
+  assert.equal(first.end.name, 'Poads Road');
+  assert.equal(first.said, '4 to 5 h');
+  assert.ok(first.hours > 4 && first.hours < 6);
+  assert.match(ends.hutSection(hut('Purity Hut')), /Ask the landowner first/);
+  assert.match(ends.hutSection(hut('Te Ekaou Hut')), /arranging it with the landowner/);
+});
+
+test('every track that leaves a road end counts as starting there', () => {
+  for (const name of ['Triplex Hut', 'Sunrise Hut', 'Waipawa Forks Hut', 'Smiths Stream Hut']) {
+    assert.ok(ends.forHut(hut(name)).some((x) => x.end.name === 'North Block Road' && x.hours), name);
+  }
+});

@@ -4,6 +4,7 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 
 - **Huts:** 123 huts. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
+- **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps.
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the four ranges with better weather.
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
@@ -33,6 +34,12 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 `src/data/tracks/` is the track network for each range, baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans. Routes that LINZ lacks but OpenStreetMap has, such as the main range between Herepai and Jumbo, are added by `scripts/osm.py`. Two that James2 walked and recorded, to Dorset Ridge Hut and Mid King Biv, are in `scripts/walked.json`, which holds only the lines: this repository is public, so never put dates, times or trailheads there. Both kinds are dotted, and called unofficial in plans, trip ideas and trip sheets. Plans never follow the ones that go above 2,000 m, which are climbs on Mt Taranaki.
 
+## Road ends
+
+`src/data/roadends.json` lists them. Directions, walking times and access rules are summed up from Department of Conservation pages (each entry links its source, `src`), read on 24 December 2026, so check them again now and then. `car` is any, 4wd, permit, permission or foot. `join` is where the track starts when that is some way from the car. `also` lists nearby places where other tracks leave the same road end, and `aka` names the site used before, so old plans still work. `src/data/hut-access.json` has access notes for huts with no road end. No landowner's name or number belongs in either: link the DOC page instead.
+
+`src/data/roads.json` holds the roads in, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere.
+
 ## Offline and topo maps
 
 `src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes, about 157 MB for all four ranges. A phone on Wi-Fi saves them by itself, and the Look menu has a button for the rest.
@@ -54,6 +61,7 @@ These are generated. Rebuild them after changing `src/data/regions.json` or hut 
 pip install numpy scipy pillow mapbox-vector-tile pyarrow
 python scripts/bake_terrain.py                   # or name ranges to bake just those
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
+LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the first time
 ```
 
@@ -62,7 +70,8 @@ LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the firs
 ## Data
 
 - Huts: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
-- Track lines and topo maps: LINZ, CC BY 4.0.
+- Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
+- Track lines, roads and topo maps: LINZ, CC BY 4.0.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the combined files in `src/data/tracks/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 

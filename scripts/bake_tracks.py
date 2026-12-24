@@ -8,7 +8,8 @@ and adds the routes that only OpenStreetMap has, then those only the site's owne
 Writes src/data/tracks/<range>.json: {"places": {hut or road end id: node}, "edges": [{a, b, kind,
 name, km, up, down, top, line}], "roads": {node: road name}}, where line is an encoded polyline (5 decimals) from node a to node b
 and top is its highest point as [lat, lon, metres].
-"roads" lists the nodes where a track meets a public road, which is where a tramp can start.
+A road end in roadends.json can have "join", the place on the track it leads to when that is some way off.
+"roads" lists the nodes where a track meets a road that goes somewhere, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
 vehicle, closed, osm (only in OpenStreetMap, so unofficial), walked (only in walked.json, so unofficial). The key is the free one https://basemaps.linz.govt.nz gives each visitor.
 Track lines: LINZ, CC BY 4.0, and OpenStreetMap contributors, ODbL 1.0. The files as a whole are under the ODbL.
@@ -26,6 +27,7 @@ from PIL import Image
 
 import linz
 import osm
+import roads as roadnet
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/data/tracks'
@@ -85,6 +87,7 @@ def clip(pts):
 
 
 def read_lines(region):
+    """Tracks as (kind, name, points), and public roads as (surface or highway number, name, points)."""
     k = 2 ** (Z - 12) / 256
     x0, x1 = int(region['x0'] * k), int((region['x0'] + region['w'] - 1) * k)
     y0, y1 = int(region['y0'] * k), int((region['y0'] + region['h'] - 1) * k)
@@ -99,7 +102,7 @@ def read_lines(region):
             if p.get('kind') == 'track':
                 into, kind = lines, kind_of(p)
             elif p.get('kind') in ('secondary', 'primary', 'motorway') and p.get('status') != 'closed':
-                into, kind = roads, 'road'
+                into, kind = roads, f"SH {p['ref']}" if p.get('ref') else p.get('surface') or ''
             else:
                 continue
             name = p.get('name', '')
@@ -141,8 +144,9 @@ class Finder:
         return best
 
 
-def network(lines, roads, spots):
-    """Joins loose ends, cuts lines where others meet them, and names the node nearest each place."""
+def network(lines, roads, spots, homes, corners):
+    """Joins loose ends, cuts lines where others meet them, and names the node nearest each place. homes are the ids of the huts,
+    and corners the places beside a listed road end where a track is known to start."""
     finder = Finder(lines)
     cuts = collections.defaultdict(list)  # line -> [(segment, distance along it, point)]
     ends = {}
@@ -204,6 +208,8 @@ def network(lines, roads, spots):
             hit = n not in starts and tarmac.near(nodes[n], SNAP)
             if hit:
                 starts[n] = roads[hit[2]][1]
+            elif n not in starts and any(math.dist(nodes[n], c) * UNIT < 60 for c in corners):
+                starts[n] = ''
 
     # Most vehicle tracks are farm and forestry roads. Keep the ones that lead from a foot track or hut out to a road.
     foot = {n for e in edges if e[2] not in ('vehicle', 'closed') for n in e[:2]} | {node(p) for p in at.values()}
@@ -241,8 +247,8 @@ def network(lines, roads, spots):
         return n
     for a, b, _, _, _ in edges:
         group[root(a)] = root(b)
-    huts = list(spots.values())
-    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if e[2] not in ('osm', 'walked') and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
+    huts = [spots[k] for k in homes]
+    useful = {root(node(at[k])) for k in homes if k in at} | {root(e[0]) for e in edges if e[2] not in ('osm', 'walked') and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
     edges = [e for e in edges if root(e[0]) in useful]
     left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
     starts = {n: r for n, r in starts.items() if n in left}
@@ -351,12 +357,14 @@ def main():
     extra = osm.fetch({r['id']: box(r) for r in regions})
     for region in regions:
         (lines, roads), height = read_lines(region), heights(region)
+        roads = roadnet.linked(roads, region)
         paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
         lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT)
         walked = [{**w, 'points': [unit(*p) for p in w['points']]} for w in json.loads((ROOT / 'scripts/walked.json').read_text()) if w['region'] == region['id']]
         lines += osm.extra(walked, Finder(lines), Finder(roads), 1 / UNIT, 'walked')
-        spots = {p['id']: unit(p['lat'], p['lon']) for p in places if p['region'] == region['id']}
-        edges, at, starts = network(lines, roads, spots)
+        spots = {p['id']: unit(*p.get('join', (p['lat'], p['lon']))) for p in places if p['region'] == region['id']}
+        edges, at, starts = network(lines, roads, spots, [p['id'] for p in places if p['id'] in spots and 'bunks' in p],
+                                   [unit(*q) for p in places if p['region'] == region['id'] for q in p.get('also', [])])
         out = []
         for a, b, kind, name, pts in edges:
             km = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) * UNIT / 1000
@@ -372,4 +380,5 @@ def main():
               'without:', [k for k in spots if k not in at], flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()

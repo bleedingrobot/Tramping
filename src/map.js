@@ -8,6 +8,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { toWorld, regionById, regionOf } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
+import { SIGN } from './roadends.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 
@@ -17,7 +18,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
+export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -220,6 +221,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     sky.setGround(region, h);
     drawLamps();
     drawPaths();
+    drawRoads();
     rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
@@ -236,7 +238,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
     camera.updateProjectionMatrix();
-    [...lines, ...paths].forEach((l) => l.material.resolution.set(w, h));
+    [...lines, ...paths, ...tarmac].forEach((l) => l.material.resolution.set(w, h));
     dirty = true;
   }
   function panelInset() {
@@ -330,19 +332,88 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     return done;
   }
 
-  const V = new THREE.Vector3();
-  function drawPins() {
-    const seen = [];
-    for (const p of pins) {
-      p.show = false;
-      if (!region || p.h.region !== region.id || !height) continue;
-      V.copy(place(p.h.lat, p.h.lon, 40));
-      p.d = V.distanceTo(camera.position);
-      V.project(camera);
-      p.x = (V.x + 1) / 2 * view.w; p.y = (1 - V.y) / 2 * view.h;
-      p.show = V.z < 1 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
-      if (p.show) seen.push(p);
+  // ---- Road ends -----------------------------------------------------------
+  let openEnd = null, signs = [], roads = [], tarmac = [];
+  function setEnds(list) {
+    signs.forEach((p) => p.el.remove());
+    signs = list.map((h) => {
+      const el = document.createElement('button');
+      el.className = 'm end';
+      el.innerHTML = SIGN;
+      const label = document.createElement('span');
+      label.textContent = h.name;
+      el.append(label);
+      el.setAttribute('aria-label', `${h.name}, road end`);
+      el.addEventListener('click', () => onEnd(h));
+      el.style.display = 'none';
+      marks.append(el);
+      return { h, el, wide: h.name.length * 7 + 30 };
+    });
+    dirty = true;
+  }
+  /** The road end whose page is open always shows, and its name too. */
+  function setOpenEnd(id) { openEnd = id; dirty = true; }
+  /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
+  function drawSigns(boxes) {
+    const hits = (b, own) => boxes.some((o) => o[4] !== own && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const seen = signs.filter(aim).sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || a.d - b.d);
+    for (const p of seen) {
+      const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
+      p.show = p.h.id === openEnd || !hits(own, p);
+      if (p.show) boxes.push(own);
     }
+    for (const p of seen) {
+      if (!p.show) continue;
+      const b = [p.x + 11, p.y - 22, p.x + p.wide, p.y + 2];
+      p.quiet = p.h.id !== openEnd && (!names || b[2] > view.w - 64 || hits(b, p));
+      if (!p.quiet) boxes.push([...b, null]);
+    }
+    for (const p of signs) {
+      p.el.style.display = p.show ? '' : 'none';
+      if (!p.show) continue;
+      p.el.classList.toggle('quiet', p.quiet);
+      p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+      p.el.style.zIndex = p.h.id === openEnd ? 9999 : Math.max(1, 4000 - Math.round(p.d / 40));
+    }
+  }
+  /** roads: [{region, surface, points}], drawn on the ground under the rivers and tracks. */
+  function setRoads(list) { roads = list; drawRoads(); }
+  function drawRoads() {
+    tarmac.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+    tarmac = [];
+    dirty = true;
+    if (!region || !height) return;
+    const xyz = [], inside = (v) => Math.abs(v.x) < region.sx / 2 && Math.abs(v.z) < region.sz / 2;
+    for (const r of roads) {
+      if (r.region !== region.id) continue;
+      const vs = trace(r.points, 22);
+      for (let i = 1; i < vs.length; i++) if (inside(vs[i - 1]) && inside(vs[i])) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
+    }
+    if (!xyz.length) return;
+    for (const [color, linewidth, renderOrder] of [[0xf3e6c4, 4.4, -4], [0x3b2f25, 2.8, -3]]) {
+      const l = new LineSegments2(new LineSegmentsGeometry().setPositions(xyz), new LineMaterial({ color, transparent: true, depthWrite: false, fog: false, linewidth, opacity: 0.9 }));
+      l.material.resolution.set(view.w, view.h);
+      l.frustumCulled = false;
+      l.renderOrder = renderOrder;
+      scene.add(l);
+      tarmac.push(l);
+    }
+  }
+
+  const V = new THREE.Vector3();
+  /** Works out where a marker falls on the screen, and whether it can be seen. */
+  function aim(p) {
+    p.show = false;
+    if (!region || p.h.region !== region.id || !height) return false;
+    V.copy(place(p.h.lat, p.h.lon, 40));
+    p.d = V.distanceTo(camera.position);
+    V.project(camera);
+    p.x = (V.x + 1) / 2 * view.w; p.y = (1 - V.y) / 2 * view.h;
+    p.show = V.z < 1 && p.x > view.left - 20 && p.x < view.w + 20 && p.y > -20 && p.y < view.h - view.bottom + 20;
+    return p.show;
+  }
+  function drawPins() {
+    const seen = pins.filter(aim);
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
     seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || a.d - b.d);
     const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
@@ -359,6 +430,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
       p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
     }
+    drawSigns(boxes);
   }
 
   // ---- Photos --------------------------------------------------------------
@@ -664,5 +736,5 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, get turn() { return where().turn; }, fly: flyer };
 }
