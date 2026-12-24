@@ -116,7 +116,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
     if (!at) return go(from);
     const pin = { id: newId(), kind, lat: tidy(at.lat), lon: tidy(at.lon), note: '', seen: today() };
     celebrate(() => { state.pins.push(pin); keep(); });
-    await open(pin);
+    open(pin);
     toast('Track note added', where(pin));
   }
   async function move(p) {
@@ -143,9 +143,11 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   }
   /** Opens a note's page, on its own area's map. */
   async function open(p) {
-    const region = regionOfPin(p);
-    if (region && region !== ui.region) { ui.open = null; await setRegion(region); }
-    go({ pin: p }); show('focus', p.lat, p.lon);
+    const region = regionOfPin(p), away = region && region !== ui.region;
+    if (away) ui.region = region;
+    go({ pin: p });
+    if (away) await setRegion(region);
+    if (ui.open?.pin === p) show('focus', p.lat, p.lon);
   }
   /** From the map: one note, or several that sit on top of each other. */
   function pick(ids) {
