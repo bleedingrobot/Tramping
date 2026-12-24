@@ -71,7 +71,7 @@ export function createNight({ box, huts, isBagged, download, trouble, onHut }) {
   function shell() {
     box.innerHTML = `<div class="sky"></div><canvas class="over" aria-hidden="true"></canvas><div class="redlight" hidden></div>
       <div class="top"><div><h2></h2><p class="say" role="status"></p></div><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="foot"><div class="when"><output for="n-time"></output><span class="face"></span></div>
+      <div class="foot"><div class="when"><output for="n-time"></output><span class="facing"></span></div>
         <div class="river"><canvas aria-hidden="true"></canvas><input type="range" id="n-time" step="60000" aria-label="Time of night"></div>
         <div class="acts"><button data-n="play" aria-label="Play the night"></button><span class="date"><button data-n="back" aria-label="The night before">‹</button><label><span></span><input type="date" aria-label="Choose a night"></label><button data-n="on" aria-label="The next night">›</button></span>
           <button data-n="names" aria-pressed="${names}">Names</button><button data-n="phone" aria-pressed="false" hidden>Point phone</button><button data-n="red" aria-pressed="${red}">Red light</button><button data-n="save">Save picture</button></div>
@@ -161,7 +161,7 @@ export function createNight({ box, huts, isBagged, download, trouble, onHut }) {
     const cx = c.getContext('2d');
     cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H);
     spots = overlay(cx, view, sky, names, foot());
-    const b = bearing(view.f), f = $('.face'), text = b.alt > 72 ? 'Looking overhead' : `Looking ${way(b.az)}`;
+    const b = bearing(view.f), f = $('.facing'), text = b.alt > 72 ? 'Looking overhead' : `Looking ${way(b.az)}`;
     if (f.textContent !== text) f.textContent = text;
   }
   /** Lamps in the huts in sight, and with `named` on, what everything is called. Returns where the huts' names are. */

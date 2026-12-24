@@ -75,7 +75,7 @@ export function createWhere({ esc, plural, hrs, isoDay, badge, links, hutOf, net
   function table(all) {
     const cell = (id, date) => { const g = all.filter((x) => x.region === id).map((x) => weigh(x.days, date)).filter(Boolean).map((w) => w.grade); return g.length ? Math.min(...g) : null; };
     const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => later(today(), i));
-    return `<div class="compare"><div class="who" aria-hidden="true"><span></span>${areas.map((id) => `<span>${esc(nameOf(id))}</span>`).join('')}</div><div class="cols" tabindex="0" role="group" aria-label="First day of the trip">${dates.map((date) => {
+    return `<div class="compare"><div class="names" aria-hidden="true"><span></span>${areas.map((id) => `<span>${esc(nameOf(id))}</span>`).join('')}</div><div class="cols" tabindex="0" role="group" aria-label="First day of the trip">${dates.map((date) => {
       const grades = areas.map((id) => cell(id, date)), off = date > lastStart(), wd = day(date, { weekday: 'short' });
       return `<button data-wherestart="${date}" class="${/Sat|Sun/.test(wd) ? 'we' : ''}" aria-pressed="${date === start}" ${off ? 'disabled' : ''} aria-label="${day(date, { weekday: 'long', day: 'numeric', month: 'long' })}. ${areas.map((id, i) => `${esc(nameOf(id))}: ${grades[i] === null ? 'nothing to show' : SAY[grades[i]].toLowerCase()}`).join(', ')}"><span><b>${wd}</b><small>${+date.slice(8)}</small></span>${grades.map((g) => `<span>${g === null ? '<i>–</i>' : badge(g)}</span>`).join('')}</button>`;
     }).join('')}</div></div>`;

@@ -2,7 +2,7 @@ import { cleanLoad } from './food.js';
 
 // The whole record is one object in this browser's IndexedDB.
 const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, birds: {}, seeded: false, sync: null });
-let db = null;
+let db = null, rev = '', channel = null; // rev: which saved copy of the record this page last read or wrote
 export let state = blank();
 
 const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
@@ -11,16 +11,71 @@ export async function load() {
   const req = indexedDB.open('tramping', 1);
   req.onupgradeneeded = () => req.result.createObjectStore('record');
   db = await wait(req);
-  const saved = await wait(db.transaction('record').objectStore('record').get('all'));
+  const box = db.transaction('record').objectStore('record'), [saved, last] = await Promise.all([wait(box.get('all')), wait(box.get('rev'))]);
   if (saved) state = { ...blank(), ...saved };
+  rev = last ?? '';
   navigator.storage?.persist?.();
 }
 
 export function save() {
   if (state.sync) stampEdits();
   if (!db) return Promise.reject(new Error('Storage is not available.'));
-  return wait(db.transaction('record', 'readwrite').objectStore('record').put(state, 'all'));
+  return swap('readwrite').then((news) => { channel?.postMessage('saved'); return news; });
 }
+
+// ---- The same record open twice --------------------------------------------
+// The site can be open in two tabs, or on the home screen and in a tab. Each holds the whole record, so before one saves
+// it takes in whatever the other has saved since, item by item, and the latest change to each item wins.
+/** Reads what another page has saved, if anything, and with 'readwrite' saves the two together. True if there was news. */
+function swap(mode) {
+  return new Promise((ok, no) => {
+    const job = db.transaction('record', mode), box = job.objectStore('record');
+    let news = false;
+    job.oncomplete = () => ok(news);
+    job.onerror = job.onabort = () => no(job.error);
+    const put = () => { if (mode === 'readwrite') { rev = newId(); box.put(state, 'all'); box.put(rev, 'rev'); } };
+    box.get('rev').onsuccess = ({ target: { result: last = '' } }) => {
+      if (last === rev) return put();
+      box.get('all').onsuccess = ({ target: { result: saved } }) => { news = takeIn(saved); rev = last; put(); };
+    };
+  });
+}
+/** Takes every item that was changed later in another copy of the record. True if anything here changed. */
+export function takeIn(saved) {
+  if (!saved?.sync || !state.sync) return false;
+  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins' }, maps = { visit: 'visits', time: 'times', bird: 'birds' };
+  let news = false;
+  for (const [key, [mark, at]] of Object.entries(saved.sync)) {
+    const mine = state.sync[key];
+    if (!(at > (mine?.[1] ?? -1)) || (mark && !(key in theirs))) continue;
+    state.sync[key] = [mark, at];
+    if (mine?.[0] === mark) continue;
+    const cut = key.indexOf('/'), kind = key.slice(0, cut), id = key.slice(cut + 1), map = state[maps[kind]], list = state[lists[kind]];
+    if (map) { if (mark) map[id] = theirs[key]; else delete map[id]; }
+    if (list) {
+      const i = list.findIndex((x) => x.id === id);
+      if (!mark) { if (i >= 0) list.splice(i, 1); } else if (i < 0) list.push(theirs[key]);
+      else { for (const k of Object.keys(list[i])) if (!(k in theirs[key])) delete list[i][k]; Object.assign(list[i], theirs[key]); } // it may be open on screen, so keep the same object
+    }
+    news = true;
+  }
+  return news;
+}
+/** Reads anything another page has saved. True if there was news. */
+export function catchUp() {
+  if (!db || !state.sync) return Promise.resolve(false);
+  stampEdits();
+  return swap('readonly');
+}
+/** Keeps this page up with others that have the record open. onNews is called when they changed something. */
+export function listen(onNews) {
+  let timer;
+  const look = () => { clearTimeout(timer); if (!document.hidden) timer = setTimeout(() => catchUp().then((news) => news && onNews(), () => {}), 200); };
+  if (globalThis.BroadcastChannel) { channel = new BroadcastChannel('tramping'); channel.onmessage = look; }
+  document.addEventListener('visibilitychange', look);
+}
+/** Whether a photo was in the record once and has been taken out of it. */
+export const photoGone = (id) => state.sync?.[`photo/${id}`]?.[0] === '';
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 

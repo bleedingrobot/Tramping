@@ -9,11 +9,16 @@ const NEAR = 150, STEP = 100; // metres: DOC's line and Topo50's can differ by t
 const AT_HUT = 300, SHARED = 400;
 /** Whether an alert says the hut itself is not there any more, rather than its fireplace or a bridge near it. */
 const isGone = (a) => /\b(hut|biv(vy|ouac)?|lodge|shelter)( (has|have|been|was|is|now|temporarily|permanently|completely))* (destroyed|demolished|removed|gone|dismantled|burn(t|ed)( down)?|washed away|no longer (there|exists|standing))\b/i.test(a.title);
-/** Whether an alert says a place or the way to it is shut or unsafe, going by its title. A closed fireplace or toilet does not count. */
-export const isClosure = (a) => isGone(a) || (/\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title));
+/** Whether an alert's title says a place or the way to it is shut or unsafe. A closed fireplace or toilet does not count. */
+const ABOUT_PART = /\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i;
+const saysShut = (a) => isGone(a) || (/\b(clos(ed|ure|ures|ing)|unsafe|unavailable|inaccessible|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !ABOUT_PART.test(a.title));
+/** Whether an alert says so another way: a warning to keep away, or a title that only tells of a slip while its words say the track is closed. */
+const warnsOff = (a) => !ABOUT_PART.test(a.title) && (/\b(avoid|dangerous|hazardous)\b/i.test(a.title)
+  || (/\b(tracks?|routes?|huts?|biv(vy|ouac)|bridges?|roads?|walk(way)?s?) (is|are|remains?) (\w+ )?closed\b/i.test(a.text ?? '') && !/\bopen\b/i.test(a.title)));
+export const isClosure = (a) => saysShut(a) || warnsOff(a);
 /** Whether it is the hut itself that is shut, not a track or road to it. */
-const hutShut = (a) => isGone(a) || (isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title));
-const campShut = (a) => isClosure(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
+const hutShut = (a) => isGone(a) || (saysShut(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title));
+const campShut = (a) => saysShut(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
 const DATED = /\d ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bfrom\b/i;
 /** Whether the hut is closed now or gone, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
 export const closedNow = (a) => isGone(a) || (hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title)));

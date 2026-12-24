@@ -27,7 +27,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
-Records are kept in the browser (IndexedDB) and synced when signed in. Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
+Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
 
 ## Syncing
 
@@ -79,7 +79,7 @@ Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": 
 
 ## DOC alerts
 
-`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now, destroyed or removed. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
+`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. An alert counts as closed or unsafe by its title, or by its text saying that the track, route or hut is closed. Trip suggestions leave out a hut whose alert title says it is closed now, destroyed or removed. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
 
 ## Photos
 
@@ -155,6 +155,10 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
+
+## The Back button
+
+`src/trail.js` gives each page, the topo map and anything that covers the screen a step in the browser's history, so Back on a phone closes one at a time. A new thing that covers the whole screen needs a line in `COVERS` in `src/main.js`.
 
 ## Working without reception
 

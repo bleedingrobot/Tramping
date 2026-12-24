@@ -66,7 +66,8 @@ ul{list-style:none;margin:0;padding:0}
 #file{position:absolute;opacity:0;width:1px;height:1px}#file:focus-visible+#drop{outline:3px solid #ffd0b8}
 ol{padding-left:20px;margin:0}ol li{margin-bottom:6px}
 .msg{padding:12px 14px;background:var(--tus);color:var(--bush);border-radius:4px;margin:12px 0}.msg p:last-child{margin:0}
-#tools{position:fixed;z-index:1;right:14px;top:14px;display:grid;gap:6px}
+/* Buttons that do not fit down the window start another column to the left. */
+#tools{position:fixed;z-index:1;right:14px;top:14px;display:grid;gap:6px;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,46px);direction:rtl;height:calc(100dvh - 28px);align-content:start;pointer-events:none}#tools button{direction:ltr;pointer-events:auto}
 #tools button,#hud .ic{width:46px;height:46px;border:0;border-radius:4px;background:var(--bush);cursor:pointer;display:grid;place-items:center}
 #tools svg,#hud .ic svg{width:22px;height:22px;fill:none;stroke:var(--tus);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tools [hidden]{display:none}#tools [aria-pressed=true]{background:var(--tus)}#tools [aria-pressed=true] svg{stroke:var(--bush)}#tools .follow .c{fill:var(--bush)}
@@ -227,7 +228,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 /* With a hut, plan or other page open, the range buttons and tabs step aside to leave it room. Its own back button leads out. */
 #panel.deep :is(#ticks,nav){display:none}#panel.deep header{padding-bottom:6px;border-bottom:1px solid var(--line)}#panel.deep h1{font-size:21px}#panel.deep .count b{font-size:24px}
 /* The map buttons keep to the map: those that do not fit above the panel start a second column. */
-#tools{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,42px);direction:rtl;height:calc(100dvh - var(--ph,56dvh) - 22px);min-height:42px;align-content:start}#tools button{direction:ltr}
+#tools{grid-template-rows:repeat(auto-fill,42px);height:calc(100dvh - var(--ph,56dvh) - 22px);min-height:42px}
 .credit{font-size:11px;padding:2px 6px;max-width:calc(100% - 60px)}
 }
 /* The page for the whole country */
@@ -248,7 +249,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 .stage strong,.idea strong{display:block;font:700 23px/1.1 var(--h);overflow-wrap:anywhere}.stage:hover strong,.idea:hover strong{text-decoration:underline}
 .stage .set{grid-column:2;display:flex;gap:6px;margin-top:8px}.stage .set:empty{display:none}.stage .set img{width:calc(25% - 5px);aspect-ratio:1;object-fit:cover;border-radius:4px;background:var(--bush2)}
 /* Where this weekend? */
-.compare{display:grid;grid-template-columns:auto 1fr;margin:14px 0 8px;border-radius:6px;background:var(--bush2);overflow:hidden}.who{padding:0 8px 0 12px;font:600 17px/1 var(--h)}.compare .who>span,.cols button>span{display:grid;align-items:center;height:42px}.compare .who>span:first-child,.cols button>span:first-child{height:50px}
+.compare{display:grid;grid-template-columns:auto 1fr;margin:14px 0 8px;border-radius:6px;background:var(--bush2);overflow:hidden}.compare .names{padding:0 8px 0 12px;font:600 17px/1 var(--h)}.compare .names>span,.cols button>span{display:grid;align-items:center;height:42px}.compare .names>span:first-child,.cols button>span:first-child{height:50px}
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;scrollbar-width:none;outline-offset:-3px}.cols button{padding:0;border:0;background:none;cursor:pointer}.cols button>span{justify-items:center;align-content:center}.cols b{font:600 17px/1.1 var(--h)}.cols small{line-height:1.1}.cols .badge{width:26px;height:26px}.cols .badge svg{width:17px}.cols i{color:var(--dim)}
 .cols .we:not([aria-pressed=true]){background:#ffffff12}[data-map=sun] .cols .we:not([aria-pressed=true]){background:#10241a12}.cols button:disabled{opacity:.35;cursor:default}.cols [aria-pressed=true]{background:var(--tus);color:var(--bush)}.cols [aria-pressed=true] :is(small,i){color:inherit}.cols button:focus-visible{outline-offset:-3px}
 .idea{display:block;width:100%;padding:0 0 18px;margin:0 0 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}.idea .pic{display:block;margin-bottom:10px;border-radius:6px;overflow:hidden;background:var(--bush2);aspect-ratio:16/9}.ideas li:not(:first-child) .pic{aspect-ratio:3/1}.idea img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
@@ -298,7 +299,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 #night h2{margin:0;font:700 30px/1.05 var(--h);color:inherit}#night .say{margin:4px 0 0;max-width:56ch;font-size:15px;line-height:1.35;text-shadow:0 1px 5px #04080f}
 #night .shut{pointer-events:auto;width:44px;height:44px;flex:none;border:0;border-radius:4px;background:#0d1a17c7;display:grid;place-items:center;cursor:pointer}#night .shut svg{width:20px;fill:none;stroke:#f3e6c4;stroke-width:2.4;stroke-linecap:round}
 #night .foot{position:absolute;left:0;right:0;bottom:0;padding:44px 18px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#050a1000,#050a10d9 42%);pointer-events:none}#night .foot>*{pointer-events:auto;max-width:860px}
-#night .when{display:flex;align-items:baseline;gap:12px;pointer-events:none}#night output{font:700 44px/1 var(--h);font-variant-numeric:tabular-nums}#night .face{font:600 19px var(--h)}
+#night .when{display:flex;align-items:baseline;gap:12px;pointer-events:none}#night output{font:700 44px/1 var(--h);font-variant-numeric:tabular-nums}#night .facing{font:600 19px var(--h)}
 #night .river{position:relative;height:44px;margin:8px 0 10px}#night .river canvas{width:100%;height:100%;border-radius:4px;box-shadow:0 0 0 1px #f3e6c433}
 #night .river input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:ew-resize;touch-action:none}
 #night .river input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:52px;border-radius:3px;background:#f3e6c4;box-shadow:0 0 0 2px #050a10}#night .river input::-moz-range-thumb{width:6px;height:52px;border:0;border-radius:3px;background:#f3e6c4;box-shadow:0 0 0 2px #050a10}
@@ -353,3 +354,5 @@ html:not([data-land=on]) .landcredit{display:none}
 .flock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}.flock button{width:100%;padding:0;border:0;background:none;font:600 16px/1.15 var(--h);text-align:left;cursor:pointer}.flock img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;margin-bottom:5px;background:var(--bush2)}.flock button:hover{text-decoration:underline}
 details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font:600 19px var(--h);margin-top:18px;text-decoration:underline;text-underline-offset:3px}
 [data-birds=off] #spot{display:none}
+/* A short window, such as a phone held sideways, needs more than one column of map buttons. */
+@media(min-width:761px) and (max-height:760px){#tools #zin,#tools #zout{margin:0;border-top:0;border-radius:4px}#skybar{width:min(430px,calc(100vw - var(--sheet) - 200px))}.credit{max-width:calc(100% - var(--sheet) - 180px)}#foot{right:180px;font-size:11px}}
