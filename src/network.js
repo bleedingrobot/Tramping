@@ -56,6 +56,7 @@ export function findWay({ places, steps }, fromId, toId) {
   const sum = (f) => way.reduce((s, x) => s + f(x), 0);
   return {
     parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind) })),
+    top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
     hours: best.get(end).cost, km: sum((s) => s.e.km), up: sum((s) => s.up),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
     names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],
