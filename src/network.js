@@ -82,7 +82,7 @@ export function roadPlaces(net, region, huts, taken) {
     }
   }
   const listed = taken.filter((p) => p.car && p.region === region);
-  const used = new Set(taken.flatMap((p) => [p.name, ...(p.aka ?? [])])), known = new Set(Object.values(net.places)), out = [];
+  const used = new Set(taken.filter((p) => p.region === region).flatMap((p) => [p.name, ...(p.aka ?? [])])), known = new Set(Object.values(net.places)), out = [];
   for (const [key, road] of Object.entries(net.roads)) {
     const node = +key, p = at.get(node);
     if (listed.some((e) => [[e.lat, e.lon], ...(e.also ?? []), ...(e.join ? [e.join] : [])].some((q) => apart(p, q) < CLAIM))) { delete net.roads[key]; continue; }

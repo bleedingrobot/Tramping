@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 CACHE = pathlib.Path(__file__).resolve().parent.parent / '.cache/linz'
-PER_MINUTE = 660
+PER_MINUTE = int(os.environ.get('LINZ_PER_MINUTE', 660))
 lock, next_slot = threading.Lock(), [0.0]
 
 

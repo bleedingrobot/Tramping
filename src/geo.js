@@ -1,6 +1,7 @@
 import regions from './data/regions.json' with { type: 'json' };
+import huts from './data/huts.json' with { type: 'json' };
 
-// Each range is a Web Mercator crop at zoom 12. World units are metres, with x
+// Each area is a Web Mercator crop at zoom 12, and neighbours overlap. World units are metres, with x
 // east, z south and the origin at the centre of the crop.
 const WORLD = 256 * 4096;
 const EARTH = 40075016.686;
@@ -29,14 +30,22 @@ function inside(region, lat, lon) {
   return px >= 0 && py >= 0 && px <= region.w && py <= region.h;
 }
 
-/** The range that holds most of a track, or null if it is somewhere else. */
+/** Whether a place is on an area's map. */
+export const onMap = (id, lat, lon) => inside(regionById(id), lat, lon);
+
+/** The area that holds most of a track, or null if it is somewhere else. Where maps overlap, the one whose huts are nearest. */
 export function regionOf(points) {
-  let best = null, most = points.length * 0.5;
-  for (const r of REGIONS) {
-    const n = points.reduce((k, p) => k + inside(r, p[0], p[1]), 0);
-    if (n > most) { best = r.id; most = n; }
+  const every = Math.max(1, Math.floor(points.length / 400)), some = points.filter((_, i) => i % every === 0);
+  const held = REGIONS.map((r) => ({ id: r.id, n: some.reduce((k, p) => k + inside(r, p[0], p[1]), 0) })).filter((r) => r.n > some.length * 0.5);
+  if (held.length < 2) return held[0]?.id ?? null;
+  const most = Math.max(...held.map((r) => r.n)), near = new Map(held.filter((r) => r.n >= most * 0.95).map((r) => [r.id, 0])), few = Math.max(1, Math.floor(some.length / 20));
+  const mine = huts.filter((h) => near.has(h.region));
+  for (let i = 0; i < some.length; i += few) {
+    let best = null, m = Infinity;
+    for (const h of mine) { const d = distance(some[i][0], some[i][1], h.lat, h.lon); if (d < m) { m = d; best = h.region; } }
+    near.set(best, near.get(best) + 1);
   }
-  return best;
+  return [...near].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 }
 
 /** Great-circle distance in metres. */

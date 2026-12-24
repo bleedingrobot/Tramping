@@ -1,8 +1,9 @@
 // The Weather tab: the next ten days for the tops of a range or any of its huts, and its rivers. Shows the saved forecast at once, then the newest.
-import peaks from './data/peaks.json' with { type: 'json' };
 import rivers from './data/rivers.json' with { type: 'json' };
 import { flowsFor, forecastsFor, savedFor } from './ahead.js';
-import { distance, regionById } from './geo.js';
+import { loadRange } from './range.js';
+import { councilLinks } from './councils.js';
+import { distance } from './geo.js';
 import { WORDS } from './look/weather.js';
 import { ago } from './ready.js';
 import { dayAt, gradeDay, riversNear } from './weather.js';
@@ -73,17 +74,21 @@ export const nzHour = (date = new Date()) => {
 export function createForecast({ esc, metres, huts, badge, links, redraw }) {
   const got = new Map(), flows = new Map(); // place id -> { at, saved, data }, range -> { at, list }
   const chosen = {}; // range -> place id
+  const tops = {}; // range -> its highest peak, once its file is here
   let busy = '', trouble = '', openDay = null;
 
   const placesIn = (region) => {
-    const [name, lat, lon, alt] = peaks[region][0];
-    return [{ id: `${region}/tops`, name, lat, lon, alt, tops: true }, ...huts.filter((h) => h.region === region).sort((a, b) => a.name.localeCompare(b.name))];
+    return [...(tops[region] ? [tops[region]] : []), ...huts.filter((h) => h.region === region).sort((a, b) => a.name.localeCompare(b.name))];
   };
   const placeIn = (region) => { const all = placesIn(region); return all.find((p) => p.id === chosen[region]) ?? all[0]; };
   const near = (region) => riversNear(rivers, huts.filter((h) => h.region === region).map((h) => [h.lat, h.lon]), 22000, 8);
 
   /** Shows what is saved, then gets the newest if what is here is getting old. */
   async function load(region, force = false) {
+    if (!tops[region]) {
+      const [peak] = (await loadRange(region).catch(() => ({}))).peaks ?? [];
+      if (peak) { const [name, lat, lon, alt] = peak; tops[region] = { id: `${region}/tops`, name, lat, lon, alt, tops: true }; }
+    }
     const place = placeIn(region), old = got.get(place.id);
     if (busy === place.id || (!force && old && !trouble && (Date.now() - old.at < FRESH || !navigator.onLine))) return;
     busy = place.id; trouble = '';
@@ -114,7 +119,7 @@ export function createForecast({ esc, metres, huts, badge, links, redraw }) {
   }
   function riverList(region) {
     const list = near(region), f = flows.get(region);
-    if (!list.length) return region === 'aorangi' || region === 'tararua' ? '' : `<h3>Rivers</h3><p>There is no river gauge this site can read for ${regionById(region).long}. Look at ${region === 'ruahine' ? '<a href="https://www.horizons.govt.nz/" target="_blank" rel="noopener">Horizons river levels</a>' : '<a href="https://www.trc.govt.nz/" target="_blank" rel="noopener">Taranaki river levels</a>'}.</p>`;
+    if (!list.length) return `<h3>Rivers</h3><p>There is no river gauge this site can read here. The levels are with ${councilLinks(region)}.</p>`;
     if (!f) return '<h3>Rivers</h3><p>Getting river levels…</p>';
     const old = Date.now() - f.at > 6 * 3600e3;
     return `<h3>Rivers</h3><small>${f.at ? `Fetched ${ago(f.at)}.${old ? ' <b>Rivers change in hours, so do not rely on these.</b>' : ''}` : 'No river levels are saved on this device.'}</small>
@@ -122,13 +127,13 @@ export function createForecast({ esc, metres, huts, badge, links, redraw }) {
   }
   function view(region) {
     const place = placeIn(region), all = placesIn(region), f = got.get(place.id);
-    const pick = `<label class="wxpick"><span>Weather at</span><select id="wxplace"><optgroup label="The tops">${all.slice(0, 1).map((p) => option(p, place)).join('')}</optgroup><optgroup label="Huts">${all.slice(1).map((p) => option(p, place)).join('')}</optgroup></select></label>`;
+    const pick = `<label class="wxpick"><span>Weather at</span><select id="wxplace">${all[0].tops ? `<optgroup label="The tops">${option(all[0], place)}</optgroup>` : ''}<optgroup label="Huts">${all.filter((p) => !p.tops).map((p) => option(p, place)).join('')}</optgroup></select></label>`;
     const say = trouble ? `<div class="msg" role="status"><p>${trouble}</p></div>` : '';
     if (!f) return `${pick}${say || '<p role="status">Getting the forecast…</p>'}${trouble ? '<button class="go" data-wxnew>Try again</button>' : ''}`;
     const hour = nzHour(), now = readNow(f.data, place.alt, hour), days = readDays(f.data, place.alt, hour), old = Date.now() - f.at > 12 * 3600e3;
     const home = place.tops ? huts.filter((h) => h.region === region).reduce((a, b) => (distance(b.lat, b.lon, place.lat, place.lon) < distance(a.lat, a.lon, place.lat, place.lon) ? b : a)) : place;
     return `${pick}${say}
-      ${now ? `<section class="wxnow" style="background-image:linear-gradient(90deg,#0c1611e6,#0c161159),url('/art/huts/${home.id}.webp')"><div><b class="big">${deg(now.temp)}</b><p><b>${word(now.code)}</b><br>Feels like ${deg(now.feels)}<br>Wind to ${kmh(now.wind)}</p></div>${picture(now.code, dark(+hour.slice(11)))}<small>Now, at ${metres(place.alt)}</small></section>` : ''}
+      ${now ? `<section class="wxnow" style="background-image:linear-gradient(90deg,#0c1611e6,#0c161159)${home.art === false ? '' : `,url('/art/huts/${home.id}.webp')`}"><div><b class="big">${deg(now.temp)}</b><p><b>${word(now.code)}</b><br>Feels like ${deg(now.feels)}<br>Wind to ${kmh(now.wind)}</p></div>${picture(now.code, dark(+hour.slice(11)))}<small>Now, at ${metres(place.alt)}</small></section>` : ''}
       <p class="age"><small role="status">${busy === place.id ? 'Getting the newest…' : `${f.saved ? 'Saved forecast, fetched' : 'Fetched'} ${ago(f.at)}.${old ? ' <b>That is old, so trust it less.</b>' : ''}`}</small>${busy === place.id ? '' : '<button class="link" data-wxnew>Refresh</button>'}</p>
       ${days.length ? `<div class="daykey" aria-hidden="true"><small>Tap a day for the hours</small><small>High, low</small><small>Rain, wind</small></div><ul class="days">${days.map((d, i) => dayRow(d, i, place)).join('')}</ul>` : '<p>The saved forecast has run out. Refresh it when you have reception.</p>'}
       ${riverList(region)}${links()}`;

@@ -1,12 +1,16 @@
-// Saves the paintings and 3D maps of all four ranges ahead of time, into the cache that src/sw.js reads.
+// Saves the paintings, 3D maps and tracks of the areas kept on this device ahead of time, into the cache that src/sw.js reads.
 // The build lists them in /files.json as { address: [fingerprint, bytes] }.
+import { areaOf, isKept } from './areas.js';
+
 const key = (path, [print]) => `${path}?${print}`;
+// Phones draw the 3D map from the smaller pictures. The larger ones end in 2.
+const LARGE = /^\/terrain\/.*2\.webp$/;
+const smallScreen = () => matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
 const wanted = async () => {
   const r = await fetch('/files.json');
   if (!r.ok) throw new Error('No list of files');
-  // Phones draw the 3D map from the smaller pictures. The larger ones end in 2.
-  const small = matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
-  return Object.entries(await r.json()).filter(([path]) => !(small && /^\/terrain\/.*2\.webp$/.test(path)));
+  const small = smallScreen();
+  return Object.entries(await r.json()).filter(([path]) => { const id = areaOf(path); return !id || isKept(id); }).filter(([path]) => !(small && LARGE.test(path)));
 };
 const missing = async (cache, list) => {
   const have = new Set((await cache.keys()).map((r) => r.url.slice(location.origin.length)));
@@ -40,6 +44,18 @@ export async function saveFiles(onProgress = () => {}) {
     }
   }));
   if (failed) throw new Error(`${failed} files did not arrive`);
+}
+/** Takes an area's paintings, 3D map and tracks off this device. */
+export async function dropFiles(id) {
+  const cache = await caches.open('files');
+  for (const r of await cache.keys()) if (areaOf(new URL(r.url).pathname) === id) await cache.delete(r);
+}
+/** The bytes each area's files take up here, as { id: bytes }. */
+export async function fileSizes() {
+  const r = await fetch('/files.json'), out = {}, small = smallScreen();
+  if (!r.ok) return out;
+  for (const [path, f] of Object.entries(await r.json())) { const id = areaOf(path); if (id && !(small && LARGE.test(path))) out[id] = (out[id] ?? 0) + f[1]; }
+  return out;
 }
 /** Brings in a newer version of the site itself, if there is one. */
 export async function updateSite() {

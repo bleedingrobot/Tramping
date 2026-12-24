@@ -11,20 +11,31 @@ const NATIVE = 15;
 
 const TopoLayer = L.GridLayer.extend({
   createTile({ x, y, z }, done) {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.stop = new AbortController();
-    tile(`${z + SHARP}/${x}/${y}`, img.stop.signal).then((blob) => {
-      if (!blob) { img.style.visibility = 'hidden'; return done(null, img); }
-      const url = URL.createObjectURL(blob);
-      img.onload = img.onerror = () => { URL.revokeObjectURL(url); done(null, img); };
+    const box = document.createElement('div');
+    box.stop = new AbortController();
+    find(z + SHARP, x, y, box.stop.signal).then((got) => {
+      if (!got) return done(null, box);
+      const img = document.createElement('img'), url = URL.createObjectURL(got.blob), wide = 100 * 2 ** got.up;
+      img.alt = '';
+      img.style.cssText = `position:absolute;width:${wide}%;height:${wide}%;left:${-100 * (x % 2 ** got.up)}%;top:${-100 * (y % 2 ** got.up)}%`;
+      box.style.overflow = 'hidden';
+      img.onload = img.onerror = () => { URL.revokeObjectURL(url); done(null, box); };
       img.src = url;
-    }, (e) => done(e, img));
-    return img;
+      box.append(img);
+    }, (e) => done(e, box));
+    return box;
   },
 });
+/** A tile, or the wider one that takes it in where the maps have no closer look. up is how many zooms out it came from. */
+async function find(z, x, y, signal) {
+  for (let up = 0; up < 5 && z - up >= 9; up++) {
+    const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal);
+    if (blob) return { blob, up };
+  }
+  return null;
+}
 
-export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onPhotos, setThumb }) {
+export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onPhotos, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 9, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: 9, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -77,6 +88,26 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onPhotos, s
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
     tell();
   }
+  // ---- Huts --------------------------------------------------------------
+  let all = [], paint = { isBagged: () => false, openId: null };
+  function dress(id, m) {
+    const el = m.getElement();
+    el.querySelector('svg').classList.toggle('v', paint.isBagged(id));
+    el.classList.toggle('open', id === paint.openId);
+  }
+  /** Only the huts in view and just outside it have markers, as there are hundreds in the country. */
+  function drawHuts() {
+    const near = map.getBounds().pad(0.4);
+    for (const h of all) {
+      const here = near.contains([h.lat, h.lon]), m = marks.get(h.id);
+      if (m && !here) { m.remove(); marks.delete(h.id); }
+      if (m || !here) continue;
+      const made = L.marker([h.lat, h.lon], { title: h.name, alt: h.name, icon: L.divIcon({ className: 'hutpin', html: icon(false), iconSize: [30, 30] }) }).on('click', () => onPick(h)).addTo(map);
+      marks.set(h.id, made);
+      dress(h.id, made);
+    }
+  }
+  map.on('moveend', () => { drawHuts(); const c = map.getCenter(); onMove(c.lat, c.lng); });
   // ---- Photos ------------------------------------------------------------
   let photos = [];
   const signs = L.layerGroup().addTo(map);
@@ -97,20 +128,12 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onPhotos, s
   map.on('dragstart', () => { if (follow) { follow = false; tell(); } });
 
   return {
-    setHuts(huts) {
-      for (const h of huts) marks.set(h.id, L.marker([h.lat, h.lon], { title: h.name, alt: h.name, icon: L.divIcon({ className: 'hutpin', html: icon(false), iconSize: [30, 30] }) }).on('click', () => onPick(h)).addTo(map));
-    },
+    setHuts(huts) { all = huts; drawHuts(); },
     setEnds(ends) {
       signs.clearLayers();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
     },
-    paintHuts(isBagged, openId) {
-      for (const [id, m] of marks) {
-        const el = m.getElement();
-        el.querySelector('svg').classList.toggle('v', isBagged(id));
-        el.classList.toggle('open', id === openId);
-      }
-    },
+    paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
       const r = REGIONS.find((x) => x.id === id), n = 2 ** 20;
       const at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];

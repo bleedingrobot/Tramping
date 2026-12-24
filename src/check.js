@@ -1,5 +1,7 @@
 // The page that shows the go or no-go check for a plan, better days for it, and trips with better weather.
 import rivers from './data/rivers.json' with { type: 'json' };
+import { keptAreas } from './areas.js';
+import { councilLinks } from './councils.js';
 import { REGIONS } from './geo.js';
 import { suggestTrips } from './suggest.js';
 import { flowsFor, forecastsFor } from './ahead.js';
@@ -9,9 +11,8 @@ import { DAYS_AHEAD, dayAt, gradeDay, riversNear } from './weather.js';
 const ICON = ['<path d="M5 12l5 5 9-10"/>', '<path d="M12 4v10M12 18.5v.5"/>', '<path d="M6 6l12 12M18 6L6 18"/>'];
 export const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
 const SAY = ['Looks good so far', 'Think twice', 'No-go'];
-const FAR = { ruahine: ['Horizons river levels', 'https://www.horizons.govt.nz/'], taranaki: ['Taranaki river levels', 'https://www.trc.govt.nz/'] };
 
-export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, isBagged, planLines, inRegion, hutOf, redraw }) {
+export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, inRegion, hutOf, redraw }) {
   const seen = new Map(); // plan id -> the last check, also kept on the device for when there is no reception
   const recall = (p) => { if (!seen.has(p.id)) { try { const c = JSON.parse(localStorage.getItem(`check:${p.id}`)); if (c) seen.set(p.id, c); } catch { /* none kept */ } } return seen.get(p.id); };
   let busy = '', trouble = '';
@@ -72,14 +73,16 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
   }
   const shape = (p) => JSON.stringify(p.days.map((d) => d.legs.map((l) => [l.from, l.to])));
 
-  /** Trips of the same length in all four ranges, with weather better than this plan's. */
+  /** Trips of the same length in the areas kept on this device, with weather better than this plan's. */
   async function swaps(p, { dayHours, pace }) {
     const c = seen.get(p.id);
     busy = 'Looking for trips with better weather…'; trouble = '';
     redraw();
     await new Promise((ok) => setTimeout(ok, 30)); // let that show before the searching starts
     try {
-      const trips = REGIONS.flatMap(({ id }) => suggestTrips(networks[id], { huts: inRegion(id), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
+      const areas = [...new Set([...keptAreas(), p.region])];
+      await Promise.allSettled(areas.map(need));
+      const trips = areas.filter((id) => networks[id]).flatMap((id) => suggestTrips(networks[id], { huts: inRegion(id), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
       const lists = trips.map(({ t }) => t.days.map((d) => { const h = d.to && hutOf(d.to), top = d.top && { lat: d.top[0], lon: d.top[1], alt: d.top[2] }; return top && (!h || top.alt >= h.alt) ? top : h ? { lat: h.lat, lon: h.lon, alt: h.alt } : top; }));
       const { lists: forecasts } = await fetchFor(lists);
       c.others = trips.map((x, i) => { const g = gradeTrip(lists[i], forecasts[i], p.start); return { ...x, grade: g.grade, whole: g.whole, gust: Math.max(...g.days.filter((d) => d && !d.far).map((d) => d.gust)), rain: g.days.reduce((s, d) => s + (d?.rain ?? 0), 0) }; })
@@ -115,8 +118,8 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
       <p><small>Forecast fetched ${ago(c.at)}, ${clock(c.at)}.${old ? ` <b>That is old, so ${navigator.onLine ? 'check again' : 'trust it less, and check again when you have reception'}.</b>` : ''}${c.saved ? ' Worked out from the saved forecast for the nearest hut, adjusted for height, so it is a little rougher.' : ''}</small></p>
       ${c.days.map(dayCard).join('')}
       ${c.better.length ? `<h3>Better days for this trip</h3>${c.better.map((b) => `<button class="swap" data-startday="${b.start}">${badge(b.grade)}<span><b>Start ${named(b.start)}</b><small>${SAY[b.grade]}</small></span></button>`).join('')}` : ''}
-      <h3>Rivers</h3>${c.rivers.length ? `<small>${c.riversAt ? `Fetched ${ago(c.riversAt)}, ${clock(c.riversAt)}. ` : ''}${c.riversAt && Date.now() - c.riversAt > 6 * 3600e3 ? '<b>Too old to rely on, so they do not count towards the result.</b> ' : ''}</small><ul class="rivers">${c.rivers.map(riverRow).join('')}</ul><small>${c.soon ? '' : 'Your trip is more than a day off, so these do not count towards the result. '}Measured where the rivers leave the hills. Side streams can rise much faster.</small>` : `<p>There is no river gauge this site can read for this trip.${FAR[p.region] ? ` Look at <a href="${FAR[p.region][1]}" target="_blank" rel="noopener">${FAR[p.region][0]}</a>.` : ''}</p>`}
-      ${worst && c.whole ? `<h3>Go somewhere else</h3>${c.others ? c.others.map((x, i) => `<button class="swap" data-swap="${i}">${badge(x.grade)}<span><b>${x.t.huts.map((id) => esc(hutOf(id).name)).join(', ')}</b><small>${REGIONS.find((r) => r.id === x.region).name}, ${plural(x.t.huts.length, 'new hut')}, about ${hrs(Math.round(x.t.hours * 4) / 4)}. Wind to ${kmh(x.gust)}, ${Math.round(x.rain)} mm of rain.</small></span></button>`).join('') || '<p>Nothing better on these days in the four ranges. Another day would be the way to go.</p>' : `<button class="alt" data-swaps ${busy ? 'disabled' : ''}>Find trips with better weather</button>`}` : ''}
+      <h3>Rivers</h3>${c.rivers.length ? `<small>${c.riversAt ? `Fetched ${ago(c.riversAt)}, ${clock(c.riversAt)}. ` : ''}${c.riversAt && Date.now() - c.riversAt > 6 * 3600e3 ? '<b>Too old to rely on, so they do not count towards the result.</b> ' : ''}</small><ul class="rivers">${c.rivers.map(riverRow).join('')}</ul><small>${c.soon ? '' : 'Your trip is more than a day off, so these do not count towards the result. '}Measured where the rivers leave the hills. Side streams can rise much faster.</small>` : `<p>There is no river gauge this site can read for this trip.${councilLinks(p.region) ? ` The levels are with ${councilLinks(p.region)}.` : ''}</p>`}
+      ${worst && c.whole ? `<h3>Go somewhere else</h3>${c.others ? c.others.map((x, i) => `<button class="swap" data-swap="${i}">${badge(x.grade)}<span><b>${x.t.huts.map((id) => esc(hutOf(id).name)).join(', ')}</b><small>${REGIONS.find((r) => r.id === x.region).name}, ${plural(x.t.huts.length, 'new hut')}, about ${hrs(Math.round(x.t.hours * 4) / 4)}. Wind to ${kmh(x.gust)}, ${Math.round(x.rain)} mm of rain.</small></span></button>`).join('') || '<p>Nothing better on these days in the areas you keep on this device. Another day would be the way to go.</p>' : `<button class="alt" data-swaps ${busy ? 'disabled' : ''}>Find trips with better weather</button>`}` : ''}
       <div style="height:16px"></div><button class="alt" data-check ${busy ? 'disabled' : ''}>Check again</button>${links()}`;
   }
   const links = () => `<h3>Always read these too</h3><ul class="links"><li><a href="https://www.metservice.com/warnings/home" target="_blank" rel="noopener">MetService warnings</a></li><li><a href="https://www.metservice.com/mountains-and-parks/national-parks" target="_blank" rel="noopener">MetService mountain forecasts</a></li><li><a href="https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/alerts/" target="_blank" rel="noopener">DOC alerts for tracks and huts</a></li></ul>

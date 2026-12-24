@@ -5,7 +5,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { toWorld, regionById, regionOf } from './geo.js';
+import { onMap, toWorld, regionById, regionOf } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
@@ -220,7 +220,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     ground = buildGround(tex);
     scene.add(ground);
     sky.setGround(region, h);
-    drawLamps();
+    drawHuts();
     drawPaths();
     drawRoads();
     rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
@@ -294,10 +294,11 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     move(q, w.dist, w.tilt, w.turn);
   }
 
-  function setHuts(list) {
-    huts = list;
-    marks.replaceChildren();
-    pins = huts.map((h) => {
+  function setHuts(list) { huts = list; drawHuts(); }
+  /** A marker for each hut on this map, which takes in some of the neighbouring areas' huts. */
+  function drawHuts() {
+    pins.forEach((p) => p.el.remove());
+    pins = (region ? huts.filter((h) => onMap(region.id, h.lat, h.lon)) : []).map((h) => {
       const el = document.createElement('button');
       el.className = 'm';
       el.innerHTML = HUT;
@@ -325,7 +326,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
     dirty = true;
   }
 
-  const drawLamps = () => { if (region && height) sky.setLamps(pins.filter((p) => p.bagged && p.h.region === region.id).map((p) => place(p.h.lat, p.h.lon, 40))); };
+  const drawLamps = () => { if (region && height) sky.setLamps(pins.filter((p) => p.bagged).map((p) => place(p.h.lat, p.h.lon, 40))); };
   /** Moving sun and weather, or null for the painted light. */
   async function setSky(next) {
     const done = await sky.set(next);
@@ -349,7 +350,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
       el.addEventListener('click', () => onEnd(h));
       el.style.display = 'none';
       marks.append(el);
-      return { h, el, wide: h.name.length * 7 + 30 };
+      return { h, el, end: true, wide: h.name.length * 7 + 30 };
     });
     dirty = true;
   }
@@ -406,7 +407,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, setThumb, loo
   /** Works out where a marker falls on the screen, and whether it can be seen. */
   function aim(p) {
     p.show = false;
-    if (!region || p.h.region !== region.id || !height) return false;
+    if (!region || (p.end && p.h.region !== region.id) || !height) return false;
     V.copy(place(p.h.lat, p.h.lon, 40));
     p.d = V.distanceTo(camera.position);
     V.project(camera);

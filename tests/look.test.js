@@ -14,11 +14,12 @@ registerHooks({
 const { stampSvg, fitName } = await import('../src/look/stamps.js');
 const { posterSvg } = await import('../src/look/poster.js');
 const huts = JSON.parse(readFileSync(new URL('../src/data/huts.json', import.meta.url)));
+const REGIONS = JSON.parse(readFileSync(new URL('../src/data/regions.json', import.meta.url)));
 const art = (p) => existsSync(new URL(`../public/art/${p}.webp`, import.meta.url));
 
 test('every hut and range has its painting', () => {
-  assert.deepEqual(huts.filter((h) => !art(`huts/${h.id}`)).map((h) => h.id), []);
-  for (const r of ['tararua', 'aorangi', 'ruahine', 'taranaki']) assert.ok(art(`posters/${r}`), r);
+  assert.deepEqual(huts.filter((h) => (h.art !== false) !== art(`huts/${h.id}`)).map((h) => h.id), []);
+  for (const r of REGIONS) assert.equal(r.poster !== false, art(`posters/${r.id}`), r.id);
 });
 test('hut names fit on their stamps', () => {
   for (const h of huts) {

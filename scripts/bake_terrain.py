@@ -58,7 +58,11 @@ def mosaic(zoom, x0, y0, w, h):
         for (x, y), t in zip(jobs, ex.map(lambda j: tile(zoom, *j), jobs)):
             big[(y - ty0) * 256:(y - ty0 + 1) * 256, (x - tx0) * 256:(x - tx0 + 1) * 256] = t
     ox, oy = x0 - tx0 * 256, y0 - ty0 * 256
-    return big[oy:oy + h, ox:ox + w]
+    out = big[oy:oy + h, ox:ox + w]
+    if out.max() > 3800 or out.min() < -900:  # higher than Aoraki: a row of broken readings, as there is across Aotea
+        mid = ndi.median_filter(out, (7, 3))
+        out = np.where(np.abs(out - mid) > 300, mid, out)
+    return out
 
 
 COVER = {"forest": 1, "scrub": 2, "mangrove": 2, "vineyard": 0, "ice": 3, "snow": 3, "scree": 4, "moraine": 4, "moraine_wall": 4, "rock": 4, "shingle": 5, "sand": 5, "gravel_pit": 5}
@@ -222,7 +226,7 @@ def _paint(z, res, region, mist, k, light_it=True):
     relief = ndi.maximum_filter(z[::4 * k, ::4 * k], 13) - ndi.minimum_filter(z[::4 * k, ::4 * k], 13)
     relief = ndi.zoom(ndi.gaussian_filter(relief, 5), 4 * k, order=1)[:h, :w]
     rng = np.random.default_rng(7)
-    noise = sum(ndi.zoom(rng.standard_normal((h // (n * k) + 2, w // (n * k) + 2)), n * k, order=1)[:h, :w] * g
+    noise = sum(ndi.zoom(rng.standard_normal((h // (n * k) + 2, w // (n * k) + 2)).astype(np.float32), n * k, order=1)[:h, :w] * g
                 for n, g in ((2, .35), (8, .35), (32, .3)))
 
     land = cover(region, (w, h)) if "tiles" in region else None
@@ -233,7 +237,7 @@ def _paint(z, res, region, mist, k, light_it=True):
         cy = ((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - region["y0"]) * k
         yy, xx = np.mgrid[0:h, 0:w]
         bush = np.maximum(bush * smooth(relief, 170, 300), 1 - smooth(np.hypot(xx - cx, yy - cy) * res + noise * 60, 9500, 9750))
-    col = np.broadcast_to(np.array([168, 176, 116.]), (h, w, 3)).copy()             # paddocks
+    col = np.broadcast_to(np.array([168, 176, 116], np.float32), (h, w, 3)).copy()             # paddocks
     col = mix(col, [70, 112, 66], bush)
     col = mix(col, [58, 96, 62], smooth(z + noise * 40, 500, 950) * smooth(relief, 150, 300))
     line = 1080 if region["id"] in ("tararua", "taranaki", "ruahine") else 1150
@@ -243,7 +247,7 @@ def _paint(z, res, region, mist, k, light_it=True):
         col = mix(col, [250, 244, 236], smooth(z + noise * 90, 2150, 2380))         # summit snow
     if land is not None:
         col = ground(z, relief, noise, land, k, region)
-    light = (sky * .52)[..., None] * np.array([.86, .98, 1.08]) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74])
+    light = (sky * .52)[..., None] * np.array([.86, .98, 1.08], np.float32) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74], np.float32)
     if light_it:
         col = col * light
     if mist:
@@ -272,21 +276,21 @@ def _paint(z, res, region, mist, k, light_it=True):
     for i in sorted(hot, key=lambda i: area[i]):
         a = area[i] * km2
         d.line([point(i), point(down[i])], fill=int(min(235, 95 + 42 * math.log(a / 2))), width=(1 if a < 25 else 2 if a < 160 else 3) * k)
-    river = np.asarray(layer.filter(ImageFilter.GaussianBlur(0.6 * k)), float) / 255
+    river = np.asarray(layer.filter(ImageFilter.GaussianBlur(0.6 * k)), np.float32) / 255
     col = mix(col, [176, 204, 204], river * .8)
 
-    depth = smooth(ndi.distance_transform_edt(sea), 0, 60 * k)
-    water = mix(np.broadcast_to(np.array([150, 188, 184.]), (h, w, 3)).copy(), [94, 146, 156], depth)
+    depth = smooth(ndi.distance_transform_edt(sea).astype(np.float32), 0, 60 * k)
+    water = mix(np.broadcast_to(np.array([150, 188, 184], np.float32), (h, w, 3)).copy(), [94, 146, 156], depth)
     col = np.where(sea[..., None], water, col)
 
     if land is not None:  # lakes and the beds of wide rivers
         lake = land == LAKE
         wet = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 0.7 * k), 0, 1)
-        col = mix(col, mix(np.broadcast_to(np.array([150, 188, 184], np.float32), (h, w, 3)), [94, 146, 156], smooth(ndi.distance_transform_edt(lake), 0, 14 * k)), wet)
+        col = mix(col, mix(np.broadcast_to(np.array([150, 188, 184], np.float32), (h, w, 3)), [94, 146, 156], smooth(ndi.distance_transform_edt(lake).astype(np.float32), 0, 14 * k)), wet)
 
     # Dissolve the borders into the dawn haze the page uses as its sky.
-    yy, xx = np.mgrid[0:h, 0:w]
-    edge = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy])
+    xx, yy = np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)[:, None]
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
     col = mix(col, HAZE, 1 - smooth(edge, 4 * k, 210 * k / region.get("step", 1)))
     return np.clip(col, 0, 255).astype(np.uint8)
 
@@ -327,4 +331,5 @@ def main():
         "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in huts) + "\n]\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

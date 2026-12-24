@@ -1,6 +1,7 @@
 // Rivers and streams on the 3D map: they catch the light and flow downhill, and run high and brown in a storm.
 import * as THREE from 'three';
 import { toWorld } from '../geo.js';
+import { loadRange } from '../range.js';
 
 const STEP = 90; // metres between points, so the water follows the ground
 
@@ -52,7 +53,7 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
         #include <colorspace_fragment>
       }`,
   });
-  let mesh = null, data = null, on = false, region = null, ticket = 0, style = 'dawn', since = 0, stirred = performance.now();
+  let mesh = null, on = false, region = null, ticket = 0, style = 'dawn', since = 0, stirred = performance.now();
   for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(e, () => { stirred = performance.now(); }, { passive: true, capture: true });
 
   function build(lines) {
@@ -85,9 +86,9 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
     const mine = ++ticket;
     drop();
     if (!on || !region) return;
-    data ??= (await import('../data/streams.json')).default;
+    const { streams = [] } = await loadRange(region.id);
     if (mine !== ticket) return;
-    mesh = new THREE.Mesh(build(data[region.id] ?? []), mat);
+    mesh = new THREE.Mesh(build(streams), mat);
     mesh.frustumCulled = false; mesh.renderOrder = -2;
     scene.add(mesh);
   }

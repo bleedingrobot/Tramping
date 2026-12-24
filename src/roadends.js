@@ -9,7 +9,8 @@ const CARS = { '4wd': '4WD road', permit: 'Permit and 4WD needed', permission: '
 export const carNote = (end) => CARS[end?.car] ?? '';
 export const SIGN = '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path class="post" d="M10.5 16h3v8h-3z"/><rect class="board" x="2.5" y="1" width="19" height="16" rx="2"/><path class="p" fill-rule="evenodd" d="M8.5 4h4.2a3.6 3.6 0 0 1 0 7.2h-1.7V14H8.5zm2.5 2.2V9h1.5a1.4 1.4 0 0 0 0-2.8z"/></svg>';
 
-export function createRoadends({ places, networks, huts, roads, access, pace, esc, hrs }) {
+export function createRoadends({ places, networks, huts, access, pace, esc, hrs }) {
+  const roads = {}; // region -> { lines, ends }, once its tracks have loaded
   const served = new Map(); // road end id -> Map of hut id -> hours
   function hutsFrom(end) {
     if (!served.has(end.id)) {
@@ -78,6 +79,11 @@ export function createRoadends({ places, networks, huts, roads, access, pace, es
       ${rest.length ? `<h3>From the map only</h3><p><small>We have no access notes for these. Some may cross private land.</small></p>${rest.map(row).join('')}` : ''}`;
   }
   /** The roads to the road ends, for the 3D map. */
-  const lines = Object.entries(roads).flatMap(([region, r]) => r.lines.map((l) => ({ region, surface: l.surface, points: decode(l.line) })));
-  return { list, forHut, forEnd, hutSection, endView, endsView, lines };
+  const lines = [];
+  /** Takes in the roads of an area once its file has loaded. */
+  function learn(region, found) {
+    roads[region] = found;
+    lines.push(...found.lines.map((l) => ({ region, surface: l.surface, points: decode(l.line) })));
+  }
+  return { list, forHut, forEnd, hutSection, endView, endsView, lines, learn };
 }

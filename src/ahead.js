@@ -1,13 +1,14 @@
 // The forecast and river levels fetched ahead of a trip, kept on this device for when there is no reception.
 import rivers from './data/rivers.json' with { type: 'json' };
 import huts from './data/huts.json' with { type: 'json' };
+import { isKept } from './areas.js';
 import { distance } from './geo.js';
 import { getFlow, getForecasts } from './weather.js';
 
 const NAME = 'ahead', FRESH = 3 * 3600e3;
 let held = null; // a promise of { weather: { at, points, forecasts }, rivers: { at, flows } }
 
-/** Huts spread over the four ranges. The forecast's own grid is coarser than this, so every place is near enough to one. */
+/** Huts spread over the ground these ones cover. The forecast's own grid is coarser than this, so every place is near enough to one. */
 export function spread(list, gap = 6000) {
   const out = [];
   for (const h of [...list].sort((a, b) => b.alt - a.alt)) if (!out.some((o) => distance(o.lat, o.lon, h.lat, h.lon) < gap)) out.push(h);
@@ -29,8 +30,14 @@ async function keep(k, data) {
 export async function aheadTimes() { const h = await recall(); return { weather: h.weather?.at ?? 0, rivers: h.rivers?.at ?? 0 }; }
 export const isFresh = (at) => Date.now() - at < FRESH;
 
+/** A long list of places goes in several requests, as an address can only be so long. */
+async function inTurn(points, most = 60) {
+  const out = [];
+  for (let i = 0; i < points.length; i += most) out.push(...await getForecasts(points.slice(i, i + most)));
+  return out;
+}
 export async function fetchWeather() {
-  const points = spread(huts), forecasts = await getForecasts(points);
+  const points = spread(huts.filter((h) => isKept(h.region))), forecasts = await inTurn(points);
   if (forecasts.length !== points.length) throw new Error('The forecast did not all arrive.');
   await keep('weather', { at: Date.now(), points, forecasts: forecasts.map((f) => ({ hourly: f.hourly })) });
 }
@@ -51,7 +58,7 @@ function nearest({ points, forecasts }, { lat, lon, alt }) {
 export async function forecastsFor(points) {
   try {
     if (!navigator.onLine) throw new TypeError('offline');
-    return { at: Date.now(), saved: false, list: await getForecasts(points) };
+    return { at: Date.now(), saved: false, list: await inTurn(points) };
   } catch (e) {
     const { weather } = await recall();
     if (!weather) throw e;

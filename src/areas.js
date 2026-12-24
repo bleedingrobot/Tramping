@@ -1,0 +1,25 @@
+// Which areas of the country this device keeps for use without reception. The four home ranges, until someone changes it.
+import { REGIONS } from './geo.js';
+
+export const HOME = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
+const KEY = 'areas';
+let kept = new Set(HOME);
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (Array.isArray(saved)) kept = new Set(saved.filter((id) => REGIONS.some((r) => r.id === id)));
+} catch { /* storage blocked, or no localStorage as in the tests */ }
+
+export const isKept = (id) => kept.has(id);
+/** The ids of the kept areas, in the order the site lists them. */
+export const keptAreas = () => REGIONS.filter((r) => kept.has(r.id)).map((r) => r.id);
+export function keepAreas(ids, on) {
+  for (const id of ids) if (on) kept.add(id); else kept.delete(id);
+  try { localStorage.setItem(KEY, JSON.stringify([...kept])); } catch { /* storage blocked */ }
+}
+
+/** The area a painting, 3D map or track file belongs to, or null if it is for the whole site. */
+export function areaOf(path) {
+  const m = /^\/terrain\/(.+)-(?:height|dawn|swiss|slope|plain)2?\.\w+$/.exec(path) ?? /^\/art\/(?:huts|night|snow)\/([^/]+)\//.exec(path)
+    ?? /^\/art\/posters\/([^/]+)\.\w+$/.exec(path) ?? /^\/range\/([^/]+)\.json$/.exec(path);
+  return m?.[1] ?? null;
+}
