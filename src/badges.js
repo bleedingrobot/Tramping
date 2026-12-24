@@ -54,7 +54,7 @@ export function badges({ huts, visits, passes = [], tramps = [], pins = [], here
   add('high', 'low-3', 'Salt air', 'Bag three huts no more than 20 m above the sea.', got.filter((h) => h.alt <= 20).length, 3, { art: 'posters/coromandel', mark: 'wave' });
   for (const r of areas) {
     const tops = r.list.filter((h) => h.alt >= HIGH);
-    if (tops.length > 2 && tops.length < r.list.length && (been.has(r.id) || r.id === here)) all('high', `tops-${r.id}`, `${r.name} tops`, `Bag every ${r.name} hut at 1,000 m or higher.`, tops, { art: `snow/${tops.reduce((a, b) => (b.alt > a.alt ? b : a)).id}`, mark: 'peak' });
+    if (tops.length > 2 && tops.length < r.list.length && (been.has(r.id) || r.id === here)) all('high', `tops-${r.id}`, `${r.name} tops`, `Bag every ${r.name} hut at 1,000 m or higher.`, tops, { art: HOME.includes(r.id) ? `snow/${tops.reduce((a, b) => (b.alt > a.alt ? b : a)).id}` : `posters/${r.id}`, mark: 'peak' });
   }
   all('high', 'tops', 'Every top', 'Bag every hut in the country at 1,000 m or higher.', huts.filter((h) => h.alt >= HIGH), { art: 'posters/aspiring', mark: 'peak' });
 

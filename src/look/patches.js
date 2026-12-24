@@ -33,7 +33,7 @@ function markOf(mark, x, y, colour) {
 /** b is a badge from badges.js. */
 export function patchSvg(b) {
   const done = b.have >= b.need, shape = SHAPES[b.family], id = `p-${b.id}`, f = b.need ? b.have / b.need : 0;
-  const thread = THREAD[b.family], wide = { high: 170, area: 158, count: 166, kind: 172 }[b.family] ?? 184, { lines, size } = fitName(b.name, wide, 32);
+  const thread = THREAD[b.family], wide = { high: 152, area: 156, count: 166, kind: 150 }[b.family] ?? 184, { lines, size } = fitName(b.name, wide, 32);
   const top = b.family === 'area' ? 138 : 144, x = 120, two = lines.length > 1, tall = two ? size * 1.8 + 14 : size + 16;
   const words = lines.map((l, i) => `<text x="${x}" y="${(top + 5 + size * (0.88 + i * 0.9)).toFixed(1)}" font-size="${size.toFixed(1)}">${esc(l)}</text>`).join('');
   const bare = done && b.id.startsWith('all-'); // a finished area shows its poster with nothing over it

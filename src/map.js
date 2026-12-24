@@ -7,6 +7,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { REGIONS, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
+import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { createSky } from './look/sky.js';
@@ -19,7 +20,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, setThumb, look }) {
+export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWander, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -505,9 +506,25 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     marks.append(p.el);
     setThumb(p.el.firstChild, p.id);
   }
-  function drawPhotos() {
+  // ---- Track notes ---------------------------------------------------------
+  let flags = [];
+  function setPins(list) {
+    flags.forEach((p) => p.el?.remove());
+    flags = list.map((p) => ({ ...p, el: null }));
+    dirty = true;
+  }
+  function makeFlag(p) {
+    p.el = document.createElement('button');
+    p.el.className = 'pinflag';
+    p.el.innerHTML = `${pinSign(p)}<b></b>`;
+    p.el.addEventListener('click', () => onPins(p.ids));
+    marks.append(p.el);
+  }
+
+  /** Puts photos or track notes on the screen, gathering any closer than `gap` pixels. */
+  function drawStuck(list, gap, [left, up], make, label) {
     const seen = [];
-    for (const p of prints) {
+    for (const p of list) {
       p.ids = null;
       if (!region || !height || !around(p.lat, p.lon)) continue;
       V.copy(place(p.lat, p.lon, 40));
@@ -516,16 +533,20 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
       const x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
       if (V.z < 1 && x > view.left - 20 && x < view.w + 20 && y > 0 && y < view.h - view.bottom + 50) seen.push({ x, y, d, p });
     }
-    for (const { x, y, items } of gather(seen, 46)) {
+    for (const { x, y, items } of gather(seen, gap)) {
       const { p, d } = items[0];
       p.ids = items.map((i) => i.p.id);
-      if (!p.el) makePrint(p);
+      if (!p.el) make(p);
       p.el.lastChild.textContent = items.length > 1 ? items.length : '';
-      p.el.setAttribute('aria-label', items.length > 1 ? `${items.length} photos` : 'Photo');
-      p.el.style.transform = `translate(${(x - 21).toFixed(1)}px,${(y - 60).toFixed(1)}px)`;
+      p.el.setAttribute('aria-label', label(p, items.length));
+      p.el.style.transform = `translate(${(x - left).toFixed(1)}px,${(y - up).toFixed(1)}px)`;
       p.el.style.zIndex = Math.max(1, 5000 - Math.round(d / 40));
     }
-    for (const p of prints) if (p.el) p.el.style.display = p.ids ? '' : 'none';
+    for (const p of list) if (p.el) p.el.style.display = p.ids ? '' : 'none';
+  }
+  function drawPhotos() {
+    drawStuck(prints, 46, [21, 60], makePrint, (_, n) => (n > 1 ? `${n} photos` : 'Photo'));
+    drawStuck(flags, 26, [17, 40], makeFlag, (p, n) => (n > 1 ? `${n} track notes` : pinKind(p).name));
   }
 
   function clearLines() {
@@ -820,5 +841,5 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

@@ -9,6 +9,8 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
+- **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
+- **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
@@ -16,7 +18,13 @@ Records are kept in the browser (IndexedDB) and synced when signed in. Backups a
 
 ## Syncing
 
-Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp, photo, track note and leg time syncs separately, and the latest change wins.
+
+## Badges and track notes
+
+`src/badges.js` works badges out from the record each time, so nothing about them is stored or synced. To add one, add a line there with a painting from `public/art` for its patch (`src/look/patches.js`). Season badges need a date: the date a hut was bagged, or a recorded tramp that passed it. Snow is not recorded anywhere, so June to August stands in for it.
+
+`src/pins.js` holds the track notes. A plan lists those within 250 m of its way or 400 m of a stop. `src/placer.js` is the map with a cross, shared with photos.
 
 ## Garmin link
 

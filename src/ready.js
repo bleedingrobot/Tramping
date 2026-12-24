@@ -69,7 +69,7 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
       ${failed.length && !busy ? `<div class="msg" role="status"><p>${failed[0] === 'offline' ? 'You are offline. Try again when you have reception.' : `This did not arrive: ${esc(failed.join(', '))}. What did arrive is kept. Try again.`}</p></div>` : ''}
       <ul class="rivers ready">${list.map((r) => `<li>${badge(r.ok)}<span><b>${esc(r.name)}</b><small>${esc(r.say)}</small></span></li>`).join('')}</ul>
       ${now.kept ? '' : '<p><small>Your browser may clear saved maps if the phone runs short of space. To make that less likely, open the browser\'s menu and add this site to your home screen.</small></p>'}
-      <h3>With no reception</h3><p>Your huts, plans, tramps, notes, photos, maps, tracks and position all work, and anything you change is sent when you are back. You stay signed in. New forecasts, river levels and Garmin tramps need a connection.</p>`;
+      <h3>With no reception</h3><p>Your huts, plans, tramps, track notes, badges, photos, maps, tracks and position all work, and anything you change is sent when you are back. You stay signed in. New forecasts, river levels and Garmin tramps need a connection.</p>`;
   }
   /** Keeps the forecast and rivers fresh without being asked, whenever the site is open with a connection. */
   async function quietly() {

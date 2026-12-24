@@ -21,7 +21,7 @@ const BACK = { warn: '<rect class="b" x="4.3" y="4.3" width="15.4" height="15.4"
 export const pinKind = (p) => BY[p.kind] ?? BY.other;
 export const pinSign = (p) => { const k = pinKind(p); return `<svg viewBox="0 0 24 24" class="psign ${k.tone}" aria-hidden="true">${BACK[k.tone]}<g fill="currentColor">${k.art}</g></svg>`; };
 
-const REACH = 150, AT_STOP = 400, OLD = 365; // metres, metres, days
+const REACH = 250, AT_STOP = 400, OLD = 365; // metres, metres, days
 const M = 111320;
 /** How far a point is from a line in metres, and how far along the line that is. */
 function against(points, lat, lon) {
@@ -54,7 +54,7 @@ export function pinsAlong(pins, legs) {
   return out;
 }
 
-export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, plansPast }) {
+export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, plansPast, celebrate }) {
   const today = () => isoDay(new Date());
   const regionOfPin = (p) => regionOf([[p.lat, p.lon]]);
   const daysOld = (p) => (p.seen ? Math.round((Date.parse(today()) - Date.parse(p.seen)) / 864e5) : Infinity);
@@ -115,8 +115,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
     }
     if (!at) return go(from);
     const pin = { id: newId(), kind, lat: tidy(at.lat), lon: tidy(at.lon), note: '', seen: today() };
-    state.pins.push(pin);
-    keep();
+    celebrate(() => { state.pins.push(pin); keep(); });
     go({ pin });
     show('focus', pin.lat, pin.lon);
     toast('Track note added', where(pin));
