@@ -5,6 +5,7 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-ext-600.css';
 import './style.css';
+import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import { REGIONS, regionOf } from './geo.js';
@@ -48,6 +49,7 @@ function bag(hut, date = '') {
   state.visits[hut.id] = { date, note: '' };
   const list = inRegion(hut.region), n = list.filter((h) => isBagged(h.id)).length;
   const range = REGIONS.find((r) => r.id === hut.region).name;
+  press(hut, date);
   toast(`${hut.name} bagged`, n === list.length ? `That is every ${range} hut!` : `${n} of ${list.length} in the ${range} list`);
 }
 function unbag(hut) {
@@ -72,7 +74,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   map?.paintHuts(isBagged, open?.hut?.id ?? null);
@@ -103,12 +105,36 @@ function filteredHuts() {
   return inRegion().filter((h) => (!q || h.name.toLowerCase().includes(q))
     && (ui.filter === 'all' || (ui.filter === 'bagged') === isBagged(h.id)));
 }
-const hutListInner = () => hutRows(filteredHuts()) || '<li><p>No huts match.</p></li>';
+const hutListInner = () => (look.stamps && ui.grid ? stampGrid : hutRows)(filteredHuts()) || '<li><p>No huts match.</p></li>';
+function stampGrid(list) {
+  return list.map((h) => {
+    const v = state.visits[h.id];
+    return `<li><button data-hut="${h.id}" class="${v ? '' : 'todo'}" aria-label="${esc(h.name)}, ${v ? 'bagged' : 'not bagged'}">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</button></li>`;
+  }).join('');
+}
+function finished() {
+  if (!inRegion().every((h) => isBagged(h.id))) return '';
+  const name = REGIONS.find((r) => r.id === ui.region).long;
+  return `<div class="msg"><p><strong>You have bagged every hut in the list for the ${name}.</strong></p>${posters() ? '<button class="go" data-poster>Save your poster</button>' : ''}</div>`;
+}
+async function savePoster() {
+  const id = ui.region;
+  try {
+    const blob = await posters().posterPng(id, { visits: state.visits });
+    download(blob, `${id}-huts.png`);
+  } catch { toast('The poster did not save', 'Try again, or use another browser.'); }
+}
+function lookView() {
+  return `<button class="back" data-back>Done</button><h2>Look</h2>
+    <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
+    <small>Bright sun is a pale, high-contrast map and panel for reading outdoors.</small>
+    <h3>Details</h3>${SWITCHES.map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('')}`;
+}
 function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
   return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
-    <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}</div>
-    <ul id="hutlist">${hutListInner()}</ul>`;
+    <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
+    ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 function hutView(h) {
   const v = state.visits[h.id];
@@ -116,6 +142,7 @@ function hutView(h) {
   const tramps = state.tramps.filter((t) => t.region === h.region && visitsOf(t).some((x) => x.hut === h));
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
+    ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
     ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
       <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, company, what the hut was like">${esc(v.note)}</textarea>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
@@ -201,7 +228,7 @@ function profile(points, km, w = 340, h = 64) {
 function trampCard(t) {
   const { m } = facts(t), d = profile(t.points, m.km).d;
   return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
-    ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" fill="#1d3a2c"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
+    ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" class="fillp"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
 }
 function trampList() {
   const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
@@ -274,10 +301,11 @@ async function addFiles(files) {
   }
   if (bagged.length) toast(`${plural(bagged.length, 'hut')} bagged`, bagged.map((h) => h.name).join(', '));
 }
-function saveBackup() {
+const saveBackup = () => download(new Blob([backup()], { type: 'application/json' }), `hut-record-${isoDay(new Date())}.json`);
+function download(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }));
-  a.download = `hut-record-${isoDay(new Date())}.json`;
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
@@ -295,7 +323,7 @@ function startFly(t) {
   $('h-hrbox').hidden = !t.points.some((p) => p[4]);
   $('speed').textContent = '1×';
   $('psvg').setAttribute('viewBox', '0 0 1000 96');
-  $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" fill="#1d3a2c"/><path d="${pr.d}" fill="none" stroke="#b9c4a6" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+  $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" class="fillp"/><path d="${pr.d}" fill="none" class="linep" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     + visits.map((v) => { const x = m.km[v.at] / m.km.at(-1) * 1000; return `<path d="M${x} 0V96" stroke="#f2622e" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }).join('')
     + '<path id="pnow" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>';
   map.fly.start(t.points, m, ({ at, i, f, km, playing }) => {
@@ -347,6 +375,10 @@ $('panel').addEventListener('click', async (e) => {
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return map?.focus(h.lat, h.lon); }
   if ('back' in d) return go(null);
+  if (d.map) { setLook('map', d.map); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
+  if ('poster' in d) return savePoster();
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);
   if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flat(); return l.length && map?.frame(l.map((x) => [x.lat, x.lon])); }
@@ -371,7 +403,10 @@ $('panel').addEventListener('click', async (e) => {
 $('panel').addEventListener('input', (e) => {
   const el = e.target, { hut, plan } = ui.open ?? {};
   if (el.id === 'find') { ui.find = el.value; $('hutlist').innerHTML = hutListInner(); return; }
-  if (el.id === 'v-date') state.visits[hut.id].date = el.value;
+  if (el.id === 'v-date') {
+    state.visits[hut.id].date = el.value;
+    if ($('v-stamp')) $('v-stamp').innerHTML = stamp(hut, { bagged: true, date: el.value });
+  }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
@@ -410,6 +445,8 @@ addEventListener('drop', (e) => { if (e.dataTransfer?.files.length) { e.preventD
 
 $('play').onclick = () => map.fly.toggle();
 $('close').onclick = endFly;
+$('stats').onclick = () => setLook('stats', !look.stats);
+$('look').onclick = () => go({ look: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
@@ -450,11 +487,13 @@ grip.addEventListener('click', () => { // a tap steps through the sizes, which a
 addEventListener('resize', () => panel.style.removeProperty('--ph'));
 
 async function start() {
+  dress();
+  loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
   draw();
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), onPick: (h) => { go({ hut: h }, 'huts'); map.focus(h.lat, h.lon); } });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: (h) => { go({ hut: h }, 'huts'); map.focus(h.lat, h.lon); } });
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
   $('zin').onclick = () => map.zoom(0.6);

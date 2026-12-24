@@ -6,6 +6,8 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 - **Plan:** days, stops and hours, with daily totals and how many new huts the trip adds.
 - **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 
+The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
+
 Records are kept in the browser (IndexedDB). Backups are made and loaded from the Garmin tab. No personal record is stored in this repository.
 
 ## Run it
@@ -23,7 +25,7 @@ npm run build   # static site in dist/
 
 ```
 pip install numpy scipy pillow
-python scripts/bake_terrain.py
+python scripts/bake_terrain.py            # or name ranges to bake just those
 ```
 
 ## Data
