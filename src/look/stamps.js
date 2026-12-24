@@ -1,7 +1,8 @@
 // A postage-style stamp for each hut: its own painting in a perforated frame, cancelled in hut orange once it is bagged.
 import regions from '../data/regions.json';
+import { ART, paintingOf } from './moods.js';
 
-export const ART = `${import.meta.env?.BASE_URL ?? '/'}art/`;
+export { ART };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const FONT = "font-family=\"'Barlow Condensed','Arial Narrow',sans-serif\"";
 const rangeName = (id) => regions.find((r) => r.id === id)?.name ?? '';
@@ -44,13 +45,13 @@ function postmark(date) {
   return `<g transform="translate(198 41) rotate(-11) scale(.82)"><circle r="36" fill="#f2622e"/><circle r="31.5" fill="none" stroke="${ink}" stroke-width="1.6"/>${inner}</g>`;
 }
 
-export function stampSvg(hut, { bagged = true, date = '' } = {}) {
+export function stampSvg(hut, { bagged = true, date = '', mood } = {}) {
   const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="${esc(hut.name)}, ${bagged ? 'bagged' : 'not bagged'}">`;
   if (!bagged) {
     return `${open}<path d="${EDGE}" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6"/>
       <g fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><rect x="20" y="20" width="200" height="145" stroke-dasharray="5 5"/><path transform="translate(120 94) scale(1.9)" stroke-width="1.3" d="${HOUSE}"/></g>${nameText(hut, 'currentColor')}</svg>`;
   }
   return `${open}<path d="${EDGE}" fill="#f8edd3" stroke="#cdb98c" stroke-width="1"/>
-    <image href="${ART}huts/${esc(hut.id)}.webp" x="20" y="20" width="200" height="145" preserveAspectRatio="xMidYMid slice"/>
+    <image href="${esc(paintingOf(hut, mood))}" data-hut="${esc(hut.id)}" data-alt="${hut.alt}" x="20" y="20" width="200" height="145" preserveAspectRatio="xMidYMid slice"/>
     ${nameText(hut, '#14281f')}${postmark(date)}</svg>`;
 }
