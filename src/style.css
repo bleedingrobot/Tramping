@@ -384,3 +384,4 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 
 /* Visits to a hut */
 #visits{margin:0 0 20px}#visits h3{margin-top:18px}#visits li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--rule)}#visits li input{width:auto;flex:0 1 200px}#visits .x{width:44px;margin-right:-12px}#visits .alt{margin-top:12px}
+.sums ul{margin:0 0 12px;padding-left:20px}.sums li{margin:4px 0}.sums table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 12px}.sums th,.sums td{padding:7px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:400}.sums thead th{color:var(--dim);font-size:14px}.sums th:first-child{text-align:left}

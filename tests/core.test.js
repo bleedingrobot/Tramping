@@ -227,8 +227,8 @@ test('trip ideas fit the longest day and are worth the walk', async () => {
 });
 
 const { cameraTime } = await import('../src/photos.js');
-const { nearLines, placeAt, gather, trampFinder } = await import('../src/near.js');
-const { listZip, readEntry, searchTakeout, sidecarKeys } = await import('../src/takeout.js');
+const { nearLines, placeAt, gather, trampFinder, dayFinder } = await import('../src/near.js');
+const { listZip, noteKeys, readEntry, searchTakeout, sidecarKeys } = await import('../src/takeout.js');
 
 test('camera times are New Zealand time unless the photo says otherwise', () => {
   const utc = (s) => Date.parse(s) / 1000;
@@ -273,12 +273,60 @@ test('a Takeout zip is searched without unpacking it', async () => {
   const file = new Blob([zipMany([['T/Y/in.jpg', Buffer.from('in')], ['T/Y/in.jpg.supplemental-metadata.json', note(-40.9, 175.3)], ['T/Y/out.jpg', Buffer.from('out')], ['T/Y/out.jpg.json', note(-36, 174)], ['T/Y/none.jpg', Buffer.from('?')], ['T/Y/none.jpg.json', note(0, 0)]])]);
   assert.equal((await listZip(file)).length, 6);
   assert.equal((await (await readEntry((await listZip(file))[0])).text()), 'in');
-  const found = [];
-  const r = await searchTakeout([file], (x) => (x.lat < -40 ? x : null), { onFind: (f) => found.push(f), onStep() {} });
-  assert.deepEqual(found.map((f) => [f.name, f.t, f.lat]), [['in.jpg', 1700000000, -40.9]]);
+  const all = [];
+  file.name = 'takeout-1.zip';
+  await searchTakeout([file], (x) => (x.lat < -40 ? x : null), { onPhoto: (f) => all.push(f), onStep() {} });
+  const found = all.filter((f) => f.hit);
+  assert.deepEqual(found.map((f) => [f.name, f.t, f.lat, f.noted]), [['in.jpg', 1700000000, -40.9, true]]);
   assert.equal(await (await found[0].load()).text(), 'in');
-  assert.deepEqual(r, { photos: 3, unplaced: 1, alone: 0 });
+  assert.deepEqual(all.map((f) => f.lat), [-40.9, -36, null]);
   await assert.rejects(listZip(new Blob(['no'])), /not a zip/);
+});
+
+test('notes are found for copies, edited photos and names Google cut short', () => {
+  const pairs = [['a.jpg', 'a.jpg.supplemental-metadata.json'], ['a(2).jpg', 'a.jpg.supplemental-metadata(2).json'], ['a-edited.jpg', 'a.jpg.supplemental-metadata.json'], ['a-edited(1).jpg', 'a.jpg.supplemental-metadata(1).json'],
+    ['PXL_20230101_123456789.PORTRAIT.ORIGINAL.jpg', 'PXL_20230101_123456789.PORTRAIT.ORIGINAL.jpg.s.json'], [`${'x'.repeat(47)}.jpg`, `${'x'.repeat(46)}.json`], [`${'x'.repeat(47)}(1).jpg`, `${'x'.repeat(46)}(1).json`], ['PXL_1.MP.jpg', 'PXL_1.MP.jpg.supplemental-meta.json']];
+  for (const [photo, note] of pairs) assert.ok(noteKeys(`T/Y/${photo}`).some((k) => sidecarKeys(`T/Y/${note}`).includes(k)), photo);
+  assert.ok(!noteKeys('T/Y/a(2).jpg').some((k) => sidecarKeys('T/Y/a.jpg.supplemental-metadata.json').includes(k)));
+});
+
+test('two exports with the same names in them are kept apart', async () => {
+  const note = (t, lat) => Buffer.from(JSON.stringify({ title: 'a.jpg', photoTakenTime: { timestamp: String(t) }, geoData: { latitude: lat, longitude: 175 } })), pic = Buffer.from('x');
+  const zip = (name, files) => Object.assign(new Blob([zipMany(files)]), { name }), go = async (zips) => { const out = []; await searchTakeout(zips, () => null, { onPhoto: (f) => out.push([f.t, f.lat, f.noted]), onStep() {} }); return out.sort(); };
+  assert.deepEqual(await go([
+    zip('takeout-20261224T010000Z-001.zip', [['Y/a.jpg', pic]]), zip('takeout-20261224T010000Z-002 (1).zip', [['Y/a.jpg.json', note(1500000000, -40)]]),
+    zip('takeout-20261225T010000Z-001.zip', [['Y/a.jpg.json', note(1600000000, -41)]]), zip('takeout-20261225T010000Z-002.zip', [['Y/a.jpg', pic]]),
+  ]), [[1500000000, -40, true], [1600000000, -41, true]]);
+  assert.deepEqual(await go([zip('one.zip', [['Y/a.jpg', pic]]), zip('two.zip', [['Y/a.jpg.json', note(1500000000, -40)]])]), [[1500000000, -40, true]]); // renamed
+  assert.deepEqual(await go([zip('one.zip', [['Y/a.jpg', pic]]), zip('two.zip', [['Y/a.jpg.json', note(1500000000, -40)]]), zip('three.zip', [['Y/a.jpg.json', note(1600000000, -41)]])]), [[0, null, false]]); // either could be right
+});
+
+test('unzipped folders and zips made on a Mac are read too', async () => {
+  const note = JSON.stringify({ title: 'a.jpg', photoTakenTime: { timestamp: '1700000000' }, geoData: { latitude: -40.9, longitude: 175.3 } }), seen = [];
+  const loose = [['a.jpg', 'x'], ['a.jpg.json', note], ['._a.jpg', 'junk']].map(([n, x]) => Object.assign(new Blob([x]), { name: n, webkitRelativePath: `Y/${n}` }));
+  await searchTakeout(loose, (x) => x, { onPhoto: (f) => seen.push(f), onStep() {} });
+  assert.deepEqual(seen.map((f) => [f.name, f.lat]), [['a.jpg', -40.9]]);
+  // Past 4 GB a Mac's zip keeps only the low half of each position. This one has 4 GB of nothing before its last file.
+  const z = zipMany([['Y/a.txt', Buffer.from('one')], ['Y/b.txt', Buffer.from('two')], ['Y/c.txt', Buffer.from('six')]]), dir = z.readUInt32LE(z.length - 6), third = dir + 2 * 53 + 42, cut = z.readUInt32LE(third);
+  z.writeUInt32LE(cut - 60, third); z.writeUInt32LE(dir - 60, z.length - 6); // 4 GB less 60 bytes are put in after the second file
+  const gap = 2 ** 32 - 60, huge = { name: 'mac.zip', size: z.length + gap, slice: (a, b) => new Blob([Uint8Array.from({ length: b - a }, (_, i) => (a + i < cut ? z[a + i] : a + i < cut + gap ? 0 : z[a + i - gap]))]) };
+  const list = await listZip(huge);
+  assert.deepEqual(list.map((f) => f.name), ['Y/a.txt', 'Y/b.txt', 'Y/c.txt']);
+  assert.equal(list[2].at, cut + gap);
+  assert.equal(await (await readEntry(list[2])).text(), 'six');
+});
+
+test('photos with no place are offered by date', () => {
+  const a = hut('Alpha Hut'), b = hut('Cone Hut'), t0 = Date.parse('2024-01-10T09:00:00+13:00') / 1000, pts = walk(a, b, t0), at = (s) => Date.parse(s) / 1000;
+  const f = dayFinder({ tramps: [{ points: pts }], placed: [{ t: at('2017-03-04T12:00:00+13:00'), lat: -39, lon: 174 }], visits: { [b.id]: { date: '2020-02-02', again: [{ date: '2021-05-05' }] } }, huts });
+  assert.deepEqual(f(at('2024-01-10T20:00:00+13:00')), { lat: pts.at(-1)[0], lon: pts.at(-1)[1] }); // that evening, where the tramp ended
+  assert.deepEqual(f(at('2024-01-10T07:00:00+13:00')), { lat: a.lat, lon: a.lon });
+  assert.equal(f(at('2024-01-11T09:00:00+13:00')), null);
+  assert.deepEqual(f(at('2020-02-02T10:00:00+13:00')), { lat: b.lat, lon: b.lon });
+  assert.deepEqual(f(at('2021-05-05T10:00:00+12:00')), { lat: b.lat, lon: b.lon });
+  assert.deepEqual(f(at('2017-03-04T14:00:00+13:00')), { lat: -39, lon: 174 });
+  assert.equal(f(at('2017-03-04T18:00:00+13:00')), null);
+  assert.equal(f(0), null);
 });
 
 test('photos are matched to the tracks of every area, and to recorded tramps', async () => {
@@ -313,6 +361,10 @@ test('photos and the fuller hut log sync, and bad ones are refused', () => {
   const p = { id: 'abc123def', t: 1700000000, lat: -40.9, lon: 175.3, note: 'Tops', file: 'a.jpg' };
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 5e12 }, ids));
   assert.deepEqual(store.itemsOf(store.state)[`photo/${p.id}`], p);
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: { ...p, guess: true }, edited: 51e11 }, ids));
+  assert.equal(store.state.photos[0].guess, true);
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 52e11 }, ids));
+  assert.deepEqual(store.state.photos[0], p); // placed for sure on another device
   assert.ok(!store.applyItem({ kind: 'photo', id: '../x', data: { ...p, id: '../x' }, edited: 5e12 }, ids));
   assert.ok(!('photos' in JSON.parse(store.backup())));
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, deleted: true, edited: 6e12 }, ids));

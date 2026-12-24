@@ -75,6 +75,37 @@ export function trampFinder({ huts, tramps, linesOf }) {
   return { check, missed };
 }
 
+const NZ_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' });
+const SOON = 3 * 3600; // seconds: how close in time a photo with a place has to be for one without to go beside it
+/**
+ * Where photos with no place may have been taken, going by the date: on the day of a recorded tramp, within three hours of a photo that was near a
+ * hut or track, or on the day of a hut visit in the record. Returns a function of the time that gives { lat, lon }, or null. A guess, to be looked at.
+ * placed: [{ t, lat, lon }]. visits: the record's, by hut id.
+ */
+export function dayFinder({ tramps, placed, visits, huts }) {
+  const days = new Map(), stays = new Map(), near = placed.filter((p) => p.t).sort((a, b) => a.t - b.t);
+  for (const { points } of tramps) {
+    if (points[0][3] == null) continue;
+    let k = -1;
+    for (const day of new Set(points.map((p) => (Math.floor(p[3] / 1800) === k ? '' : (k = Math.floor(p[3] / 1800), NZ_DAY.format(p[3] * 1000)))))) if (day) days.set(day, [...(days.get(day) ?? []), points]);
+  }
+  for (const h of huts) for (const v of [visits[h.id], ...(visits[h.id]?.again ?? [])]) if (v?.date && !stays.has(v.date)) stays.set(v.date, h);
+  return (t) => {
+    if (!t) return null;
+    const day = NZ_DAY.format(t * 1000);
+    let best = null, gap = Infinity;
+    const look = (at, lat, lon) => { const d = Math.abs(at - t); if (d < gap) { gap = d; best = { lat, lon }; } };
+    for (const points of days.get(day) ?? []) for (const p of points) look(p[3], p[0], p[1]);
+    if (!best) {
+      let a = 0, b = near.length; // the first one after t
+      while (a < b) { const m = (a + b) >> 1; if (near[m].t < t) a = m + 1; else b = m; }
+      for (const p of [near[a - 1], near[a]]) if (p && Math.abs(p.t - t) <= SOON) look(p.t, p.lat, p.lon);
+    }
+    const hut = !best && stays.get(day);
+    return hut ? { lat: hut.lat, lon: hut.lon } : best;
+  };
+}
+
 /** Gathers points that would sit on top of each other. items: [{x, y, ...}], first come first placed. */
 export function gather(items, gap) {
   const groups = [];
