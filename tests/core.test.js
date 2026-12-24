@@ -255,6 +255,24 @@ test('photos and the fuller hut log sync, and bad ones are refused', () => {
   assert.deepEqual(store.state.visits[id], { date: '', note: '', company: 'Sam', condition: 'good' });
 });
 
+const { sheetText, startGear, wayMap } = await import('../src/sheet.js');
+test('gear lists start from the last one of the same kind', () => {
+  const day = { days: [{}], start: '2026-01-10' }, night = { days: [{}, {}], start: '2026-07-10' };
+  const names = (l) => l.map((g) => g.name);
+  assert.ok(!names(startGear(day, [])).includes('Sleeping bag'));
+  assert.ok(names(startGear(night, [])).some((n) => /Ice axe/.test(n)));
+  const used = { days: [{}, {}], gear: [{ name: 'Ukulele', packed: true }] };
+  assert.deepEqual(startGear(night, [night, used]), [{ name: 'Ukulele', packed: false }]);
+  assert.ok(names(startGear(day, [used])).includes('Rain jacket'));
+});
+test('a trip sheet reads as plain text and draws its way', () => {
+  const t = sheetText({ name: '', dates: '', days: [{ title: 'Day 1', way: 'A to B', facts: '3 km' }], plan: { party: 'Sam', overdue: 'Sunday 8 pm' } });
+  assert.equal(t, 'Tramping trip\n\nDay 1: A to B (3 km)\n\nWho: Sam\nIf you have not heard from us by Sunday 8 pm, call 111 and ask for the Police.');
+  const svg = wayMap([{ points: [[-40.9, 175.3], [-40.8, 175.4]], formed: true }], [{ lat: -40.9, lon: 175.3, name: 'A', hut: true }], (s) => s);
+  assert.ok(svg.startsWith('<svg') && !svg.includes('NaN'));
+  assert.equal(wayMap([], [], (s) => s), '');
+});
+
 /** A zip with several files, every other one packed. */
 function zipMany(files) {
   const parts = [], index = [];

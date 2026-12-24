@@ -113,8 +113,10 @@ function merge(into, d, hutIds) {
   }
   for (const p of Array.isArray(d.plans) ? d.plans : []) {
     if (!isObj(p) || !Array.isArray(p.days) || into.plans.some((q) => q.id === p.id)) continue;
+    const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue'].map((k) => [k, str(p[k], 1000)]).filter(([, v]) => v));
+    if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true })).filter((g) => g.name);
     into.plans.push({
-      id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
+      ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
       days: p.days.filter(isObj).map((x) => ({
         legs: (Array.isArray(x.legs) ? x.legs : []).filter(isObj)
           .map((l) => ({ from: str(l.from, 100), to: str(l.to, 100), hours: +l.hours > 0 ? +l.hours : '' })),
