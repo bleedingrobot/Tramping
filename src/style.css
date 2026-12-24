@@ -128,3 +128,14 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 .paper{background:#fbf8ef;color:#10241a;padding:20px 18px;margin-top:18px;border-radius:3px;box-shadow:0 4px 18px #0005}.paper h1,.paper h2{color:#10241a}.paper h1{font-size:32px}.paper h2{font-size:21px}.paper .sub{color:#3c5143}.paper svg{display:block;width:100%;margin:12px 0;border-radius:2px;font-family:var(--h)}.paper section{border-top:1px solid #c9d3c8;padding:10px 0}.paper p{margin:2px 0}.paper dl{margin:0;border-top:1px solid #c9d3c8;padding-top:10px}.paper dt{font-size:14px;color:#3c5143}.paper dd{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.paper .alarm{background:#c93f0c;color:#fff;padding:9px 12px;border-radius:3px;margin:10px 0}.paper .fine{font-size:12.5px;color:#3c5143}
 #print{display:none}
 @media print{html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!important}body>#print{display:block!important;box-shadow:none;background:#fff;padding:0;margin:0}.paper svg,.paper .alarm{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper section,.paper dl div{break-inside:avoid}@page{margin:14mm}}
+
+/* Drawings made from the terrain */
+#skyline .view{margin:0 -20px 8px;min-height:250px;background:var(--bush2)}
+.strip{position:relative;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;outline-offset:-3px}.strip:active{cursor:grabbing}.strip::-webkit-scrollbar{display:none}
+.point{position:absolute;bottom:8px;transform:translateX(-50%);padding:1px 7px 2px;border-radius:3px;background:#14281fb0;color:#f3e6c4;font:600 14px var(--h);pointer-events:none}
+.spot{position:absolute;padding:0;border:0;background:none;color:#14281f;font:600 15px/22px var(--h);text-align:left;white-space:nowrap;cursor:pointer;display:flex;align-items:flex-start}
+.spot:hover{text-decoration:underline}
+.spot::before{content:"";position:absolute;left:var(--at);top:22px;bottom:0;border-left:1.5px solid #14281f}
+.spot::after{content:"";position:absolute;left:var(--at);bottom:-5px;width:10px;height:10px;margin-left:-4px;border-radius:50%;background:#f3e6c4;border:1.5px solid #14281f}.spot.v::after{background:#f2622e}
+.lines{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0;background:none;border:0;border-bottom:1px solid var(--rule);cursor:pointer;font:600 18px var(--h);text-align:left}.lines:hover{text-decoration:underline}.lines svg{width:44px;fill:none;stroke:var(--dim);stroke-width:1.4;stroke-linejoin:round}
+#sheet{width:100%;height:auto;margin:14px 0;border-radius:3px}

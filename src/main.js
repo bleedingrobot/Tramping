@@ -11,6 +11,9 @@ import roadends from './data/roadends.json';
 import record from './data/record.json';
 import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
+import { loadHeights } from './heights.js';
+import { drawSkyline } from './look/skyline.js';
+import { drawPrint, printPng } from './look/lineprint.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
 import { account, startSync, syncNow, syncSoon, signIn, signOut } from './sync.js';
@@ -82,9 +85,10 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.sheet ? sheetView(open.sheet) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
+  drawExtras(open);
   album.fill($('body'));
   album.drawMarks(look.photos);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
@@ -134,6 +138,31 @@ async function savePoster() {
     download(blob, `${id}-huts.png`);
   } catch { toast('The poster did not save', 'Try again, or use another browser.'); }
 }
+// ---- Drawings made from the terrain --------------------------------------
+async function drawExtras(open) {
+  const sky = $('skyline'), sheet = $('sheet');
+  if (!sky && !sheet) return;
+  const region = REGIONS.find((r) => r.id === (open.hut?.region ?? ui.region));
+  try {
+    const grid = await loadHeights(region.id);
+    if (sheet?.isConnected) await drawPrint(sheet, region, grid, huts, state.visits, 1000);
+    if (sky?.isConnected) {
+      const seen = drawSkyline(sky.querySelector('.view'), open.hut, region, grid, huts, isBagged);
+      sky.querySelector('small').textContent = `${seen.length ? `${plural(seen.length, 'other hut')} in sight on a clear day.` : 'No other hut in sight.'} Drawn from the shape of the land, with heights stretched. Trees are left out.`;
+    }
+  } catch { (sky ?? sheet).replaceWith('The terrain did not load, so this could not be drawn.'); }
+}
+function printView() {
+  const name = REGIONS.find((r) => r.id === ui.region).long;
+  return `<button class="back" data-back>All huts</button><h2>${name} in lines</h2>
+    <canvas id="sheet" width="1000" height="1414" role="img" aria-label="${name} drawn in lines, with your bagged huts in orange"></canvas>
+    <button class="go" data-saveprint>Save to print</button>`;
+}
+async function savePrint() {
+  const region = REGIONS.find((r) => r.id === ui.region);
+  try { download(await printPng(region, await loadHeights(region.id), huts, state.visits), `${region.id}-lines.png`); }
+  catch { toast('The print did not save', 'Try again, or use another browser.'); }
+}
 function lookView() {
   return `<button class="back" data-back>Done</button><h2>Look</h2>
     <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
@@ -145,6 +174,7 @@ function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
   return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
+    ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this range in lines</button>` : ''}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 const SHAPE = { good: 'Good', fair: 'Fair', rough: 'Rough' };
@@ -152,6 +182,7 @@ function hutView(h) {
   const v = state.visits[h.id];
   const plans = state.plans.filter((p) => planHuts(p, huts).some((x) => x.hut === h));
   const tramps = state.tramps.filter((t) => t.region === h.region && visitsOf(t).some((x) => x.hut === h));
+  const sky = look.skyline ? '<section id="skyline"><h3>The view from here</h3><div class="view"></div><small>Drawing the view…</small></section>' : '';
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
     ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
@@ -161,6 +192,7 @@ function hutView(h) {
       <label id="v-cond">What shape was the hut in?</label><div class="seg" role="group" aria-labelledby="v-cond">${CONDITIONS.map((c) => `<button data-condition="${c}" aria-pressed="${v.condition === c}">${SHAPE[c]}</button>`).join('')}</div>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
+    ${sky}
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
@@ -625,6 +657,8 @@ $('panel').addEventListener('click', async (e) => {
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
+  if ('print' in d) return go({ print: true });
+  if ('saveprint' in d) { b.disabled = true; await savePrint(); b.disabled = false; return; }
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);
   if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flatMap((x) => [x.from, x.to]); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
