@@ -206,3 +206,7 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 .m.end svg{width:20px;height:20px;margin:-20px 0 0 -10px}.m.end span{margin-top:-20px;font-size:14px;background:#f3e6c4e6;color:#14281f}[data-map=sun] .m.end span{box-shadow:0 0 0 1px #14281f}.saving .m.end,.fly .m.end{display:none!important}
 .endpin svg{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 2px #0007)}.far .endpin svg{transform:scale(.6);transform-origin:50% 96%}
 a.drive{display:flex;align-items:center;justify-content:center;text-decoration:none}.access{margin:0 0 6px;color:var(--link)}
+/* Making a video */
+#film{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:#0d1c15;outline:0;text-align:center}#film[hidden]{display:none}
+#film .reel{width:min(100%,calc((100dvh - 170px)*.5625));min-width:min(100%,260px)}#film canvas,#film video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:6px;background:#14281f}#film p{margin:10px 0 6px}
+.filming #marks,.filming #tools,.filming #skybar{visibility:hidden}
