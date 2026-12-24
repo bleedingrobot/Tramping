@@ -75,8 +75,8 @@ def fetch(boxes):
     return json.loads(CACHE.read_text())
 
 
-def extra(paths, tracks, roads, metre):
-    """The stretches that no LINZ line follows, as (kind, name, points). tracks and roads are Finders; metre is one metre in their units."""
+def extra(paths, tracks, roads, metre, kind='osm'):
+    """The stretches that no line in tracks follows, as (kind, name, points). tracks and roads are Finders; metre is one metre in their units."""
     runs = []
     for path in paths:
         pts = [path['points'][0]]
@@ -120,4 +120,4 @@ def extra(paths, tracks, roads, metre):
         k = root(key(run[0]))
         size[k] += sum(math.dist(a, b) for a, b in zip(run, run[1:]))
         aside[k] += sum(not tracks.near(p, ASIDE * metre) for p in run)
-    return [('osm', name, run) for name, run in runs if size[root(key(run[0]))] >= SHORTEST * metre and aside[root(key(run[0]))]]
+    return [(kind, name, run) for name, run in runs if size[root(key(run[0]))] >= SHORTEST * metre and aside[root(key(run[0]))]]

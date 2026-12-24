@@ -1,9 +1,11 @@
 // The walking track network, baked by scripts/bake_tracks.py from LINZ Topo50 lines and,
-// where LINZ has nothing, OpenStreetMap, and the way from one place to another along it.
+// where LINZ has nothing, OpenStreetMap or James2's own recordings, and the way from one place to another along it.
 const KINDS = {
   track: 'Track', route: 'Route, may be unmarked', vehicle: 'Vehicle track', closed: 'Closed or no longer kept up', osm: 'Unofficial route from OpenStreetMap: not on the Topo50 map, may be unmarked or overgrown',
+  walked: 'Unofficial route from James2\'s own GPS recording: not on the Topo50 map, may be unmarked or overgrown',
 };
 export const kindName = (kind) => KINDS[kind] ?? KINDS.route;
+export const isUnofficial = (kind) => kind === 'osm' || kind === 'walked';
 /** Topo50 tells formed tracks from routes. Anything else is treated as a route, the more careful reading. */
 export const isFormed = (kind) => kind === 'track' || kind === 'vehicle';
 
@@ -29,7 +31,7 @@ export function buildNetwork({ places, edges, roads = {} }) {
   const steps = new Map(), lines = edges.map((e) => ({ ...e, points: decode(e.line) }));
   const add = (from, step) => { if (!steps.has(from)) steps.set(from, []); steps.get(from).push(step); };
   for (const e of lines) {
-    if (e.kind === 'closed' || (e.kind === 'osm' && e.top?.[2] > ALPINE)) continue; // drawn, but never planned along
+    if (e.kind === 'closed' || (isUnofficial(e.kind) && e.top?.[2] > ALPINE)) continue; // drawn, but never planned along
     add(e.a, { to: e.b, e, back: false, up: e.up, hours: walkHours(e.kind, e.km, e.up, e.down) });
     add(e.b, { to: e.a, e, back: true, up: e.down, hours: walkHours(e.kind, e.km, e.down, e.up) });
   }
@@ -56,11 +58,11 @@ export function findWay({ places, steps }, fromId, toId) {
   for (let n = end; n !== start; n = best.get(n).from) way.unshift(best.get(n).step);
   const sum = (f) => way.reduce((s, x) => s + f(x), 0);
   return {
-    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), osm: s.e.kind === 'osm' })),
+    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind) })),
     top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
     hours: best.get(end).cost, km: sum((s) => s.e.km), up: sum((s) => s.up),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
-    osmKm: sum((s) => (s.e.kind === 'osm' ? s.e.km : 0)),
+    unofficialKm: sum((s) => (isUnofficial(s.e.kind) ? s.e.km : 0)),
     names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],
   };
 }

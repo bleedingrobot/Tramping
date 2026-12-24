@@ -376,16 +376,16 @@ test('Garmin activities are matched to tramps already here and likely ones are t
   assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
 });
 
-test('routes only OpenStreetMap has join up with the tracks and are counted as unofficial', async () => {
+test('routes from OpenStreetMap and James2\'s recordings join up with the tracks and are counted as unofficial', async () => {
   const { buildNetwork, findWay } = await import('../src/network.js');
   const net = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/tararua.json', import.meta.url)))), id = (n) => hut(n).id;
-  for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Arete Hut', 'Tarn Ridge Hut'], ['Tarn Ridge Hut', 'Jumbo Hut']]) {
+  for (const [a, b] of [['Herepai Hut', 'Dundas Hut'], ['Dundas Hut', 'Arete Hut'], ['Arete Hut', 'Tarn Ridge Hut'], ['Tarn Ridge Hut', 'Jumbo Hut'], ['Tarn Ridge Hut', 'Dorset Ridge Hut'], ['Mid King Bivvy', 'Mitre Flats Hut']]) {
     const way = findWay(net, id(a), id(b));
-    assert.ok(way && way.km < 15 && way.osmKm > 1 && way.osmKm <= way.routeKm + 0.01, `${a} to ${b}: ${way?.km} km`);
-    assert.ok(way.parts.some((p) => p.osm && !p.formed));
+    assert.ok(way && way.km < 15 && way.unofficialKm > 1 && way.unofficialKm <= way.routeKm + 0.01, `${a} to ${b}: ${way?.km} km`);
+    assert.ok(way.parts.some((p) => p.unofficial && !p.formed));
   }
   const west = buildNetwork(JSON.parse(readFileSync(new URL('../src/data/tracks/taranaki.json', import.meta.url))));
   assert.ok(!(findWay(west, id('Holly Hut'), id('Syme Hut'))?.top[2] > 2000)); // not over the summit
   const kept = findWay(net, id('Atiwhakatu Hut'), id('Holdsworth Lodge'));
-  assert.equal(kept.osmKm, 0);
+  assert.equal(kept.unofficialKm, 0);
 });

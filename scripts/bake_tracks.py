@@ -1,5 +1,6 @@
 """Builds the walking track network for the four ranges from LINZ Topo50 track lines,
-and adds the routes that only OpenStreetMap has.
+and adds the routes that only OpenStreetMap has, then those only the site's owner has walked and recorded
+(scripts/walked.json: lines alone, with no dates, times or trailheads, as this repository is public).
 
   pip install numpy pillow mapbox-vector-tile pyarrow
   LINZ_KEY=... python scripts/bake_tracks.py
@@ -9,7 +10,7 @@ name, km, up, down, top, line}], "roads": {node: road name}}, where line is an e
 and top is its highest point as [lat, lon, metres].
 "roads" lists the nodes where a track meets a public road, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),
-vehicle, closed, osm (only in OpenStreetMap, so unofficial). The key is the free one https://basemaps.linz.govt.nz gives each visitor.
+vehicle, closed, osm (only in OpenStreetMap, so unofficial), walked (only in walked.json, so unofficial). The key is the free one https://basemaps.linz.govt.nz gives each visitor.
 Track lines: LINZ, CC BY 4.0, and OpenStreetMap contributors, ODbL 1.0. The files as a whole are under the ODbL.
 """
 import collections
@@ -241,7 +242,7 @@ def network(lines, roads, spots):
     for a, b, _, _, _ in edges:
         group[root(a)] = root(b)
     huts = list(spots.values())
-    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if e[2] != 'osm' and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
+    useful = {root(node(p)) for p in at.values()} | {root(e[0]) for e in edges if e[2] not in ('osm', 'walked') and min(math.dist(e[4][0], h) for h in huts) * UNIT < 6000}
     edges = [e for e in edges if root(e[0]) in useful]
     left = {n for e in edges if e[2] != 'closed' for n in e[:2]}
     starts = {n: r for n, r in starts.items() if n in left}
@@ -352,6 +353,8 @@ def main():
         (lines, roads), height = read_lines(region), heights(region)
         paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
         lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT)
+        walked = [{**w, 'points': [unit(*p) for p in w['points']]} for w in json.loads((ROOT / 'scripts/walked.json').read_text()) if w['region'] == region['id']]
+        lines += osm.extra(walked, Finder(lines), Finder(roads), 1 / UNIT, 'walked')
         spots = {p['id']: unit(p['lat'], p['lon']) for p in places if p['region'] == region['id']}
         edges, at, starts = network(lines, roads, spots)
         out = []
