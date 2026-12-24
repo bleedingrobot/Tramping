@@ -239,3 +239,16 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 /* A road end, with the drive there beside it */
 .endrow{display:grid;grid-template-columns:1fr 62px;gap:10px;border-bottom:1px solid var(--line);margin:0 0 16px;padding:0 0 12px}.endrow .trip{border:0;margin:0;padding:0}
 .endrow a{display:grid;justify-items:center;align-content:center;min-height:56px;border:1px solid var(--line);border-radius:4px;color:var(--tus);text-decoration:none;font:600 15px/1.1 var(--h)}.endrow a:hover{border-color:var(--tus)}.endrow svg{width:26px;height:26px;fill:none;stroke:var(--hut);stroke-width:2;stroke-linejoin:round}
+
+/* Finish an area: each trip in its colour on the map */
+.stages,.ideas{margin:10px 0 0}.stage{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;width:100%;padding:14px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.stage>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);border:2px solid #fff8e6;color:#0c1611;font:700 20px/1 var(--h)}
+.stage strong,.idea strong{display:block;font:700 23px/1.1 var(--h);overflow-wrap:anywhere}.stage:hover strong,.idea:hover strong{text-decoration:underline}
+.stage .set{grid-column:2;display:flex;gap:6px;margin-top:8px}.stage .set:empty{display:none}.stage .set img{width:calc(25% - 5px);aspect-ratio:1;object-fit:cover;border-radius:4px;background:var(--bush2)}
+/* Where this weekend? */
+.when{display:grid;grid-template-columns:auto 1fr;margin:14px 0 8px;border-radius:6px;background:var(--bush2);overflow:hidden}.who{padding:0 8px 0 12px;font:600 17px/1 var(--h)}.when .who>span,.cols button>span{display:grid;align-items:center;height:42px}.when .who>span:first-child,.cols button>span:first-child{height:50px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);overflow-x:auto;scrollbar-width:none;outline-offset:-3px}.cols button{padding:0;border:0;background:none;cursor:pointer}.cols button>span{justify-items:center;align-content:center}.cols b{font:600 17px/1.1 var(--h)}.cols small{line-height:1.1}.cols .badge{width:26px;height:26px}.cols .badge svg{width:17px}.cols i{color:var(--dim)}
+.cols .we:not([aria-pressed=true]){background:#ffffff12}[data-map=sun] .cols .we:not([aria-pressed=true]){background:#10241a12}.cols button:disabled{opacity:.35;cursor:default}.cols [aria-pressed=true]{background:var(--tus);color:var(--bush)}.cols [aria-pressed=true] :is(small,i){color:inherit}.cols button:focus-visible{outline-offset:-3px}
+.idea{display:block;width:100%;padding:0 0 18px;margin:0 0 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}.idea .pic{display:block;margin-bottom:10px;border-radius:6px;overflow:hidden;background:var(--bush2);aspect-ratio:16/9}.ideas li:not(:first-child) .pic{aspect-ratio:3/1}.idea img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.idea .top{display:flex;gap:12px;align-items:flex-start}.idea .sky{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}.idea .sky>span{display:flex;align-items:center;gap:8px}.idea .sky b{display:block;font:600 18px/1.1 var(--h)}.idea .sky small{display:block;line-height:1.3}
+.idea .wi{--sun:#f3c54b}[data-map=sun] .idea .wi{--sun:#9a6400;--wet:#1b6c8c}.more-areas{border-style:dashed!important}

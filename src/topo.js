@@ -154,8 +154,8 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onGps, onMove, onP
     showTracks(tracks) { lines.clearLayers(); for (const t of tracks) line(t.map((p) => [p[0], p[1]])); },
     showPlan(legs) {
       lines.clearLayers();
-      for (const { from: a, to: b, way } of legs) {
-        if (way) for (const p of way.parts) line(p.points, p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' });
+      for (const { from: a, to: b, way, tint } of legs) {
+        if (way) for (const p of way.parts) line(p.points, { ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
         else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
       }
     },
