@@ -217,6 +217,8 @@ export function createSky({ scene, dome, lift, sharp }) {
     } else u.flash.value = 0;
     return true;
   }
+  /** The light the map is under, for other things that lie on it, or null for the painted light. */
+  const mood = () => (on && u.skyOn.value ? { weather: want.weather, light: u.sunLight.value.toArray(), sky: u.skyLight.value.toArray(), night: Math.min(1, Math.max(0, (-3 - want.alt) / 7)) } : null);
   const reach = () => (on && u.skyOn.value ? SKIES[want.weather].near : 1);
-  return { patch, set, setGround, setLamps, tick, reach, repaint: apply, get on() { return on; } };
+  return { patch, set, setGround, setLamps, tick, reach, mood, repaint: apply, get on() { return on; } };
 }
