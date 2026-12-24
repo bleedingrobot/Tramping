@@ -227,10 +227,17 @@ async function savePrint() {
 // ---- Your tramping year --------------------------------------------------
 const yearButton = () => (look.year && (Object.keys(state.visits).length || state.tramps.length) ? `<button class="lines" data-year="${yearsOf(state)[0] ?? ''}"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M14 5h16v18H14zM9 8l-5 1 3 13 4-1M35 8l5 1-3 13-4-1M18 17l4-5 3 3 2-2 3 4"/></svg>Your tramping year</button>` : '');
 // ---- Badges --------------------------------------------------------------
+const walked = new WeakMap(); // tramp -> what the badges need from it, as a track never changes
+function walkOf(t) {
+  if (!walked.has(t)) {
+    const { m, visits } = facts(t);
+    walked.set(t, { km: m.km.at(-1), climb: m.climb.at(-1), passes: visits.map((v) => ({ id: v.hut.id, date: t.points[v.at][3] ? isoDay(new Date(t.points[v.at][3] * 1000)) : t.date })) });
+  }
+  return walked.get(t);
+}
 function medals() {
-  const passes = state.tramps.flatMap((t) => visitsOf(t).map((v) => ({ id: v.hut.id, date: t.points[v.at][3] ? isoDay(new Date(t.points[v.at][3] * 1000)) : t.date })));
-  const tramps = state.tramps.map((t) => { const { m } = facts(t); return { km: m.km.at(-1), climb: m.climb.at(-1) }; });
-  return badges({ huts, visits: state.visits, passes, tramps, pins: state.pins, here: ui.region });
+  const tramps = state.tramps.map(walkOf);
+  return badges({ huts, visits: state.visits, passes: tramps.flatMap((t) => t.passes), tramps, pins: state.pins, here: ui.region });
 }
 /** Shows any badge earned since `before` was worked out, once whatever is on the screen has gone. */
 function cheer(before, wait = 0) {
@@ -898,7 +905,7 @@ const album = createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, g
 
 // ---- Track notes -----------------------------------------------------------
 const pins = createPins({
-  esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album,
+  esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion,
   celebrate: (change) => { const had = medals(); change(); cheer(had, 3600); },
   plansPast: (pin) => state.plans.filter((p) => metOn(p).some((x) => x.pin === pin)).map(planCard).join(''),
 });

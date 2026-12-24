@@ -54,7 +54,7 @@ export function pinsAlong(pins, legs) {
   return out;
 }
 
-export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, plansPast, celebrate }) {
+export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion, plansPast, celebrate }) {
   const today = () => isoDay(new Date());
   const regionOfPin = (p) => regionOf([[p.lat, p.lon]]);
   const daysOld = (p) => (p.seen ? Math.round((Date.parse(today()) - Date.parse(p.seen)) / 864e5) : Infinity);
@@ -116,8 +116,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
     if (!at) return go(from);
     const pin = { id: newId(), kind, lat: tidy(at.lat), lon: tidy(at.lon), note: '', seen: today() };
     celebrate(() => { state.pins.push(pin); keep(); });
-    go({ pin });
-    show('focus', pin.lat, pin.lon);
+    await open(pin);
     toast('Track note added', where(pin));
   }
   async function move(p) {
@@ -142,7 +141,12 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
     } else return false;
     return true;
   }
-  function open(p) { go({ pin: p }); show('focus', p.lat, p.lon); }
+  /** Opens a note's page, on its own area's map. */
+  async function open(p) {
+    const region = regionOfPin(p);
+    if (region && region !== ui.region) { ui.open = null; await setRegion(region); }
+    go({ pin: p }); show('focus', p.lat, p.lon);
+  }
   /** From the map: one note, or several that sit on top of each other. */
   function pick(ids) {
     const list = state.pins.filter((p) => ids.includes(p.id));
