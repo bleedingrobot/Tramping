@@ -1,4 +1,7 @@
-// The weather on the tops right now, from Open-Meteo's forecast model (CC BY 4.0).
+// The weather on the tops right now, from Open-Meteo's forecast model (CC BY 4.0), or the forecast saved for this hour when there is no reception.
+import { savedNow } from '../ahead.js';
+import { ago } from '../ready.js';
+
 const WORDS = { 0: 'clear', 1: 'mostly clear', 2: 'some cloud', 3: 'cloudy', 45: 'fog', 48: 'freezing fog', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain', 71: 'light snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains', 80: 'light showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'heavy snow showers', 95: 'thunderstorms', 96: 'thunder and hail', 97: 'heavy thunderstorms', 99: 'thunder and hail' };
 
 /** Turns the model's numbers into one of the map's weathers, a snow line in metres and a sentence. */
@@ -16,9 +19,19 @@ export async function weatherNow(id, lat, lon, top) {
   const old = kept.get(id);
   if (old && Date.now() - old.at < 15 * 60000) return old.found;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&elevation=${top}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!res.ok) throw new Error('No forecast');
-  const found = readWeather((await res.json()).current, top);
+  let now;
+  try {
+    if (!navigator.onLine) throw new Error('Offline');
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!res.ok) throw new Error('No forecast');
+    now = (await res.json()).current;
+  } catch (e) {
+    now = await savedNow(lat, lon, top);
+    if (!now) throw e;
+    const found = readWeather(now, top);
+    return { ...found, text: `${found.text} Saved ${ago(now.at)}.` };
+  }
+  const found = readWeather(now, top);
   kept.set(id, { at: Date.now(), found });
   return found;
 }
