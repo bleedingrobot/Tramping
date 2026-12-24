@@ -5,13 +5,14 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { REGIONS, onMap, toWorld, regionById } from './geo.js';
+import { REGIONS, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
+import { planFlight } from './look/flight.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -19,7 +20,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, setThumb, look }) {
+export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -246,7 +247,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     scene.add(ground);
     beyond.setGround(region);
     sky.setGround(region, h);
-    drawHuts();
+    laid++;
     rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = 600000;
@@ -254,7 +255,8 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     if (mine !== ticket) return false;
     drawPaths();
     drawRoads();
-    beyond.start().catch(() => {});
+    drawRing();
+    beyond.start().then(() => { laid++; drawRing(); dirty = true; }, () => {});
     return true;
   }
   /** Moves a point from one area's measure of the world to another's. */
@@ -263,21 +265,32 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     v.z = (v.z / a.mpp + a.y0 + a.h / 2 - b.y0 - b.h / 2) * b.mpp;
   }
   // ---- Going on into the next area ---------------------------------------
-  let looked = 0;
+  let looked = 0, going = false, still = 0, eye = new THREE.Vector3();
+  /** Once the view rests, asks for the tracks of the areas in it. */
+  function lookAround(now) {
+    if (!eye.equals(camera.position)) { eye.copy(camera.position); still = now; return; }
+    if (!still || now - still < 400 || !beyond.ready || fly || drift || filming) return;
+    still = 0;
+    const wide = Math.min(90000, camera.position.distanceTo(ctl.target) * 0.45), [x, z] = [ctl.target.x, ctl.target.z];
+    const off = (r) => { const a = (r.x0 - region.x0 - region.w / 2) * region.mpp, b = (r.y0 - region.y0 - region.h / 2) * region.mpp; return Math.hypot(Math.max(0, a - x, x - a - r.w * region.mpp), Math.max(0, b - z, z - b - r.h * region.mpp)); };
+    onSee(REGIONS.filter((r) => off(r) < wide).sort((a, b) => off(a) - off(b)).map((r) => r.id));
+  }
   const failed = new Map(); // area -> when to try it again
   /** Asks for the area the view has reached, once the one it is in is running out. */
   function wander(now) {
-    if (!onWander || now - looked < 250 || fly || drift || filming || glide || !beyond.ready) return;
+    if (!onWander || going || now - looked < 250 || fly || drift || filming || glide || !beyond.ready) return;
     looked = now;
     const px = ctl.target.x / region.mpp + region.x0 + region.w / 2, py = ctl.target.z / region.mpp + region.y0 + region.h / 2;
     /** Metres inside an area's edge, or below nothing for metres outside it. */
     const room = (r) => { const x = Math.max(r.x0 - px, px - r.x0 - r.w), y = Math.max(r.y0 - py, py - r.y0 - r.h); return -(x < 0 && y < 0 ? Math.max(x, y) : Math.hypot(Math.max(0, x), Math.max(0, y))) * r.mpp; };
     const here = room(region);
     if (here > 7000) return;
-    const best = REGIONS.filter((r) => r.id !== region.id && !(failed.get(r.id) > now)).reduce((a, r) => (!a || room(r) > room(a) ? r : a), null);
-    if (!best || room(best) < here + (room(best) > 0 ? 4000 : 15000)) return; // between areas, the nearest one
+    const best = nextArea(REGIONS, region.id, room, (id) => failed.get(id) > now);
+    if (!best) return;
     failed.set(best.id, now + 20000); // whatever comes of it, not again at once
-    onWander(best.id).then((ok) => { if (ok) failed.delete(best.id); }, () => {});
+    going = true; // one at a time, or a slow one would be given up for the next
+    const enough = new Promise((ok) => setTimeout(ok, 30000));
+    Promise.race([onWander(best.id), enough]).then((ok) => { if (ok) failed.delete(best.id); }, () => {}).finally(() => { going = false; });
   }
 
   // The panel covers part of the page, so the picture is centred on what is left.
@@ -338,6 +351,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   const rotate = () => { const w = where(); move(ctl.target.clone(), w.dist, Math.max(w.tilt, 0.5), w.turn + Math.PI / 4); };
   const tilt = () => { const w = where(); move(ctl.target.clone(), w.dist, w.tilt < 0.3 ? 0.95 : 0.02, w.turn); };
   function pan(dx, dy) {
+    onDrag();
     const w = where(), k = w.dist * 0.12, c = Math.cos(w.turn), s = Math.sin(w.turn);
     const q = ctl.target.clone();
     q.x += (dx * c + dy * s) * k; q.z += (dy * c - dx * s) * k;
@@ -347,10 +361,10 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   function setHuts(list) { huts = list; drawHuts(); }
   /** Whether a place is on this area's map or within so many metres of it. */
   const around = (lat, lon, wide = 40000) => { const { x, z } = toWorld(region, lat, lon); return Math.abs(x) < region.sx / 2 + wide && Math.abs(z) < region.sz / 2 + wide; };
-  /** A marker for each hut on this map and on the land around it. */
+  /** A marker for every hut in the country, so that none waits for its area to load. */
   function drawHuts() {
     pins.forEach((p) => p.el.remove());
-    pins = (region ? huts.filter((h) => around(h.lat, h.lon, 150000)) : []).map((h) => {
+    pins = huts.map((h) => {
       const el = document.createElement('button');
       el.className = 'm';
       el.innerHTML = HUT;
@@ -456,11 +470,13 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   }
 
   const V = new THREE.Vector3();
+  let laid = 0; // goes up when the ground under the markers changes
   /** Works out where a marker falls on the screen, and whether it can be seen. */
   function aim(p) {
     p.show = false;
     if (!region || (p.end && !around(p.h.lat, p.h.lon)) || !height) return false;
-    V.copy(place(p.h.lat, p.h.lon, 40));
+    if (p.laid !== laid) { p.at = place(p.h.lat, p.h.lon, 40); p.laid = laid; }
+    V.copy(p.at);
     p.d = V.distanceTo(camera.position);
     V.project(camera);
     p.x = (V.x + 1) / 2 * view.w; p.y = (1 - V.y) / 2 * view.h;
@@ -476,7 +492,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
       const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
-      const clash = boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      const clash = named <= 40 && boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
       p.quiet = p.h.id !== chosen && (!names || named > 40 || clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
       if (!p.quiet) { boxes.push([...b, null]); named++; }
     }
@@ -488,6 +504,53 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
       p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
     }
     drawSigns(boxes);
+  }
+
+  // ---- This device's position ----------------------------------------------
+  let here = null, follow = false, seek = false, dot = null, ring = null, hands = null;
+  const dropRing = () => { if (ring) { scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; } };
+  /** Shows where this device is, or stops showing it. With `keep` the view keeps to it, and with `go` it closes in on it. */
+  function setHere(fix, keep = false, go = false) {
+    here = fix; follow = !!fix && keep; seek = follow && (go || seek);
+    if (!fix) { dot?.remove(); dot = null; }
+    drawRing();
+    if (follow && !seek) stay();
+    dirty = true;
+  }
+  /** The ring around the position is how far off it may be. */
+  function drawRing() {
+    dropRing();
+    if (!here || !region || !height || here.accuracy < 15 || here.accuracy > 20000) return;
+    const { x, z } = toWorld(region, here.lat, here.lon), g = new LineGeometry(), points = [];
+    for (let i = 0; i <= 72; i++) { const a = i / 36 * Math.PI, px = x + Math.cos(a) * here.accuracy, pz = z + Math.sin(a) * here.accuracy; points.push(px, heightAt(px, pz) * LIFT + 20, pz); }
+    g.setPositions(points);
+    ring = new Line2(g, new LineMaterial({ color: 0x1769d2, linewidth: 2.5, transparent: true, opacity: 0.85, fog: false, depthTest: false }));
+    ring.material.resolution.set(view.w, view.h);
+    ring.frustumCulled = false; ring.renderOrder = 5;
+    scene.add(ring);
+  }
+  const busy = () => fly || drift || filming || hands;
+  /** Walks the view along with the position. */
+  function stay() {
+    if (busy() || glide || !region || !height) return;
+    const at = place(here.lat, here.lon), w = where();
+    if (at.distanceTo(ctl.target) > w.dist * 0.01) move(at, w.dist, w.tilt, w.turn);
+  }
+  /** Goes to the position once there is ground to show there. A long way off it jumps, and the area there loads as it does when scrolling. */
+  function goHere() {
+    if (busy() || !region || !height || !(beyond.ready || onMap(region.id, here.lat, here.lon))) return;
+    seek = false;
+    const at = place(here.lat, here.lon), w = where();
+    move(at, Math.min(w.dist, 9000), Math.min(1.05, Math.max(w.tilt, 0.85)), w.turn, at.distanceTo(ctl.target) > 80000);
+  }
+  function drawHere() {
+    if (!here || !region || !height) return;
+    if (!dot) { dot = document.createElement('div'); dot.className = 'me'; dot.innerHTML = '<i></i>'; dot.setAttribute('role', 'img'); dot.setAttribute('aria-label', 'You are here'); marks.append(dot); }
+    V.copy(place(here.lat, here.lon, 40)).project(camera);
+    dot.style.display = V.z < 1 ? '' : 'none';
+    dot.style.transform = `translate(${((V.x + 1) / 2 * view.w).toFixed(1)}px,${((1 - V.y) / 2 * view.h).toFixed(1)}px)`;
+    dot.classList.toggle('moving', here.heading !== null);
+    dot.firstChild.style.transform = here.heading === null ? '' : `rotate(${here.heading + where().turn * 180 / Math.PI}deg)`;
   }
 
   // ---- Photos --------------------------------------------------------------
@@ -597,7 +660,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
       for (const r of routes) {
         if (r.formed !== formed || !!r.unofficial !== unofficial) continue;
         const mid = r.points[r.points.length >> 1];
-        if (r.region !== region.id && (onMap(region.id, mid[0], mid[1]) || !around(mid[0], mid[1]))) continue; // neighbours overlap, so each track is drawn once
+        if (r.region !== region.id && (onMap(region.id, mid[0], mid[1]) || !around(mid[0], mid[1], 90000))) continue; // neighbours overlap, so each track is drawn once
         const vs = trace(r.points, 25);
         for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
       }
@@ -621,7 +684,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
-    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: secs ?? Math.min(150, Math.max(30, total * 3)), turn: null };
+const time = secs ?? Math.min(150, Math.max(30, total * 3));
+    fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: time };
+    fly.plan = planFlight({ at: (km) => along(km).v, total, secs: time, far, ground: (x, z) => heightAt(x, z) * LIFT });
     ctl.enabled = false;
     resize();
     tickFly(0);
@@ -646,14 +711,10 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
       if (fly.at >= 1) fly.playing = false;
     }
     const km = fly.at * fly.total, here = along(km);
-    const back = along(Math.max(0, km - 0.8)).v, ahead = along(Math.min(fly.total, km + 1.2)).v;
-    const want = Math.atan2(back.x - ahead.x, back.z - ahead.z);
-    const ease = fly.turn === null || dt === 0 ? 1 : 1 - Math.exp(-dt * 0.9 * fly.speed);
-    if (fly.turn === null) fly.turn = want;
-    fly.turn += Math.atan2(Math.sin(want - fly.turn), Math.cos(want - fly.turn)) * ease;
-    const eye = new THREE.Vector3().setFromSphericalCoords(fly.far, 1.2, fly.turn).add(here.v);
+    const { turn, up, front } = fly.plan(fly.at), ahead = along(Math.min(fly.total, km + 1.2)).v;
+    const eye = new THREE.Vector3().setFromSphericalCoords(fly.far, Math.PI / 2 - up, turn).add(here.v);
     eye.y = Math.max(eye.y, heightAt(eye.x, eye.z) * LIFT + 350);
-    const look = here.v.clone().lerp(ahead, 0.45);
+    const look = here.v.clone().lerp(ahead, 0.25 + 0.2 * front);
     look.y = here.v.y + 260;
     walker.position.copy(here.v);
     walker.visible = true;
@@ -667,9 +728,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   }
   const flyer = {
     start: startFly, stop: stopFly,
-    toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.turn = null; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
+    toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
     speed(s) { if (fly) fly.speed = s; },
-    seek(at) { if (fly) { fly.at = at; fly.turn = null; tickFly(0); } },
+    seek(at) { if (fly) { fly.at = at; tickFly(0); } },
   };
 
   // ---- Screen saver ------------------------------------------------------
@@ -762,7 +823,8 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
 
   // ---- Loop --------------------------------------------------------------
   ctl.addEventListener('change', () => { dirty = true; });
-  ctl.addEventListener('start', () => { glide = null; });
+  ctl.addEventListener('start', () => { glide = null; hands = ctl.target.clone(); });
+  ctl.addEventListener('end', () => { if (hands && hands.distanceTo(ctl.target) > where().dist * 0.03) onDrag(); hands = null; });
 
   function loop(now) {
     requestAnimationFrame(loop);
@@ -784,7 +846,9 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     if (sky.tick(dt)) dirty = true;
     if (rivers.tick(dt, dirty)) dirty = true;
     if (filming) dirty = true;
+    if (seek) goHere();
     wander(now);
+    lookAround(now);
     if (!dirty) return;
     dirty = false;
     if (!fly && !glide && !drift) {
@@ -814,6 +878,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
     drawPins();
     if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name }))); return; }
     drawPhotos();
+    drawHere();
   }
 
   addEventListener('resize', resize);
@@ -822,5 +887,5 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onWander, set
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setHere, setEnds, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

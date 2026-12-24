@@ -93,7 +93,14 @@ export function backup() { // without photos: they are kept online, and a file o
 export const CONDITIONS = ['good', 'fair', 'rough'];
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const str = (x, n = 5000) => (typeof x === 'string' ? x.slice(0, n) : '');
+const moment = (x) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) ? x : '');
 const day = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? x : '');
+
+/** What someone chose for a tramp's story: their words, and which photos and details go in. */
+const tale = (s) => ({
+  words: str(s.words, 20000), cover: str(s.cover, 40), ends: s.ends !== false, notes: s.notes !== false, company: s.company === true,
+  pics: Object.fromEntries(Object.entries(isObj(s.pics) ? s.pics : {}).filter(([k, v]) => /^[a-z0-9]{6,40}$/.test(k) && typeof v === 'boolean')),
+});
 
 /** Adds a backup to the record. What is already here wins; nothing is removed. */
 export function restore(text, hutIds) {
@@ -113,7 +120,7 @@ function merge(into, d, hutIds) {
   }
   for (const p of Array.isArray(d.plans) ? d.plans : []) {
     if (!isObj(p) || !Array.isArray(p.days) || into.plans.some((q) => q.id === p.id)) continue;
-    const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue'].map((k) => [k, str(p[k], 1000)]).filter(([, v]) => v));
+    const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue', 'due', 'alarm'].map((k) => [k, k === 'due' || k === 'alarm' ? moment(p[k]) : str(p[k], 1000)]).filter(([, v]) => v));
     if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true })).filter((g) => g.name);
     into.plans.push({
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
@@ -128,7 +135,7 @@ function merge(into, d, hutIds) {
     const ok = isObj(t) && Array.isArray(t.points) && t.points.length > 1
       && t.points.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
     if (!ok || into.tramps.some((q) => q.id === t.id)) continue;
-    into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 20), date: day(t.date), points: t.points });
+    into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 20), date: day(t.date), points: t.points, ...(isObj(t.story) && { story: tale(t.story) }) });
     tramps++;
   }
   for (const p of Array.isArray(d.photos) ? d.photos : []) {

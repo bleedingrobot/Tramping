@@ -18,8 +18,8 @@ async function tidy() {
   }
 }
 
-async function page(request) { // the newest version when there is reception, without a long wait when there is barely any
-  const saved = await caches.match('/', { cacheName: SITE, ignoreVary: true });
+async function page(request, path) { // the newest version when there is reception, without a long wait when there is barely any
+  const saved = await caches.match(path, { cacheName: SITE, ignoreVary: true });
   const live = fetch(request);
   if (!saved) return live;
   const slow = new Promise((ok) => setTimeout(ok, 3000, saved));
@@ -51,7 +51,7 @@ async function kept(request, path) {
 self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
-  if (request.mode === 'navigate') { if (url.pathname === '/') e.respondWith(page(request)); return; }
+  if (request.mode === 'navigate') { if (['/', '/share.html'].includes(url.pathname)) e.respondWith(page(request, url.pathname)); return; }
   if (url.pathname in FILES) e.respondWith(kept(request, url.pathname));
   else if (CORE.includes(url.pathname) || url.pathname.startsWith('/assets/')) e.respondWith(part(request));
 });

@@ -6,6 +6,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-ext-600.css';
 import '@fontsource/barlow-condensed/latin-ext-700.css';
 import './style.css';
+import './share.css';
 import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
@@ -43,8 +44,14 @@ import { DAYS_AHEAD } from './weather.js';
 import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
 import { dropFiles, fileSizes, saveFiles } from './offline.js';
-import { fullPicture, notHere, thumbUrl } from './photos.js';
+import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
+import { createGps } from './gps.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
+import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './home.js';
+import { inStory, mapOf, storyHtml, storyOf } from './story.js';
+import { createShare } from './share.js';
+import { bookPages, drawPages, storyPages } from './yearbook.js';
+import { drawWay } from './waymap.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -65,7 +72,8 @@ const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: ''
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
-const show = (what, ...args) => { map?.[what](...args); topo?.[what](...args); };
+/** Tells both maps. Sending them to a hut or a track stops them following this device. */
+const show = (what, ...args) => { if (what === 'focus' || what === 'frame') gps.loose(); map?.[what](...args); topo?.[what](...args); };
 const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
 const areaName = (id) => REGIONS.find((r) => r.id === id).name;
 /** An area's huts and road ends, then the neighbouring areas' huts that are on its map. Its own come first, as some names are used twice in the country. */
@@ -118,7 +126,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -140,7 +148,7 @@ function go(open, tab = ui.tab) {
   drawLines();
 }
 function drawLines() {
-  if (ui.open?.tramp) show('showTracks', [ui.open.tramp.points]);
+  if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
   else if (openPlan()) show('showPlan', planLines(openPlan()));
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
@@ -188,6 +196,7 @@ async function savePoster() {
 }
 // ---- Drawings made from the terrain --------------------------------------
 async function drawExtras(open) {
+  if (open?.home) return drawHome(open.home);
   if (open?.year !== undefined) return drawCards(open.year);
   const sky = $('skyline'), sheet = $('sheet');
   if (!sky && !sheet) return;
@@ -228,7 +237,8 @@ function yearView(year) {
   return `<button class="back" data-back>Back</button><h2>${year || 'All years'}</h2>
     ${years.length ? `<div class="seg">${['', ...years.slice(0, 4)].map((y) => `<button data-year="${y}" aria-pressed="${y === year}">${y || 'All years'}</button>`).join('')}</div>` : ''}
     ${s.undated ? `<p>${year ? `${plural(s.undated, 'bagged hut')} without a date ${s.undated === 1 ? 'counts' : 'count'} under All years only.` : `${plural(s.undated, 'hut')} ${s.undated === 1 ? 'has' : 'have'} no date. Add dates on the hut pages and each year gets its own cards.`}</p>` : ''}
-    <div class="cards">${cardsFor(s).map(([k, t]) => `<figure><canvas data-draw="${k}" width="1080" height="1350" role="img" aria-label="${t}"></canvas><button class="go" data-card="${k}">${canShare() ? 'Share' : 'Save'} <span class="sr">${t}</span></button></figure>`).join('')}</div>`;
+    <div class="cards">${cardsFor(s).map(([k, t]) => `<figure><canvas data-draw="${k}" width="1080" height="1350" role="img" aria-label="${t}"></canvas><button class="go" data-card="${k}">${canShare() ? 'Share' : 'Save'} <span class="sr">${t}</span></button></figure>`).join('')}</div>
+    <h3>A yearbook to print</h3><p>${year ? `Your ${year}` : 'Everything so far'} as a book: the tramps with their maps, photos and words, and a page of hut stamps.</p><button class="alt" data-book="${year}">Make the yearbook</button>`;
 }
 const cardOpt = () => ({ visits: state.visits, loadHeights, art: artwork() });
 async function drawCards(year) {
@@ -252,6 +262,7 @@ function lookView() {
     <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
     <small>Bright sun is a pale, high-contrast map and panel for reading outdoors.</small>
     <h3>Details</h3>${SWITCHES.map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('')}
+    <h3>Links you have shared</h3><button class="alt" data-links>${share.count() ? `See the ${plural(share.count(), 'link')} that ${share.count() === 1 ? 'is' : 'are'} on` : 'See your links'}</button>
     <h3>Without reception</h3><button class="alt" data-areas>Choose which areas to save</button><button class="alt" data-ready>See what is saved on this device</button>
     ${packs ? `<h3>Topo maps</h3><div id="toposave">${topoSaveView()}</div>` : ''}`;
 }
@@ -303,7 +314,7 @@ function planCard(p) {
 }
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
-  return `<button class="go" data-newplan>Plan a tramp</button>
+  return `${outNow()}<button class="go" data-newplan>Plan a tramp</button>
     <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button><button class="alt" data-next>Find my next trip</button>
     <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-ready>Get ready to go</button></div>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
@@ -401,7 +412,8 @@ function planView(p) {
     <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
     <button class="alt" data-ready>Get ready to go: save the forecast and maps</button>
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
-    <button class="alt" data-sheet>Trip sheet to leave with someone</button>
+    <button class="alt" data-home>Someone at home${homeNote(p)}</button>
+    <button class="alt" data-sheet>Trip sheet to print</button>
     <div style="height:14px"></div>
     <button class="go" data-doneplan>Done it: bag these huts</button>
     <button class="link danger" data-delplan>Delete this plan</button>`;
@@ -411,7 +423,7 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, inRegion,
   hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Where to next? --------------------------------------------------------
 const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
@@ -479,17 +491,18 @@ function sheetFacts(p) {
       title: `Day ${i + 1}${p.start ? `, ${new Date(`${addDays(p.start, i)}T12:00`).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}`,
       way: legs.length ? [legs[0].from, ...legs.map((l) => l.to)].filter(Boolean).join(', then ') : 'Rest day',
       facts: [km && `${km.toFixed(1)} km`, up && `${metres(up)} up`, unofficial > 0.1 && UNOFFICIAL(unofficial), total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
+      end: i < p.days.length - 1 && end ? { id: end.id, name: end.name, alt: end.alt } : null,
       night: i < p.days.length - 1 && end ? `Night at ${end.name}, ${metres(end.alt)}${end.bunks ? `, ${plural(end.bunks, 'bunk')}` : ''}` : '',
     };
   });
   const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
-  return { plan: p, name: p.name, dates, days, unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
+  return { plan: p, name: p.name, dates, days, lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
 }
 const range = (p) => REGIONS.find((r) => r.id === p.region)?.long ?? '';
 function paper(p) {
   const f = sheetFacts(p), row = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
   return `<h1>${esc(p.name || 'Tramping trip')}</h1><p class="sub">${esc([range(p), f.dates].filter(Boolean).join(', '))}</p>
-    ${p.overdue ? `<p class="alarm">Not heard from us by <b>${esc(p.overdue)}</b>? Call <b>111</b> and ask for the Police.</p>` : ''}
+    ${p.overdue || p.alarm ? `<p class="alarm">Not heard from us by <b>${esc(p.overdue || tellTime(p.alarm))}</b>? Call <b>111</b> and ask for the Police.</p>` : ''}
     ${f.map}
     ${f.days.map((d) => `<section><h2>${esc(d.title)}</h2><p><b>${esc(d.way)}</b></p>${d.facts ? `<p>${esc(d.facts)}</p>` : ''}${d.night ? `<p>${esc(d.night)}</p>` : ''}</section>`).join('')}
     <dl>${row('Who is going', p.party)}${row('Our phones and beacon', p.contact)}${row('Car and where it is parked', p.car)}${row('Notes, ways out and other plans', p.notes)}</dl>
@@ -499,12 +512,12 @@ function sheetView(p) {
   const box = (k, label, hint) => `<label for="s-${k}">${label}</label><textarea class="short" id="s-${k}" data-sheetfield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
   return `<button class="back" data-toplan>Back to the plan</button><h2>Trip sheet</h2><p>Leave this with someone who will notice if you are late.</p>
     ${box('party', 'Who is going', 'Names, ages, anything a rescuer should know')}${box('contact', 'Your phones and beacon', 'Phone numbers, beacon number')}${box('car', 'Car and where it is parked', 'Plate, colour, road end')}
-    <label for="s-overdue">Raise the alarm if not heard from by</label><input id="s-overdue" data-sheetfield="overdue" value="${esc(p.overdue)}" placeholder="Sunday 27 December, 8 pm">
+    <label for="s-overdue">Raise the alarm if not heard from by</label><input id="s-overdue" data-sheetfield="overdue" value="${esc(p.overdue)}" placeholder="${esc(tellTime(p.alarm) || 'Sunday 27 December, 8 pm')}">
     <div class="pick" style="margin-top:18px"><button class="alt" data-sharesheet>${navigator.share ? 'Send it' : 'Copy as text'}</button><button class="go" data-printsheet>Print or save PDF</button></div>
     <div class="paper" id="paper">${paper(p)}</div>`;
 }
 async function shareSheet(p) {
-  const text = sheetText(sheetFacts(p));
+  const text = sheetText(sheetFacts({ ...p, overdue: p.overdue || tellTime(p.alarm) }));
   try {
     if (navigator.share) await navigator.share({ title: p.name || 'Tramping trip', text });
     else { await navigator.clipboard.writeText(text); toast('Copied', 'Paste it into an email or message.'); }
@@ -516,6 +529,160 @@ function printSheet(p) {
   document.title = `${p.name || 'Trip'} trip sheet`; // the name a saved PDF gets
   addEventListener('afterprint', () => { document.title = title; }, { once: true });
   print();
+}
+
+// ---- Someone at home -------------------------------------------------------
+const share = createShare({ toast, redraw: () => { const at = $('body').scrollTop; if (!$('body').contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') { draw(); $('body').scrollTop = at; } }, prepare: (kind) => (kind === 'trip' ? tripLink() : storyLink()) });
+/** What the link for a plan shows. */
+function tripData(p) {
+  const f = sheetFacts(p), short = (l) => { const n = Math.max(1, Math.ceil(l.length / 400)); return l.filter((_, i) => i % n === 0 || i === l.length - 1).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]); };
+  return {
+    name: p.name, region: p.region, start: p.start, due: p.due ?? '', alarm: p.alarm ?? '', party: p.party ?? '', contact: p.contact ?? '', car: p.car ?? '', notes: p.notes ?? '',
+    days: f.days.map((d) => ({ way: d.way, facts: d.facts, hut: d.end })), stops: f.stops,
+    lines: f.lines.map((l) => ({ kind: l.straight ? 'straight' : l.unofficial ? 'unofficial' : l.formed ? 'formed' : 'route', points: short(l.points) })),
+  };
+}
+/** What still has to be filled in before a plan can be shared, or ''. */
+function tripLacks(p) {
+  if (!p.start) return 'Set the first day on the plan first, so they know when you leave.';
+  if (!p.due || !p.alarm) return 'Set both times above first.';
+  if (p.due.slice(0, 10) < addDays(p.start, p.days.length - 1)) return 'The time you are due out is before your last day.';
+  if (p.alarm <= p.due) return 'The time to call for help has to be after the time you are due out.';
+  return planLines(p).length ? '' : 'Add your road end and huts to the plan first.';
+}
+function homeNote(p) {
+  const row = share.find('trip', p.id);
+  return !row ? ': send them a link' : share.outAt(row) ? ': out safe' : ': link is on';
+}
+const homePaper = (p) => (tripLacks(p) ? '' : `<h3>What they will see</h3><div class="sharedpage">${homeHtml(tripData(p), { outAt: share.outAt(share.find('trip', p.id)) })}</div>`);
+function homeLink(p) {
+  const lacks = tripLacks(p), row = share.find('trip', p.id), out = share.outAt(row);
+  if (lacks && !row) return `<p class="access">${lacks}</p>`;
+  const walking = row && p.start <= nzTime().slice(0, 10);
+  return `${lacks ? `<p class="access">${lacks}</p>` : ''}${!row ? '' : out ? `<div class="msg"><p><b>You said you were out safe</b>, ${esc(tellTime(nzTime(out)))}.</p></div><button class="link" data-notout>Not out yet after all</button>` : walking ? '<button class="go" data-imout>I\'m out safe</button>' : ''}${share.box('trip', p.id, tripData(p))}`;
+}
+function homeView(p) {
+  const box = (k, label, hint) => `<label for="o-${k}">${label}</label><textarea class="short" id="o-${k}" data-homefield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
+  const time = (k, label) => `<label for="o-${k}">${label}</label><input type="datetime-local" id="o-${k}" data-homefield="${k}" value="${esc(p[k])}">`;
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Someone at home</h2><p>A private link for one person you trust. It shows your way, your huts and when to worry.</p>
+    ${time('due', 'Due out by')}${time('alarm', 'If they have not heard by this time, they call 111')}
+    <div id="homelink">${homeLink(p)}</div>
+    ${box('party', 'Who is going', 'Names, ages, anything a rescuer should know')}${box('contact', 'Your phones and beacon', 'Phone numbers, beacon number')}${box('car', 'Car and where it is parked', 'Plate, colour, road end')}
+    <div id="homepage">${homePaper(p)}</div>`;
+}
+let homeDrawn = 0;
+function drawHome(p) {
+  clearTimeout(homeDrawn); // wait for a pause in the typing
+  homeDrawn = setTimeout(() => { const c = $('homepage')?.querySelector('[data-way]'); if (c) drawWay(c, tripData(p)).catch(() => {}); }, 150);
+}
+async function tripLink() {
+  const p = ui.open.home, lacks = tripLacks(p), stop = (say) => Object.assign(new Error('not ready'), { say });
+  if (lacks) throw stop(lacks);
+  await need(p.region).catch(() => { throw stop('The tracks for this area did not load, so the map would be wrong. Try again in a moment.'); });
+  return { about: p.id, data: tripData(p), ends: tripEnds(p.alarm), note: 'Send it to your person at home, and ask them to open it before you go.' };
+}
+/** A reminder on the Plan tab while someone at home is watching a trip. */
+function outNow() {
+  const today = nzTime().slice(0, 10);
+  return state.plans.filter((p) => p.start && p.start <= today).map((p) => ({ p, row: share.find('trip', p.id) })).filter(({ row }) => row && !share.outAt(row))
+    .map(({ p }) => `<div class="msg"><p><b>${esc(p.name || 'Your trip')}</b><br>${stageOf({ start: p.start, due: p.due, alarm: p.alarm }, null) === 'out' ? `Due out by ${esc(tellTime(p.due))}.` : 'You are past the time you were due out.'}</p><button class="go" data-imout="${esc(p.id)}">I'm out safe</button></div>`).join('');
+}
+const linksView = () => `<button class="back" data-look>Back</button><h2>Links you have shared</h2><p>Turning a link off deletes what it showed.</p>${share.all()}`;
+
+// ---- Tramp stories ---------------------------------------------------------
+const taleOf = (t) => (t.story ??= { words: '', cover: '', ends: true, notes: true, company: false, pics: {} });
+const storyData = (t) => storyOf(t, facts(t), album.onTramp(t), state.visits);
+function storyView(t) {
+  const s = { ends: true, notes: true, company: false, words: '', ...t.story }, all = album.onTramp(t), d = storyData(t);
+  const flip = (k, name, say) => `<button class="switch" role="switch" aria-checked="${s[k]}" data-tale="${k}"><span>${name}<small>${say}</small></span><i></i></button>`;
+  const shot = (p, what, on) => `<button ${what}="${p.id}" aria-pressed="${on}" aria-label="${esc(p.note || 'Photo')}"><img data-thumb="${p.id}" alt=""></button>`;
+  return `<button class="back" data-totramp>Back to the tramp</button><h2>The story of ${esc(t.name || 'this tramp')}</h2>
+    <label for="st-words">In your words</label><textarea id="st-words" placeholder="How it went, who you met, what you would tell a friend">${esc(s.words)}</textarea>
+    <h3>Photos</h3>${all.length ? `<p>${d.photos.length} of ${all.length} are in. Tap one to add it or leave it out.</p><div class="shots">${all.map((p) => shot(p, 'data-talepic', inStory(t, p))).join('')}</div>` : '<p>No photos from this tramp on the site yet. Add some with the photo button beside the map, and those taken on the day turn up here.</p>'}
+    ${d.photos.length > 1 ? `<h3>Front picture</h3><div class="shots">${d.photos.map((p) => shot(all.find((q) => q.id === p.id), 'data-talecover', p.id === d.cover)).join('')}</div>` : ''}
+    <h3>What to include</h3>${flip('ends', 'Hide the start and finish', 'Leaves out at least 500 m of track at each end, and photos taken there, in case it is near home')}${flip('notes', 'Hut notes', 'What you wrote on the hut pages about this visit')}${flip('company', 'Who you were with', 'Names from the hut pages')}
+    <p><small>Dates and distances are shown. Clock times, heart rate and the rest of your record never are.</small></p>
+    <button class="go" data-read>Read it</button>
+    <h3>Share it</h3>${share.box('story', t.id, d)}`;
+}
+async function storyLink() {
+  const t = ui.open.story, d = storyData(t);
+  await syncNow(); // the photos have to be online before a link can show them
+  const left = d.photos.length ? await waiting(new Set(d.photos.map((p) => p.id))).catch(() => 0) : 0;
+  return { about: t.id, data: d, ends: null, note: left ? `${plural(left, 'photo')} still to upload. They appear on the page once they are up.` : 'Read it through, then send it to whoever you like.' };
+}
+// ---- Reading and printing, full screen -------------------------------------
+const reader = $('reader');
+let reading = null;
+async function openReader(html, stories, { title, book = null }) {
+  const mine = reading = { title, stories, book, urls: [] };
+  $('readerpage').innerHTML = '<p class="sh-wait" role="status">Getting your photos and maps ready…</p>';
+  reader.showModal();
+  const print = reader.querySelector('[data-printreader]');
+  print.disabled = true;
+  const pic = {}, shape = mine.shape = {};
+  for (const p of stories.flatMap((d) => d.photos)) {
+    const blob = await fullPicture(p.id);
+    if (reading !== mine) return free(mine);
+    if (blob) { pic[p.id] = URL.createObjectURL(blob); mine.urls.push(pic[p.id]); const i = new Image(); i.src = pic[p.id]; await i.decode().then(() => { shape[p.id] = i.width / i.height; }, () => {}); }
+  }
+  mine.pic = pic;
+  $('readerpage').innerHTML = `<div class="${book ? 'pages' : 'sharedpage'}">${html(pic, shape)}</div>`;
+  $('readerpage').scrollTop = 0;
+  if (book) mine.urls.push(...await drawPages($('readerpage'), stories, book, () => reading === mine));
+  else { const c = $('readerpage').querySelector('[data-way]'); if (c) await drawWay(c, mapOf(stories[0])).catch(() => {}); }
+  if (reading !== mine) return free(mine);
+  print.disabled = false;
+}
+const free = (r) => { for (const u of r?.urls ?? []) URL.revokeObjectURL(u); };
+async function printReader() {
+  const r = reading, title = document.title;
+  $('print').className = '';
+  if (r.book) $('print').innerHTML = $('readerpage').firstElementChild.innerHTML;
+  else { $('print').innerHTML = storyPages(r.stories[0], r.pic, r.shape); r.urls.push(...await drawPages($('print'), r.stories, null)); }
+  await Promise.all([...$('print').querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
+  const whole = Object.assign(document.createElement('style'), { textContent: '@page{size:A4;margin:0}' }); // pictures run to the paper's edge
+  document.head.append(whole);
+  document.title = r.title; // the name a saved PDF gets
+  addEventListener('afterprint', () => { document.title = title; $('print').innerHTML = ''; $('print').className = 'paper'; whole.remove(); }, { once: true });
+  print();
+}
+reader.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d) return; if ('shutreader' in d) reader.close(); if ('printreader' in d) printReader(); });
+reader.addEventListener('close', () => { free(reading); reading = null; $('readerpage').innerHTML = ''; });
+const sizePages = () => $('readerpage').style.setProperty('--zoom', Math.min(1, innerWidth / 810));
+addEventListener('resize', sizePages); sizePages();
+
+// ---- The yearbook ----------------------------------------------------------
+const leftOut = new Set(); // tramps someone has unticked for the yearbook
+const bookTramps = (year) => state.tramps.filter((t) => !year || t.date?.startsWith(year)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+function bookView(year) {
+  const list = bookTramps(year), n = list.filter((t) => !leftOut.has(t.id)).length;
+  return `<button class="back" data-year="${year}">Back to your year</button><h2>${year ? `${year} yearbook` : 'Yearbook'}</h2><p>Each tramp uses its story: write the words and choose the photos on the tramp's own page. Those with neither share a page.</p>
+    ${list.length ? `<h3>${n} of ${plural(list.length, 'tramp')} in the book</h3><ul class="gear">${list.map((t) => `<li><button data-booktramp="${esc(t.id)}" role="checkbox" aria-checked="${!leftOut.has(t.id)}"><i></i><span>${esc(t.name)}<br><small>${esc([when(t.date), `${facts(t).m.km.at(-1).toFixed(1)} km`, t.story?.words && 'has words'].filter(Boolean).join(', '))}</small></span></button></li>`).join('')}</ul>` : '<p>No recorded tramps here, so the book will hold your huts and figures.</p>'}
+    <div class="stick"><button class="go" data-openbook>Open the yearbook</button></div>`;
+}
+function openBook(year) {
+  const tramps = bookTramps(year).filter((t) => !leftOut.has(t.id)), stories = tramps.map(storyData), s = tally({ visits: state.visits, tramps }, huts, year);
+  const cards = cardsFor(s).map(([k]) => k).filter((k) => ['huts', 'high', 'climb', 'day'].includes(k));
+  return openReader((pic, shape) => bookPages({ year, s, stories, cards, visits: state.visits, pic, shape }), stories, { title: year ? `Tramping ${year}` : 'Tramping yearbook', book: (c, k) => drawCard(c, k, s, cardOpt()) });
+}
+/** Handles the buttons of these pages. Returns whether it was one. */
+function pressShared(d) {
+  const t = ui.open?.story, again = () => { keep(); const at = $('body').scrollTop; draw(); $('body').scrollTop = at; };
+  if ('story' in d) go({ story: ui.open.tramp }, 'tramps');
+  else if ('totramp' in d) go({ tramp: t }, 'tramps');
+  else if ('read' in d) { const data = storyData(t); openReader((pic) => storyHtml(data, pic), [data], { title: t.name || 'Tramp' }); }
+  else if (d.tale) { taleOf(t)[d.tale] = !{ ends: true, notes: true, company: false, ...t.story }[d.tale]; again(); $('body').querySelector(`[data-tale="${d.tale}"]`).focus({ preventScroll: true }); }
+  else if (d.talepic) { const on = inStory(t, byId(state.photos, d.talepic)); taleOf(t).pics[d.talepic] = !on; again(); }
+  else if (d.talecover) { taleOf(t).cover = d.talecover; again(); }
+  else if ('imout' in d || 'notout' in d) { const row = share.find('trip', d.imout || ui.open.home.id); if (row) share.sayOut(row, 'imout' in d ? Date.now() : null); }
+  else if ('links' in d) { go({ links: true }); share.refresh(true); }
+  else if ('look' in d) go({ look: true });
+  else if ('book' in d) go({ book: d.book }, 'tramps');
+  else if (d.booktramp) { if (!leftOut.delete(d.booktramp)) leftOut.add(d.booktramp); const at = $('body').scrollTop; draw(); $('body').scrollTop = at; }
+  else if ('openbook' in d) openBook(ui.open.book);
+  else return false;
+  return true;
 }
 
 // ---- Tracks --------------------------------------------------------------
@@ -643,6 +810,7 @@ function trampView(t) {
   return `<button class="back" data-back>All tramps</button><h2>${esc(t.name)}</h2><small>${esc(when(t.date))}</small>
     <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
     <div class="pick"><button class="go" data-fly>Fly this tramp</button><button class="alt" data-film>Make a video</button></div>
+    <button class="alt" data-story>${t.story ? 'The story of this tramp' : 'Tell the story of this tramp'}${share.find('story', t.id) ? ': link is on' : ''}</button>
     ${album.trampPhotos(t)}
     <h3>Legs</h3>${legs.map((l, i) => {
       const g = state.times[legKey(l.from, l.to)];
@@ -683,10 +851,11 @@ let garminFor = '';
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
   if (account.email !== garminFor) { garminFor = account.email; garmin.refresh(); }
+  if (account.status === 'ok') share.refresh();
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
-  const { tramp, peek } = ui.open ?? {}, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
+  const { peek } = ui.open ?? {}, tramp = ui.open?.tramp ?? ui.open?.story, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
@@ -776,6 +945,14 @@ async function saveTopo(onProgress = () => {}) {
   } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
   drawSaving();
 }
+const flat = () => document.body.classList.contains('topo');
+/** The map in view travels to this device's position. The other one only marks it. */
+function showHere(fix, go) {
+  map?.setHere(fix, gps.follow && !flat(), go && !flat());
+  topo?.setHere(fix, gps.follow && flat(), go && flat());
+}
+const gps = createGps({ onFix: showHere, onState: gpsChanged });
+$('gps').onclick = () => gps.press();
 function gpsChanged({ on, follow, error }) {
   $('gps').setAttribute('aria-pressed', on);
   $('gps').classList.toggle('follow', follow);
@@ -792,7 +969,7 @@ async function loadSeen(ids) {
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onGps: gpsChanged, onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onDrag: () => gps.loose(), onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds();
@@ -801,21 +978,22 @@ async function setTopo(on) {
   }
   document.body.classList.toggle('topo', on);
   $('topo').setAttribute('aria-pressed', on);
-  if (!on) return topo?.stopGps();
+  if (!on) return showHere(gps.here, gps.follow);
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
-  topo.setRegion(ui.region);
+  const following = gps.follow && gps.here;
+  if (!following) topo.setRegion(ui.region);
   const { hut, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
-  if (hut) topo.focus(hut.lat, hut.lon); else if (at?.length) topo.frame(at);
+  if (hut && !following) topo.focus(hut.lat, hut.lon); else if (at?.length && !following) topo.frame(at);
   drawLines();
   topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
+  showHere(gps.here, gps.follow);
 }
 async function startTopo() {
   packs = await import('./packs.js');
   if (!await packs.openPacks()) { packs = null; return; }
   $('topo').hidden = false;
   $('topo').onclick = () => setTopo(!document.body.classList.contains('topo'));
-  $('gps').onclick = () => topo.gps();
   if (ui.open?.look) draw();
   autoTopo();
   addEventListener('online', autoTopo);
@@ -910,6 +1088,7 @@ function endFly() {
 
 // ---- Events --------------------------------------------------------------
 async function setRegion(id) {
+  gps.loose();
   ui.region = id;
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   draw();
@@ -923,7 +1102,10 @@ async function setRegion(id) {
 /** The 3D map has been scrolled into another area. It carries on there, and so does the panel unless something is open that belongs to the last one. */
 async function wander(id) {
   if (ui.open && !ui.open.hut && !ui.open.end) return false;
-  if (!await map.setRegion(id, true)) return false;
+  const slow = setTimeout(() => { $('load').textContent = `Loading ${areaName(id)}…`; }, 1200);
+  let done = false;
+  try { done = await map.setRegion(id, true); } finally { clearTimeout(slow); if ($('load').textContent.startsWith('Loading')) $('load').textContent = ''; }
+  if (!done) return false;
   ui.region = id; ui.find = '';
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   skybar.moved(); $('load').textContent = '';
@@ -937,6 +1119,7 @@ $('panel').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
+  if (share.press(d) || pressShared(d)) return;
   if (album.press(b)) return;
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
   if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.ends && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
@@ -1016,6 +1199,7 @@ $('panel').addEventListener('click', async (e) => {
   if (!plan) return;
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
+  if ('home' in d) { if (plan.start && !plan.alarm) { Object.assign(plan, usualTimes(plan)); keep(); } return go({ home: plan }, 'plan'); }
   if ('gocheck' in d) return go({ check: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
@@ -1036,6 +1220,8 @@ $('panel').addEventListener('input', (e) => {
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
   else if (el.id === 't-name') ui.open.tramp.name = el.value;
+  else if (el.id === 'st-words') taleOf(ui.open.story).words = el.value;
+  else if (el.dataset.homefield) { const p = ui.open.home, k = el.dataset.homefield; if (el.value) p[k] = el.value; else delete p[k]; $('homepage').innerHTML = homePaper(p); $('homelink').innerHTML = homeLink(p); drawHome(p); }
   else if (el.dataset.sheetfield) { const p = ui.open.sheet, k = el.dataset.sheetfield; if (el.value) p[k] = el.value; else delete p[k]; $('paper').innerHTML = paper(p); }
   else if (el.dataset.leg) {
     const [i, j, k] = el.dataset.leg.split(','), leg = plan.days[i].legs[j];
@@ -1251,17 +1437,17 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb, onWander: wander });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb, onWander: wander, onSee: loadSeen, onDrag: () => gps.loose() });
     album.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
-  const flat = () => document.body.classList.contains('topo');
+  showHere(gps.here, gps.follow);
   $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => (flat() ? topo.setRegion(ui.region) : map.home());
+  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(ui.region) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;

@@ -10,6 +10,8 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
+- **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
+- **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near huts and tracks.
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
@@ -19,6 +21,16 @@ Records are kept in the browser (IndexedDB) and synced when signed in. Backups a
 ## Syncing
 
 Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
+## Shared links
+
+`src/share.js` makes the links, and `share.html` is the small page they open. A link shows a copy that is only sent when someone presses the button, and a later change waits until it is sent too. The copies are in the table `shares`, which browsers can only read for their own account. Whoever holds a link gets its copy from the Supabase function in `supabase/functions/share/`, which needs the exact 128-bit id, never lists anything, and gives photo addresses that last an hour. The id comes after the `#`, so it does not reach web server logs. Turning a link off deletes its row. A trip's link also ends three weeks after the time to call for help.
+
+A story leaves out clock times and heart rates always, and by default the first and last 500 to 900 m of track, photos taken there or with no place, and who came along. Anyone signed in can write a row, so `cleanTrip` and `cleanStory` check everything a link sends and the pages escape it.
+
+"I'm out safe" can be pressed with no reception. It is kept on the device and sent when the site is next open online.
+
+Deploy the function by hand when `supabase/functions/share` changes, with JWT checking off, since readers are not signed in.
 
 ## Garmin link
 
