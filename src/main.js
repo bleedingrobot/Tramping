@@ -42,6 +42,7 @@ import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
 import { dropFiles, fileSizes, saveFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl } from './photos.js';
+import { createGps } from './gps.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +63,8 @@ const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: ''
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
-const show = (what, ...args) => { map?.[what](...args); topo?.[what](...args); };
+/** Tells both maps. Sending them to a hut or a track stops them following this device. */
+const show = (what, ...args) => { if (what === 'focus' || what === 'frame') gps.loose(); map?.[what](...args); topo?.[what](...args); };
 const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
 const areaName = (id) => REGIONS.find((r) => r.id === id).name;
 /** An area's huts and road ends, then the neighbouring areas' huts that are on its map. Its own come first, as some names are used twice in the country. */
@@ -751,6 +753,14 @@ async function saveTopo(onProgress = () => {}) {
   } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
   drawSaving();
 }
+const flat = () => document.body.classList.contains('topo');
+/** The map in view travels to this device's position. The other one only marks it. */
+function showHere(fix, go) {
+  map?.setHere(fix, gps.follow && !flat(), go && !flat());
+  topo?.setHere(fix, gps.follow && flat(), go && flat());
+}
+const gps = createGps({ onFix: showHere, onState: gpsChanged });
+$('gps').onclick = () => gps.press();
 function gpsChanged({ on, follow, error }) {
   $('gps').setAttribute('aria-pressed', on);
   $('gps').classList.toggle('follow', follow);
@@ -767,7 +777,7 @@ async function loadSeen(ids) {
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onGps: gpsChanged, onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onDrag: () => gps.loose(), onMove: loadSeen, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds();
@@ -776,21 +786,22 @@ async function setTopo(on) {
   }
   document.body.classList.toggle('topo', on);
   $('topo').setAttribute('aria-pressed', on);
-  if (!on) return topo?.stopGps();
+  if (!on) return showHere(gps.here, gps.follow);
   if (innerWidth <= 760) snap(stops()[0]);
   topo.resize();
-  topo.setRegion(ui.region);
+  const following = gps.follow && gps.here;
+  if (!following) topo.setRegion(ui.region);
   const { hut, plan, tramp } = ui.open ?? {}, at = plan ? planLines(plan).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]) : tramp?.points;
-  if (hut) topo.focus(hut.lat, hut.lon); else if (at?.length) topo.frame(at);
+  if (hut && !following) topo.focus(hut.lat, hut.lon); else if (at?.length && !following) topo.frame(at);
   drawLines();
   topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
+  showHere(gps.here, gps.follow);
 }
 async function startTopo() {
   packs = await import('./packs.js');
   if (!await packs.openPacks()) { packs = null; return; }
   $('topo').hidden = false;
   $('topo').onclick = () => setTopo(!document.body.classList.contains('topo'));
-  $('gps').onclick = () => topo.gps();
   if (ui.open?.look) draw();
   autoTopo();
   addEventListener('online', autoTopo);
@@ -885,6 +896,7 @@ function endFly() {
 
 // ---- Events --------------------------------------------------------------
 async function setRegion(id) {
+  gps.loose();
   ui.region = id;
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   draw();
@@ -898,7 +910,10 @@ async function setRegion(id) {
 /** The 3D map has been scrolled into another area. It carries on there, and so does the panel unless something is open that belongs to the last one. */
 async function wander(id) {
   if (ui.open && !ui.open.hut && !ui.open.end) return false;
-  if (!await map.setRegion(id, true)) return false;
+  const slow = setTimeout(() => { $('load').textContent = `Loading ${areaName(id)}…`; }, 1200);
+  let done = false;
+  try { done = await map.setRegion(id, true); } finally { clearTimeout(slow); if ($('load').textContent.startsWith('Loading')) $('load').textContent = ''; }
+  if (!done) return false;
   ui.region = id; ui.find = '';
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   skybar.moved(); $('load').textContent = '';
@@ -1217,17 +1232,17 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb, onWander: wander });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb, onWander: wander, onSee: loadSeen, onDrag: () => gps.loose() });
     album.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
-  const flat = () => document.body.classList.contains('topo');
+  showHere(gps.here, gps.follow);
   $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
   $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => (flat() ? topo.setRegion(ui.region) : map.home());
+  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(ui.region) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;
