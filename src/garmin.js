@@ -1,6 +1,6 @@
 // The direct Garmin link: finds activities in the four ranges and brings in the ones that are chosen.
 // The key goes once to the garmin function in supabase/functions, which keeps it. It is never stored here.
-import { REGIONS, boxOf, distance } from './geo.js';
+import { distance, regionOf } from './geo.js';
 
 const KEY_PAGE = 'https://connect.garmin.com/app/settings/personalApiToken';
 const SAY = {
@@ -19,7 +19,7 @@ export function utc(text) {
   const t = Date.parse(`${String(text ?? '').replace(' ', 'T').replace(/Z$/, '')}Z`);
   return Number.isNaN(t) ? null : t / 1000;
 }
-/** Tidies Garmin's list: drops repeats and tramps already here, newest first, and picks the likely tramps. */
+/** Tidies Garmin's list: drops repeats, tramps already here and anything that began outside the four ranges, newest first, and picks the likely tramps. */
 export function sortOut(activities, tramps, places) {
   const seen = new Set(), out = [];
   for (const a of activities) {
@@ -29,7 +29,8 @@ export function sortOut(activities, tramps, places) {
     // A later day of a joined-up tramp starts part-way through it.
     if (tramps.some((x) => x.points[0][3] && t > x.points[0][3] - 120 && t < x.points.at(-1)[3] + 120)) continue;
     const placed = a.startLatitude != null && a.startLongitude != null;
-    const near = !placed || places.some((p) => distance(p.lat, p.lon, a.startLatitude, a.startLongitude) < NEAR);
+    if (placed ? !regionOf([[a.startLatitude, a.startLongitude]]) : !/hik|mountaineer/.test(a.type)) continue; // a hike with no place is shown, but not ticked
+    const near = placed && places.some((p) => distance(p.lat, p.lon, a.startLatitude, a.startLongitude) < NEAR);
     out.push({ id: String(a.activityId), name: a.activityName || 'Tramp', t, km: (a.distance ?? 0) / 1000, hours: (a.elapsedDuration ?? 0) / 3600, type: a.type, pick: near && ON_FOOT.test(a.type) });
   }
   return out.sort((a, b) => b.t - a.t);
@@ -71,19 +72,20 @@ export function createGarmin({ esc, plural, when, hrs, isoDay, state, places, ac
     if (account.email !== who) { linked = null; found = null; trouble = ''; }
     redraw();
   }
-  async function search() {
+  /** Reads the whole list, a few pages at a time, or only back to a moment in unix seconds. */
+  async function search(since = 0) {
     const all = [];
-    await Promise.all(REGIONS.map(async (r) => {
-      for (let start = 0; start < 2000; start += 50) {
-        const page = await (await call({ do: 'list', box: boxOf(r), start })).json();
-        all.push(...page.activities);
-        if (!page.more) return;
-      }
-    }));
+    for (let start = 0, more = true; more && start < 10000;) {
+      const pages = await Promise.all((since ? [0] : [0, 50, 100, 150]).map(async (n) => (await call({ do: 'list', start: start + n })).json()));
+      start += pages.length * 50;
+      for (const p of pages) all.push(...p.activities);
+      more = pages.at(-1).more && !(utc(all.at(-1).startTimeGMT) < since);
+      if (busy) { busy = `Looking through your Garmin activities… ${all.length} so far`; redraw(); }
+    }
     found = sortOut(all, state().tramps, places);
     remember('garminNewest', String(Math.max(+recall('garminNewest') || 0, ...found.map((a) => a.t))));
   }
-  const check = () => working('Looking through your Garmin activities…', search);
+  const check = () => working('Looking through your Garmin activities…', () => search());
   async function bringIn() {
     const list = chosen(), recs = [], notes = [];
     await working(`Fetching ${plural(list.length, 'recording')}…`, async () => {
@@ -120,8 +122,9 @@ export function createGarmin({ esc, plural, when, hrs, isoDay, state, places, ac
       if (!account.email || recall('garmin') !== account.email || busy || !navigator.onLine || Date.now() - (+recall('garminLooked') || 0) < 12 * 3600e3) return;
       remember('garminLooked', String(Date.now()));
       const before = +recall('garminNewest') || 0;
-      try { await search(); linked = true; } catch { return; }
+      try { await search(before); linked = true; } catch { return; }
       const fresh = found.filter((a) => a.pick && a.t > before).length;
+      found = null; // a full look happens when it is asked for
       redraw();
       if (fresh) toast(`${plural(fresh, 'new tramp')} on Garmin`, 'Open the Garmin tab to add it.');
     },

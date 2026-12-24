@@ -11,7 +11,6 @@ const FIELDS = ['activityId', 'activityName', 'startTimeGMT', 'startLatitude', '
 
 class Refused extends Error { constructor(why, status) { super(why); this.status = status; } }
 const answer = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const number = (x, low, high) => typeof x === 'number' && x >= low && x <= high;
 
 function endOf(token) { // the token says when it runs out
   try {
@@ -46,7 +45,7 @@ export function createHandler({ userOf, links, fetch, now = Date.now }) {
     if (res.status === 429) throw new Refused('garmin-busy', 429);
     if (res.status === 401 || res.status === 403) throw new Refused('bad-key', 422);
     if (res.status === 404) throw new Refused('no-file', 404);
-    if (!res.ok) { console.error('Garmin answered', res.status, path.split('?')[0]); throw new Refused('garmin-down', 502); }
+    if (!res.ok) { console.error('Garmin answered', res.status, path, (await res.text().catch(() => '')).slice(0, 300)); throw new Refused('garmin-down', 502); }
     return res;
   }
 
@@ -59,13 +58,10 @@ export function createHandler({ userOf, links, fetch, now = Date.now }) {
       return answer({ linked: true });
     },
     async unlink(user) { await links.drop(user); return answer({ linked: false }); },
-    /** One page of activities that began inside a box, newest first. */
-    async list(user, { box, start = 0 }) {
-      const ok = Array.isArray(box) && box.length === 4 && number(box[0], -90, 90) && number(box[1], -90, 90) && number(box[2], -180, 180) && number(box[3], -180, 180);
-      if (!ok || !Number.isInteger(start) || start < 0) throw new Refused('bad-request', 400);
-      const [upperLatitude, lowerLatitude, rightLongitude, leftLongitude] = box;
-      const q = new URLSearchParams({ start, limit: 50, upperLatitude, lowerLatitude, rightLongitude, leftLongitude });
-      const all = await (await get(user, `/activitylist-service/activities/search/activities?${q}`, 'application/json')).json().catch(() => null) ?? [];
+    /** One page of activities, newest first. The site picks out the ranges, as Garmin refuses its own filter by area. */
+    async list(user, { start = 0 }) {
+      if (!Number.isInteger(start) || start < 0) throw new Refused('bad-request', 400);
+      const all = await (await get(user, `/activitylist-service/activities/search/activities?start=${start}&limit=50`, 'application/json')).json().catch(() => null) ?? [];
       if (!Array.isArray(all)) throw new Refused('garmin-down', 502);
       return answer({ activities: all.map((a) => ({ ...Object.fromEntries(FIELDS.map((f) => [f, a[f] ?? null])), type: a.activityType?.typeKey ?? '' })), more: all.length === 50 });
     },
