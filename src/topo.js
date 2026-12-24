@@ -116,14 +116,14 @@ export function createTopo({ box, panel, icon, onPick, onGps, onPhotos, setThumb
     showPlan(legs) {
       lines.clearLayers();
       for (const { from: a, to: b, way } of legs) {
-        if (way) for (const p of way.parts) line(p.points, p.formed ? {} : { dashArray: '7 7' });
+        if (way) for (const p of way.parts) line(p.points, p.osm ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' });
         else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
       }
     },
-    /** routes: [{points, formed, label}], where label is ready-made HTML for the pop-up. */
+    /** routes: [{points, formed, osm, label}], where label is ready-made HTML for the pop-up. */
     setRoutes(routes) {
       paths.clearLayers();
-      for (const r of routes) L.polyline(r.points, { renderer: brush, color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
+      for (const r of routes) L.polyline(r.points, { renderer: brush, ...(r.osm ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
     },
     setPhotos(list) { photos = list; drawPhotos(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },

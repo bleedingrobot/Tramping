@@ -19,7 +19,7 @@ function reach(net, start, limit) {
 /**
  * Round trips from a road end with `nights` nights in huts and no day over `dayHours`,
  * or under an hour on the way to a bed.
- * Returns up to `count` of {start, road, days: [{from, to, hours, passes}], huts, hours, km, up, routeKm}, best first.
+ * Returns up to `count` of {start, road, days: [{from, to, hours, passes}], huts, hours, km, up, routeKm, osmKm}, best first.
  * Stops are hut ids, or null for the road end. pace stretches or shortens the guide hours.
  */
 export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pace = 1, count = 5 }) {
@@ -33,14 +33,15 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
     for (const [n, b] of best) {
       if (n === node || !(hutAt.has(n) || net.roads[n] !== undefined)) continue;
       const passes = [];
-      let km = 0, up = 0, routeKm = 0, top = null;
+      let km = 0, up = 0, routeKm = 0, osmKm = 0, top = null;
       for (let k = n; k !== node; k = best.get(k).from) {
         const { step } = best.get(k);
         if (hutAt.has(k)) passes.unshift(hutAt.get(k));
         km += step.e.km; up += step.up; if (!isFormed(step.e.kind)) routeKm += step.e.km;
+        if (step.e.kind === 'osm') osmKm += step.e.km;
         if (step.e.top && (!top || step.e.top[2] > top[2])) top = step.e.top;
       }
-      out.set(n, { hours: b.cost * pace, passes, km, up, routeKm, top });
+      out.set(n, { hours: b.cost * pace, passes, km, up, routeKm, osmKm, top });
     }
     from.set(node, out);
     return out;
@@ -66,7 +67,7 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
     if (found.has(key) && found.get(key).hours <= hours) return;
     const total = (k) => days.reduce((s, d) => s + d[k], 0);
     found.set(key, {
-      start, road: net.roads[start], huts: fresh, hours, km: total('km'), up: total('up'), routeKm: total('routeKm'),
+      start, road: net.roads[start], huts: fresh, hours, km: total('km'), up: total('up'), routeKm: total('routeKm'), osmKm: total('osmKm'),
       days: days.map((d, i) => ({ from: i ? hutAt.get(days[i - 1].node) : null, to: hutAt.get(d.node) ?? null, hours: d.hours, passes: d.passes, top: d.top })),
     });
   };
@@ -74,7 +75,7 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
     if (nights) walk(start, start, [], 0);
     else for (const [n, out] of legs(start)) { // a day trip is out to a hut and back
       const back = hutAt.has(n) && legs(n).get(start);
-      if (back && out.hours + back.hours <= dayHours) finish(start, [{ ...out, node: n, hours: out.hours + back.hours, km: out.km + back.km, up: out.up + back.up, routeKm: out.routeKm + back.routeKm }], out.hours + back.hours);
+      if (back && out.hours + back.hours <= dayHours) finish(start, [{ ...out, node: n, hours: out.hours + back.hours, km: out.km + back.km, up: out.up + back.up, routeKm: out.routeKm + back.routeKm, osmKm: out.osmKm + back.osmKm }], out.hours + back.hours);
     }
   }
   // New huts matter most; walking time separates trips that bag a similar number. Then avoid near-repeats.

@@ -31,7 +31,7 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 ## Tracks
 
-`src/data/tracks/` is the track network for each range, baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans.
+`src/data/tracks/` is the track network for each range, baked from LINZ Topo50 lines. Plans follow it (`src/network.js`), and "Find my next trip" searches it for the most new huts for the walking (`src/suggest.js`). Hours come from distance and climb, fitted to DOC times for 66 segments, and scale to the walker's own pace once there is a recorded tramp. LINZ marks some lines as routes rather than tracks. Those are dashed on the map and called out in plans. Routes that LINZ lacks but OpenStreetMap has, such as the main range between Herepai and Jumbo, are added by `scripts/osm.py`. They are dotted, and called unofficial in plans, trip ideas and trip sheets. Plans never follow the ones that go above 2,000 m, which are climbs on Mt Taranaki.
 
 ## Offline and topo maps
 
@@ -51,7 +51,7 @@ npm run build   # static site in dist/
 These are generated. Rebuild them after changing `src/data/regions.json` or hut positions:
 
 ```
-pip install numpy scipy pillow mapbox-vector-tile
+pip install numpy scipy pillow mapbox-vector-tile pyarrow
 python scripts/bake_terrain.py                   # or name ranges to bake just those
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
 LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the first time
@@ -63,6 +63,7 @@ LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the firs
 
 - Huts: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Track lines and topo maps: LINZ, CC BY 4.0.
+- Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the combined files in `src/data/tracks/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.

@@ -259,6 +259,7 @@ function myPace() {
   }
   return guide ? Math.min(2, Math.max(0.5, mine / guide)) : null;
 }
+const UNOFFICIAL = (km) => `${km.toFixed(1)} km is unofficial, from OpenStreetMap and not on the Topo50 map`;
 const trip = { nights: 1, dayHours: 7, found: [] };
 function nextView() {
   const net = networks[ui.region], pace = myPace();
@@ -267,7 +268,7 @@ function nextView() {
   const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-trip="${key},${v}" aria-pressed="${trip[key] === v}">${t}</button>`).join('')}</div>`;
   const name = (id) => byId(huts, id).name;
   const cards = trip.found.map((t, i) => `<button class="trip" data-take="${i}"><strong>${t.huts.map((id) => esc(name(id))).join(', ')}</strong>
-    <small>${plural(t.huts.length, 'new hut')} from ${esc(startName(t))}. ${t.km.toFixed(0)} km, ${metres(t.up)} up, about ${hrs(roundHours(t.hours))}${t.days.length > 1 ? `: ${t.days.map((d) => hrs(roundHours(d.hours))).join(', then ')}` : ''}.${t.routeKm > 0.5 ? ` ${t.routeKm.toFixed(0)} km is on routes, often unmarked.` : ''}</small></button>`).join('');
+    <small>${plural(t.huts.length, 'new hut')} from ${esc(startName(t))}. ${t.km.toFixed(0)} km, ${metres(t.up)} up, about ${hrs(roundHours(t.hours))}${t.days.length > 1 ? `: ${t.days.map((d) => hrs(roundHours(d.hours))).join(', then ')}` : ''}.${t.routeKm - t.osmKm > 0.5 ? ` ${(t.routeKm - t.osmKm).toFixed(0)} km is on routes, often unmarked.` : ''}${t.osmKm > 0.1 ? ` ${UNOFFICIAL(t.osmKm)}.` : ''}</small></button>`).join('');
   return `<button class="back" data-back>All plans</button><h2>Find my next trip</h2>
     <h3>Nights</h3>${seg('nights', [[0, 'Day trip'], [1, '1'], [2, '2'], [3, '3']])}
     <h3>Longest day</h3>${seg('dayHours', [[5, '5 h'], [7, '7 h'], [9, '9 h']])}
@@ -347,16 +348,16 @@ function sheetFacts(p) {
   }
   const days = p.days.map((d, i) => {
     const legs = d.legs.filter((l) => l.from || l.to), found = legs.map((l) => wayOf(l, p.region)), end = findPlace(legs.at(-1)?.to ?? '', huts);
-    const km = found.every(Boolean) && found.length ? found.reduce((s, w) => s + w.km, 0) : 0, up = found.every(Boolean) ? found.reduce((s, w) => s + w.up, 0) : 0;
+    const km = found.every(Boolean) && found.length ? found.reduce((s, w) => s + w.km, 0) : 0, up = found.every(Boolean) ? found.reduce((s, w) => s + w.up, 0) : 0, osm = found.reduce((s, w) => s + (w?.osmKm ?? 0), 0);
     return {
       title: `Day ${i + 1}${p.start ? `, ${new Date(`${addDays(p.start, i)}T12:00`).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}`,
       way: legs.length ? [legs[0].from, ...legs.map((l) => l.to)].filter(Boolean).join(', then ') : 'Rest day',
-      facts: [km && `${km.toFixed(1)} km`, up && `${metres(up)} up`, total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
+      facts: [km && `${km.toFixed(1)} km`, up && `${metres(up)} up`, osm > 0.1 && UNOFFICIAL(osm), total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
       night: i < p.days.length - 1 && end ? `Night at ${end.name}, ${metres(end.alt)}${end.bunks ? `, ${plural(end.bunks, 'bunk')}` : ''}` : '',
     };
   });
   const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
-  return { plan: p, name: p.name, dates, days, map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
+  return { plan: p, name: p.name, dates, days, osm: lines.some((l) => l.osm), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
 }
 const range = (p) => REGIONS.find((r) => r.id === p.region)?.long ?? '';
 function paper(p) {
@@ -366,7 +367,7 @@ function paper(p) {
     ${f.map}
     ${f.days.map((d) => `<section><h2>${esc(d.title)}</h2><p><b>${esc(d.way)}</b></p>${d.facts ? `<p>${esc(d.facts)}</p>` : ''}${d.night ? `<p>${esc(d.night)}</p>` : ''}</section>`).join('')}
     <dl>${row('Who is going', p.party)}${row('Our phones and beacon', p.contact)}${row('Car and where it is parked', p.car)}${row('Notes, ways out and other plans', p.notes)}</dl>
-    <p class="fine">Tracks: LINZ, CC BY 4.0. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.</p>`;
+    <p class="fine">Tracks: LINZ, CC BY 4.0${f.osm ? ', and © OpenStreetMap contributors, ODbL' : ''}. Huts: Department of Conservation, CC BY 4.0. Dashed lines are rougher routes, or legs with no mapped track.${f.osm ? ' Dotted lines are unofficial routes from OpenStreetMap, not on the Topo50 map.' : ''}</p>`;
 }
 function sheetView(p) {
   const box = (k, label, hint) => `<label for="s-${k}">${label}</label><textarea class="short" id="s-${k}" data-sheetfield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
@@ -406,7 +407,7 @@ const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
 function wayNote(l, region) {
   const w = wayOf(l, region);
   if (!w) return '';
-  return `By track: ${w.km.toFixed(1)} km, ${metres(w.up)} up, about ${hrs(roundHours(w.hours))}${w.routeKm > 0.1 ? `. <b>${w.routeKm.toFixed(1)} km is a route, often unmarked</b>` : ''}`;
+  return `By track: ${w.km.toFixed(1)} km, ${metres(w.up)} up, about ${hrs(roundHours(w.hours))}${w.routeKm - w.osmKm > 0.1 ? `. <b>${(w.routeKm - w.osmKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.osmKm > 0.1 ? `. <b>${UNOFFICIAL(w.osmKm)}</b>` : ''}`;
 }
 function planLines(p) {
   const near = places.filter((x) => x.region === p.region);
@@ -419,7 +420,7 @@ async function startRoutes() {
   for (const { id } of REGIONS) places.push(...roadPlaces(networks[id], id, inRegion(id), places));
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
   routes = REGIONS.flatMap(({ id }) => networks[id].lines.map((e) => ({
-    region: id, points: e.points, formed: isFormed(e.kind),
+    region: id, points: e.points, formed: isFormed(e.kind), osm: e.kind === 'osm',
     label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
   })));
   drawRoutes();
