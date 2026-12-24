@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { toWorld } from '../geo.js';
 
 const STEP = 90; // metres between points, so the water follows the ground
-const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 /** [kind, lat, lon, then the change to each next point], in 1/100,000 of a degree -> [[lat, lon], ...], top to bottom. */
 export function unpack(line) {
@@ -23,6 +22,7 @@ export function bend(line) {
 }
 
 export function createRivers({ scene, sky, heightAt, lift, small }) {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const u = {
     t: { value: 0 }, view: { value: 1 }, ink: { value: new THREE.Vector3() }, glint: { value: new THREE.Vector3() }, high: { value: 1 }, solid: { value: 1 },
     haze: { value: new THREE.Color() }, fogNear: { value: 1 }, fogFar: { value: 2 },
