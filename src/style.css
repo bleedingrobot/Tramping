@@ -367,3 +367,13 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 @media(min-width:761px) and (max-height:760px){#tools #zin,#tools #zout{margin:0;border-top:0;border-radius:4px}#skybar{width:min(430px,calc(100vw - var(--sheet) - 200px))}.credit{max-width:calc(100% - var(--sheet) - 180px)}#foot{right:180px;font-size:11px}}
 .nearest{margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--hut);font-size:15px}
 .gaps summary{padding:14px 0;font:600 20px/1.2 var(--h);cursor:pointer}
+/* Guided routes */
+.groute{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;width:100%;min-height:60px;padding:10px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer}.groute strong{display:block;font:600 20px/1.15 var(--h);overflow-wrap:anywhere}.groute small{display:block;line-height:1.35}.groute small b{color:var(--link);font-weight:600}.groute:hover strong{text-decoration:underline}
+.way-arrow{width:44px;fill:none;stroke:#7fe3da;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}[data-map=sun] .way-arrow{stroke:#00606b}
+.grway{display:grid;grid-template-columns:1fr 44px 1fr;gap:12px;align-items:center;margin:16px 0 12px;padding:12px 0;border:solid var(--line);border-width:1px 0;font:600 20px/1.15 var(--h)}.grway span:last-child{text-align:right}
+.grnotes{border-left:3px solid #2f8f8a;padding-left:14px;overflow-wrap:anywhere}.grnotes p{margin:0 0 12px;line-height:1.5}
+.seg.four{flex-wrap:wrap}.seg.four button{flex:1 1 calc(50% - 6px)}
+.gredit{margin:14px 0}.gredit summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link)}.gredit textarea{min-height:180px}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--tus);border-radius:4px;cursor:pointer;font:600 18px var(--h)}#groutefile:focus-visible+.filebtn{outline:3px solid var(--tus);outline-offset:2px}
+.wrongway{border-left:4px solid #f3b52b;padding:4px 0 4px 12px;margin:8px 0}
+.popgo{min-height:40px;margin-top:8px;padding:0 14px;border:0;border-radius:4px;background:#00606b;color:#fff;font:600 16px var(--h);cursor:pointer}

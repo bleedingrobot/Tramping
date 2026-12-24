@@ -16,6 +16,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Today:** on the days of a plan the site opens with the time to the next hut, today's way, the light left, the saved weather and words to copy into the hut book (`src/today.js`). Someone's place on the way comes from the phone's position or a tap on a stop, and is kept on that device only.
 - **Looking back:** a tramp, photos or a hut from this day in a past year, or within three days of it, above the hut list (`src/back.js`).
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
+- **Guided routes:** routes someone has written up, each with a start, a finish and a way round, shown by arrows on both maps. Add a GPX file from NZ Route Guides and paste in its words (`src/guided.js`).
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Old maps:** a line that slides across the topo map, with 1939, 1969, 1979 or 1999 on one side and today on the other (`src/sweep.js`, `src/old.js`). Today's tracks are left off the old side, and today's huts stay on both, so a hut drawn with no marker has gone. The four home areas work with no reception. Elsewhere the maps come straight from [MapsPast](https://mapspast.org.nz), with its owner's permission.
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
@@ -95,6 +96,12 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 `src/walked.js` works out which stretches of the network the recordings cover. Nothing is stored, so new track lines or tramps show up by themselves. A recording counts for a mapped line up to 60 m away, unless another line fits it much better, and stretches shorter than 200 m are taken as crossings. Vehicle tracks and routes count towards an area's total. Closed tracks and unofficial routes do not. The limits were checked against James2's own recordings.
 
+## Guided routes
+
+`src/routes.js` holds the rules. A GPX file has its points in order but does not say which way the guide's words go, or whether the other way is safe. So `way` is `one`, `better`, `either` or empty for "not said", and is only ever set by a person: never guess it. Pasting the guide's words turns the route round if their "From A to B" goes the other way from the file. `joinRoutes` in `src/network.js` puts routes on the network for plans. Going against a one way route costs a plan so much that it is only used when nothing else joins the stops, and plans and trip sheets warn whenever they go against the arrows. Trip ideas don't use guided routes.
+
+Routes people add are kept in their record and synced as `guide` items. `src/data/guided.json` holds the ones that come with the site, for everyone. A file whose creator is routeguides.co.nz is never taken as a tramp, so it bags no huts.
+
 ## Road ends
 
 `src/data/roadends.json` lists them. Directions, walking times and access rules are summed up from Department of Conservation pages (each entry links its source, `src`), read on 24 December 2026, so check them again now and then. `car` is any, 4wd, permit, permission or foot. `join` is where the track starts when that is some way from the car. `also` lists nearby places where other tracks leave the same road end, and `aka` names the site used before, so old plans still work. `src/data/hut-access.json` has access notes for huts with no road end. No landowner's name or number belongs in either: link the DOC page instead.
@@ -154,6 +161,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
+- Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).

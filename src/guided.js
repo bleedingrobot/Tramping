@@ -1,0 +1,129 @@
+// The guided routes pages, and what a plan says about the routes it follows. The rules are in routes.js.
+import given from './data/guided.json' with { type: 'json' };
+import { state, newId } from './store.js';
+import { distance, regionOf } from './geo.js';
+import { WAYS, against, cleanRoute, facing, routeFrom, routesOn, setNotes, turnRound, wholeWay } from './routes.js';
+
+const ARROW = '<svg viewBox="0 0 48 24" class="way-arrow" aria-hidden="true"><path d="M3 12h38M33 5l8 7-8 7"/></svg>', BOTH = '<svg viewBox="0 0 48 24" class="way-arrow" aria-hidden="true"><path d="M7 12h34M34 5l7 7-7 7M14 5l-7 7 7 7"/></svg>';
+const ICON = '<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 20c8 0 6-9 14-9s6 6 13 5 5-10 11-10M36 2l5 4-5 5"/></svg>';
+
+/** near(region) gives the places plans know in an area. changed() is called when a route has come, gone or been altered. */
+export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, go, toast, changed }) {
+  const made = new Map(); // id -> [what it was made from, the route the way the guide goes]
+  const built = given.map(cleanRoute).filter(Boolean);
+  /** The routes that come with the site, unless someone has changed one, and then their own. */
+  function all() {
+    const mine = new Set(state.guides.map((r) => r.id));
+    return [...built.filter((r) => !mine.has(r.id)), ...state.guides].map((r) => {
+      const mark = JSON.stringify({ ...r, points: r.points.length });
+      if (made.get(r.id)?.[0] !== mark) made.set(r.id, [mark, facing(r)]);
+      return made.get(r.id)[1];
+    });
+  }
+  const list = (region) => all().filter((r) => r.region === region), find = (id) => all().find((r) => r.id === id);
+  /** The starts and finishes that are not at a place the site has already, so that plans can use them. known: places in the area. */
+  function places(region, known) {
+    const out = [];
+    for (const r of list(region)) for (const [p, name, end] of [[r.points[0], r.from, 'start'], [r.points.at(-1), r.to, 'finish']]) {
+      if ([...known, ...out].some((q) => distance(p[0], p[1], q.lat, q.lon) < 150)) continue;
+      const taken = (n) => [...known, ...out].some((q) => q.name.toLowerCase() === n.toLowerCase());
+      let as = name || r.name;
+      for (let n = 1; taken(as); n++) as = `${name || r.name}, ${r.name} ${end}${n > 1 ? ` ${n}` : ''}`;
+      out.push({ id: `${r.id}/${end}`, name: as, region, lat: p[0], lon: p[1] });
+    }
+    return out;
+  }
+  /** The names a plan knows the two ends by. */
+  function endNames(r) {
+    const known = near(r.region), at = (p) => known.reduce((a, q) => { const m = distance(p[0], p[1], q.lat, q.lon); return m < a.m ? { m, q } : a; }, { m: 200 }).q?.name;
+    return [at(r.points[0]) ?? r.from, at(r.points.at(-1)) ?? r.to];
+  }
+  const time = (h) => hrs(Math.max(0.25, Math.round(h * (pace() ?? 1) * 4) / 4));
+  const row = (r) => `<button class="groute" data-groute="${r.id}">${r.way === 'either' ? BOTH : ARROW}<span><strong>${esc(r.name)}</strong><small>${r.km.toFixed(1)} km, about ${time(r.hours)}. ${r.way ? `<b>${WAYS[r.way][0]}</b>` : 'Direction not said'}</small></span></button>`;
+  const button = (region) => `<button class="lines" data-groutes>${ICON}<span>Guided routes<small>${list(region).length ? `${list(region).length} here, with which way to go` : 'Add one from NZ Route Guides'}</small></span></button>`;
+  function page() {
+    const here = list(ui.region), away = all().length - here.length;
+    return `<button class="back" data-back>Done</button><h2>Guided routes</h2><p>Routes someone has written up. Arrows on both maps show which way each one goes, and your plans follow them.</p>
+      ${ui.msg}${here.map(row).join('') || '<p>None in this area yet.</p>'}
+      ${away ? `<p><small>${plural(away, 'more route')} in other areas.</small></p>` : ''}
+      <h3>Add a route</h3><input type="file" id="groutefile" multiple accept=".gpx,.zip" class="sr"><label class="filebtn" for="groutefile"><b>Choose GPX files</b></label>
+      <ol><li>On a route's page at <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a>, press Download GPX and add the file here.</li><li>Copy the words from the same page and paste them on the route's page here.</li><li>Say which way round it should be walked.</li></ol>
+      <p><small>A GPX file does not say whether a route is safe the other way, so this site never guesses.</small></p>`;
+  }
+  function view(id) {
+    const r = find(id), top = '<button class="back" data-groutes>All guided routes</button>';
+    if (!r) return `${top}<p>This route is not on the site any more.</p>`;
+    const own = state.guides.some((x) => x.id === id), ours = built.some((x) => x.id === id), [from, to] = [r.from, r.to].map(esc);
+    return `${top}<h2>${esc(r.name)}</h2>${ui.msg}
+      <div class="figs"><div><b>${r.km.toFixed(1)} km</b><span>long</span></div><div><b>${r.tall ? metres(r.up) : '–'}</b><span>up</span></div><div><b>${r.tall ? metres(r.down) : '–'}</b><span>down</span></div></div>
+      <div class="grway"><span>${from}</span>${r.way === 'either' ? BOTH : ARROW}<span>${to}</span></div>
+      <p><b>${WAYS[r.way][0]}${r.way ? '.' : ': one way or either?'}</b> ${WAYS[r.way][1]}${r.why ? ` ${esc(r.why)}` : ''}</p>
+      <p>About ${time(r.hours)} this way, and ${time(r.back)} the other way${r.way === 'one' ? ' if you had to turn back' : ''}.</p>
+      ${r.rough ? '<p class="access"><b>The line is approximate.</b> It was drawn on a map, not recorded on the ground, so don\'t follow it to the metre.</p>' : ''}
+      <button class="go" data-grplan="${r.id}">Plan this route</button><button class="alt" data-grshow="${r.id}">Show it on the map</button>
+      ${r.notes ? `<h3>The guide</h3><div class="grnotes">${r.notes.split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
+      ${r.src ? `<p><small>Line${r.notes ? ' and words' : ''}: ${r.by ? `${esc(r.by)}, ` : ''}<a href="${r.src}" target="_blank" rel="noopener">NZ Route Guides</a>, used with permission.</small></p>` : ''}
+      <h3>Which way round?</h3><div class="seg four" role="group" aria-label="Which way round">${Object.entries(WAYS).map(([k, [name]]) => `<button data-grset="${k || 'none'}" aria-pressed="${r.way === k}">${name}</button>`).join('')}</div>
+      ${r.way === 'one' || r.way === 'better' ? `<label for="gr-why">Why?</label><input id="gr-why" data-grfield="why" value="${esc(r.why)}" placeholder="Steep scree, easier to climb than to go down" maxlength="1000">` : ''}
+      <button class="alt" data-grturn>Swap the start and finish</button>
+      <details class="gredit"><summary>${r.notes ? 'Change the name or words' : 'Add the guide\'s words'}</summary>
+        <label for="gr-notes">The guide's words</label><textarea id="gr-notes" data-grfield="notes" placeholder="Paste the description from the route's page">${esc(r.notes)}</textarea><p><small>If they go the other way from the file, the route is turned round to match.</small></p>
+        <label for="gr-name">Name</label><input id="gr-name" data-grfield="name" value="${esc(r.name)}" maxlength="200"><label for="gr-from">Start</label><input id="gr-from" data-grfield="from" value="${from}" maxlength="100"><label for="gr-to">Finish</label><input id="gr-to" data-grfield="to" value="${to}" maxlength="100"></details>
+      ${own ? `<button class="link danger" data-grdel>${ours ? 'Undo my changes to this route' : 'Delete this route'}</button>` : ''}`;
+  }
+  /** The route on its own page, as it is kept. One that comes with the site is copied into the record the first time it is changed. */
+  function mine(id) {
+    let r = state.guides.find((x) => x.id === id);
+    if (!r) { r = structuredClone(built.find((x) => x.id === id)); state.guides.push(r); }
+    return r;
+  }
+  const again = (say = '') => { keep(); changed(); ui.msg = say && `<div class="msg" role="status"><p>${say}</p></div>`; };
+  function edit(id, field, value) {
+    const r = mine(id);
+    if (field === 'notes') { const turned = setNotes(r, value.trim()); return again(turned ? 'Those words go the other way from the file, so the route now starts where they do.' : ''); }
+    r[field] = value.trim();
+    again();
+  }
+  /** Adds routes from files that have been read. Returns the last one added. */
+  function add(recs, notes) {
+    let last = null;
+    for (const rec of recs) {
+      const had = rec.src && all().find((r) => r.src === rec.src);
+      if (had) { notes.push(`${rec.name}: already here, as ${had.name}.`); last = had; continue; }
+      const region = regionOf(rec.points), r = region && routeFrom(rec, `gr-${newId()}`, region);
+      if (!r) { notes.push(`${rec.name}: this route is not near any of the areas on this site.`); continue; }
+      state.guides.push(r); last = r;
+    }
+    if (last) again();
+    return last && find(last.id);
+  }
+  /** Handles the buttons of these pages. Returns whether it was one. */
+  function press(d, show) {
+    const id = ui.open?.groute;
+    if ('groutes' in d) go({ groutes: true }, 'plan');
+    else if (d.groute) show(find(d.groute));
+    else if (d.grshow) show(find(d.grshow), true);
+    else if (d.grset) { mine(id).way = d.grset === 'none' ? '' : d.grset; again(); return 'way'; }
+    else if ('grturn' in d) {
+      const r = mine(id);
+      r.hours = 0; turnRound(r); again(r.notes ? 'Turned round. The guide\'s words still go the way they were written, so check them against the arrows.' : ''); return 'turn';
+    } else if ('grdel' in d) {
+      const ours = built.some((r) => r.id === id);
+      if (!confirm(ours ? 'Put this route back as it came?' : 'Delete this route? Plans that use it will lose its line.')) return true;
+      state.guides.splice(state.guides.findIndex((r) => r.id === id), 1); again();
+      if (!ours) { go({ groutes: true }, 'plan'); toast('Route deleted'); } else return 'way';
+    } else return false;
+    return true;
+  }
+  const say = (x, n) => `${against(x)}${n > 1 ? ` (Day ${x.days.map((i) => i + 1).join(' and ')})` : ''}`;
+  /** What a plan says about the routes it follows. */
+  function onPlan(legs, n) {
+    const on = routesOn(all(), legs);
+    return on.length ? `<h3>Guided routes on the way</h3>${on.map((x) => (against(x) ? `<p class="access wrongway"><b>${x.r.way === 'one' ? 'Wrong way.' : 'Against the arrows.'}</b> ${esc(say(x, n))}</p>` : '')).join('')}${[...new Set(on.map((x) => x.r))].map(row).join('')}` : '';
+  }
+  /** The warnings alone, in plain words, for a trip sheet. */
+  const words = (legs, n) => routesOn(all(), legs).filter(against).map((x) => say(x, n));
+  const atHut = (h) => { const on = all().filter((r) => [r.points[0], r.points.at(-1)].some((p) => distance(p[0], p[1], h.lat, h.lon) < 200)); return on.length ? `<h3>Guided routes from here</h3>${on.map(row).join('')}` : ''; };
+  const label = (r) => `<b>${esc(r.name)}</b><br>${r.way ? WAYS[r.way][0] : 'Notes go the way of the arrows'}${r.rough ? '<br>The line is approximate' : ''}<br><button class="popgo" data-groute="${r.id}">Read the guide</button>`;
+  return { all, list, find, places, endNames, button, page, view, edit, add, press, onPlan, words, atHut, label, whole: (from, to, region) => wholeWay(list(region), from, to) };
+}
