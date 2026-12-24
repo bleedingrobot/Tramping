@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isClosure } from '../src/alerts.js';
 import { cleanTrip, homeHtml } from '../src/home.js';
-import { seed, stampEdits, state, takeIn } from '../src/store.js';
+import { begin, state, stampEdits, takeIn } from '../src/store.js';
 import { isIn, joinDays, thin } from '../src/tracks.js';
 import { createTrail } from '../src/trail.js';
 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
 test('two open copies of the record keep each other\'s changes', () => {
-  const ids = new Set(['a/one', 'a/two', 'a/three']);
-  seed({ visits: { 'a/three': { date: '', note: '' } }, plans: [{ id: 'p1', name: 'Plan', region: 'tararua', due: '2027-01-01T18:00', days: [] }] }, ids);
+  Object.assign(state, { visits: { 'a/three': { date: '', note: '' } }, plans: [{ id: 'p1', name: 'Plan', region: 'tararua', due: '2027-01-01T18:00', days: [] }] });
+  begin();
   const other = copy(state), before = Date.now();
   state.visits['a/one'] = { date: '', note: 'mine' }; // here
   state.plans[0].name = 'Renamed here';
