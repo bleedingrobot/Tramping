@@ -82,6 +82,12 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere.
 
+## Public access land
+
+An optional layer, off until it is switched on in the Look menu or from the Plan tab. It shades land with a recorded right of public access on both maps, and a tap says what kind of land it is. Plans say how far their tracks leave that land, whether or not the layer is on. `src/land.js` holds all of it.
+
+`scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
+
 ## Offline and topo maps
 
 `src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. That page can also save the whole country.
@@ -102,11 +108,12 @@ npm run build   # static site in dist/
 These are generated. Rebuild them after changing `src/data/regions.json` or hut positions:
 
 ```
-pip install numpy scipy pillow mapbox-vector-tile pyarrow
+pip install numpy scipy pillow mapbox-vector-tile pyarrow shapely
 python scripts/bake_terrain.py                   # or name ranges to bake just those
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
+python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
 LINZ_KEY=... python scripts/bake_beyond.py       # the 3D land under and between the areas
 LINZ_KEY=... python scripts/pack_country.py      # the topo map under and between the areas, after pack_topo.py
@@ -125,6 +132,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
