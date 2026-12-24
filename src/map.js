@@ -9,6 +9,7 @@ import { paintLand } from './land.js';
 import { REGIONS, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
+import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
@@ -19,11 +20,12 @@ import { planFlight } from './look/flight.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
+const TALES_FROM = 38000, TALES_TO = 45000; // metres: how close the view has to be for the signs of place names, and how far off they go on
 const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -486,12 +488,36 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onPhotos
     }));
     dirty = true;
   }
+  // Place names with a story behind them. There are thousands, so each gets its sign the first time it is to be seen.
+  let tales = [];
+  function setNames(list) {
+    tales.forEach((p) => p.el?.remove());
+    tales = list.map((h) => ({ h, el: null, end: true, tale: true, wide: h.name.length * 7 + 30 }));
+    dirty = true;
+  }
+  function makeTale(p) {
+    p.el = document.createElement('button');
+    p.el.className = 'm end name';
+    p.el.innerHTML = nameSign(p.h);
+    const label = document.createElement('span');
+    label.textContent = p.h.name;
+    p.el.append(label);
+    p.el.setAttribute('aria-label', `${p.h.name}, the story of its name`);
+    p.el.addEventListener('click', () => onName(p.h));
+    marks.append(p.el);
+  }
+  /** The names worth showing: near ones only, so that the signs come in as the view goes down to the ground. */
+  function aimTales() {
+    const wide = camera.position.distanceTo(ctl.target), reach = Math.min(TALES_TO, wide * 1.6);
+    for (const p of tales) p.show = false;
+    return wide > TALES_FROM ? tales.filter((p) => p.h.id === openEnd && aim(p)) : tales.filter((p) => aim(p) && (p.d < reach || p.h.id === openEnd));
+  }
   /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
   function drawSigns(boxes) {
     const hits = (b, own) => boxes.some((o) => o[4] !== own && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const seen = signs.filter(aim).sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || a.d - b.d);
+    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || !!a.tale - !!b.tale || a.d - b.d);
     for (const p of seen) {
       const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
       p.show = p.h.id === openEnd || !hits(own, p);
@@ -503,7 +529,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onPhotos
       p.quiet = p.h.id !== openEnd && (!names || b[2] > view.w - 64 || hits(b, p));
       if (!p.quiet) boxes.push([...b, null]);
     }
-    for (const p of signs) {
+    for (const p of [...signs, ...tales]) {
+      if (!p.el) { if (!p.show) continue; makeTale(p); }
+      if (p.tale) p.el.classList.toggle('on', p.h.id === openEnd);
       p.el.style.display = p.show ? '' : 'none';
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
@@ -990,5 +1018,5 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

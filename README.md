@@ -23,6 +23,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
+- **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
@@ -134,6 +135,7 @@ LINZ_KEY=... python scripts/pack_country.py      # the topo map under and betwee
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
+curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.py gaz.csv   # place name stories, after rivers and peaks
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 ```
 
@@ -146,6 +148,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
 - Birds: records from [GBIF](https://www.gbif.org), CC0 and CC BY 4.0. Calls: Department of Conservation, reusable with credit, and iNaturalist observers, CC0 and CC BY 4.0. Photos: iNaturalist observers, CC0 and CC BY 4.0. Each is named on the bird's page.
@@ -155,7 +158,7 @@ Not for navigation.
 
 ## Working without reception
 
-- `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art` and `public/range` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
+- `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
 - `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one.
 - `src/ahead.js` keeps a ten-day forecast for places spread over the kept areas, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.
 - `src/ready.js` is the Get ready to go page, which fetches all of this and shows what is saved and how old it is.

@@ -35,7 +35,7 @@ export function rows(seen, per, width) {
   return out;
 }
 
-export function createAround({ box, huts, isBagged, onHut, onClose }) {
+export function createAround({ box, huts, isBagged, onHut, onClose, names: tales }) {
   let on = false, place = null, found = null, labels = [], trouble = '', turn = 0, tip = 0, drift = 0, frame = 0, watch = null, video = null, stream = null, drag = null, last = '', job = 0, need = true;
   let cv, cx, W = 0, H = 0, spots = [];
   const compass = createCompass(() => { need = true; });
@@ -70,6 +70,7 @@ export function createAround({ box, huts, isBagged, onHut, onClose }) {
       const region = regionById(at.region), [grid, { peaks }] = await Promise.all([loadHeights(region.id), loadRange(region.id)]);
       if (mine !== job || !on) return;
       const got = survey({ alt: 0, id: 'me', ...at }, region, grid, [...huts, ...summits(region.id, peaks)]);
+      tales?.learn(region.id).then(() => { need = true; });
       const fresh = !found || place?.id !== at.id || distance(place.lat, place.lon, at.lat, at.lon) > 1000;
       found = got; place = { ...at };
       compass.setNorth(region.east);
@@ -185,13 +186,14 @@ export function createAround({ box, huts, isBagged, onHut, onClose }) {
       if (!s.hut.peak) { cx.fillStyle = isBagged(s.hut.id) ? '#f2622e' : '#f3e6c4'; cx.beginPath(); cx.arc(p[0], foot, 3.5, 0, 7); cx.fill(); }
     }
     for (const { s, p } of shown) {
-      const t = text(s), house = s.hut.peak ? 0 : 18, w = cx.measureText(t).width + 14 + house, y = TOP + s.row * ROW, mine = !s.hut.peak && isBagged(s.hut.id);
+      const t = text(s), tale = s.hut.peak ? tales?.of(s.hut) : null, house = s.hut.peak ? 0 : 18, w = cx.measureText(t).width + 14 + house, y = TOP + s.row * ROW, mine = !s.hut.peak && isBagged(s.hut.id);
       cx.fillStyle = s.hut.peak ? 'rgba(20,40,31,.86)' : mine ? '#f2622e' : '#f3e6c4';
       cx.beginPath(); cx.roundRect(p[0] - 1, y, w, 22, 3); cx.fill();
       cx.fillStyle = s.hut.peak ? '#f3e6c4' : mine ? '#2a0d02' : '#14281f';
       if (house) { const x = p[0] + 6; cx.beginPath(); cx.moveTo(x - 1, y + 11); cx.lineTo(x + 6, y + 4); cx.lineTo(x + 13, y + 11); cx.lineTo(x + 11, y + 11); cx.lineTo(x + 11, y + 18); cx.lineTo(x + 1, y + 18); cx.lineTo(x + 1, y + 11); cx.fill(); }
       cx.fillText(t, p[0] + 7 + house, y + 12);
-      if (!s.hut.peak) spots.push({ x: p[0], y, w, h: 22, hut: s.hut });
+      if (tale) { cx.fillStyle = '#f0b36a'; cx.fillRect(p[0] + 7, y + 19, w - 14, 1.5); } // underlined: there is a story behind this name
+      if (!s.hut.peak || tale) spots.push({ x: p[0], y, w, h: 22, hut: s.hut, tale });
     }
   }
   function bar(c) { // the compass along the top
@@ -243,7 +245,7 @@ export function createAround({ box, huts, isBagged, onHut, onClose }) {
     need = true;
   }
   function up(e) {
-    if (drag && !drag.moved) { const s = spots.findLast((o) => e.clientX >= o.x && e.clientX <= o.x + o.w && e.clientY >= o.y - 3 && e.clientY <= o.y + o.h + 3); if (s) { close(); onHut(s.hut); } }
+    if (drag && !drag.moved) { const s = spots.findLast((o) => e.clientX >= o.x && e.clientX <= o.x + o.w && e.clientY >= o.y - 3 && e.clientY <= o.y + o.h + 3); if (s) { close(); if (s.tale) tales.open(s.tale); else onHut(s.hut); } }
     drag = null;
   }
   function key(e) {
