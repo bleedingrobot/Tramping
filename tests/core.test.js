@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 
 // Vite reads JSON imports without an attribute; give Node the same behaviour.
@@ -114,10 +114,20 @@ test('files are told apart by area', () => {
   assert.equal(areaOf('/terrain/nz/6-3-plain.webp'), null);
 });
 
+test('the topo map of a place between the hut areas is saved only once it is chosen', async () => {
+  const { keepAreas, keptAreas, keptMaps } = await import('../src/areas.js');
+  assert.ok(!keptMaps().some(isGap));
+  keepAreas(['near-rotorua'], true);
+  assert.deepEqual(keptMaps().filter(isGap), ['near-rotorua']);
+  assert.ok(!keptAreas().includes('near-rotorua'));
+  keepAreas(['near-rotorua'], false);
+  assert.ok(!keptMaps().some(isGap));
+});
+
 test('topo maps saved before areas had their own editions still count as saved', async () => {
   const { split, packsAt } = await import('../src/packs.js');
   assert.equal(packsAt(8, 252, 160)[0], 'nz'); // far out, one pack has it all
-  assert.deepEqual(packsAt(12, 4037, 2504), ['nz-between']); // farmland south of Auckland
+  assert.deepEqual(packsAt(12, 4037, 2504), ['near-auckland', 'nz-between']); // farmland south of Auckland
   assert.deepEqual(split({ version: 'a', prefix: 'a/', ranges: { tararua: { parts: [3, 4] } }, index: { tararua: { '9/1/1': [0, 0, 3] } } }),
     { tararua: { v: 'a', parts: [3, 4], prefix: 'a/', index: { '9/1/1': [0, 0, 3] } } });
 });
@@ -478,11 +488,14 @@ test('scrolling out of an area goes to the one under the view, and never wanders
 test('the map sheets between the hut areas have their files, hold no hut areas and lead to the nearest one', () => {
   const ids = new Set(MAPS.map((r) => r.id));
   assert.equal(ids.size, REGIONS.length + GAPS.length);
+  const topoPacks = JSON.parse(readFileSync(new URL('../public/topo/index.json', import.meta.url))).ranges;
   for (const g of GAPS) {
     assert.ok(isGap(g.id) && !REGIONS.some((r) => r.id === g.id));
     for (const f of ['height.png', 'dawn.webp', 'swiss.webp', 'plain.webp', 'slope.webp']) assert.ok(existsSync(new URL(`../public/terrain/${g.id}-${f}`, import.meta.url)), `${g.id}-${f}`);
     const range = JSON.parse(readFileSync(new URL(`../public/range/${g.id}.json`, import.meta.url)));
     assert.deepEqual([range.places, range.roads, range.access.ends], [{}, {}, {}], g.id); // nothing is planned there
+    const topo = topoPacks[g.id].parts;
+    topo.forEach((size, i) => assert.equal(statSync(new URL(`../public/topo/${g.id}-${i}.bin`, import.meta.url)).size, size, g.id));
     const { lat, lon } = middleOf(g);
     assert.ok(Math.abs(lat - g.lat) < 0.01 && REGIONS.some((r) => r.id === nearestArea(lat, lon)));
   }

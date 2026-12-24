@@ -1,9 +1,10 @@
 // Topo map tiles, packed into a few files for each area. An area saved on this device works with no
 // reception; until then single tiles are read out of the same files over the network.
 // /topo/index.json: {ranges: {id: {v, parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
-// Beside the areas are "nz" and "nz-between", the map under and between them (scripts/pack_country.py).
+// Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
+// and one for each sheet between the hut areas (scripts/pack_gaps.py).
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
-import { REGIONS } from './geo.js';
+import { GAPS, REGIONS } from './geo.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
 let db = null, live = {}; // live: the newest edition of each area, { v, parts }
@@ -51,12 +52,12 @@ const listOf = (id) => {
   if (!indexes.has(id)) { const job = getJson(`${id}.json?v=${live[id].v}`); indexes.set(id, job); job.catch(() => indexes.delete(id)); }
   return indexes.get(id);
 };
-/** The areas whose map can hold a tile. */
+/** The areas whose map can hold a tile, then the sheets between them. */
 export function areasAt(z, x, y) {
   const k = 256 * 2 ** (12 - z);
-  return REGIONS.filter((r) => x * k < r.x0 + r.w && (x + 1) * k > r.x0 && y * k < r.y0 + r.h && (y + 1) * k > r.y0).map((r) => r.id);
+  return [...REGIONS, ...GAPS].filter((r) => x * k < r.x0 + r.w && (x + 1) * k > r.x0 && y * k < r.y0 + r.h && (y + 1) * k > r.y0).map((r) => r.id);
 }
-/** The packs that may hold a tile, best first. "nz" is the whole country out to zoom 10, and "nz-between" is closer in, where no area reaches. */
+/** The packs that may hold a tile, best first. "nz" is the whole country out to zoom 10, and "nz-between" is closer in, where no hut area reaches. */
 export function packsAt(z, x, y) {
   const areas = areasAt(z, x, y);
   return z <= 10 ? ['nz', ...areas] : [...areas, 'nz-between'];

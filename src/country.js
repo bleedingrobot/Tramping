@@ -39,6 +39,6 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
     ${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}
     <h3>North Island</h3><ul class="areas">${island(false)}</ul>
     <h3>South Island and Rakiura</h3><ul class="areas">${island(true)}</ul>
-    <details class="gaps"><summary>Places between the hut areas</summary><p>These have clear 3D maps, tracks and main roads, but no huts in the list.</p><ul class="areas">${GAPS.map(row).join('')}</ul></details>
+    <details class="gaps"><summary>Places between the hut areas</summary><p>These have 3D and topo maps, tracks and main roads, but no huts in the list.</p><ul class="areas">${GAPS.map(row).join('')}</ul></details>
     ${MAPS.every((r) => isKept(r.id)) ? '<p>Everything is kept on this device.</p>' : `<button class="go" data-keepall>Save all of New Zealand${all ? ` (${all < 995e6 ? `${Math.round(all / 1e6)} MB` : `${(all / 1e9).toFixed(1)} GB`})` : ''}</button>`}`;
 }

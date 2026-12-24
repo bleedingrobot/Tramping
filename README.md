@@ -63,7 +63,7 @@ Deploy the function by hand when `supabase/functions/share` changes, with JWT ch
 
 Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": false` until a hut has a painting, `"poster": false` until the area has a poster), add its council to `src/councils.js`, then run the scripts under Terrain, tracks and topo maps. `tiles` and `step` are explained in `scripts/bake_terrain.py`.
 
-The third of the country that lies in no hut area is covered by the sheets in `src/data/gaps.json`, so that the 3D map is clear wherever someone scrolls or stands. A sheet has land, tracks, main roads and rivers, but no huts, topo pack or access land. The top of the panel shows its name, and the lists show the nearest hut area. In the code `REGIONS` is the hut areas and `MAPS` is those and the sheets: badges, totals and tramps only ever use `REGIONS`.
+The third of the country that lies in no hut area is covered by the sheets in `src/data/gaps.json`, so that the 3D map is clear wherever someone scrolls or stands. A sheet has land, tracks, main roads and rivers, but no huts or access land. Its topo map has all of its land at zoom 13, and zoom 14 beside tracks. The top of the panel shows its name, and the lists show the nearest hut area. In the code `REGIONS` is the hut areas and `MAPS` is those and the sheets: badges, totals and tramps only ever use `REGIONS`.
 
 ## Weather and rivers
 
@@ -135,6 +135,7 @@ python scripts/bake_land.py                      # about 1,500 requests the firs
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
 LINZ_KEY=... python scripts/bake_beyond.py       # the 3D land under and between the areas
 LINZ_KEY=... python scripts/pack_country.py      # the topo map under and between the areas, after pack_topo.py
+LINZ_KEY=... python scripts/pack_gaps.py         # a closer topo map for the sheets between them, after pack_country.py
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
