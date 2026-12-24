@@ -57,15 +57,15 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
       cx.fillStyle = '#f3e6c4'; cx.fillText(s.name, s.x + 29, s.y + 1); cx.textBaseline = 'alphabetic';
     }
   }
-  /** A hut's card slides in under the walker as the tramp goes by, or above when `high`, so the dot always shows. */
-  function painting(cx, art, name, t, high) {
+  /** A hut's card slides in under the walker as the tramp goes by. `lift` runs from 0 to 1 as it fades over to a place above them, for when the dot comes too low. */
+  function painting(cx, art, name, t, lift) {
     if (!art) return;
     const a = Math.min(ease(t / 0.35), ease((2.6 - t) / 0.35));
     if (a <= 0) return;
     const h = 160, w = h * art.width / art.height;
     cx.save(); cx.font = `700 42px ${FACE}`;
-    const text = Math.min(cx.measureText(name).width, W - 88 - w - 64), all = w + text + 64, x = W - (all + 44) * a + (1 - a) * 30, y = high ? 300 : CARD;
-    cx.globalAlpha = a; cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 24; cx.fillStyle = '#f3e6c4'; cx.fillRect(x, y, all, h + 20); cx.shadowBlur = 0;
+    const text = Math.min(cx.measureText(name).width, W - 88 - w - 64), all = w + text + 64, x = W - (all + 44) * a + (1 - a) * 30, y = lift < 0.5 ? CARD : 300;
+    cx.globalAlpha = a * Math.abs(1 - 2 * lift); cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 24; cx.fillStyle = '#f3e6c4'; cx.fillRect(x, y, all, h + 20); cx.shadowBlur = 0;
     cx.drawImage(art, x + 10, y + 10, w, h); cx.fillStyle = '#14281f'; cx.textBaseline = 'middle'; cx.fillText(name, x + w + 32, y + h / 2 + 12, text); cx.restore();
   }
   function closing(cx, k, name, line, list, arts) {
@@ -131,10 +131,14 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
           cx.save(); cx.beginPath(); cx.rect(x0, top - 9, w * tick.at, h + 20); cx.clip();
           cx.beginPath(); cx.moveTo(x0, top + h); for (const [f, v] of profile) cx.lineTo(x0 + f * w, top + h - v * h); cx.lineTo(x0 + w, top + h); cx.closePath(); cx.fillStyle = '#f2622e'; cx.fill(); cx.restore();
           cx.fillStyle = '#fff'; cx.fillRect(x0 + tick.at * w - 1.5, top - 6, 3, h + 6);
+          const low = dot?.y > CARD - 40;
           const k = visits.findIndex((v) => tick.i >= v.from && tick.i <= v.to);
-          if (k >= 0 && seen.at(-1)?.k !== k && !(clock - (seen.at(-1)?.at ?? -9) < 1.2)) seen.push({ k, at: clock, high: dot?.y > CARD - 45 });
+          if (k >= 0 && seen.at(-1)?.k !== k && !(clock - (seen.at(-1)?.at ?? -9) < 1.2)) seen.push({ k, at: clock, lift: low ? 1 : 0 });
           const s = seen.at(-1);
-          if (s) painting(cx, arts[s.k], shot.huts[s.k].name, clock - s.at, s.high);
+          if (s) {
+            if (low || s.lift > 0) s.lift = Math.min(1, s.lift + dt / 0.3);
+            painting(cx, arts[s.k], shot.huts[s.k].name, clock - s.at, s.lift);
+          }
         } else if (shot.range) {
           figures(cx, shot.figures, H - 130);
           if (!mid && !lit) lit = map().setSky({ ...sunAt(nzTime(`${new Date().getFullYear()}-03-28`, 7.9 + 2 * Math.min(1, clock / secs)), shot.range.lat, shot.range.lon), weather: 'clear', quick: true }).then(() => { lit = null; }, () => {}); // without the pictures for it, the painted light stays

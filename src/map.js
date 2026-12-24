@@ -362,7 +362,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   // The panel covers part of the page, so the picture is centred on what is left.
   function resize() {
     const w = filming?.W ?? innerWidth, h = filming?.H ?? innerHeight;
-    const inset = filming ? { left: 0, bottom: 0 } : document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
+    const inset = filming ? { left: 0, bottom: fly ? 170 : 0 } : document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
     view = { w, h, ...inset };
     renderer.setPixelRatio(filming ? 1 : Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, !filming);
