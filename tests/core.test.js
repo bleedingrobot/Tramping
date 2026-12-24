@@ -125,7 +125,7 @@ test('restoring a backup keeps what is already recorded', () => {
   const ids = new Set(huts.map((h) => h.id));
   store.state.visits[A.id] = { date: '2020-01-01', note: 'mine' };
   const text = JSON.stringify({ kind: 'tramping-record', visits: { [A.id]: {}, [B.id]: { date: '<b>' }, nope: {} }, plans: [{ id: 'p', days: [{ legs: [{ from: 'x', to: 3 }] }] }], tramps: [{ points: [['a']] }] });
-  assert.deepEqual(store.restore(text, ids), { huts: 1, plans: 1, tramps: 0 });
+  assert.deepEqual(store.restore(text, ids), { huts: 1, plans: 1, tramps: 0, pins: 0 });
   assert.equal(store.state.visits[A.id].note, 'mine');
   assert.equal(store.state.visits[B.id].date, '');
   assert.throws(() => store.restore('{}', ids), /not a hut record/);
