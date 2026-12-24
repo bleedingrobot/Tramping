@@ -8,6 +8,8 @@ import './style.css';
 import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
+import roads from './data/roads.json';
+import hutAccess from './data/hut-access.json';
 import record from './data/record.json';
 import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
@@ -27,6 +29,7 @@ import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
+import { createRoadends, carNote } from './roadends.js';
 import { createAlbum } from './album.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
@@ -99,7 +102,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   if (!open && ui.tab === 'garmin') garmin.shown();
@@ -108,6 +111,7 @@ function draw() {
   album.fill($('body'));
   album.drawMarks(look.photos);
   show('paintHuts', isBagged, open?.hut?.id ?? null);
+  map?.setOpenEnd(open?.end?.id ?? null);
 }
 function go(open, tab = ui.tab) {
   ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
@@ -246,6 +250,7 @@ function hutView(h) {
       <label id="v-cond">What shape was the hut in?</label><div class="seg" role="group" aria-labelledby="v-cond">${CONDITIONS.map((c) => `<button data-condition="${c}" aria-pressed="${v.condition === c}">${SHAPE[c]}</button>`).join('')}</div>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
+    ${ends.hutSection(h)}
     ${sky}${stand}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
@@ -262,7 +267,7 @@ function planCard(p) {
 }
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
-  return `<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-next>Find my next trip</button><button class="alt" data-ready>Get ready to go</button><div style="height:22px"></div>
+  return `<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-next>Find my next trip</button><button class="alt" data-ends>Road ends</button><button class="alt" data-ready>Get ready to go</button><div style="height:22px"></div>
     ${mine.map(planCard).join('') || '<p>No plans for this range yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
 // ---- Next trip and pace ----------------------------------------------------
@@ -286,14 +291,15 @@ function nextView() {
   const seg = (key, list) => `<div class="seg">${list.map(([v, t]) => `<button data-trip="${key},${v}" aria-pressed="${trip[key] === v}">${t}</button>`).join('')}</div>`;
   const name = (id) => byId(huts, id).name;
   const cards = trip.found.map((t, i) => `<button class="trip" data-take="${i}"><strong>${t.huts.map((id) => esc(name(id))).join(', ')}</strong>
-    <small>${plural(t.huts.length, 'new hut')} from ${esc(startName(t))}. ${t.km.toFixed(0)} km, ${metres(t.up)} up, about ${hrs(roundHours(t.hours))}${t.days.length > 1 ? `: ${t.days.map((d) => hrs(roundHours(d.hours))).join(', then ')}` : ''}.${t.routeKm - t.unofficialKm > 0.5 ? ` ${(t.routeKm - t.unofficialKm).toFixed(0)} km is on routes, often unmarked.` : ''}${t.unofficialKm > 0.1 ? ` ${UNOFFICIAL(t.unofficialKm)}.` : ''}</small></button>`).join('');
+    <small>${plural(t.huts.length, 'new hut')} from ${esc(startName(t))}. ${t.km.toFixed(0)} km, ${metres(t.up)} up, about ${hrs(roundHours(t.hours))}${t.days.length > 1 ? `: ${t.days.map((d) => hrs(roundHours(d.hours))).join(', then ')}` : ''}.${t.routeKm - t.unofficialKm > 0.5 ? ` ${(t.routeKm - t.unofficialKm).toFixed(0)} km is on routes, often unmarked.` : ''}${t.unofficialKm > 0.1 ? ` ${UNOFFICIAL(t.unofficialKm)}.` : ''}${carNote(startOf(t)) ? ` <b>${carNote(startOf(t))}.</b>` : ''}</small></button>`).join('');
   return `<button class="back" data-back>All plans</button><h2>Find my next trip</h2>
     <h3>Nights</h3>${seg('nights', [[0, 'Day trip'], [1, '1'], [2, '2'], [3, '3']])}
     <h3>Longest day</h3>${seg('dayHours', [[5, '5 h'], [7, '7 h'], [9, '9 h']])}
     <p><small>${pace ? `Times use your own pace, ${Math.abs(pace - 1) < 0.05 ? 'which matches the guide' : `${Math.round(Math.abs(pace - 1) * 100)}% ${pace < 1 ? 'faster' : 'slower'} than the guide`}.` : 'Times are for a fit party. Add a tramp from Garmin and they will use your own pace.'} They do not know about closed bridges, high rivers, weather, or road ends on private land, so check before you go.</small></p>
     <h3>Most new huts for the walking</h3>${cards || '<p>No trip fits. Try more nights or longer days.</p>'}`;
 }
-const startName = (t) => places.find((p) => p.region === ui.region && networks[ui.region].places[p.id] === t.start)?.name ?? 'the road end';
+const startOf = (t) => places.find((p) => p.region === ui.region && !hutIds.has(p.id) && networks[ui.region].places[p.id] === t.start);
+const startName = (t) => startOf(t)?.name ?? 'the road end';
 function takeTrip(t, start = '') {
   const road = startName(t), name = (id) => (id ? byId(huts, id).name : road);
   const days = t.days.length === 1
@@ -334,6 +340,7 @@ function planView(p) {
     <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
     <div id="p-sum">${planSummary(p)}</div>${days}
     <button class="alt" data-addday>Add a day</button>
+    ${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
     <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
     <button class="alt" data-ready>Get ready to go: save the forecast and maps</button>
@@ -459,6 +466,24 @@ function planLines(p) {
   const near = places.filter((x) => x.region === p.region);
   return p.days.flatMap((d) => d.legs).map((l) => ({ from: findPlace(l.from, near), to: findPlace(l.to, near), way: wayOf(l, p.region) })).filter(({ from, to }) => from && to && from !== to);
 }
+const ends = createRoadends({ places, networks, huts, roads, access: hutAccess, pace: myPace, esc, hrs });
+function drawEnds() {
+  show('setEnds', look.ends ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
+  map?.setRoads(look.ends ? ends.lines : []);
+}
+async function pickEnd(end) {
+  if (album.isPlacing()) return;
+  ui.open = null;
+  if (end.region !== ui.region) await setRegion(end.region);
+  go({ end }, 'plan');
+  show('focus', end.lat, end.lon);
+}
+/** The road ends a plan uses, with a way through to the access notes. */
+function planEnds(p) {
+  const near = places.filter((x) => x.region === p.region && !hutIds.has(x.id));
+  const used = new Set(p.days.flatMap((d) => d.legs).flatMap((l) => [findPlace(l.from, near), findPlace(l.to, near)]).filter(Boolean));
+  return used.size ? `<h3>Getting there</h3>${[...used].map((e) => `<button class="trip" data-end="${esc(e.id)}"><strong>${esc(e.name)}</strong><small>${carNote(e) || 'Directions and access notes'}</small></button>`).join('')}` : '';
+}
 function drawRoutes() { show('setRoutes', look.tracks ? routes : []); }
 async function startRoutes() {
   const files = import.meta.glob('./data/tracks/*.json', { import: 'default' });
@@ -470,11 +495,12 @@ async function startRoutes() {
     label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
   })));
   drawRoutes();
-  if (ui.open?.plan && !$('body').contains(document.activeElement)) draw();
+  drawEnds();
+  if ((ui.open?.plan || ui.open?.hut || ui.open?.ends) && !$('body').contains(document.activeElement)) draw();
   drawLines();
 }
-function createPlan(hut = null) {
-  const p = { id: newId(), name: hut ? `${hut.name} trip` : '', region: hut?.region ?? ui.region, start: '', notes: '', days: [{ legs: [{ from: '', to: hut?.name ?? '', hours: '' }] }] };
+function createPlan(hut = null, end = null) {
+  const p = { id: newId(), name: hut ? `${hut.name} trip` : '', region: (hut ?? end)?.region ?? ui.region, start: '', notes: '', days: [{ legs: [{ from: end?.name ?? '', to: hut?.name ?? '', hours: '' }] }] };
   state.plans.unshift(p);
   keep(); go({ plan: p }, 'plan');
 }
@@ -648,9 +674,10 @@ function gpsChanged({ on, follow, error }) {
 async function setTopo(on) {
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onGps: gpsChanged, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onEnd: pickEnd, onGps: gpsChanged, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     topo.setHuts(huts);
     topo.setRoutes(look.tracks ? routes : []);
+    drawEnds();
     album.redrawMarks();
     album.drawMarks(look.photos);
   }
@@ -751,12 +778,12 @@ $('panel').addEventListener('click', async (e) => {
   const d = b.dataset, plan = ui.open?.plan;
   if (album.press(b)) return;
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
-  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
+  if (d.region) { if (d.region !== ui.region) { if (!ui.open?.next && !ui.open?.ends && !ui.open?.photos) ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'ends') drawEnds(); if (d.switch === 'rivers') map?.setRivers(look.rivers); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
@@ -772,6 +799,9 @@ $('panel').addEventListener('click', async (e) => {
   if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flatMap((x) => [x.from, x.to]); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
   if ('newplan' in d) return createPlan();
   if ('next' in d) return go({ next: true }, 'plan');
+  if ('ends' in d) return go({ ends: true }, 'plan');
+  if (d.end) return pickEnd(byId(places, d.end));
+  if (d.planfrom) return createPlan(null, byId(places, d.planfrom));
   if (d.trip) { const [k, v] = d.trip.split(','); trip[k] = +v; return draw(); }
   if (d.take) return takeTrip(trip.found[d.take]);
   if (d.planto) return createPlan(byId(huts, d.planto));
@@ -1033,7 +1063,7 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onEnd: pickEnd, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     album.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; startRoutes().catch(() => {}); return; }

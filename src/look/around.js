@@ -1,6 +1,6 @@
 // What am I looking at? The skyline from where you stand, turning with the phone, with its peaks and huts named.
 // Works with no reception: the shape of the land, the peaks and the huts are all on the device.
-import peaks from '../data/peaks.json';
+import peaks from '../data/peaks.json' with { type: 'json' };
 import { REGIONS, regionById, regionOf, distance } from '../geo.js';
 import { loadHeights } from '../heights.js';
 import { survey, COLOURS } from './skyline.js';

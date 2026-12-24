@@ -2,7 +2,7 @@
 import { isFormed, isUnofficial } from './network.js';
 
 /** Quickest times from one node to every other, no further than `limit` hours. */
-function reach(net, start, limit) {
+export function reach(net, start, limit) {
   const best = new Map([[start, { cost: 0 }]]), open = new Set([start]);
   while (open.size) {
     let at = null;

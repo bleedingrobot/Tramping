@@ -1,5 +1,5 @@
 // The page that shows the go or no-go check for a plan, better days for it, and trips with better weather.
-import rivers from './data/rivers.json';
+import rivers from './data/rivers.json' with { type: 'json' };
 import { REGIONS } from './geo.js';
 import { suggestTrips } from './suggest.js';
 import { flowsFor, forecastsFor } from './ahead.js';

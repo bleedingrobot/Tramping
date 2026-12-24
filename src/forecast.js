@@ -1,6 +1,6 @@
 // The Weather tab: the next ten days for the tops of a range or any of its huts, and its rivers. Shows the saved forecast at once, then the newest.
-import peaks from './data/peaks.json';
-import rivers from './data/rivers.json';
+import peaks from './data/peaks.json' with { type: 'json' };
+import rivers from './data/rivers.json' with { type: 'json' };
 import { flowsFor, forecastsFor, savedFor } from './ahead.js';
 import { distance, regionById } from './geo.js';
 import { WORDS } from './look/weather.js';
