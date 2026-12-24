@@ -1,3 +1,4 @@
+import { steady, fresh, rank, REST } from './steady.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
@@ -442,7 +443,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       el.addEventListener('click', () => onPick(h));
       el.style.display = 'none';
       marks.append(el);
-      return { h, el, wide: h.name.length * 7.4 + 34 };
+      return { h, el, wide: h.name.length * 7.4 + 34, name: fresh() };
     });
     dirty = true;
   }
@@ -485,7 +486,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       el.addEventListener('click', () => pick(h));
       el.style.display = 'none';
       marks.append(el);
-      return { h, el, camp, end: !camp, wide: h.name.length * 7 + 30 };
+      return { h, el, camp, end: !camp, wide: h.name.length * 7 + 30, sign: fresh(), name: fresh() };
     }));
     dirty = true;
   }
@@ -493,7 +494,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   let tales = [];
   function setNames(list) {
     tales.forEach((p) => p.el?.remove());
-    tales = list.map((h) => ({ h, el: null, end: true, tale: true, wide: h.name.length * 7 + 30 }));
+    tales = list.map((h) => ({ h, el: null, end: true, tale: true, wide: h.name.length * 7 + 30, sign: fresh(), name: fresh() }));
     dirty = true;
   }
   function makeTale(p) {
@@ -511,26 +512,26 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   function aimTales() {
     const wide = camera.position.distanceTo(ctl.target), reach = Math.min(TALES_TO, wide * 1.6);
     for (const p of tales) p.show = false;
-    return wide > TALES_FROM ? tales.filter((p) => p.h.id === openEnd && aim(p)) : tales.filter((p) => aim(p) && (p.d < reach || p.h.id === openEnd));
+    return wide > TALES_FROM ? tales.filter((p) => p.h.id === openEnd && aim(p)) : tales.filter((p) => (p.show = aim(p) && (p.d < reach * (p.sign.on ? 1.05 : 1) || p.h.id === openEnd))); // one too far off must not be drawn at all
   }
   /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
-  function drawSigns(boxes) {
-    const hits = (b, own) => boxes.some((o) => o[4] !== own && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || !!a.tale - !!b.tale || a.d - b.d);
+  function drawSigns(boxes, now) {
+    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || !!a.tale - !!b.tale || rank(a) - rank(b));
     for (const p of seen) {
       const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
-      p.show = p.h.id === openEnd || !hits(own, p);
+      p.show = steady(p.sign, (room) => p.h.id === openEnd || !hits(boxes, own, p, room), now);
       if (p.show) boxes.push(own);
     }
     for (const p of seen) {
       if (!p.show) continue;
       const b = [p.x + 11, p.y - 22, p.x + p.wide, p.y + 2];
-      p.quiet = p.h.id !== openEnd && (!names || b[2] > view.w || hits(b, p));
+      p.quiet = !steady(p.name, (room) => p.h.id === openEnd || (names && b[2] + room <= view.w && !hits(boxes, b, p, room)), now);
       if (!p.quiet) boxes.push([...b, null]);
     }
     for (const p of [...signs, ...tales]) {
+      if (!p.show) { steady(p.sign, never, now); steady(p.name, never, now); }
       if (!p.el) { if (!p.show) continue; makeTale(p); }
       if (p.tale) p.el.classList.toggle('on', p.h.id === openEnd);
       p.el.style.display = p.show ? '' : 'none';
@@ -587,10 +588,15 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     }
     return covered;
   }
+  const never = () => false;
+  /** Whether a box, with some room around it, touches any of the others but its own. */
+  const hits = (boxes, b, own, room) => boxes.some((o) => o[4] !== own && b[0] - room < o[2] && b[2] + room > o[0] && b[1] - room < o[3] && b[3] + room > o[1]);
+  let again = 0;
   function drawPins() {
+    const now = performance.now();
     const seen = pins.filter(aim);
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
-    seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || a.d - b.d);
+    seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || rank(a) - rank(b));
     const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
     const me = dotAt(); // no name over the walker either: in a video names are larger, so they start further off
     if (me) boxes.push(filming ? [me.x - 100, me.y - 32, me.x + 30, me.y + 32, null] : [me.x - 18, me.y - 18, me.x + 18, me.y + 18, null]);
@@ -599,18 +605,21 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
       const b = filming ? [p.x + 20, p.y - 19, p.x + 40 + p.h.name.length * 12, p.y + 19] : [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12]; // names are larger in a video
-      const clash = named <= 40 && boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      p.quiet = p.h.id !== chosen && (!names || named > 40 || clash || b[2] > view.w);
+      p.quiet = !steady(p.name, (room) => p.h.id === chosen || (names && named <= 40 && b[2] + room <= view.w && !hits(boxes, b, p, room)), now);
       if (!p.quiet) { boxes.push([...b, null]); named++; }
     }
     for (const p of pins) {
+      if (!p.show) steady(p.name, never, now);
       p.el.style.display = p.show ? '' : 'none';
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
       p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
     }
-    drawSigns(boxes);
+    drawSigns(boxes, now);
+    // The map may have come to rest by the time a name can go up again, so it is drawn once more then.
+    const rests = (s) => s && now - s.off < REST;
+    if (!again && [...pins, ...signs, ...tales].some((p) => rests(p.name) || rests(p.sign))) again = setTimeout(() => { again = 0; dirty = true; }, REST + 20);
   }
 
   // ---- This device's position ----------------------------------------------
