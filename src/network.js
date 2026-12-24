@@ -37,11 +37,62 @@ export function buildNetwork({ places, edges, roads = {} }) {
     add(e.a, { to: e.b, e, back: false, up: e.up, hours: walkHours(e.kind, e.km, e.up, e.down) });
     add(e.b, { to: e.a, e, back: true, up: e.down, hours: walkHours(e.kind, e.km, e.down, e.up) });
   }
-  return { places, roads, steps, lines };
+  return { places, roads, steps, lines, beside: new Map() };
+}
+
+const BESIDE = 300; // metres: a campsite this close to a track is on it
+/** The nearest point of a line to a place: { m, i, f }, where the point is the fraction f of the way from point i to the next. */
+function nearestOn(points, lat, lon) {
+  const wide = 111320 * Math.cos(lat * Math.PI / 180), best = { m: Infinity };
+  for (let i = 0; i < points.length - 1; i++) {
+    const px = (points[i][1] - lon) * wide, py = (points[i][0] - lat) * 111320, dx = (points[i + 1][1] - points[i][1]) * wide, dy = (points[i + 1][0] - points[i][0]) * 111320;
+    const f = Math.min(1, Math.max(0, -(px * dx + py * dy) / (dx * dx + dy * dy || 1))), m = Math.hypot(px + dx * f, py + dy * f);
+    if (m < best.m) Object.assign(best, { m, i, f });
+  }
+  return best;
+}
+/**
+ * Puts campsites that are beside a track on the network, so that a plan can follow the track to them. Their steps are kept apart
+ * in `beside`, so that nothing else that searches the network sees its tracks cut up. The climb of a cut track is shared out by
+ * distance on each side of its highest point, as that is all the file says about it.
+ */
+export function joinCamps(net, camps) {
+  const cuts = new Map(); // edge -> the campsites on it, as { key, at } with at in points along it
+  for (const c of camps) {
+    let best = { m: BESIDE }, edge = null;
+    for (const e of net.lines) {
+      if (!(net.steps.get(e.a) ?? []).some((s) => s.e === e)) continue; // one that plans never follow
+      const on = nearestOn(e.points, c.lat, c.lon);
+      if (on.m < best.m) { best = on; edge = e; }
+    }
+    if (!edge) continue;
+    const key = `camp ${c.id}`;
+    net.places[c.id] = key;
+    if (!cuts.has(edge)) cuts.set(edge, []);
+    cuts.get(edge).push({ key, camp: c, i: best.i, f: best.f, spur: best.m / 1000 });
+  }
+  const long = (points) => points.reduce((s, p, i) => s + (i ? apart(points[i - 1], p) : 0), 0);
+  for (const [e, on] of cuts) {
+    on.sort((a, b) => a.i + a.f - b.i - b.f);
+    const spot = (c) => { const [p, q] = [e.points[c.i], e.points[c.i + 1]]; return [p[0] + (q[0] - p[0]) * c.f, p[1] + (q[1] - p[1]) * c.f]; };
+    const whole = long(e.points) || 1, along = (c) => Math.min(1, (long(e.points.slice(0, c.i + 1)) + apart(e.points[c.i], spot(c))) / whole);
+    const peak = e.top ? nearestOn(e.points, e.top[0], e.top[1]) : null, high = peak ? along(peak) : 1;
+    /** How much of the climb, or of the descent, is done by a fraction of the way along. */
+    const upBy = (t) => (high > 0.02 ? Math.min(1, t / high) : t), downBy = (t) => (high < 0.98 ? Math.max(0, (t - high) / (1 - high)) : t);
+    const stops = [{ key: e.a, t: 0 }, ...on.map((c) => ({ ...c, t: along(c) })), { key: e.b, t: 1 }]; // a loop track has the same place at both ends
+    for (let j = 1; j < stops.length; j++) {
+      const a = stops[j - 1], b = stops[j], from = a.t, to = Math.max(a.t, b.t);
+      const points = [...(a.camp ? [[a.camp.lat, a.camp.lon], spot(a)] : [e.points[0]]), ...e.points.slice(a.camp ? a.i + 1 : 1, b.camp ? b.i + 1 : -1), ...(b.camp ? [spot(b), [b.camp.lat, b.camp.lon]] : [e.points.at(-1)])];
+      const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up: e.up * (upBy(to) - upBy(from)), down: e.down * (downBy(to) - downBy(from)), top: high >= from && high <= to ? e.top : null };
+      const add = (n, step) => { if (!net.beside.has(n)) net.beside.set(n, []); net.beside.get(n).push(step); };
+      add(a.key, { to: b.key, e: part, back: false, up: part.up, hours: walkHours(e.kind, part.km, part.up, part.down) });
+      add(b.key, { to: a.key, e: part, back: true, up: part.down, hours: walkHours(e.kind, part.km, part.down, part.up) });
+    }
+  }
 }
 
 /** The quickest way between two huts or road ends, or null when no open track joins them. */
-export function findWay({ places, steps }, fromId, toId) {
+export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   const start = places[fromId], end = places[toId];
   if (start === undefined || end === undefined || start === end) return null;
   const best = new Map([[start, { cost: 0 }]]), open = new Set([start]);
@@ -50,7 +101,7 @@ export function findWay({ places, steps }, fromId, toId) {
     for (const n of open) if (at === null || best.get(n).cost < best.get(at).cost) at = n;
     if (at === end) break;
     open.delete(at);
-    for (const step of steps.get(at) ?? []) {
+    for (const step of [...(steps.get(at) ?? []), ...(beside.get(at) ?? [])]) {
       const cost = best.get(at).cost + step.hours;
       if (cost < (best.get(step.to)?.cost ?? Infinity)) { best.set(step.to, { cost, from: at, step }); open.add(step.to); }
     }

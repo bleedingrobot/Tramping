@@ -11,6 +11,7 @@ const AT_HUT = 300, SHARED = 400;
 export const isClosure = (a) => /\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title);
 /** Whether it is the hut itself that is shut, not a track or road to it. */
 const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
+const campShut = (a) => isClosure(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
 const DATED = /\d ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bfrom\b/i;
 /** Whether the hut is closed now, so no trip should be suggested to it. One that is unsafe but open, or has dates for its closure, is left to the reader. */
 export const closedNow = (a) => hutShut(a) && /\bclos(ed|ure)\b/i.test(a.title) && (/\buntil\b/i.test(a.title) || !DATED.test(a.title));
@@ -57,14 +58,14 @@ const SHUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 const CARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 23 21H1z" fill="#f3c54b" stroke="#f3c54b" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8.5v6M12 17.4v.6" stroke="#10241a" stroke-width="2.4" stroke-linecap="round"/></svg>';
 export const DOC_PAGE = 'https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/alerts/';
 
-export function createAlerts({ esc, plural, huts, redraw }) {
-  const byDoc = new Map(huts.filter((h) => h.doc).map((h) => [String(h.doc), h]));
+export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
+  const known = [...huts, ...camps], byDoc = new Map(known.filter((h) => h.doc).map((h) => [String(h.doc), h]));
   let got = null, busy = false, own = new Map(), tracks = [];
 
   function take(data) {
     if (!data) return;
     got = data;
-    own = new Map((data.huts?.list ?? []).filter((x) => byDoc.has(x.id)).map((x) => [byDoc.get(x.id).id, x]));
+    own = new Map([...(data.huts?.list ?? []), ...(data.camps?.list ?? [])].filter((x) => byDoc.has(x.id)).map((x) => [byDoc.get(x.id).id, x]));
     tracks = (data.tracks?.list ?? []).map((t) => {
       const walk = t.lines.length ? null : walks.find((w) => w.name === t.name); // no line from DOC, so go by the huts on it
       const spots = t.lines.length ? t.lines.flat() : huts.filter((h) => walk?.huts.includes(h.id)).map((h) => [h.lat, h.lon]);
@@ -81,13 +82,15 @@ export function createAlerts({ esc, plural, huts, redraw }) {
     busy = false;
     redraw();
   }
-  const from = () => (got ? Math.min(got.huts?.at ?? 0, got.tracks?.at ?? 0) : 0);
-  const isOld = (ms) => Date.now() - from() > ms;
+  const BOTH = ['huts', 'tracks'], ALL = [...BOTH, 'camps'], ONE = { huts: 'hut', tracks: 'track', camps: 'campsite' };
+  const from = (kinds = ALL) => (got ? Math.min(...kinds.map((k) => got[k]?.at ?? 0)) : 0);
+  const isOld = (ms, kinds) => Date.now() - from(kinds) > ms;
+  const whole = (kinds) => kinds.every((k) => got?.[k]);
   /** What is missing or out of date. An empty list must never pass for an all clear when DOC could not be asked. */
-  function age() {
+  function age(kinds = BOTH) {
     if (!got) return `<p><small>DOC's alerts are not on this device yet. ${navigator.onLine ? '' : 'They need reception the first time. '}</small></p>`;
-    const lacks = !got.huts ? 'hut' : !got.tracks ? 'track' : '';
-    return `<p><small>${lacks ? `<b>DOC's ${lacks} alerts did not arrive</b>, so look on its site too. ` : ''}From DOC, read ${ago(from() || Math.max(got.huts?.at ?? 0, got.tracks?.at ?? 0))}.${!lacks && isOld(24 * 3600e3) ? ` <b>That is old, so ${navigator.onLine ? 'get the newest' : 'check again when you have reception'}.</b>` : ''}</small></p>`;
+    const lacks = kinds.filter((k) => !got[k]).map((k) => ONE[k]).join(' and ');
+    return `<p><small>${lacks ? `<b>DOC's ${lacks} alerts did not arrive</b>, so look on its site too. ` : ''}From DOC, read ${ago(from(kinds) || Math.max(...ALL.map((k) => got[k]?.at ?? 0)))}.${!lacks && isOld(24 * 3600e3, kinds) ? ` <b>That is old, so ${navigator.onLine ? 'get the newest' : 'check again when you have reception'}.</b>` : ''}</small></p>`;
   }
 
   const named = (on) => (on.length > 3 ? `${on.slice(0, 2).join(', ')} and ${on.length - 2} more` : on.join(', '));
@@ -99,6 +102,12 @@ export function createAlerts({ esc, plural, huts, redraw }) {
     if (!got) return '';
     const mine = own.has(h.id) ? gather([{ ...own.get(h.id), name: h.name }]) : [], near = gather(pastHut(h));
     return `<h3>DOC alerts</h3>${mine.map(row).join('')}${near.map(row).join('')}${mine.length || near.length || !got.huts || !got.tracks ? '' : '<p>None for this hut or the DOC tracks at it.</p>'}${age()}`;
+  }
+  /** For a campsite's page: only what DOC has put on the campsite itself. */
+  function atCamp(c) {
+    if (!got) return '';
+    const mine = own.has(c.id) ? gather([{ ...own.get(c.id), name: c.name }]) : [];
+    return `<h3>DOC alerts</h3>${mine.map(row).join('')}${mine.length || !got.camps ? '' : '<p>None for this campsite.</p>'}${age(['camps'])}`;
   }
   /** Those that bear on a plan. legs come from planLegs, so a place that is not filled in yet is null. */
   function onPlan(legs) {
@@ -113,22 +122,22 @@ export function createAlerts({ esc, plural, huts, redraw }) {
   /** The section on a plan's page. */
   function planSection(legs) {
     if (!got || !legs.some((l) => l.from || l.to)) return '';
-    const list = onPlan(legs), unseen = legs.some((l) => !l.way && l.from !== l.to);
-    return `<h3>${list.length ? `${plural(list.length, 'DOC alert')} on this trip` : 'DOC alerts'}</h3>${list.map(row).join('')}${list.length || !got.huts || !got.tracks ? '' : `<p>None for the huts${unseen ? '' : ' and tracks'} on this trip.</p>`}${unseen ? '<p>Some legs have no mapped track or are not filled in, so the way there is not checked.</p>' : ''}${age()}`;
+    const list = onPlan(legs), unseen = legs.some((l) => !l.way && l.from !== l.to), kinds = legs.some((l) => l.from?.camp || l.to?.camp) ? ALL : BOTH;
+    return `<h3>${list.length ? `${plural(list.length, 'DOC alert')} on this trip` : 'DOC alerts'}</h3>${list.map(row).join('')}${list.length || !whole(kinds) ? '' : `<p>None for the ${[kinds === ALL ? 'huts, campsites' : 'huts', !unseen && 'tracks'].filter(Boolean).join(' and ')} on this trip.</p>`}${unseen ? '<p>Some legs have no mapped track or are not filled in, so the way there is not checked.</p>' : ''}${age(kinds)}`;
   }
-  const inArea = (region) => gather([...own].filter(([id]) => huts.find((h) => h.id === id).region === region).map(([, x]) => x).concat(tracks.filter((t) => t.region === region)));
+  const inArea = (region) => gather([...own].filter(([id]) => known.find((h) => h.id === id).region === region).map(([, x]) => x).concat(tracks.filter((t) => t.region === region)));
   function view(region, name) {
     const list = inArea(region), shut = list.filter(isClosure), rest = list.filter((a) => !isClosure(a));
     return `<button class="back" data-tab="plan">All plans</button><h2>DOC alerts</h2><p>${esc(name)}</p>
       ${shut.length ? `<h3>Closed or unsafe</h3>${shut.map(row).join('')}` : ''}${rest.length ? `<h3>${shut.length ? 'Other alerts' : 'Alerts'}</h3>${rest.map(row).join('')}` : ''}
-      ${got?.huts && got.tracks && !list.length ? '<p>None for the huts and tracks here.</p>' : ''}${age()}
+      ${whole(ALL) && !list.length ? '<p>None for the huts, campsites and tracks here.</p>' : ''}${age(ALL)}
       ${busy ? '<p role="status">Getting the newest…</p>' : navigator.onLine ? '<button class="alt" data-alertsnew>Get the newest</button>' : ''}
-      <p><small>These are the alerts DOC has put on a hut or a track. It also has some for whole parks and roads, which are only on <a href="${DOC_PAGE}" target="_blank" rel="noopener">its alerts page</a>. Alerts: Crown copyright, Department of Conservation Te Papa Atawhai, CC BY 4.0.</small></p>`;
+      <p><small>These are the alerts DOC has put on a hut, a campsite or a track. It also has some for whole parks and roads, which are only on <a href="${DOC_PAGE}" target="_blank" rel="noopener">its alerts page</a>. Alerts: Crown copyright, Department of Conservation Te Papa Atawhai, CC BY 4.0.</small></p>`;
   }
-  /** A word for a hut in a list, or ''. */
-  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
+  /** A word for a hut or campsite in a list, or ''. */
+  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(h.camp ? campShut : hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
   /** In plain words, for the trip sheet. */
   const words = (a) => `${named(a.on)}: ${a.title}${a.date ? ` (${a.date})` : ''}`;
   const shut = (h) => !!own.get(h.id)?.alerts.some(closedNow);
-  return { load, take, shut, atHut, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  return { load, take, shut, atHut, atCamp, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }
