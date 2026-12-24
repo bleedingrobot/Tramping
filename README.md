@@ -29,7 +29,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 
 The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
 
-Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
+Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from the Garmin tab. A new browser starts with an empty record.
 
 ## Syncing
 

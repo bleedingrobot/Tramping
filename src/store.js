@@ -1,7 +1,7 @@
 import { cleanLoad } from './food.js';
 
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, birds: {}, seeded: false, sync: null });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], times: {}, birds: {}, sync: null });
 let db = null, rev = '', channel = null; // rev: which saved copy of the record this page last read or wrote
 export let state = blank();
 
@@ -79,16 +79,11 @@ export const photoGone = (id) => state.sync?.[`photo/${id}`]?.[0] === '';
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-/** Puts the starting record in once per browser, so huts removed later stay removed. True if anything needs saving. */
-export function seed(record, hutIds) {
-  if (state.seeded && state.sync) return false;
-  // The starting record counts as never edited, so a real change on any device beats it.
-  const start = blank();
-  merge(start, record, hutIds);
-  state.sync = Object.fromEntries(Object.entries(itemsOf(start)).map(([k, v]) => [k, [print(v), 0]]));
-  if (!state.seeded) merge(state, record, hutIds);
-  state.seeded = true;
-  stampEdits();
+/** Starts keeping change times, if this browser has none yet. True if anything needs saving. */
+export function begin() {
+  if (state.sync) return false;
+  state.sync = {};
+  stampEdits(1); // when things from before syncing changed is not known, so any real change on another device beats them
   return true;
 }
 
