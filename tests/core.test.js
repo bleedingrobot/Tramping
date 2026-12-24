@@ -142,18 +142,12 @@ test('restoring a backup keeps what is already recorded', () => {
   assert.throws(() => store.restore('{}', ids), /not a hut record/);
 });
 
-test('the starting record loads once and does not bring removed huts back', () => {
-  const ids = new Set(huts.map((h) => h.id));
-  const record = JSON.parse(readFileSync(new URL('../src/data/record.json', import.meta.url)));
-  for (const id of Object.keys(record.visits)) assert.ok(ids.has(id), id);
-  for (const id of Object.keys(store.state.visits)) delete store.state.visits[id];
-  assert.equal(store.seed(record, ids), true);
-  const n = (r) => Object.keys(store.state.visits).filter((id) => id.startsWith(r)).length;
-  assert.deepEqual([n('tararua'), n('aorangi')], [35, 6]);
-  delete store.state.visits['tararua/alpha-hut'];
-  assert.equal(store.seed(record, ids), false);
-  assert.equal(n('tararua'), 34);
-  assert.ok(!('seeded' in JSON.parse(store.backup())));
+test('a new browser starts with an empty record', () => {
+  const s = store.state;
+  Object.assign(s, { visits: {}, plans: [], tramps: [], times: {}, pins: [], birds: {}, sync: null });
+  assert.equal(store.begin(), true);
+  assert.deepEqual([s.visits, s.plans, s.times, s.sync], [{}, [], {}, {}]);
+  assert.equal(store.begin(), false);
 });
 
 test('changes on two devices meet, and the latest wins', async () => {
@@ -182,18 +176,18 @@ test('changes on two devices meet, and the latest wins', async () => {
   assert.equal(store.applyItem(row({ id: 'nope' }, 9, {}), ids), false);
 });
 
-test('a browser from before syncing sends its real changes, not the starting record', () => {
-  const ids = new Set(huts.map((h) => h.id)), s = store.state;
-  const record = JSON.parse(readFileSync(new URL('../src/data/record.json', import.meta.url)));
-  Object.assign(s, { visits: {}, plans: [], tramps: [], times: {}, seeded: false, sync: null });
-  store.seed(record, ids);
-  assert.ok(Object.values(s.sync).every((x) => x[1] === 0));
-  s.sync = null;
-  delete s.visits['tararua/alpha-hut'];
-  assert.equal(store.seed(record, ids), true);
-  const edited = Object.entries(s.sync).filter(([, x]) => x[1] > 0);
-  assert.deepEqual(edited.map(([k, x]) => [k, x[0]]), [['visit/tararua/alpha-hut', '']]);
-  assert.ok(!('sync' in JSON.parse(store.backup())));
+test('a browser from before syncing keeps its record, and real changes elsewhere beat it', async () => {
+  const { compare } = await import('../src/sync.js');
+  const ids = new Set(huts.map((h) => h.id)), s = store.state, k = (h) => `visit/${h.id}`;
+  Object.assign(s, { visits: { [A.id]: { date: '', note: '' }, [B.id]: { date: '', note: '' } }, plans: [], tramps: [], times: {}, pins: [], birds: {}, seeded: true, sync: null });
+  assert.equal(store.begin(), true);
+  assert.deepEqual(Object.keys(s.visits), [A.id, B.id]);
+  const { fetch, send } = compare(s.sync, [{ kind: 'visit', id: A.id, edited: 500 }]);
+  assert.deepEqual([fetch.map((r) => r.id), send], [[A.id], [k(B)]]);
+  store.applyItem({ kind: 'visit', id: A.id, edited: 500, data: { date: '2024-01-02', note: '' }, deleted: false }, ids);
+  assert.equal(s.visits[A.id].date, '2024-01-02');
+  const saved = JSON.parse(store.backup());
+  assert.ok(!('sync' in saved) && !('seeded' in saved));
 });
 
 test('the way between huts takes the quickest open track and says how much is a route', async () => {

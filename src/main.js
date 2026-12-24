@@ -11,7 +11,6 @@ import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork,
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
-import record from './data/record.json';
 import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf } from './geo.js';
 import { isKept, keepAreas, keepOld, keptMaps, keptSheets } from './areas.js';
 import { loadRange } from './range.js';
@@ -38,7 +37,7 @@ import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
 import { buildNetwork, findWay, joinCamps, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
-import { state, load, save, seed, backup, restore, newId, listen, CONDITIONS } from './store.js';
+import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
 import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum } from './album.js';
@@ -1821,7 +1820,7 @@ async function start() {
   holdForNames();
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
-  if (seed(record, hutIds)) save().catch(() => {});
+  if (begin()) save().catch(() => {});
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
