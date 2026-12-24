@@ -475,7 +475,7 @@ function planView(p) {
 }
 // ---- Go or no-go ---------------------------------------------------------
 const check = createCheck({
-  esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, inRegion,
+  esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion,
   hutOf: (id) => byId(huts, id), alerts: () => alerts, redraw: () => { if (ui.open?.check) draw(); },
 });
 const openPlan = () => ui.open?.plan ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
@@ -550,7 +550,7 @@ function sheetFacts(p) {
       night: i < p.days.length - 1 && end ? `Night at ${end.name}, ${metres(end.alt)}${end.bunks ? `, ${plural(end.bunks, 'bunk')}` : ''}` : '',
     };
   });
-  const notes = metOn(p).map(pins.words), warnings = alerts.onPlan(planLines(p)).map(alerts.words);
+  const notes = metOn(p).map(pins.words), warnings = alerts.onPlan(planLegs(p)).map(alerts.words);
   const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
   return { plan: p, name: p.name, dates, days, pins: notes, warnings, lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
 }
@@ -803,7 +803,7 @@ const metOn = (p) => (state.pins.length ? pinsAlong(state.pins, planLegs(p).filt
 const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 /** Shows what has come in, unless someone is typing or has an alert open to read. */
 const alerts = createAlerts({ esc, plural, huts, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
-const alertsOn = (p) => alerts.planSection(planLines(p));
+const alertsOn = (p) => alerts.planSection(planLegs(p));
 const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, esc, hrs });
 function drawEnds() {
   show('setEnds', look.ends ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);

@@ -70,7 +70,7 @@ test('with no key, or one DOC refuses, it says so and never gives an empty list'
   assert.equal(bad.asked.length, 2, 'waits a minute before asking again');
 });
 test('closures are told from other alerts', () => {
-  assert.deepEqual(['Track closed until May', 'Hut closure', 'Bridge now open, was closed', 'Enclosed toilet out of order', 'Track reopened'].map((title) => isClosure({ title })), [true, true, false, false, false]);
+  assert.deepEqual(['Track closed until May', 'Hut closure', 'Bridge now open, was closed', 'Enclosed toilet out of order', 'Track reopened', 'Tarn Ridge Hut unsafe', 'Jervois Hut fireplace closed'].map((title) => isClosure({ title })), [true, true, false, false, false, true, false]);
   const [a, b] = gather([{ name: 'A', alerts: [{ title: 'Slip', text: '' }] }, { name: 'A', alerts: [{ title: 'Closed', text: 'x' }] }, { name: 'B', alerts: [{ title: 'Closed', text: 'x' }] }]);
   assert.deepEqual([a.title, a.on, b.title], ['Closed', ['A', 'B'], 'Slip']);
 });
@@ -88,9 +88,10 @@ test('alerts reach the hut, the plan and the area, and nothing in them can put c
   alerts.take(data);
   assert.match(alerts.atHut(powell), /Hut closed[\s\S]*Slip/);
   assert.doesNotMatch(alerts.atHut(powell), /<img/);
-  assert.equal(alerts.mark(powell), 'DOC closure'); assert.equal(alerts.mark(jumbo), '');
+  assert.equal(alerts.mark(powell), 'Closed or unsafe'); assert.equal(alerts.mark(jumbo), '');
   const leg = { from: powell, to: jumbo, way: { parts: [{ points: [[powell.lat, powell.lon], [jumbo.lat, jumbo.lon]] }] } };
   assert.deepEqual(alerts.onPlan([leg]).map((a) => a.title), ['Hut closed', 'Slip']);
+  assert.deepEqual(alerts.onPlan([{ from: null, to: powell, way: null }]).map((a) => a.title), ['Hut closed'], 'a plan with only its hut filled in');
   assert.equal(alerts.count('tararua'), 2); assert.equal(alerts.count('fiordland'), 0);
   const kiwi = huts.find((h) => h.region === 'fiordland');
   assert.match(alerts.atHut(kiwi), /None for this hut/);

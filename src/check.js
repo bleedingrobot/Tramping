@@ -13,7 +13,7 @@ const ICON = ['<path d="M5 12l5 5 9-10"/>', '<path d="M12 4v10M12 18.5v.5"/>', '
 export const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
 const SAY = ['Looks good so far', 'Think twice', 'No-go'];
 
-export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, inRegion, hutOf, alerts, redraw }) {
+export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion, hutOf, alerts, redraw }) {
   const seen = new Map(); // plan id -> the last check, also kept on the device for when there is no reception
   const recall = (p) => { if (!seen.has(p.id)) { try { const c = JSON.parse(localStorage.getItem(`check:${p.id}`)); if (c) seen.set(p.id, c); } catch { /* none kept */ } } return seen.get(p.id); };
   let busy = '', trouble = '';
@@ -94,7 +94,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     redraw();
   }
 
-  const shutOn = (p) => alerts().onPlan(planLines(p)).some(isClosure);
+  const shutOn = (p) => alerts().onPlan(planLegs(p)).some(isClosure);
   const kmh = (n) => `${Math.round(n / 5) * 5} km/h`;
   const named = (d, o = { weekday: 'long', day: 'numeric', month: 'short' }) => new Date(`${d}T12:00`).toLocaleDateString('en-NZ', o);
   function dayCard(d, i) {
@@ -112,14 +112,14 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     const c = recall(p), back = '<button class="back" data-toplan>Back to the plan</button><h2>Go or no-go</h2>';
     const say = `${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}${busy ? `<div class="msg" role="status"><p>${busy}</p></div>` : ''}`;
     const stale = c && (c.start !== p.start || c.shape !== shape(p));
-    if (!c || stale) return `${back}${say}<p>Checks the wind, rain, cold and rivers for each day of this plan, at its highest point.</p>${busy ? '' : '<button class="go" data-check>Check this trip</button>'}${alerts().planSection(planLines(p))}${links()}`;
+    if (!c || stale) return `${back}${say}<p>Checks the wind, rain, cold and rivers for each day of this plan, at its highest point.</p>${busy ? '' : '<button class="go" data-check>Check this trip</button>'}${alerts().planSection(planLegs(p))}${links()}`;
     const known = c.days.some((d) => d && !d.far), old = Date.now() - c.at > 6 * 3600e3, clock = (at) => new Date(at).toLocaleString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const shut = shutOn(p), grade = Math.max(c.grade, shut ? 1 : 0);
     const worst = Math.max(0, ...c.days.map((d) => d?.grade ?? 0));
     return `${back}${say}
-      ${known ? `<div class="verdict g${grade}">${badge(grade)}<div><strong>${SAY[grade]}</strong><p>${shut ? 'DOC has a closure on this trip. Read it below. ' : ''}${c.grade === 2 ? 'Something here is dangerous. Change the days or the trip.' : c.grade === 1 ? 'There is something to weigh up. Read why below.' : shut ? 'Nothing in the weather or rivers stands out.' : 'Nothing in the wind, rain, cold or rivers stands out.'}${c.whole ? '' : ' Some days are too far off to know yet.'}</p></div></div>` : ''}
+      ${known ? `<div class="verdict g${grade}">${badge(grade)}<div><strong>${SAY[grade]}</strong><p>${shut ? 'DOC says something on this trip is closed or unsafe. Read it below. ' : ''}${c.grade === 2 ? 'Something here is dangerous. Change the days or the trip.' : c.grade === 1 ? 'There is something to weigh up. Read why below.' : shut ? 'Nothing in the weather or rivers stands out.' : 'Nothing in the wind, rain, cold or rivers stands out.'}${c.whole ? '' : ' Some days are too far off to know yet.'}</p></div></div>` : ''}
       <p><small>Forecast fetched ${ago(c.at)}, ${clock(c.at)}.${old ? ` <b>That is old, so ${navigator.onLine ? 'check again' : 'trust it less, and check again when you have reception'}.</b>` : ''}${c.saved ? ' Worked out from the saved forecast for the nearest hut, adjusted for height, so it is a little rougher.' : ''}</small></p>
-      ${alerts().planSection(planLines(p))}
+      ${alerts().planSection(planLegs(p))}
       ${c.days.map(dayCard).join('')}
       ${c.better.length ? `<h3>Better days for this trip</h3>${c.better.map((b) => `<button class="swap" data-startday="${b.start}">${badge(b.grade)}<span><b>Start ${named(b.start)}</b><small>${SAY[b.grade]}</small></span></button>`).join('')}` : ''}
       <h3>Rivers</h3>${c.rivers.length ? `<small>${c.riversAt ? `Fetched ${ago(c.riversAt)}, ${clock(c.riversAt)}. ` : ''}${c.riversAt && Date.now() - c.riversAt > 6 * 3600e3 ? '<b>Too old to rely on, so they do not count towards the result.</b> ' : ''}</small><ul class="rivers">${c.rivers.map(riverRow).join('')}</ul><small>${c.soon ? '' : 'Your trip is more than a day off, so these do not count towards the result. '}Measured where the rivers leave the hills. Side streams can rise much faster.</small>` : `<p>There is no river gauge this site can read for this trip.${councilLinks(p.region) ? ` The levels are with ${councilLinks(p.region)}.` : ''}</p>`}

@@ -7,8 +7,10 @@ import walks from './data/walks.json' with { type: 'json' };
 
 const NEAR = 150, STEP = 100; // metres: DOC's line and Topo50's can differ by this much
 const AT_HUT = 300, SHARED = 400;
-/** Whether an alert says something is shut. */
-export const isClosure = (a) => /\bclos(ed|ure|ures|ing)\b/i.test(a.title) && !/\b(re-?opened|now open)\b/i.test(a.title);
+/** Whether an alert says a place or the way to it is shut or unsafe, going by its title. A closed fireplace or toilet does not count. */
+export const isClosure = (a) => /\b(clos(ed|ure|ures|ing)|unsafe|unavailable|destroyed|impassable|do not enter|no (through-)?access)\b/i.test(a.title) && !/\b(re-?opened|now open|fire ?(place|pit)s?|toilets?|cookers?)\b/i.test(a.title);
+/** Whether it is the hut itself that is shut, not a track or road to it. */
+const hutShut = (a) => isClosure(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title);
 
 function boxOf(points) {
   let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
@@ -95,33 +97,33 @@ export function createAlerts({ esc, plural, huts, redraw }) {
     const mine = own.has(h.id) ? gather([{ ...own.get(h.id), name: h.name }]) : [], near = gather(pastHut(h));
     return `<h3>DOC alerts</h3>${mine.map(row).join('')}${near.map(row).join('')}${mine.length || near.length || !got.huts || !got.tracks ? '' : '<p>None for this hut or the DOC tracks at it.</p>'}${age()}`;
   }
-  /** Those that bear on a plan. lines come from planLines. */
-  function onPlan(lines) {
+  /** Those that bear on a plan. legs come from planLegs, so a place that is not filled in yet is null. */
+  function onPlan(legs) {
     if (!got) return [];
-    const stops = [...new Map(lines.flatMap((l) => [l.from, l.to]).map((p) => [p.id, p])).values()];
-    const ways = lines.map((l) => l.way?.parts.flatMap((p) => p.points)).filter((w) => w?.length > 1);
+    const stops = [...new Map(legs.flatMap((l) => [l.from, l.to]).filter(Boolean).map((p) => [p.id, p])).values()];
+    const ways = legs.map((l) => l.way?.parts.flatMap((p) => p.points)).filter((w) => w?.length > 1);
     return gather([
       ...stops.filter((s) => own.has(s.id)).map((s) => ({ ...own.get(s.id), name: s.name })),
       ...tracks.filter((t) => (t.lines.length ? ways.some((w) => follows(w, t.lines)) : stops.some((s) => t.huts.includes(s.id)))),
     ]);
   }
   /** The section on a plan's page. */
-  function planSection(lines) {
-    if (!got || !lines.length) return '';
-    const list = onPlan(lines), unseen = lines.some((l) => !l.way && l.from !== l.to);
-    return `<h3>${list.length ? `${plural(list.length, 'DOC alert')} on this trip` : 'DOC alerts'}</h3>${list.map(row).join('')}${list.length || !got.huts || !got.tracks ? '' : `<p>None for the huts${unseen ? '' : ' and tracks'} on this trip.</p>`}${unseen ? '<p>Some legs have no mapped track, so alerts on the way there are not checked.</p>' : ''}${age()}`;
+  function planSection(legs) {
+    if (!got || !legs.some((l) => l.from || l.to)) return '';
+    const list = onPlan(legs), unseen = legs.some((l) => !l.way && l.from !== l.to);
+    return `<h3>${list.length ? `${plural(list.length, 'DOC alert')} on this trip` : 'DOC alerts'}</h3>${list.map(row).join('')}${list.length || !got.huts || !got.tracks ? '' : `<p>None for the huts${unseen ? '' : ' and tracks'} on this trip.</p>`}${unseen ? '<p>Some legs have no mapped track or are not filled in, so the way there is not checked.</p>' : ''}${age()}`;
   }
   const inArea = (region) => gather([...own].filter(([id]) => huts.find((h) => h.id === id).region === region).map(([, x]) => x).concat(tracks.filter((t) => t.region === region)));
   function view(region, name) {
     const list = inArea(region), shut = list.filter(isClosure), rest = list.filter((a) => !isClosure(a));
     return `<button class="back" data-tab="plan">All plans</button><h2>DOC alerts</h2><p>${esc(name)}</p>
-      ${shut.length ? `<h3>Closures</h3>${shut.map(row).join('')}` : ''}${rest.length ? `<h3>${shut.length ? 'Other alerts' : 'Alerts'}</h3>${rest.map(row).join('')}` : ''}
+      ${shut.length ? `<h3>Closed or unsafe</h3>${shut.map(row).join('')}` : ''}${rest.length ? `<h3>${shut.length ? 'Other alerts' : 'Alerts'}</h3>${rest.map(row).join('')}` : ''}
       ${got?.huts && got.tracks && !list.length ? '<p>None for the huts and tracks here.</p>' : ''}${age()}
       ${busy ? '<p role="status">Getting the newest…</p>' : navigator.onLine ? '<button class="alt" data-alertsnew>Get the newest</button>' : ''}
       <p><small>These are the alerts DOC has put on a hut or a track. It also has some for whole parks and roads, which are only on <a href="${DOC_PAGE}" target="_blank" rel="noopener">its alerts page</a>. Alerts: Crown copyright, Department of Conservation Te Papa Atawhai, CC BY 4.0.</small></p>`;
   }
   /** A word for a hut in a list, or ''. */
-  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(isClosure) ? 'DOC closure' : 'DOC alert'; };
+  const mark = (h) => { const a = own.get(h.id)?.alerts; return !a ? '' : a.some(hutShut) ? 'Closed or unsafe' : 'DOC alert'; };
   /** In plain words, for the trip sheet. */
   const words = (a) => `${named(a.on)}: ${a.title}${a.date ? ` (${a.date})` : ''}`;
   return { load, take, atHut, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
