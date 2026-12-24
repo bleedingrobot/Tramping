@@ -47,6 +47,7 @@ import { createToday } from './today.js';
 import { badges, closest, earned, FAMILIES, fresh } from './badges.js';
 import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
+import { createBirds } from './birds.js';
 import { createPins, pinsAlong } from './pins.js';
 import { createPlacer } from './placer.js';
 import { createLand, landAt, loadLand, stretches } from './land.js';
@@ -146,7 +147,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -164,6 +165,7 @@ function draw() {
   map?.setOpenEnd((open?.end ?? open?.camp)?.id ?? null);
 }
 function go(open, tab = ui.tab) {
+  birds.hush();
   ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
   draw();
   $('body').scrollTop = 0;
@@ -342,7 +344,7 @@ function hutList() {
   return `${today.button(state.plans)}${back.card()}<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this area in lines</button>` : ''}
-    ${walkedButton()}${yearButton()}${badgeButton()}
+    ${walkedButton()}${yearButton()}${badgeButton()}${birds.button()}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 /** DOC's list of what a hut has, as a sentence. */
@@ -370,7 +372,7 @@ function hutView(h) {
     ${alerts.atHut(h)}${pins.atHut(h)}
     ${ends.hutSection(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
-    ${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
+    ${birds.atHut(h)}${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
@@ -1149,7 +1151,7 @@ async function addRecordings(recs, notes, restored = null) {
     state.tramps.push(added);
   }
   if (added || restored) keep();
-  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}.`);
+  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}.`);
   if (added && !notes.length) {
     if (added.region !== ui.region) await setRegion(added.region);
     go({ tramp: added }, 'tramps');
@@ -1305,6 +1307,9 @@ const placer = createPlacer({
 
 const album = createAlbum({ esc, plural, when, huts, networks, ui, keep, draw, go, toast, show, placer, setRegion });
 
+const birds = createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toast, look, areaName, here: () => gps.here });
+$('spot').onclick = () => birds.openSpot();
+
 // ---- Track notes -----------------------------------------------------------
 const pins = createPins({
   esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion,
@@ -1393,7 +1398,7 @@ $('panel').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
   if (share.press(d) || pressShared(d)) return;
-  if (album.press(b) || pins.press(b)) return;
+  if (album.press(b) || pins.press(b) || birds.press(b)) return;
   if (back.press(d, album.look)) return;
   if (d.today) { const p = byId(state.plans, d.today); if (!p) return; if (p.region !== ui.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region); return openToday(p); }
   if (d.reached) return today.reached(ui.open.today, +d.reached);
@@ -1521,7 +1526,7 @@ $('panel').addEventListener('input', (e) => {
     state.visits[hut.id].date = el.value;
     if ($('v-stamp')) $('v-stamp').innerHTML = stamp(hut, { bagged: true, date: el.value });
   }
-  else if (pins.input(el)) { /* kept below */ }
+  else if (pins.input(el) || birds.input(el)) { /* kept below */ }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'v-company') { if (el.value) state.visits[hut.id].company = el.value; else delete state.visits[hut.id].company; }
   else if (el.id === 'td-names') return today.names(ui.open.today, el.value);

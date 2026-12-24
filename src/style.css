@@ -330,3 +330,20 @@ html:not([data-land=on]) .landcredit{display:none}
 .packbar{display:flex;gap:2px;height:18px}.packbar i{min-width:3px}.packbar i:last-child{border-radius:0 4px 4px 0}:is(.packbar,.loadkey) .kit{background:#4f9a5a}:is(.packbar,.loadkey) .water{background:#2f86e0}:is(.packbar,.loadkey) .food{background:#f2622e}:is(.packbar,.loadkey) .gas{background:#a87bd6}
 .loadkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.loadkey span{display:flex;align-items:center;gap:6px}.loadkey i{width:12px;height:12px;border-radius:3px}
 .meals li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--rule)}.meals small{display:block;line-height:1.35}.meals b{font:600 19px/1.2 var(--h);white-space:nowrap}
+
+/* Birds */
+.bird{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}.bird .ticks{grid-column:1/-1;margin:0 0 4px 68px}.bird.life:not(.got) .face{filter:grayscale(1) opacity(.55)}
+.who{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0;border:0;background:none;text-align:left;cursor:pointer}.who strong{display:block;font:600 19px/1.15 var(--h)}.who i{font-style:normal;font-weight:400;color:var(--dim);margin-left:3px}.who small{display:block}.who:hover strong{text-decoration:underline}
+.face{width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover;background:var(--bush2)}
+.ticks{display:flex;gap:6px}.ticks button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:none;font:600 17px var(--h);cursor:pointer}.ticks [aria-pressed=true]{background:var(--tus);border-color:var(--tus);color:var(--bush)}.ticks [aria-pressed=true]::before{content:"✓ "}
+.call{display:flex;align-items:center;gap:8px;height:48px;padding:0 10px;border:0;border-radius:4px;background:var(--bush2);cursor:pointer}.call svg{width:24px;flex:none;fill:var(--tus)}.call .s,.call[aria-pressed=true] .p{display:none}.call[aria-pressed=true] .s{display:inline}
+.song{display:block;width:74px;height:34px;background:linear-gradient(90deg,var(--hut) var(--at,0%),var(--tus) var(--at,0%));-webkit-mask:var(--song) center/100% 100% no-repeat;mask:var(--song) center/100% 100% no-repeat}.call.wide{width:100%;height:84px}.wide .song{flex:1;height:64px}.tune{margin:0 0 10px}
+.maori{margin:4px 0 12px}.pics{display:flex;gap:8px;margin:0 -20px 12px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px}.pics img{flex:0 0 min(88%,420px);width:0;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px;scroll-snap-align:start;background:var(--bush2)}
+.metit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 14px}.metit>span:first-child{font:600 19px var(--h)}
+.been li{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule)}
+.ask{margin:10px 0 4px;font:600 17px/1.2 var(--h)}.ask+.seg{margin:0;gap:4px}.ask+.seg button{padding:0 2px;font:600 16px var(--h)}
+.dabs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.dabs button{display:grid;justify-items:center;gap:3px;min-height:52px;padding:7px 0 4px;border:1px solid var(--line);border-radius:4px;background:none;font:600 14px/1 var(--h);cursor:pointer;text-transform:capitalize}.dabs i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--dim)}.dabs [aria-pressed=true]{background:var(--tus);border-color:var(--tus);color:var(--bush)}
+.won+.go{margin:14px 0 10px}
+.flock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}.flock button{width:100%;padding:0;border:0;background:none;font:600 16px/1.15 var(--h);text-align:left;cursor:pointer}.flock img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;margin-bottom:5px;background:var(--bush2)}.flock button:hover{text-decoration:underline}
+details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font:600 19px var(--h);margin-top:18px;text-decoration:underline;text-underline-offset:3px}
+[data-birds=off] #spot{display:none}
