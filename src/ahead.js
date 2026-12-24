@@ -1,6 +1,6 @@
 // The forecast and river levels fetched ahead of a trip, kept on this device for when there is no reception.
-import rivers from './data/rivers.json';
-import huts from './data/huts.json';
+import rivers from './data/rivers.json' with { type: 'json' };
+import huts from './data/huts.json' with { type: 'json' };
 import { distance } from './geo.js';
 import { getFlow, getForecasts } from './weather.js';
 
@@ -58,6 +58,8 @@ export async function forecastsFor(points) {
     return { at: weather.at, saved: true, list: points.map((p) => nearest(weather, p)) };
   }
 }
+/** The saved forecast for one place, or null. */
+export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, data: nearest(weather, place) } : null; }
 /** River flows by site, live or else saved, and when they were fetched. A river that did not answer is null. */
 export async function flowsFor(list) {
   if (!list.length) return { at: Date.now(), flows: [] };

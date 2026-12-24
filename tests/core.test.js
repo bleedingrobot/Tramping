@@ -399,3 +399,19 @@ test('saved forecasts cover the four ranges and are adjusted for height', async 
   assert.equal(ago(now - 3600e3, now), '1 hour ago');
   assert.equal(ago(now - 72 * 3600e3, now), '3 days ago');
 });
+
+test('the weather tab reads days, three-hour steps and this hour from a forecast', async () => {
+  const { dayCode, nzHour, pictureOf, readDays, readNow } = await import('../src/forecast.js');
+  const time = Array.from({ length: 72 }, (_, i) => `2026-12-${24 + Math.floor(i / 24)}T${String(i % 24).padStart(2, '0')}:00`), fill = (f) => time.map((_, i) => f(i));
+  const f = { hourly: { time, temperature_2m: fill((i) => i % 24), apparent_temperature: fill(() => 3), precipitation: fill((i) => (i >= 24 && i < 48 ? 2 : 0)), snowfall: fill(() => 0), wind_gusts_10m: fill(() => 20), wind_speed_925hPa: fill(() => 40), wind_speed_850hPa: fill(() => 70), freezing_level_height: fill(() => 2500), weather_code: fill((i) => (i >= 24 && i < 48 ? 63 : 0)) } };
+  const days = readDays(f, 1500, '2026-12-24T17');
+  assert.deepEqual(days.map((d) => [d.date, d.grade, d.code, d.high, d.low, d.parts.length]), [['2026-12-24', 1, 0, 23, 0, 3], ['2026-12-25', 1, 63, 23, 0, 8], ['2026-12-26', 1, 0, 23, 0, 8]]);
+  assert.deepEqual([days[0].parts[0].hour, days[1].parts[0].rain, days[0].parts[0].wind], [15, 6, 70]);
+  assert.equal(readDays(f, 100, '2026-12-24T17')[0].grade, 0); // the wind up high does not count down low
+  assert.deepEqual(readNow(f, 100, '2026-12-24T17'), { temp: 17, feels: 3, code: 0, wind: 20 });
+  assert.equal(readDays(f, 100, '2027-01-02T00').length, 0);
+  assert.equal(nzHour(new Date('2026-12-24T04:51:51Z')), '2026-12-24T17');
+  assert.equal(dayCode([0, 0, 2, 3, 3, 51], 0.2), 2);
+  assert.equal(dayCode([0, 0, 61, 63, 80], 6), 80);
+  assert.equal(pictureOf(0, true), 'moon');
+});
