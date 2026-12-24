@@ -77,9 +77,9 @@ export async function forecastsFor(points) {
     return { at: weather.at, saved: true, list: points.map((p) => nearest(weather, p)) };
   }
 }
-/** The saved forecast for one place, or null. */
-export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, data: nearest(weather, place) } : null; }
 const NEAR = 15000; // metres: a forecast from further off says little about a place
+/** The saved forecast for one place, or null. close is false when it is really for somewhere else. */
+export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, close: covers(weather, [place]), data: nearest(weather, place) } : null; }
 const covers = (w, list) => !!w && list.every((h) => w.points.some((p) => distance(p.lat, p.lon, h.lat, h.lon) < NEAR));
 const more = new Map(); // area -> its forecast, for areas that are not kept or were kept only just now
 /**
