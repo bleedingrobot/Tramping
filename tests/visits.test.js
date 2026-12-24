@@ -21,7 +21,7 @@ test('visits count the bagging, those added by hand and recorded tramps, each tr
 });
 test('extra visits survive a backup and a sync, and bad ones are dropped', () => {
   const ids = new Set(['a', 'b']);
-  store.seed({}, ids);
+  store.begin();
   store.restore(JSON.stringify({ kind: 'tramping-record', visits: { a: { date: '2024-01-01', note: '', again: [{ date: '2025-01-01' }, 'x', { date: 'soon' }] } } }), ids);
   assert.deepEqual(store.state.visits.a.again, [{ date: '2025-01-01' }, { date: '' }]);
   assert.deepEqual(JSON.parse(store.backup()).visits.a.again.length, 2);
