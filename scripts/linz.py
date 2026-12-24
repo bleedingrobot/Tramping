@@ -44,7 +44,7 @@ def fetch(tileset, key, ext):
     else:
         raise RuntimeError(f'{tileset} {key} did not arrive')
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(f'.{threading.get_ident()}')
+    part = path.with_suffix(f'.{threading.get_ident()}.{os.getpid()}')
     part.write_bytes(data)
     part.rename(path)
     return data
