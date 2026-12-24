@@ -94,6 +94,12 @@ const all = async () => wait((await store('readonly')).getAll());
 /** How many are still only on this device. */
 export const waiting = async (ids) => (await all()).filter((e) => e.full && ids.has(e.id) && e.sent !== online?.uid).length;
 
+/** Which of these photos are not here in full, so could not be opened without reception. */
+export async function notHere(ids) {
+  if (!ids.length) return [];
+  const here = new Set((await all()).filter((e) => e.full).map((e) => e.id));
+  return ids.filter((id) => !here.has(id));
+}
 /** Sends new pictures and clears away removed ones. ids are the photos still in the record. */
 export async function syncPictures(ids, onSent) {
   const { client, uid } = online, box = client.storage.from('photos');

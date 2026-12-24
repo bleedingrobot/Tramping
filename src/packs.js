@@ -2,15 +2,29 @@
 // reception; until then single tiles are read out of the same files over the network.
 // /topo/index.json: {version, ranges: {id: {parts: [bytes, …]}}}, /topo/<id>.json: {"z/x/y": [part, start, length]}
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
-let info = null, db = null;
+let info = null, db = null, newer = null; // newer: an edition to swap to once all of it is here
 const tiles = new Map(); // "z/x/y" -> [range, part, start, length]
 const saved = new Map(); // "range/part" -> Blob
 
 const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
 const store = (mode) => db.transaction('files', mode).objectStore('files');
-const getJson = async (path) => { const r = await fetch(BASE + path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
+const getJson = async (path) => { const r = await fetch(BASE + path, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
 
-const file = (id, part) => `${BASE}${id}-${part}.bin?v=${info.version}`; // a new edition gets new addresses
+const file = (id, part, of = info) => `${BASE}${id}-${part}.bin?v=${of.version}`; // a new edition gets new addresses
+const slot = (id, part, of = info) => `${of.prefix ?? ''}${id}/${part}`; // where a file is kept: each edition has its own places
+const partsOf = (of) => Object.entries(of.ranges).flatMap(([id, r]) => r.parts.map((size, i) => ({ id, i, size })));
+const withIndex = async (of) => ({ ...of, index: Object.fromEntries(await Promise.all(Object.keys(of.ranges).map(async (id) => [id, await getJson(`${id}.json?v=${of.version}`)]))) });
+function use(edition) {
+  info = edition;
+  tiles.clear();
+  for (const [id, list] of Object.entries(info.index)) for (const [k, t] of Object.entries(list)) if (!tiles.has(k)) tiles.set(k, [id, ...t]);
+}
+async function look() { // for a new edition. The one on this device stays in use until all of the new one is saved.
+  const live = await getJson(`index.json?t=${Date.now()}`);
+  if (live.version === info?.version) return;
+  const next = await withIndex({ ...live, prefix: `${live.version}/` });
+  if (saved.size) newer = next; else use(next);
+}
 
 /** Loads the list of tiles, from the network or else from what was saved. Returns false if there are no topo maps. */
 export async function openPacks() {
@@ -20,21 +34,13 @@ export async function openPacks() {
     db = await wait(req);
   } catch { /* storage blocked: maps still work online */ }
   const kept = db && await wait(store('readonly').get('info')).catch(() => null);
-  try {
-    const live = await getJson(`index.json?t=${Date.now()}`);
-    if (kept && kept.version !== live.version) await wait(store('readwrite').clear()); // a new edition replaces the old one
-    info = live;
-    if (kept?.version === live.version) info.index = kept.index;
-  } catch { info = kept; }
-  if (!info) return false;
-  info.index ??= Object.fromEntries(await Promise.all(Object.keys(info.ranges).map(async (id) => [id, await getJson(`${id}.json?v=${info.version}`)])));
-  for (const [id, list] of Object.entries(info.index)) for (const [k, t] of Object.entries(list)) if (!tiles.has(k)) tiles.set(k, [id, ...t]);
-  if (db) {
-    for (const [id, r] of Object.entries(info.ranges)) for (let i = 0; i < r.parts.length; i++) {
-      const blob = await wait(store('readonly').get(`${id}/${i}`));
-      if (blob) saved.set(`${id}/${i}`, blob);
-    }
+  if (!kept?.index) { try { await look(); } catch { return false; } return true; }
+  use(kept);
+  for (const { id, i } of partsOf(info)) {
+    const blob = await wait(store('readonly').get(slot(id, i)));
+    if (blob) saved.set(`${id}/${i}`, blob);
   }
+  look().catch(() => {}); // not waited for, so the maps open at once however poor the reception
   return true;
 }
 
@@ -50,7 +56,7 @@ export async function tile(key, signal) {
 
 export const progress = () => {
   let have = 0, total = 0;
-  for (const [id, r] of Object.entries(info?.ranges ?? {})) r.parts.forEach((n, i) => { total += n; if (saved.has(`${id}/${i}`)) have += n; });
+  for (const { id, i, size } of info ? partsOf(info) : []) { total += size; if (saved.has(`${id}/${i}`)) have += size; }
   return { have, total };
 };
 
@@ -61,17 +67,27 @@ export const pauseSaving = () => stop?.abort();
 export async function saveAll(onProgress) {
   if (stop || !db) return;
   stop = new AbortController();
+  const get = async (id, i, size, of) => {
+    const res = await fetch(file(id, i, of), { signal: stop.signal }), blob = res.ok ? await res.blob() : null;
+    if (blob?.size !== size) throw new Error(`${id}/${i} arrived incomplete`);
+    await wait(store('readwrite').put(blob, slot(id, i, of)));
+    return blob;
+  };
   try {
-    await wait(store('readwrite').put(info, 'info'));
-    for (const [id, r] of Object.entries(info.ranges)) for (let i = 0; i < r.parts.length; i++) {
-      const key = `${id}/${i}`;
-      if (saved.has(key)) continue;
-      const res = await fetch(file(id, i), { signal: stop.signal });
-      const blob = res.ok ? await res.blob() : null;
-      if (blob?.size !== r.parts[i]) throw new Error(`${key} arrived incomplete`);
-      await wait(store('readwrite').put(blob, key));
-      saved.set(key, blob);
+    if (!newer) await wait(store('readwrite').put(info, 'info'));
+    for (const { id, i, size } of newer ? [] : partsOf(info)) {
+      if (saved.has(`${id}/${i}`)) continue;
+      saved.set(`${id}/${i}`, await get(id, i, size, info));
       onProgress();
+    }
+    if (newer) {
+      const next = newer, fresh = new Map();
+      for (const { id, i, size } of partsOf(next)) fresh.set(`${id}/${i}`, await wait(store('readonly').get(slot(id, i, next))) ?? await get(id, i, size, next));
+      await wait(store('readwrite').put(next, 'info'));
+      const old = partsOf(info).map(({ id, i }) => slot(id, i));
+      use(next); saved.clear(); newer = null;
+      for (const [k, b] of fresh) saved.set(k, b);
+      for (const k of old) await wait(store('readwrite').delete(k));
     }
   } finally { stop = null; onProgress(); }
 }

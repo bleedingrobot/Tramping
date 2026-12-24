@@ -7,7 +7,13 @@ import { photosOnline, syncPictures } from './photos.js';
 // The publishable key is meant to be public: the table's rules only let people reach their own rows.
 const URL = import.meta.env?.VITE_SUPABASE_URL || 'https://iiyvjiorwfsroejrevdr.supabase.co';
 const KEY = import.meta.env?.VITE_SUPABASE_KEY || 'sb_publishable_FhhQ3_Q9Og-sqggN40YZVg_yVO4asAh';
-export const account = { email: '', status: '' }; // status: '' | busy | ok | offline | error
+export const account = { email: '', status: '', at: 0 }; // at: when everything last got through, in ms
+const STORED = `sb-${new globalThis.URL(URL).hostname.split('.')[0]}-auth-token`, DONE = 'syncedAt';
+const recall = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const NOT_YET = 'sign-in not renewed yet'; // Supabase waits a minute after a failed renewal before it tries again
+/** How many changes on this device have not been sent yet. */
+export const unsent = () => Object.values(state.sync ?? {}).filter((s) => s[1] > account.at).length;
+// status: '' | busy | renewing | ok | offline | error
 
 let client = null, changed = () => {}, hutIds = null, timer, running = null, again = false;
 
@@ -32,6 +38,9 @@ async function rows(query) {
 }
 
 async function run() {
+  // After days without reception the sign-in has to be renewed first, which only works online.
+  if (!(await client.auth.getSession()).data.session) throw new Error(NOT_YET);
+  const began = Date.now();
   stampEdits();
   const table = () => client.from('items');
   const remote = await rows(() => table().select('kind,id,edited'));
@@ -59,6 +68,8 @@ async function run() {
     const { error } = await table().upsert(batch, { onConflict: 'user_id,kind,id' });
     if (error) throw error;
   }
+  account.at = began;
+  try { localStorage.setItem(DONE, String(began)); } catch { /* storage blocked */ }
   await syncPictures(() => new Set(state.photos.map((p) => p.id)), () => changed(false));
 }
 
@@ -69,6 +80,7 @@ export function syncNow() {
   if (!navigator.onLine) { setStatus('offline'); return Promise.resolve(); }
   setStatus('busy');
   running = run().then(() => setStatus('ok'), (e) => {
+    if (e.message === NOT_YET && navigator.onLine && account.email) { setStatus('renewing'); timer = setTimeout(syncNow, 61000); return; }
     console.warn('Sync failed', e);
     setStatus(navigator.onLine ? 'error' : 'offline');
   }).finally(() => { running = null; if (again) { again = false; syncSoon(); } });
@@ -84,12 +96,19 @@ export function syncSoon() {
 export async function startSync(ids, onChange) {
   hutIds = ids;
   changed = onChange;
+  // Whoever signed in on this device stays signed in, even while the sign-in is too old to use and cannot be renewed.
+  const kept = recall(STORED)?.user;
+  if (kept?.email) { account.email = kept.email; account.at = recall(DONE) ?? 0; account.status = navigator.onLine ? '' : 'offline'; changed(false); }
   const failed = new URLSearchParams(location.hash.slice(1)).has('error') || new URLSearchParams(location.search).has('error');
   const { createClient } = await import('@supabase/supabase-js');
   client = createClient(URL, KEY);
+  let known = false; // whether Supabase has confirmed the sign-in
   client.auth.onAuthStateChange((event, session) => {
+    if (!session && event !== 'SIGNED_OUT' && recall(STORED)?.user) return;
     const email = session?.user.email ?? '';
-    if (email === account.email) return;
+    if (email === account.email && known) return;
+    known = !!email;
+    if (email !== account.email) { account.at = 0; try { localStorage.removeItem(DONE); } catch { /* storage blocked */ } }
     account.email = email;
     photosOnline(client, session?.user.id ?? '');
     account.status = '';
@@ -115,6 +134,7 @@ export async function signIn() {
 }
 /** Calls the garmin function as the signed-in person. Throws an Error with the function's short reason. */
 export async function callGarmin(body) {
+  if (!navigator.onLine) throw new Error('offline');
   const token = (await client?.auth.getSession())?.data.session?.access_token;
   if (!token) throw new Error('signed-out');
   const res = await fetch(`${URL}/functions/v1/garmin`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
