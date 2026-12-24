@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bush:#14281f;--bush2:#1d3a2c;--line:#35543f;--tus:#f3e6c4;--dim:#b9c4a6;--hut:#f2622e;--hutink:#2a0d02;--haze:#e9d3b4;--sheet:380px;--tag:#14281fd9;--unbagged:#5f7f68;--rule:#26432f;--link:#ffd0b8;--h:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--haze);color:var(--tus);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}#stage:active{cursor:grabbing}
 canvas{display:block}
