@@ -8,6 +8,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { toWorld, regionById, regionOf } from './geo.js';
 import { loadHeights } from './heights.js';
 import { gather } from './near.js';
+import { createSky } from './look/sky.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -36,7 +37,9 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   const small = matchMedia('(max-width:760px)').matches;
   const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
   const indexes = [1, 2, 4, 8].map(makeIndex);
-  scene.add(makeSky());
+  const dome = makeSky();
+  scene.add(dome);
+  const sky = createSky({ scene, dome: skyColours, lift: LIFT, sharp });
   const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
   walker.scale.setScalar(0.034);
   walker.renderOrder = 10;
@@ -47,9 +50,20 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   function makeSky() {
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-      uniforms: Object.assign(skyColours, { haze: { value: new THREE.Color(HAZE) }, warm: { value: new THREE.Color(0xf4c493) }, cool: { value: new THREE.Color(0x9dbcc4) } }),
+      uniforms: Object.assign(skyColours, { haze: { value: new THREE.Color(HAZE) }, warm: { value: new THREE.Color(0xf4c493) }, cool: { value: new THREE.Color(0x9dbcc4) }, sunDir: { value: new THREE.Vector3() }, disc: { value: new THREE.Vector3() }, stars: { value: 0 }, flash: { value: 0 } }),
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p; }',
-      fragmentShader: 'varying vec3 d; uniform vec3 haze, warm, cool; void main(){ float h = normalize(d).y; vec3 c = mix(haze, warm, smoothstep(0.0, 0.10, h)); c = mix(c, cool, smoothstep(0.08, 0.5, h)); gl_FragColor = vec4(c, 1.0); \n#include <colorspace_fragment>\n }',
+      fragmentShader: `varying vec3 d; uniform vec3 haze, warm, cool, sunDir, disc; uniform float stars, flash;
+        float hash(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+        void main(){
+          vec3 n = normalize(d); float h = n.y;
+          vec3 c = mix(haze, warm, smoothstep(0.0, 0.10, h)); c = mix(c, cool, smoothstep(0.08, 0.5, h));
+          float near = max(dot(n, sunDir), 0.0);
+          c += disc * (smoothstep(0.99955, 0.99975, near) * 0.8 + pow(near, 90.0) * 0.16) * step(0.0, h);
+          if (stars > 0.0) { vec3 q = n * 170.0, i = floor(q); float r = hash(i);
+            c += stars * smoothstep(0.02, 0.2, h) * step(0.985, r) * (0.35 + 0.65 * fract(r * 977.0)) * (1.0 - smoothstep(0.05, 0.28, length(fract(q) - 0.5))); }
+          gl_FragColor = vec4(c + flash * 0.18, 1.0);
+          #include <colorspace_fragment>
+        }`,
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 24), mat);
     sky.frustumCulled = false;
@@ -123,6 +137,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
           vec3 tint = diffuseColor.rgb / max(lum, 0.002);
           diffuseColor.rgb = t * t * mix(vec3(1.0), clamp(tint, 0.0, 2.2), 0.3) * 0.95;
         }`);
+      sky.patch(s);
     };
     const group = new THREE.Group();
     const row = CH + 1, dx = region.sx / (gw - 1), dz = region.sz / (gh - 1);
@@ -175,9 +190,10 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     style = next;
     sunny.value = next === 'sun' ? 1 : 0;
     paths.forEach((l) => l.material.color.set(pathColour()));
-    const sky = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
-    ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(sky[i]));
-    scene.fog.color.set(sky[0]);
+    const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
+    ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(horizon[i]));
+    scene.fog.color.set(horizon[0]);
+    if (sky.on) sky.repaint();
     if (!ground || !swap) return;
     const id = region.id, tex = await picture(id);
     if (region.id !== id || style !== next || !ground) { tex.dispose(); return; }
@@ -197,6 +213,8 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     region = next; height = h.data; gw = h.w; gh = h.h;
     ground = buildGround(tex);
     scene.add(ground);
+    sky.setGround(region, h);
+    drawLamps();
     drawPaths();
     if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
@@ -294,7 +312,17 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
       p.el.setAttribute('aria-label', `${p.h.name}, ${b ? 'bagged' : 'not bagged'}`);
       p.bagged = b;
     }
+    drawLamps();
     dirty = true;
+  }
+
+  const drawLamps = () => { if (region && height) sky.setLamps(pins.filter((p) => p.bagged && p.h.region === region.id).map((p) => place(p.h.lat, p.h.lon, 40))); };
+  /** Moving sun and weather, or null for the painted light. */
+  async function setSky(next) {
+    const done = await sky.set(next);
+    if (!next) { const now = style; style = ''; await setStyle(now, names); }
+    dirty = true;
+    return done;
   }
 
   const V = new THREE.Vector3();
@@ -524,6 +552,7 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
       if (glide.t >= 1) glide = null;
       dirty = true;
     } else ctl.update();
+    if (sky.tick(dt)) dirty = true;
     if (!dirty) return;
     dirty = false;
     if (!fly && !glide) {
@@ -535,8 +564,8 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
     if (camera.position.y < floor) camera.position.y = floor;
     camera.updateMatrixWorld();
     const reach = camera.position.distanceTo(ctl.target);
-    scene.fog.near = Math.max(9000, reach * 1.05);
-    scene.fog.far = Math.max(48000, reach * 3.2);
+    scene.fog.near = Math.max(9000, reach * 1.05) * sky.reach();
+    scene.fog.far = Math.max(48000, reach * 3.2) * sky.reach();
     const fine = small ? 0.6 : 1;
     for (const g of tiles) {
       const d = Math.max(0, camera.position.distanceTo(g.boundingSphere.center) - g.boundingSphere.radius);
@@ -552,5 +581,5 @@ export function createMap({ stage, marks, onPick, onPhotos, setThumb, look }) {
   resize();
   setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setStyle, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+  return { setStyle, setSky, setRegion, setHuts, paintHuts, setPhotos, showTracks, showPlan, setRoutes, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
 }

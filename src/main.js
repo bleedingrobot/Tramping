@@ -13,6 +13,7 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
+import { createSkyBar } from './look/skybar.js';
 import { drawPrint, printPng } from './look/lineprint.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
@@ -573,7 +574,7 @@ async function setRegion(id) {
   if (!map) return drawLines();
   $('load').textContent = 'Loading the ranges…';
   try {
-    if (await map.setRegion(id)) { $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
+    if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
   } catch { $('load').textContent = 'The map did not load. Your huts and plans still work.'; }
 }
 const byId = (list, id) => list.find((x) => x.id === id);
@@ -588,8 +589,8 @@ $('panel').addEventListener('click', async (e) => {
   if (d.bag) return toggleBag(byId(huts, d.bag));
   if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
-  if (d.map) { setLook('map', d.map); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
-  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); if (d.switch === 'tracks') drawRoutes(); if (d.switch === 'light' || d.switch === 'weather') { skybar.changed(); sunButton(); } draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
   if ('poster' in d) return savePoster();
@@ -682,6 +683,20 @@ addEventListener('drop', (e) => {
 $('play').onclick = () => map.fly.toggle();
 $('close').onclick = endFly;
 $('stats').onclick = () => setLook('stats', !look.stats);
+// ---- Sun and weather -------------------------------------------------------
+const skybar = createSkyBar({
+  box: $('skybar'), look, trouble: toast,
+  centre() {
+    const list = inRegion(), mean = (k) => list.reduce((n, h) => n + h[k], 0) / list.length;
+    return { id: ui.region, lat: +mean('lat').toFixed(2), lon: +mean('lon').toFixed(2), top: Math.max(...list.map((h) => h.alt)) };
+  },
+  show: (sky) => map?.setSky(sky),
+});
+function sunButton() {
+  $('sun').hidden = !map || look.map === 'sun' || (!look.light && !look.weather);
+  $('sun').setAttribute('aria-expanded', skybar.open);
+}
+$('sun').onclick = () => { skybar.toggle(); sunButton(); };
 $('look').onclick = () => go({ look: true });
 $('photos').onclick = () => go({ photos: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
@@ -740,6 +755,7 @@ async function start() {
   try {
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut, onPhotos: (ids) => album.look(ids, ids[0]), setThumb: album.setThumb });
     album.redrawMarks();
+    sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; startRoutes().catch(() => {}); return; }
   map.setHuts(huts);
   startRoutes().catch(() => {});
