@@ -67,3 +67,11 @@ LINZ_KEY=... python scripts/pack_topo.py         # about 8,000 requests the firs
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
+
+## Working without reception
+
+- `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain` and `public/art`. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
+- `src/packs.js` keeps the topo maps in IndexedDB. A new edition is saved in full before it replaces the old one.
+- `src/ahead.js` keeps a ten-day forecast for places spread over all four ranges, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.
+- `src/ready.js` is the Get ready to go page, which fetches all of this and shows what is saved and how old it is.
+- After days away the sign-in has to be renewed. Until then the person stays signed in on the page and changes wait on the device.
