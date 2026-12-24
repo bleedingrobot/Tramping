@@ -48,7 +48,7 @@ export function createSkyBar({ box, look, centre, show, trouble }) {
       const found = await weatherNow(c.id, c.lat, c.lon, c.top);
       if (centre().id !== c.id || !open) return;
       live = found; weather = found.weather; season = 'today'; hour = Math.min(23, Math.max(4, nzNow().hour));
-    } catch { live = null; trouble('No forecast', 'Check the connection and try again.'); }
+    } catch { live = null; trouble('No forecast', navigator.onLine ? 'Try again in a few minutes.' : 'You are offline and none is saved for this hour.'); }
     draw(); light();
   }
   box.addEventListener('input', (e) => { if (e.target.id === 'sk-hour') { hour = +e.target.value; words(); light(); } });

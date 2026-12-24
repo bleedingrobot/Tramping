@@ -13,6 +13,7 @@ import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
+import { createFilm } from './look/film.js';
 import { createAround } from './look/around.js';
 import { createSkyBar } from './look/skybar.js';
 import { holdForNames } from './look/tips.js';
@@ -170,7 +171,16 @@ function printView() {
   const name = REGIONS.find((r) => r.id === ui.region).long;
   return `<button class="back" data-back>All huts</button><h2>${name} in lines</h2>
     <canvas id="sheet" width="1000" height="1414" role="img" aria-label="${name} drawn in lines, with your bagged huts in orange"></canvas>
-    <button class="go" data-saveprint>Save to print</button>`;
+    <button class="go" data-saveprint>Save to print</button>
+    <h3>The range on film</h3><p>A short clip flying over ${name} at dawn with your huts on it.</p><button class="alt" data-film>Make a video</button>
+    <h3>A range you can hold</h3><p>A file for a 3D printer, 18 cm along the longest side, with a small house standing on each hut you have bagged. Heights are stretched two and a half times.</p><button class="alt" data-solid>Save 3D print file</button>`;
+}
+async function saveSolid() {
+  const region = REGIONS.find((r) => r.id === ui.region);
+  try {
+    const [{ solid, stl }, grid] = await Promise.all([import('./look/solid.js'), loadHeights(region.id)]);
+    download(new Blob([stl(solid(region, grid, inRegion().filter((h) => isBagged(h.id))).triangles, `${region.long}, New Zealand`)], { type: 'model/stl' }), `${region.id}-3d-print.stl`);
+  } catch { toast('The 3D file did not save', 'Try again, or use another browser.'); }
 }
 async function savePrint() {
   const region = REGIONS.find((r) => r.id === ui.region);
@@ -498,7 +508,7 @@ function trampView(t) {
   const max = Math.max(0.1, ...legs.map((l) => Math.max(l.hours, state.times[legKey(l.from, l.to)] || 0)));
   return `<button class="back" data-back>All tramps</button><h2>${esc(t.name)}</h2><small>${esc(when(t.date))}</small>
     <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
-    <button class="go" data-fly>Fly this tramp</button>
+    <div class="pick"><button class="go" data-fly>Fly this tramp</button><button class="alt" data-film>Make a video</button></div>
     ${album.trampPhotos(t)}
     <h3>Legs</h3>${legs.map((l, i) => {
       const g = state.times[legKey(l.from, l.to)];
@@ -753,6 +763,8 @@ $('panel').addEventListener('click', async (e) => {
   if (d.take) return takeTrip(trip.found[d.take]);
   if (d.planto) return createPlan(byId(huts, d.planto));
   if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
+  if ('solid' in d) { b.disabled = true; await saveSolid(); b.disabled = false; return; }
+  if ('film' in d) return ui.open.tramp ? filmTramp(ui.open.tramp) : filmRange();
   if ('fly' in d) return startFly(ui.open.tramp);
   if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan } }); }
   if ('getready' in d) return ready.go();
@@ -905,13 +917,46 @@ const saver = createSaver({
 });
 let wasFlat = false; // the topo map was open, so go back to it afterwards
 async function playSaver(byHand = false) {
-  if (saver.on || flying || around.on) return;
+  if (saver.on || flying || around.on || film.on) return;
   wasFlat = document.body.classList.contains('topo');
   if (wasFlat) await setTopo(false);
   document.body.classList.add('saving');
   map?.resize();
   saver.start(byHand);
 }
+// ---- Video ----------------------------------------------------------------
+const film = createFilm({
+  box: $('film'), map: () => map, download, trouble: toast,
+  begin() { setTopo(false); document.body.classList.add('filming'); },
+  ended(relit) { // put the map back as it was
+    document.body.classList.remove('filming');
+    if (relit) map.setSky(null);
+    map.resize(); drawLines();
+    if (ui.open?.tramp) map.frame(ui.open.tramp.points); else map.home();
+  },
+});
+const fileName = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tramp';
+const onFilm = (h) => ({ id: h.id, name: h.name, art: `/art/huts/${h.id}.webp` });
+function filmTramp(t) {
+  if (!map) return;
+  const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
+  const pts = t.points.map((p, i) => [m.km[i] / end, p[2]]).filter((p, i) => p[1] !== null && i % every === 0), lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(lo + 100, ...pts.map((p) => p[1]));
+  film.make({
+    name: t.name, line: when(t.date), file: fileName(t.name), huts: visits.map((v) => onFilm(v.hut)),
+    figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], [`${new Set(visits.map((v) => v.hut.id)).size}`, visits.length === 1 ? 'hut' : 'huts']],
+    tramp: { points: t.points, m, visits, profile: pts.map(([f, a]) => [f, (a - lo) / (hi - lo)]) },
+  });
+}
+function filmRange() {
+  if (!map) return;
+  const region = REGIONS.find((r) => r.id === ui.region), list = inRegion(), got = list.filter((h) => isBagged(h.id)), mean = (k) => list.reduce((n, h) => n + h[k], 0) / list.length;
+  film.make({
+    name: region.long, line: `${got.length} of ${list.length} huts bagged`, file: `${region.id}-huts`, huts: (got.length ? got : list).slice(0, 4).map(onFilm),
+    figures: [[`${got.length}`, 'bagged'], [`${list.length - got.length}`, 'to go'], [metres(Math.max(...list.map((h) => h.alt))), 'highest hut']],
+    range: { lat: mean('lat'), lon: mean('lon') },
+  });
+}
+
 // ---- What am I looking at? -------------------------------------------------
 const around = createAround({ box: $('around'), huts, isBagged, onHut: (h) => pickHut(h) });
 $('around-me').onclick = () => around.open();
