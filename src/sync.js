@@ -3,9 +3,9 @@
 // device is always the one in use, so everything works offline and catches up later.
 import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
 
-const URL = import.meta.env?.VITE_SUPABASE_URL || '';
-const KEY = import.meta.env?.VITE_SUPABASE_KEY || '';
-export const canSync = !!(URL && KEY);
+// The publishable key is meant to be public: the table's rules only let people reach their own rows.
+const URL = import.meta.env?.VITE_SUPABASE_URL || 'https://iiyvjiorwfsroejrevdr.supabase.co';
+const KEY = import.meta.env?.VITE_SUPABASE_KEY || 'sb_publishable_FhhQ3_Q9Og-sqggN40YZVg_yVO4asAh';
 export const account = { email: '', status: '' }; // status: '' | busy | ok | offline | error
 
 let client = null, changed = () => {}, hutIds = null, timer, running = null, again = false;
@@ -80,7 +80,6 @@ export function syncSoon() {
 
 /** Signs in from an emailed link or an earlier visit. onChange(recordChanged) is called when there is something to redraw. */
 export async function startSync(ids, onChange) {
-  if (!canSync) return '';
   hutIds = ids;
   changed = onChange;
   const failed = new URLSearchParams(location.hash.slice(1)).get('error_code');
