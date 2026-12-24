@@ -217,7 +217,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     rivers.setStyle(next);
     beyond.setStyle(next);
     sunny.value = next === 'sun' ? 1 : 0;
-    paths.forEach((l) => l.material.color.set(pathColour()));
+    paths.forEach((l) => l.material.color.set(pathColour(l.userData.walked)));
     const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
     ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(horizon[i]));
     scene.fog.color.set(horizon[0]);
@@ -632,11 +632,13 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     const every = Math.max(1, Math.floor(points.length / 3000));
     return points.filter((_, i) => i % every === 0 || i === points.length - 1).map((p) => place(p[0], p[1], 35));
   };
-  function showTracks(list) {
+  /** With `faint` they are a hint under the walked tracks, for the stretches no mapped track covers. */
+  function showTracks(list, faint = false) {
     clearLines();
     if (!region) return;
     for (const points of list) {
       const vs = drape(points);
+      if (faint) { addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 1.5, opacity: 0.45 }); continue; }
       addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
       addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3.5 });
     }
@@ -655,7 +657,7 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
   }
 
   // ---- The track network, under everything else --------------------------
-  const pathColour = () => (sunny.value ? 0x4b3324 : 0xfff3d6);
+  const pathColour = (walked) => (walked ? (sunny.value ? 0xc93f0c : 0xf2622e) : sunny.value ? 0x4b3324 : 0xfff3d6);
   /** Follows the ground between points, which can be far apart on a straight track. */
   function trace(points, up = 35) {
     const out = [];
@@ -668,30 +670,33 @@ export function createMap({ stage, marks, onPick, onEnd, onPhotos, onPins, onWan
     });
     return out;
   }
-  /** routes: [{region, points, formed, unofficial}]. Formed tracks, routes and unofficial routes are each drawn in one go. */
+  /** routes: [{region, points, formed, unofficial, done, todo}], where done and todo are the walked and unwalked pieces, if any is walked. Formed tracks, routes and unofficial routes are each drawn in one go. */
   function setRoutes(list) { routes = list; drawPaths(); }
   function drawPaths() {
     paths.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     paths = [];
     dirty = true;
     if (!region || !height) return;
-    for (const kind of ['track', 'route', 'unofficial']) {
+    for (const [kind, walked] of ['track', 'route', 'unofficial'].flatMap((k) => [[k, false], [k, true]])) {
       const formed = kind === 'track', unofficial = kind === 'unofficial';
       const xyz = [];
       for (const r of routes) {
         if (r.formed !== formed || !!r.unofficial !== unofficial) continue;
         const mid = r.points[r.points.length >> 1];
         if (r.region !== region.id && (onMap(region.id, mid[0], mid[1]) || !around(mid[0], mid[1], 90000))) continue; // neighbours overlap, so each track is drawn once
-        const vs = trace(r.points, 25);
-        for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
+        for (const piece of r.done ? (walked ? r.done : r.todo) : walked ? [] : [r.points]) {
+          const vs = trace(piece, 25);
+          for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
+        }
       }
       if (!xyz.length) continue;
       const g = new LineSegmentsGeometry().setPositions(xyz);
-      const l = new LineSegments2(g, new LineMaterial({ color: pathColour(), transparent: true, fog: false, linewidth: formed ? 1.8 : 1.5, opacity: 0.85, dashed: !formed, dashSize: unofficial ? 35 : 110, gapSize: 90 }));
+      const l = new LineSegments2(g, new LineMaterial({ color: pathColour(walked), transparent: true, fog: false, linewidth: walked ? 3.4 : formed ? 1.8 : 1.5, opacity: walked ? 1 : 0.85, dashed: !formed, dashSize: unofficial ? 35 : 110, gapSize: 90 }));
       l.material.resolution.set(view.w, view.h);
       l.computeLineDistances();
       l.frustumCulled = false;
-      l.renderOrder = -1;
+      l.renderOrder = walked ? -0.5 : -1;
+      l.userData.walked = walked;
       scene.add(l);
       paths.push(l);
     }

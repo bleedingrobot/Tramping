@@ -77,9 +77,10 @@ def fetch(boxes):
     return json.loads(CACHE.read_text())
 
 
-def extra(paths, tracks, roads, metre, kind='osm', huts=None):
+def extra(paths, tracks, roads, metre, kind='osm', huts=None, spare=False):
     """The stretches that no line in tracks follows, as (kind, name, points). tracks and roads are Finders; metre is one metre in their units.
-    With huts, their points, stretches a long way from all of them are left out unless they are long."""
+    With huts, their points, stretches a long way from all of them are left out unless they are long.
+    With spare, stretches that are not worth showing for themselves but run from one track to another come back too, as kind 'spare'."""
     runs = []
     for path in paths:
         pts = [path['points'][0]]
@@ -131,4 +132,7 @@ def extra(paths, tracks, roads, metre, kind='osm', huts=None):
         if huts is None or any(math.dist(p, h) < FAR * metre for p in (run[0], run[len(run) // 2], run[-1]) for h in huts):
             return True
         return sort == 'path' and size[k] >= LONG[bool(name)] * metre
-    return [(kind, name, run) for name, run, sort in runs if wanted(name, run, sort)]
+    kept = [(kind, name, run) for name, run, sort in runs if wanted(name, run, sort)]
+    if spare:
+        kept += [('spare', name, run) for name, run, sort in runs if not wanted(name, run, sort) and tracks.near(run[0], metre) and tracks.near(run[-1], metre)]
+    return kept

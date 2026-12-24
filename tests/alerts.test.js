@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { closedNow, createAlerts, follows, gather, isClosure } from '../src/alerts.js';
+import huts from '../src/data/huts.json' with { type: 'json' };
+import { createDocHandler, plainText, readAlerts, readLines } from '../supabase/functions/doc-alerts/handler.js';
+
+const HOUR = 3600e3, esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const powell = huts.find((h) => h.name === 'Powell Hut'), jumbo = huts.find((h) => h.name === 'Jumbo Hut');
+const hutAlerts = [{ assetId: powell.doc, name: 'Powell Hut', alerts: [{ displayDate: '1 December 2026', heading: 'Hut closed', detail: '<p>1 December 2026</p><p>The hut is <b>closed</b> &amp; locked.</p><ul><li>Use another hut</li></ul>' }] }, { assetId: 'x', name: 'Quiet', alerts: [] }];
+const trackAlerts = [{ assetId: 'aaa-1', name: 'Ridge Track', alerts: [{ displayDate: '2 December 2026', heading: 'Slip', detail: 'Take care' }] }];
+const allTracks = [{ assetId: 'aaa-1', line: [[[powell.lon, powell.lat], [jumbo.lon, jumbo.lat]]] }, { assetId: 'other', line: [] }];
+
+/** DOC, the kept row and the clock, all standing in. */
+function world({ key = 'k', fail = () => false } = {}) {
+  const w = { now: 1e12, row: { data: null, at: 0 }, tried: 0, asked: [], fail, key };
+  w.call = createDocHandler({
+    now: () => w.now, key: () => w.key, get: async () => w.row,
+    claim: async (now, wait) => w.tried < now - wait && !!(w.tried = now),
+    put: async (data, at) => { w.row = JSON.parse(JSON.stringify({ data, at })); },
+    fetch: async (url, { headers }) => {
+      const path = url.replace('https://api.doc.govt.nz/', '').split('?')[0];
+      w.asked.push(path);
+      assert.equal(headers['x-api-key'], 'k');
+      return w.fail(path) ? new Response('{"message":"Forbidden"}', { status: 403 }) : Response.json({ 'v2/huts/alerts': hutAlerts, 'v1/tracks/alerts': trackAlerts, 'v1/tracks': allTracks }[path]);
+    },
+  });
+  w.read = async () => { const r = await w.call(new Request('https://x/')); return [r.status, await r.json()]; };
+  return w;
+}
+
+test('DOC\'s HTML becomes plain lines, without the date it repeats', () => {
+  const [a] = readAlerts(hutAlerts);
+  assert.deepEqual(a.alerts, [{ title: 'Hut closed', date: '1 December 2026', text: 'The hut is closed & locked.\n• Use another hut' }]);
+  assert.equal(plainText('T&#257;ne&nbsp;M&#x101;huta<script>bad()</script><br/>next'), 'Tāne Māhuta\nnext');
+  assert.throws(() => readAlerts({ message: 'no' }));
+});
+test('track lines are read however deep they are, either way round', () => {
+  assert.deepEqual(readLines([[175.1, -40.1], [175.2, -40.2]]), [[[-40.1, 175.1], [-40.2, 175.2]]]);
+  assert.equal(readLines([[[[-40.1, 175.1], [-40.2, 175.2]]], [[[-41, 175], [-41.1, 175]]]]).length, 2);
+  assert.deepEqual(readLines(undefined), []);
+});
+test('DOC is asked at most once an hour, and for every track only when one is new', async () => {
+  const w = world(), [status, first] = await w.read();
+  assert.equal(status, 200);
+  assert.equal(first.tracks.list[0].lines[0].length, 2);
+  await w.read();
+  assert.equal(w.asked.length, 3);
+  w.now += HOUR + 1;
+  await w.read();
+  assert.deepEqual(w.asked.slice(3), ['v2/huts/alerts', 'v1/tracks/alerts']);
+});
+test('when DOC does not answer, the old alerts are served with their own time', async () => {
+  const w = world();
+  await w.read();
+  const then = w.now;
+  w.now += 5 * HOUR; w.fail = (p) => p === 'v1/tracks/alerts';
+  let [, d] = await w.read();
+  assert.equal(d.huts.at, w.now); assert.equal(d.tracks.at, then);
+  w.now += 5 * HOUR; w.fail = () => true;
+  let status; [status, d] = await w.read();
+  assert.equal(status, 200); assert.equal(d.tracks.at, then);
+});
+test('with no key, or one DOC refuses, it says so and never gives an empty list', async () => {
+  const none = world({ key: '' });
+  assert.deepEqual(await none.read(), [503, { error: 'no-key' }]);
+  assert.equal(none.asked.length, 0);
+  const bad = world({ fail: () => true });
+  assert.deepEqual(await bad.read(), [503, { error: 'doc' }]);
+  await bad.read();
+  assert.equal(bad.asked.length, 2, 'waits a minute before asking again');
+});
+test('closures are told from other alerts', () => {
+  assert.deepEqual(['Track closed until May', 'Hut closure', 'Bridge now open, was closed', 'Enclosed toilet out of order', 'Track reopened', 'Tarn Ridge Hut unsafe', 'Jervois Hut fireplace closed'].map((title) => isClosure({ title })), [true, true, false, false, false, true, false]);
+  const [a, b] = gather([{ name: 'A', alerts: [{ title: 'Slip', text: '' }] }, { name: 'A', alerts: [{ title: 'Closed', text: 'x' }] }, { name: 'B', alerts: [{ title: 'Closed', text: 'x' }] }]);
+  assert.deepEqual([a.title, a.on, b.title], ['Closed', ['A', 'B'], 'Slip']);
+});
+test('trips skip only huts that are closed now', () => {
+  const now = (title) => closedNow({ title });
+  for (const t of ['Tauanui Hut closed', 'Jam Hut temporary closure', 'Hut closed until 5 May']) assert.ok(now(t), t);
+  for (const t of ['Tarn Ridge Hut unsafe', 'Kelly Knight Hut Track closed', 'Access from Cape Palliser Road to Washpool Hut closed', 'Kahutara Bivvy closed for repairs 11-17 January', 'Hope Arm Hut closed for repairs 15 to 18 January 2027', 'Jervois Hut fireplace closed']) assert.ok(!now(t), t);
+});
+test('a track alert is for a plan that walks the track, not one that crosses it', () => {
+  const along = [[-40.8, 175.4], [-40.8, 175.42]], across = [[-40.79, 175.41], [-40.81, 175.41]];
+  assert.ok(follows(along, [[[-40.8005, 175.405], [-40.8005, 175.415]]]));
+  assert.ok(!follows(along, [across]));
+  assert.ok(!follows(along, [[[-40.9, 175.4], [-40.9, 175.42]]]));
+});
+test('alerts reach the hut, the plan and the area, and nothing in them can put code on the page', async () => {
+  const [, data] = await world().read(), alerts = createAlerts({ esc, plural, huts, redraw() {} });
+  assert.equal(alerts.atHut(powell), '');
+  data.huts.at = data.tracks.at = Date.now();
+  data.huts.list[0].alerts[0].text = '<img src=x>';
+  alerts.take(data);
+  assert.match(alerts.atHut(powell), /Hut closed[\s\S]*Slip/);
+  assert.doesNotMatch(alerts.atHut(powell), /<img/);
+  assert.equal(alerts.mark(powell), 'Closed or unsafe'); assert.equal(alerts.mark(jumbo), '');
+  const leg = { from: powell, to: jumbo, way: { parts: [{ points: [[powell.lat, powell.lon], [jumbo.lat, jumbo.lon]] }] } };
+  assert.deepEqual(alerts.onPlan([leg]).map((a) => a.title), ['Hut closed', 'Slip']);
+  assert.deepEqual(alerts.onPlan([{ from: null, to: powell, way: null }]).map((a) => a.title), ['Hut closed'], 'a plan with only its hut filled in');
+  assert.ok(alerts.shut(powell) && !alerts.shut(jumbo));
+  assert.equal(alerts.count('tararua'), 2); assert.equal(alerts.count('fiordland'), 0);
+  const kiwi = huts.find((h) => h.region === 'fiordland');
+  assert.match(alerts.atHut(kiwi), /None for this hut/);
+  alerts.take({ ...data, tracks: null });
+  assert.doesNotMatch(alerts.atHut(kiwi), /None for/, 'no all clear while half is missing');
+  assert.match(alerts.atHut(kiwi), /track alerts did not arrive/);
+});

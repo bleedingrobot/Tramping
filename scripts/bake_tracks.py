@@ -260,10 +260,10 @@ def network(lines, roads, spots, homes, corners):
                 starts[n] = ''
 
     # Most vehicle tracks are farm and forestry roads. Keep the ones DOC lists for walking ('drive'), and the ones that lead from a foot track or hut out to a road.
-    foot = {n for e in edges if e[2] not in ('vehicle', 'closed') for n in e[:2]} | {node(p) for p in at.values()}
+    foot = {n for e in edges if e[2] not in ('vehicle', 'closed', 'spare') for n in e[:2]} | {node(p) for p in at.values()}
     drive = collections.defaultdict(list)
     for i, e in enumerate(edges):
-        if e[2] == 'vehicle':
+        if e[2] in ('vehicle', 'drive', 'spare'):
             size = sum(math.dist(a, b) for a, b in zip(e[4], e[4][1:]))
             drive[e[0]].append((e[1], i, size))
             drive[e[1]].append((e[0], i, size))
@@ -280,10 +280,10 @@ def network(lines, roads, spots, homes, corners):
                     k = best[k][1]
                 break
             for m, i, size in drive[k]:
-                if d + size < min(best.get(m, (math.inf,))[0], 15000 / UNIT):
+                if edges[i][2] != 'spare' and d + size < min(best.get(m, (math.inf,))[0], 15000 / UNIT):
                     best[m] = (d + size, k, i)
                     heapq.heappush(queue, (d + size, m))
-    # Keep the ones that join two groups of tracks too, as a trip can go from one to the other.
+    # Keep the ones that join two groups of tracks too, as a trip can go from one to the other. The short bits of OpenStreetMap path left over ('spare') are only wanted for this.
     side = list(range(len(nodes)))
 
     def part(n):
@@ -291,9 +291,9 @@ def network(lines, roads, spots, homes, corners):
             side[n] = n = side[side[n]]
         return n
     for i, e in enumerate(edges):
-        if e[2] not in ('vehicle', 'closed') or i in keep:
+        if e[2] not in ('vehicle', 'closed', 'spare') or i in keep:
             side[part(e[0])] = part(e[1])
-    walks = {n for i, e in enumerate(edges) if e[2] not in ('vehicle', 'closed') or i in keep for n in e[:2]}
+    walks = {n for i, e in enumerate(edges) if e[2] not in ('vehicle', 'closed', 'spare') or i in keep for n in e[:2]} | {node(p) for p in at.values()}
     for n in sorted(walks):
         best, queue = {n: (0, None, None)}, [(0, n)]
         while queue:
@@ -310,7 +310,7 @@ def network(lines, roads, spots, homes, corners):
                 if d + size < min(best.get(m, (math.inf,))[0], LINK / UNIT):
                     best[m] = (d + size, k, i)
                     heapq.heappush(queue, (d + size, m))
-    edges = [e for i, e in enumerate(edges) if e[2] != 'vehicle' or i in keep]
+    edges = [[a, b, 'osm' if kind == 'spare' else kind, name, pts] for i, (a, b, kind, name, pts) in enumerate(edges) if kind not in ('vehicle', 'spare') or i in keep]
     # Scraps of path a long way from any hut are left out.
     group = {}
     for n in range(len(nodes)):
@@ -454,7 +454,7 @@ def main():
             paths = [p for p in listed if p['kind'] == kind]
             lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT, kind)
         paths = [{**p, 'points': [unit(lat, lon) for lon, lat in p['points']]} for p in extra[region['id']]]
-        lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT, huts=here_huts)
+        lines += osm.extra(paths, Finder(lines), Finder(roads), 1 / UNIT, huts=here_huts, spare=True)
         for kind, drawn in own.items():
             paths = [{**w, 'points': [unit(*p) for p in w['points']]} for w in drawn if w['region'] == region['id']]
             lines += osm.extra(paths, Finder(lines), Finder([] if kind == 'old' else roads), 1 / UNIT, kind)  # an old track can be a road by now

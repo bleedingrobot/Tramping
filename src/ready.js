@@ -17,7 +17,7 @@ export function ago(at, now = Date.now()) {
 const clock = (at) => new Date(at).toLocaleString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** packs() gives the topo maps or null, plans() the plans whose days the forecast reaches, record() how the sync stands, photos() the ids of photos not fully here. */
-export function createReady({ esc, plans, check, packs, saveTopo, record, sync, photos, savePhotos, redraw }) {
+export function createReady({ esc, plans, check, getAlerts, packs, saveTopo, record, sync, photos, savePhotos, redraw }) {
   let busy = '', part = null, failed = [], now = null;
 
   async function look() {
@@ -30,7 +30,7 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
     const all = (p) => p && p.total > 0 && p.have >= p.total;
     out.push({ ok: all(files), core: true, name: 'The site, 3D maps and hut paintings', say: !files ? 'Not saved yet' : all(files) ? 'Saved' : `${mb(files.total - files.have)} still to save` });
     out.push({ ok: all(topo), core: true, name: 'Topo maps of the areas you keep', say: !topo ? 'Not here yet' : all(topo) ? 'Saved' : `${mb(topo.total - topo.have)} still to save` });
-    for (const [k, name] of [['weather', 'Ten-day forecast for the areas you keep'], ['rivers', 'River levels, where the site can read them']]) out.push({ ok: isFresh(times[k]), name, say: times[k] ? `Fetched ${ago(times[k])}, ${clock(times[k])}` : 'Not fetched yet' });
+    for (const [k, name] of [['weather', 'Ten-day forecast for the areas you keep'], ['rivers', 'River levels, where the site can read them'], ['alerts', 'DOC closures and alerts']]) out.push({ ok: isFresh(times[k]), name, say: times[k] ? `Fetched ${ago(times[k])}, ${clock(times[k])}` : 'Not fetched yet' });
     for (const p of plans()) { const at = check.checkedAt(p); out.push({ ok: isFresh(at), name: `Go or no-go: ${p.name || 'Untitled plan'}`, say: at ? `Forecast from ${ago(at)}, ${clock(at)}` : 'Not checked yet' }); }
     if (missing.length) out.push({ ok: false, name: 'Your photos', say: `${missing.length} not on this device in full yet` });
     out.push(rec);
@@ -48,6 +48,7 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
     // What dates, and what is small, goes first, in case reception is short.
     await step('Getting the newest forecast…', 'the forecast', fetchWeather);
     await step('Getting river levels…', 'river levels', fetchRivers);
+    await step('Getting DOC\'s alerts…', 'DOC\'s alerts', () => getAlerts(true));
     for (const p of plans()) await step(`Checking ${p.name || 'your plan'}…`, `the check for ${p.name || 'your plan'}`, () => check.renew(p));
     await step('Syncing your record…', 'syncing', sync);
     await step('Looking for a newer version of the site…', 'the newest version of the site', updateSite);
@@ -69,7 +70,7 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
       ${failed.length && !busy ? `<div class="msg" role="status"><p>${failed[0] === 'offline' ? 'You are offline. Try again when you have reception.' : `This did not arrive: ${esc(failed.join(', '))}. What did arrive is kept. Try again.`}</p></div>` : ''}
       <ul class="rivers ready">${list.map((r) => `<li>${badge(r.ok)}<span><b>${esc(r.name)}</b><small>${esc(r.say)}</small></span></li>`).join('')}</ul>
       ${now.kept ? '' : '<p><small>Your browser may clear saved maps if the phone runs short of space. To make that less likely, open the browser\'s menu and add this site to your home screen.</small></p>'}
-      <h3>With no reception</h3><p>Your huts, plans, tramps, track notes, badges, photos, maps, tracks and position all work, and anything you change is sent when you are back. You stay signed in. New forecasts, river levels and Garmin tramps need a connection.</p>`;
+      <h3>With no reception</h3><p>Your huts, plans, tramps, track notes, badges, photos, maps, tracks and position all work, and anything you change is sent when you are back. You stay signed in. New forecasts, river levels, DOC alerts and Garmin tramps need a connection.</p>`;
   }
   /** Keeps the forecast and rivers fresh without being asked, whenever the site is open with a connection. */
   async function quietly() {
@@ -77,6 +78,7 @@ export function createReady({ esc, plans, check, packs, saveTopo, record, sync, 
     const t = await aheadTimes();
     if (!isFresh(t.weather)) await fetchWeather().catch(() => {});
     if (!isFresh(t.rivers)) await fetchRivers().catch(() => {});
+    if (!isFresh(t.alerts)) await getAlerts().catch(() => {});
     for (const p of plans()) if (!isFresh(check.checkedAt(p))) await check.renew(p).catch(() => {});
     if (now) await look();
   }

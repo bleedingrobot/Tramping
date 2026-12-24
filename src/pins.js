@@ -24,7 +24,7 @@ export const pinSign = (p) => { const k = pinKind(p); return `<svg viewBox="0 0 
 const REACH = 250, AT_STOP = 400, OLD = 365; // metres, metres, days
 const M = 111320;
 /** How far a point is from a line in metres, and how far along the line that is. */
-function against(points, lat, lon) {
+export function against(points, lat, lon) {
   const wide = Math.cos(lat * Math.PI / 180) * M;
   let m = Infinity, along = 0, run = 0;
   for (let i = 1; i < points.length; i++) {

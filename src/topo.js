@@ -45,7 +45,7 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
-  const paths = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
+  const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
 
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
@@ -145,7 +145,12 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
-    showTracks(tracks) { lines.clearLayers(); for (const t of tracks) line(t.map((p) => [p[0], p[1]])); },
+    showTracks(tracks, faint = false) {
+      lines.clearLayers();
+      for (const t of tracks) { const pts = t.map((p) => [p[0], p[1]]); if (faint) L.polyline(pts, { renderer: brush, color: '#d6400f', weight: 1.5, opacity: 0.6, interactive: false }).addTo(lines); else line(pts); }
+    },
+    /** The walked tracks are the colour of a plan or a tramp, so they step aside while one is shown. */
+    showWalked(on) { if (on) walked.addTo(map); else walked.remove(); },
     showPlan(legs) {
       lines.clearLayers();
       for (const { from: a, to: b, way, tint } of legs) {
@@ -153,10 +158,14 @@ export function createTopo({ box, panel, icon, onPick, onEnd, onDrag, onMove, on
         else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
       }
     },
-    /** routes: [{points, formed, unofficial, label}], where label is ready-made HTML for the pop-up. */
+    /** routes: [{points, formed, unofficial, label, done}], where done is the walked pieces, if any, and label is ready-made HTML for the pop-up. */
     setRoutes(routes) {
-      paths.clearLayers();
+      paths.clearLayers(); walked.clearLayers();
       for (const r of routes) L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
+      for (const r of routes) for (const piece of r.done ?? []) {
+        L.polyline(piece, { renderer: brush, color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(walked);
+        L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
+      }
     },
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
