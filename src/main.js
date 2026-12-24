@@ -21,6 +21,7 @@ import { suggestTrips } from './suggest.js';
 import { buildNetwork, findWay, isFormed, kindName, roadPlaces, walkHours } from './network.js';
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
 import { createAlbum } from './album.js';
+import { createCheck } from './check.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,6 +35,7 @@ const when = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { da
 const isoDay = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(date);
 const addDays = (d, n) => { const x = new Date(`${d}T12:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const places = [...huts, ...roadends];
+const networks = {}; // range id -> network
 const hutIds = new Set(huts.map((h) => h.id));
 const isBagged = (id) => !!state.visits[id];
 const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
@@ -85,7 +87,7 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   drawExtras(open);
@@ -102,7 +104,7 @@ function go(open, tab = ui.tab) {
 }
 function drawLines() {
   if (ui.open?.tramp) show('showTracks', [ui.open.tramp.points]);
-  else if (ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet) show('showPlan', planLines(ui.open.plan ?? ui.open.gear ?? ui.open.sheet));
+  else if (openPlan()) show('showPlan', planLines(openPlan()));
   else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
 }
 
@@ -239,12 +241,12 @@ function nextView() {
     <h3>Most new huts for the walking</h3>${cards || '<p>No trip fits. Try more nights or longer days.</p>'}`;
 }
 const startName = (t) => places.find((p) => p.region === ui.region && networks[ui.region].places[p.id] === t.start)?.name ?? 'the road end';
-function takeTrip(t) {
+function takeTrip(t, start = '') {
   const road = startName(t), name = (id) => (id ? byId(huts, id).name : road);
   const days = t.days.length === 1
     ? [{ legs: legsVia(road, t.days[0].passes.map(name).concat(road)) }]
     : t.days.map((d) => ({ legs: legsVia(name(d.from), [...d.passes.map(name).filter((n) => n !== name(d.to)), name(d.to)]) }));
-  const p = { id: newId(), name: t.huts.map((id) => byId(huts, id).name.replace(/ (Hut|Bivvy)$/, '')).join(', '), region: ui.region, start: '', notes: '', days };
+  const p = { id: newId(), name: t.huts.map((id) => byId(huts, id).name.replace(/ (Hut|Bivvy)$/, '')).join(', '), region: ui.region, start, notes: '', days };
   state.plans.unshift(p);
   keep(); go({ plan: p }, 'plan');
   show('frame', planLines(p).flatMap((x) => x.way?.parts.flatMap((q) => q.points) ?? [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]]));
@@ -280,12 +282,20 @@ function planView(p) {
     <div id="p-sum">${planSummary(p)}</div>${days}
     <button class="alt" data-addday>Add a day</button>
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
+    <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
     <button class="alt" data-sheet>Trip sheet to leave with someone</button>
     <div style="height:14px"></div>
     <button class="go" data-doneplan>Done it: bag these huts</button>
     <button class="link danger" data-delplan>Delete this plan</button>`;
 }
+// ---- Go or no-go ---------------------------------------------------------
+const check = createCheck({
+  esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, isBagged, planLines, inRegion,
+  hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
+});
+const openPlan = () => ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check; // the plan behind the page that is showing
+
 // ---- Gear list and trip sheet ---------------------------------------------
 function gearView(p) {
   const n = p.gear.filter((g) => g.packed).length;
@@ -348,7 +358,6 @@ function printSheet(p) {
 }
 
 // ---- Tracks --------------------------------------------------------------
-const networks = {}; // range id -> network
 let routes = [];
 const ways = new Map();
 function wayOf(l, region) {
@@ -464,7 +473,7 @@ function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
   album.refresh();
   if (!recordChanged) return;
-  const { tramp } = ui.open ?? {}, plan = ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet;
+  const { tramp } = ui.open ?? {}, plan = openPlan();
   if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
@@ -681,15 +690,21 @@ $('panel').addEventListener('click', async (e) => {
     state.tramps.splice(state.tramps.indexOf(ui.open.tramp), 1); keep(); return go(null);
   }
   const packing = ui.open?.gear, sheet = ui.open?.sheet;
-  if ('toplan' in d) return go({ plan: packing ?? sheet }, 'plan');
+  if ('toplan' in d) return go({ plan: openPlan() }, 'plan');
   if (d.pack) { const g = packing.gear[d.pack]; g.packed = !g.packed; keep(); draw(); return $('body').querySelector(`[data-pack="${d.pack}"]`).focus(); }
   if (d.dropgear) { packing.gear.splice(d.dropgear, 1); keep(); return draw(); }
   if ('unpack' in d) { packing.gear.forEach((g) => { g.packed = false; }); keep(); return draw(); }
+  const checked = ui.open?.check;
+  if ('check' in d) return check.run(checked);
+  if ('swaps' in d) return check.swaps(checked, { dayHours: trip.dayHours, pace: myPace() ?? 1 });
+  if (d.startday) { checked.start = d.startday; keep(); return check.run(checked); }
+  if (d.swap) { const { region, t } = check.chosen(checked, d.swap); if (region !== ui.region) await setRegion(region); return takeTrip(t, checked.start); }
   if ('sharesheet' in d) return shareSheet(sheet);
   if ('printsheet' in d) return printSheet(sheet);
   if (!plan) return;
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
+  if ('gocheck' in d) return go({ check: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
   if (d.dropleg) { const [i, j] = d.dropleg.split(',').map(Number); const gone = plan.days[i].legs.splice(j, 1)[0], next = plan.days[i].legs[j]; if (next) next.from = gone.from; if (!plan.days[i].legs.length && plan.days.length > 1) plan.days.splice(i, 1); keep(); draw(); return drawLines(); }

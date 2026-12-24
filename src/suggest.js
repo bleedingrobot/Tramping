@@ -33,13 +33,14 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
     for (const [n, b] of best) {
       if (n === node || !(hutAt.has(n) || net.roads[n] !== undefined)) continue;
       const passes = [];
-      let km = 0, up = 0, routeKm = 0;
+      let km = 0, up = 0, routeKm = 0, top = null;
       for (let k = n; k !== node; k = best.get(k).from) {
         const { step } = best.get(k);
         if (hutAt.has(k)) passes.unshift(hutAt.get(k));
         km += step.e.km; up += step.up; if (!isFormed(step.e.kind)) routeKm += step.e.km;
+        if (step.e.top && (!top || step.e.top[2] > top[2])) top = step.e.top;
       }
-      out.set(n, { hours: b.cost * pace, passes, km, up, routeKm });
+      out.set(n, { hours: b.cost * pace, passes, km, up, routeKm, top });
     }
     from.set(node, out);
     return out;
@@ -66,7 +67,7 @@ export function suggestTrips(net, { huts, isBagged, nights = 1, dayHours = 7, pa
     const total = (k) => days.reduce((s, d) => s + d[k], 0);
     found.set(key, {
       start, road: net.roads[start], huts: fresh, hours, km: total('km'), up: total('up'), routeKm: total('routeKm'),
-      days: days.map((d, i) => ({ from: i ? hutAt.get(days[i - 1].node) : null, to: hutAt.get(d.node) ?? null, hours: d.hours, passes: d.passes })),
+      days: days.map((d, i) => ({ from: i ? hutAt.get(days[i - 1].node) : null, to: hutAt.get(d.node) ?? null, hours: d.hours, passes: d.passes, top: d.top })),
     });
   };
   for (const start of Object.keys(net.roads).map(Number)) {

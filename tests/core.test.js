@@ -273,6 +273,33 @@ test('a trip sheet reads as plain text and draws its way', () => {
   assert.equal(wayMap([], [], (s) => s), '');
 });
 
+const { dayAt, gradeDay, parseFlow, riversNear } = await import('../src/weather.js');
+test('a day of forecast is summed up and graded', () => {
+  const time = Array.from({ length: 24 }, (_, i) => `2026-12-25T${String(i).padStart(2, '0')}:00`), flat = (v) => time.map(() => v);
+  const f = (over) => ({ hourly: { time, apparent_temperature: flat(6), precipitation: flat(0), snowfall: flat(0), wind_gusts_10m: flat(30), wind_speed_925hPa: flat(20), wind_speed_850hPa: flat(25), freezing_level_height: flat(3000), weather_code: flat(1), ...over } });
+  const at = (over, alt = 1400, before = 0) => gradeDay(dayAt(f(over), '2026-12-25', alt), before);
+  assert.deepEqual(at({}), { grade: 0, why: [] });
+  assert.equal(at({ wind_speed_850hPa: flat(95) }).grade, 2);
+  assert.equal(at({ wind_speed_850hPa: flat(95) }, 400).grade, 0); // that wind is far above a valley hut
+  assert.equal(at({ wind_gusts_10m: time.map((_, i) => (i === 2 ? 120 : 20)) }).grade, 0); // gone before anyone is walking
+  assert.equal(at({ precipitation: flat(1.2) }).grade, 1);
+  assert.equal(at({ precipitation: flat(1.2) }, 1400, 70).grade, 2); // on top of the day before
+  assert.equal(at({ freezing_level_height: flat(1200) }).grade, 1);
+  assert.equal(at({ weather_code: flat(95) }).grade, 1);
+  assert.equal(dayAt(f({}), '2026-12-27', 1400), null);
+  assert.equal(dayAt(f({ wind_gusts_10m: flat(null), wind_speed_850hPa: flat(null) }), '2026-12-25', 1400), null); // no wind is not calm
+  assert.equal(dayAt(f({ precipitation: flat(null) }), '2026-12-25', 1400), null);
+});
+test('river readings give a trend and skip broken ones', () => {
+  const xml = (list) => list.map(([h, v]) => `<E><T>2026-12-24T${h}:00:00</T><I1>${v}</I1></E>`).join('');
+  assert.deepEqual(parseFlow(xml([['08', 5], ['12', 9]])), { time: '2026-12-24T12:00:00', flow: 9, trend: 'rising' });
+  assert.equal(parseFlow(xml([['08', 5], ['12', 5.1]])).trend, 'steady');
+  assert.equal(parseFlow(xml([['12', 5]])).trend, '');
+  assert.equal(parseFlow(xml([['12', -0.12]])), null);
+  assert.equal(parseFlow('<Error>No data</Error>'), null);
+  assert.deepEqual(riversNear([{ lat: -41, lon: 175 }, { lat: -39, lon: 175 }], [[-41.01, 175]]).length, 1);
+});
+
 /** A zip with several files, every other one packed. */
 function zipMany(files) {
   const parts = [], index = [];

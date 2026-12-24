@@ -1,0 +1,125 @@
+// The page that shows the go or no-go check for a plan, better days for it, and trips with better weather.
+import rivers from './data/rivers.json';
+import { REGIONS } from './geo.js';
+import { suggestTrips } from './suggest.js';
+import { DAYS_AHEAD, dayAt, getFlow, getForecasts, gradeDay, riversNear } from './weather.js';
+
+const ICON = ['<path d="M5 12l5 5 9-10"/>', '<path d="M12 4v10M12 18.5v.5"/>', '<path d="M6 6l12 12M18 6L6 18"/>'];
+const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
+const SAY = ['Looks good so far', 'Think twice', 'No-go'];
+const FAR = { ruahine: ['Horizons river levels', 'https://www.horizons.govt.nz/'], taranaki: ['Taranaki river levels', 'https://www.trc.govt.nz/'] };
+
+export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, isBagged, planLines, inRegion, hutOf, redraw }) {
+  const seen = new Map(); // plan id -> the last check, also kept on the device for when there is no reception
+  const recall = (p) => { if (!seen.has(p.id)) { try { const c = JSON.parse(localStorage.getItem(`check:${p.id}`)); if (c) seen.set(p.id, c); } catch { /* none kept */ } } return seen.get(p.id); };
+  let busy = '', trouble = '';
+
+  /** The highest place on each day: on the track itself when it is known, or a hut or road end. */
+  function tops(p) {
+    return p.days.map((d) => {
+      const spots = planLines({ ...p, days: [d] }).flatMap((l) => [l.way?.top && { lat: l.way.top[0], lon: l.way.top[1], alt: l.way.top[2] }, ...[l.from, l.to].filter((x) => x.alt).map((x) => ({ lat: x.lat, lon: x.lon, alt: x.alt }))]).filter(Boolean);
+      return spots.length ? spots.reduce((a, b) => (b.alt > a.alt ? b : a)) : null;
+    });
+  }
+  /** Grades a run of days. points and forecasts line up with the days; a day with no point is left out. */
+  function gradeTrip(points, forecasts, start) {
+    const days = points.map((pt, i) => {
+      if (!pt) return null;
+      const date = addDays(start, i), w = dayAt(forecasts[i], date, pt.alt);
+      if (!w) return { date, far: true };
+      return { date, ...w, ...gradeDay(w, dayAt(forecasts[i], addDays(date, -1), pt.alt)?.rain ?? 0) };
+    });
+    const known = days.filter((d) => d && !d.far);
+    return { days, whole: known.length > 0 && known.length === days.filter(Boolean).length, grade: Math.max(0, ...known.map((d) => d.grade)), rough: known.reduce((s, d) => s + d.gust + d.rain, 0) };
+  }
+  async function fetchFor(lists) { // one request, with a day's point left empty where there is none
+    const points = lists.flat().filter(Boolean), got = points.length ? await getForecasts(points) : [];
+    let k = 0;
+    return lists.map((l) => l.map((pt) => (pt ? got[k++] : null)));
+  }
+
+  async function run(p) {
+    trouble = '';
+    if (!p.start) { trouble = 'Set the first day of the plan, then check again.'; return redraw(); }
+    if (!navigator.onLine) { trouble = 'You are offline. Check again when you have reception.'; return redraw(); }
+    busy = 'Getting the mountain forecast and river levels…';
+    redraw();
+    try {
+      const points = tops(p);
+      if (!points.some(Boolean)) throw new Error('Add huts or road ends to the plan first, so there is somewhere to check.');
+      const path = planLines(p).flatMap((l) => l.way?.parts.flatMap((x) => x.points) ?? [[l.from.lat, l.from.lon], [l.to.lat, l.to.lon]]).filter((_, i) => i % 8 === 0);
+      const near = riversNear(rivers, path);
+      const [[forecasts], flows] = await Promise.all([fetchFor([points]), Promise.all(near.map((r) => getFlow(r).catch(() => null)))]);
+      const trip = gradeTrip(points, forecasts, p.start), soon = p.start <= addDays(isoDay(new Date()), 1);
+      const out = { at: Date.now(), start: p.start, shape: shape(p), ...trip, soon, rivers: near.map((r, i) => ({ name: r.name, site: r.site, usual: r.usual, now: flows[i] })), others: null };
+      if (soon) out.grade = Math.max(out.grade, ...out.rivers.map((r) => r.now?.grade ?? 0));
+      // The same trip on another day
+      const today = isoDay(new Date()), tries = [];
+      for (let i = 0; i < DAYS_AHEAD; i++) { const start = addDays(today, i), t = gradeTrip(points, forecasts, start); if (t.whole && start !== p.start) tries.push({ start, grade: t.grade, rough: t.rough }); }
+      tries.sort((a, b) => a.grade - b.grade || a.rough - b.rough);
+      out.better = tries.filter((t) => !trip.whole || t.grade < trip.grade).slice(0, 2).sort((a, b) => (a.start < b.start ? -1 : 1));
+      seen.set(p.id, out);
+      try { localStorage.setItem(`check:${p.id}`, JSON.stringify(out)); } catch { /* storage full or blocked */ }
+    } catch (e) { trouble = e.name === 'TimeoutError' || e instanceof TypeError ? 'The forecast did not arrive. Try again when you have better reception.' : e.message; }
+    busy = '';
+    redraw();
+  }
+  const shape = (p) => JSON.stringify(p.days.map((d) => d.legs.map((l) => [l.from, l.to])));
+
+  /** Trips of the same length in all four ranges, with weather better than this plan's. */
+  async function swaps(p, { dayHours, pace }) {
+    const c = seen.get(p.id);
+    busy = 'Looking for trips with better weather…'; trouble = '';
+    redraw();
+    await new Promise((ok) => setTimeout(ok, 30)); // let that show before the searching starts
+    try {
+      const trips = REGIONS.flatMap(({ id }) => suggestTrips(networks[id], { huts: inRegion(id), isBagged, nights: p.days.length - 1, dayHours, pace, count: 3 }).map((t) => ({ region: id, t })));
+      const lists = trips.map(({ t }) => t.days.map((d) => { const h = d.to && hutOf(d.to), top = d.top && { lat: d.top[0], lon: d.top[1], alt: d.top[2] }; return top && (!h || top.alt >= h.alt) ? top : h ? { lat: h.lat, lon: h.lon, alt: h.alt } : top; }));
+      const forecasts = await fetchFor(lists);
+      c.others = trips.map((x, i) => { const g = gradeTrip(lists[i], forecasts[i], p.start); return { ...x, grade: g.grade, whole: g.whole, gust: Math.max(...g.days.filter((d) => d && !d.far).map((d) => d.gust)), rain: g.days.reduce((s, d) => s + (d?.rain ?? 0), 0) }; })
+        .filter((x) => x.whole && x.grade < Math.max(1, ...c.days.map((d) => d?.grade ?? 0)))
+        .sort((a, b) => a.grade - b.grade || b.t.huts.length / (b.t.hours + 3) - a.t.huts.length / (a.t.hours + 3)).slice(0, 4);
+    } catch (e) { console.warn(e); trouble = 'The forecasts did not arrive. Try again in a few minutes.'; }
+    busy = '';
+    redraw();
+  }
+
+  const kmh = (n) => `${Math.round(n / 5) * 5} km/h`;
+  const named = (d, o = { weekday: 'long', day: 'numeric', month: 'short' }) => new Date(`${d}T12:00`).toLocaleDateString('en-NZ', o);
+  function dayCard(d, i) {
+    if (!d) return `<div class="wx"><h3>Day ${i + 1}</h3><p>No places set for this day.</p></div>`;
+    if (d.far) return `<div class="wx"><h3>${named(d.date)}</h3><p>${d.date < isoDay(new Date()) ? 'This day has passed.' : `Too far off. The forecast reaches ${named(addDays(isoDay(new Date()), DAYS_AHEAD - 1))}.`}</p></div>`;
+    return `<div class="wx">${badge(d.grade)}<h3>${named(d.date)}<small>on the tops, ${metres(d.alt)}</small></h3>
+      <div class="figs"><div><b>${kmh(d.gust)}</b><span>strongest wind</span></div><div><b>${Math.round(d.rain)} mm</b><span>rain</span></div><div><b>${Math.round(d.feels)}°</b><span>feels like</span></div></div>
+      ${d.why.length ? `<ul class="why">${d.why.map((w) => `<li>${w}</li>`).join('')}</ul>` : ''}${d.freezing !== null ? `<small>Freezing level ${metres(Math.round(d.freezing / 100) * 100)}</small>` : ''}</div>`;
+  }
+  function riverRow(r) {
+    if (!r.now) return `<li><span><b>${esc(r.name)}</b><small>No reading right now</small></span></li>`;
+    return `<li>${badge(r.now.grade)}<span><b>${esc(r.name)}</b><small>${r.now.level}${r.now.trend ? ` and ${r.now.trend}` : ''}: ${r.now.flow.toFixed(1)} m³/s, usually ${r.usual.toFixed(1)}</small></span></li>`;
+  }
+  function view(p) {
+    const c = recall(p), back = '<button class="back" data-toplan>Back to the plan</button><h2>Go or no-go</h2>';
+    const say = `${trouble ? `<div class="msg" role="status"><p>${esc(trouble)}</p></div>` : ''}${busy ? `<div class="msg" role="status"><p>${busy}</p></div>` : ''}`;
+    const stale = c && (c.start !== p.start || c.shape !== shape(p));
+    if (!c || stale) return `${back}${say}<p>Checks the wind, rain, cold and rivers for each day of this plan, at its highest point.</p>${busy ? '' : '<button class="go" data-check>Check this trip</button>'}${links()}`;
+    const known = c.days.some((d) => d && !d.far), old = Date.now() - c.at > 6 * 3600e3;
+    const worst = Math.max(0, ...c.days.map((d) => d?.grade ?? 0));
+    return `${back}${say}
+      ${known ? `<div class="verdict g${c.grade}">${badge(c.grade)}<div><strong>${SAY[c.grade]}</strong><p>${c.grade === 2 ? 'Something here is dangerous. Change the days or the trip.' : c.grade === 1 ? 'There is something to weigh up. Read why below.' : 'Nothing in the wind, rain, cold or rivers stands out.'}${c.whole ? '' : ' Some days are too far off to know yet.'}</p></div></div>` : ''}
+      <p><small>Checked ${new Date(c.at).toLocaleString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.${old ? ' <b>That is old, so check again.</b>' : ''}</small></p>
+      ${c.days.map(dayCard).join('')}
+      ${c.better.length ? `<h3>Better days for this trip</h3>${c.better.map((b) => `<button class="swap" data-startday="${b.start}">${badge(b.grade)}<span><b>Start ${named(b.start)}</b><small>${SAY[b.grade]}</small></span></button>`).join('')}` : ''}
+      <h3>Rivers right now</h3>${c.rivers.length ? `<ul class="rivers">${c.rivers.map(riverRow).join('')}</ul><small>${c.soon ? '' : 'Your trip is more than a day off, so these do not count towards the result. '}Measured where the rivers leave the hills. Side streams can rise much faster.</small>` : `<p>There is no river gauge this site can read for this trip.${FAR[p.region] ? ` Look at <a href="${FAR[p.region][1]}" target="_blank" rel="noopener">${FAR[p.region][0]}</a>.` : ''}</p>`}
+      ${worst && c.whole ? `<h3>Go somewhere else</h3>${c.others ? c.others.map((x, i) => `<button class="swap" data-swap="${i}">${badge(x.grade)}<span><b>${x.t.huts.map((id) => esc(hutOf(id).name)).join(', ')}</b><small>${REGIONS.find((r) => r.id === x.region).name}, ${plural(x.t.huts.length, 'new hut')}, about ${hrs(Math.round(x.t.hours * 4) / 4)}. Wind to ${kmh(x.gust)}, ${Math.round(x.rain)} mm of rain.</small></span></button>`).join('') || '<p>Nothing better on these days in the four ranges. Another day would be the way to go.</p>' : `<button class="alt" data-swaps ${busy ? 'disabled' : ''}>Find trips with better weather</button>`}` : ''}
+      <div style="height:16px"></div><button class="alt" data-check ${busy ? 'disabled' : ''}>Check again</button>${links()}`;
+  }
+  const links = () => `<h3>Always read these too</h3><ul class="links"><li><a href="https://www.metservice.com/warnings/home" target="_blank" rel="noopener">MetService warnings</a></li><li><a href="https://www.metservice.com/mountains-and-parks/national-parks" target="_blank" rel="noopener">MetService mountain forecasts</a></li><li><a href="https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/alerts/" target="_blank" rel="noopener">DOC alerts for tracks and huts</a></li></ul>
+    <p><small>This is a computer forecast and can be wrong. It does not know about closed tracks, broken bridges, slips, avalanches or your party. Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0. Rivers: Greater Wellington.</small></p>`;
+  /** One line for the plan page. */
+  function summary(p) {
+    const c = recall(p);
+    if (!c || c.start !== p.start || c.shape !== shape(p) || !c.days.some((d) => d && !d.far)) return '';
+    return `: ${SAY[c.grade].toLowerCase()}`;
+  }
+  return { view, run, swaps, summary, chosen: (p, i) => seen.get(p.id).others[i] };
+}
