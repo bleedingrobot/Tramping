@@ -4,7 +4,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 
 - **Huts:** 936 huts in 33 areas. Tapping the area's name at the top opens a map of the country, and typing a name finds a hut anywhere. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
-- **Hidden for now:** the "Find my next trip" button on the Plan tab. Set `FIND_NEXT` in `src/main.js` to `true` to show it.
+- **Hidden for now:** "Find my next trip" (`FIND_NEXT`), Finish an area (`FEWEST_TRIPS`), and Food and fuel with the gear list weights (`FOOD_AND_FUEL`). Set these in `src/main.js` to `true` to show them.
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
 - **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).

@@ -397,12 +397,14 @@ function planCard(p) {
   const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start && when(p.start), fresh && plural(fresh, 'new hut')].filter(Boolean);
   return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(bits.join(', '))}</small></button>`;
 }
-/** The "Find my next trip" button is hidden, not removed. Set this to true to show it again. */
-const FIND_NEXT = false;
+/** Parts of the site that are hidden, not removed. Set one to true to show it again. */
+const FIND_NEXT = false; // Find my next trip
+const FEWEST_TRIPS = false; // Finish an area: the fewest trips
+const FOOD_AND_FUEL = false; // the Food and fuel page, and the weights on a gear list
 function planList() {
   const mine = state.plans.filter((p) => p.region === ui.region);
   return `${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
-    <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button><button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button>${FIND_NEXT ? '<button class="alt" data-next>Find my next trip</button>' : ''}
+    <h3>Where to next?</h3><button class="alt" data-where>Where this weekend?</button>${FEWEST_TRIPS ? `<button class="alt" data-finish>Finish ${esc(areaName(ui.region))}: the fewest trips</button>` : ''}${FIND_NEXT ? '<button class="alt" data-next>Find my next trip</button>' : ''}
     <h3>Before you go</h3><div class="pick"><button class="alt" data-ends>Road ends</button><button class="alt" data-camps>Campsites</button></div><button class="alt" data-land>Public access land</button><button class="alt" data-alerts>DOC alerts${alerts.count(ui.region) ? ` (${alerts.count(ui.region)} here)` : ''}</button><button class="alt" data-ready>Get ready to go</button>
     <h3>Your plans</h3>${mine.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}`;
 }
@@ -504,7 +506,7 @@ function planView(p) {
     <button class="alt" data-gocheck>Go or no-go${check.summary(p) || ': check weather and rivers'}</button>
     <button class="alt" data-ready>Get ready to go: save the forecast and maps</button>
     <button class="alt" data-gear>Gear list${p.gear?.length ? ` (${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed)` : ''}</button>
-    <button class="alt" data-food>Food and fuel${p.load ? `: ${plural(p.load.people, 'person').replace('persons', 'people')}` : ''}</button>
+    ${FOOD_AND_FUEL ? `<button class="alt" data-food>Food and fuel${p.load ? `: ${plural(p.load.people, 'person').replace('persons', 'people')}` : ''}</button>` : ''}
     <button class="alt" data-home>Someone at home${homeNote(p)}</button>
     <button class="alt" data-sheet>Trip sheet to print</button>
     <button class="alt" data-watch>Send to your watch</button>
@@ -570,10 +572,10 @@ const food = createFood({
 });
 function gearView(p) {
   const n = p.gear.filter((g) => g.packed).length;
-  return `<button class="back" data-toplan>Back to the plan</button><h2>Gear list</h2><p role="status">${n === p.gear.length && n ? 'All packed.' : `${n} of ${p.gear.length} packed`}</p><p id="gearload">${food.line(p)}</p><button class="alt" data-food>Food and fuel</button>
-    <ul class="gear">${p.gear.map((g, i) => `<li><button data-pack="${i}" role="checkbox" aria-checked="${g.packed}"><i></i><span>${esc(g.name)}</span></button>${food.cell(p, g, i)}<button class="x" data-dropgear="${i}" aria-label="Remove ${esc(g.name)}">×</button></li>`).join('')}</ul>
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Gear list</h2><p role="status">${n === p.gear.length && n ? 'All packed.' : `${n} of ${p.gear.length} packed`}</p>${FOOD_AND_FUEL ? `<p id="gearload">${food.line(p)}</p><button class="alt" data-food>Food and fuel</button>` : ''}
+    <ul class="gear">${p.gear.map((g, i) => `<li><button data-pack="${i}" role="checkbox" aria-checked="${g.packed}"><i></i><span>${esc(g.name)}</span></button>${FOOD_AND_FUEL ? food.cell(p, g, i) : '<span></span>'}<button class="x" data-dropgear="${i}" aria-label="Remove ${esc(g.name)}">×</button></li>`).join('')}</ul>
     <form id="gearadd"><input id="gearname" aria-label="Something else to pack" placeholder="Something else to pack" maxlength="100" autocomplete="off"><button class="alt">Add</button></form>
-    <p><small>Your next plan starts from this list. This is a starting point, so change it to suit the trip and the season. The weights are typical ones, so put in your own, and remove anything someone else is carrying. Things you wear count as 0.</small></p>
+    <p><small>Your next plan starts from this list. This is a starting point, so change it to suit the trip and the season${FOOD_AND_FUEL ? '. The weights are typical ones, so put in your own, and remove anything someone else is carrying. Things you wear count as 0.' : ', and remove anything someone else is carrying.'}</small></p>
     <button class="link" data-unpack>Untick everything</button>`;
 }
 function sheetFacts(p) {
