@@ -9,7 +9,7 @@ canvas{display:block}
 .m svg{width:22px;height:22px;flex:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 1px 1px #0008)}
 .far .m:not(.on) svg{width:13px;height:13px;margin:-6px 0 0 -6px}.far .m.end{display:none!important}
 .m span{margin-top:-11px;padding:3px 7px 4px;border-radius:3px;background:var(--tag)}
-.m.quiet span{display:none}.m.on span{background:var(--tus);color:var(--bush)}
+.m.quiet span{display:none}@media(prefers-reduced-motion:no-preference){.m span{animation:namein .18s ease-out}}@keyframes namein{from{opacity:0}}.m.on span{background:var(--tus);color:var(--bush)}
 .m.on svg{width:32px;height:32px;margin:-16px 0 0 -16px}
 svg .g{fill:var(--bush);stroke:var(--tus);stroke-width:1.6;stroke-linejoin:round}svg.v .g{fill:var(--hut);stroke:#fff}
 #panel{position:fixed;z-index:1;left:0;top:0;bottom:0;width:var(--sheet);background:var(--bush);display:flex;flex-direction:column;transition:transform .5s}
