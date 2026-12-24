@@ -5,13 +5,16 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-ext-600.css';
 import './style.css';
+import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, press } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
+import record from './data/record.json';
 import { REGIONS, regionOf } from './geo.js';
 import { createMap } from './map.js';
 import { readRecording, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { state, load, save, backup, restore, newId } from './store.js';
+import { account, startSync, syncNow, syncSoon, sendLink, signOut } from './sync.js';
+import { state, load, save, seed, backup, restore, newId } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -29,11 +32,13 @@ const isBagged = (id) => !!state.visits[id];
 const ui = { region: 'tararua', tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
-let map = null;
+let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
+const show = (what, ...args) => { map?.[what](...args); topo?.[what](...args); };
 const inRegion = (id = ui.region) => huts.filter((h) => h.region === id);
 
 function keep() {
   save().catch(() => toast('Not saved', 'This browser is blocking storage, so changes will be lost.'));
+  syncSoon();
 }
 let toastTimer;
 function toast(title, text = '') {
@@ -48,6 +53,7 @@ function bag(hut, date = '') {
   state.visits[hut.id] = { date, note: '' };
   const list = inRegion(hut.region), n = list.filter((h) => isBagged(h.id)).length;
   const range = REGIONS.find((r) => r.id === hut.region).name;
+  press(hut, date);
   toast(`${hut.name} bagged`, n === list.length ? `That is every ${range} hut!` : `${n} of ${list.length} in the ${range} list`);
 }
 function unbag(hut) {
@@ -72,22 +78,22 @@ function draw() {
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
   for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
+  const view = open?.look ? lookView() : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
-  map?.paintHuts(isBagged, open?.hut?.id ?? null);
+  show('paintHuts', isBagged, open?.hut?.id ?? null);
 }
 function go(open, tab = ui.tab) {
   ui.open = open; ui.tab = tab; ui.msg = '';
   draw();
   $('body').scrollTop = 0;
+  if (innerWidth <= 760 && $('body').offsetHeight < 100) snap(stops()[1]); // there is something to read, so lift the panel
   drawLines();
 }
 function drawLines() {
-  if (!map) return;
-  if (ui.open?.tramp) map.showTracks([ui.open.tramp.points]);
-  else if (ui.open?.plan) map.showPlan(planLines(ui.open.plan));
-  else map.showTracks(state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
+  if (ui.open?.tramp) show('showTracks', [ui.open.tramp.points]);
+  else if (ui.open?.plan) show('showPlan', planLines(ui.open.plan));
+  else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points));
 }
 
 function hutRows(list) {
@@ -103,12 +109,37 @@ function filteredHuts() {
   return inRegion().filter((h) => (!q || h.name.toLowerCase().includes(q))
     && (ui.filter === 'all' || (ui.filter === 'bagged') === isBagged(h.id)));
 }
-const hutListInner = () => hutRows(filteredHuts()) || '<li><p>No huts match.</p></li>';
+const hutListInner = () => (look.stamps && ui.grid ? stampGrid : hutRows)(filteredHuts()) || '<li><p>No huts match.</p></li>';
+function stampGrid(list) {
+  return list.map((h) => {
+    const v = state.visits[h.id];
+    return `<li><button data-hut="${h.id}" class="${v ? '' : 'todo'}" aria-label="${esc(h.name)}, ${v ? 'bagged' : 'not bagged'}">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</button></li>`;
+  }).join('');
+}
+function finished() {
+  if (!inRegion().every((h) => isBagged(h.id))) return '';
+  const name = REGIONS.find((r) => r.id === ui.region).long;
+  return `<div class="msg"><p><strong>You have bagged every hut in the list for the ${name}.</strong></p>${posters() ? '<button class="go" data-poster>Save your poster</button>' : ''}</div>`;
+}
+async function savePoster() {
+  const id = ui.region;
+  try {
+    const blob = await posters().posterPng(id, { visits: state.visits });
+    download(blob, `${id}-huts.png`);
+  } catch { toast('The poster did not save', 'Try again, or use another browser.'); }
+}
+function lookView() {
+  return `<button class="back" data-back>Done</button><h2>Look</h2>
+    <h3>Map</h3><div class="seg">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}">${t}</button>`).join('')}</div>
+    <small>Bright sun is a pale, high-contrast map and panel for reading outdoors.</small>
+    <h3>Details</h3>${SWITCHES.map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('')}
+    ${packs ? `<h3>Topo maps</h3><div id="toposave">${topoSaveView()}</div>` : ''}`;
+}
 function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
   return `<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
-    <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}</div>
-    <ul id="hutlist">${hutListInner()}</ul>`;
+    <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
+    ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 function hutView(h) {
   const v = state.visits[h.id];
@@ -116,6 +147,7 @@ function hutView(h) {
   const tramps = state.tramps.filter((t) => t.region === h.region && visitsOf(t).some((x) => x.hut === h));
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
     <div class="figs"><div><b>${metres(h.alt)}</b><span>altitude</span></div>${h.bunks ? `<div><b>${h.bunks}</b><span>bunks</span></div>` : ''}<div><b>${esc(h.type[0].toUpperCase() + h.type.slice(1))}</b><span>type</span></div></div>
+    ${look.stamps ? `<div class="onestamp${v ? '' : ' todo'}" id="v-stamp">${stamp(h, { bagged: !!v, date: v?.date ?? '' })}</div>` : ''}
     ${v ? `<label for="v-date">Date bagged</label><input type="date" id="v-date" value="${v.date}">
       <label for="v-note">Notes</label><textarea id="v-note" placeholder="Weather, company, what the hut was like">${esc(v.note)}</textarea>
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
@@ -201,7 +233,7 @@ function profile(points, km, w = 340, h = 64) {
 function trampCard(t) {
   const { m } = facts(t), d = profile(t.points, m.km).d;
   return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
-    ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" fill="#1d3a2c"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
+    ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" class="fillp"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
 }
 function trampList() {
   const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
@@ -233,8 +265,24 @@ function garminView() {
   return `${ui.msg}<p>Add a tramp from your watch and any hut you passed is bagged with the date.</p>
     <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
     <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
-    <h3>Backup</h3><p>Your huts, plans and tramps are kept in this browser only. Save a backup to move them to another device.</p>
+    <h3>Phone and computer</h3><div id="account">${accountView()}</div>
+    <h3>Backup</h3><p>Save a copy of your huts, plans and tramps as a file.</p>
     <button class="alt" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button>`;
+}
+const SYNC = { '': 'Signed in.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
+function accountView() {
+  if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
+  if (ui.sent) return `<div class="msg" role="status"><p>Check ${esc(ui.sent)} for a sign-in link, and open it on this device.</p></div><button class="link" data-resend>Use another address</button>`;
+  return `<p>Sign in on each device and your huts, plans and tramps stay the same on all of them.</p>
+    <form id="signin"><label for="email">Email</label><input type="email" id="email" autocomplete="email" required><button class="alt">Email me a sign-in link</button></form>`;
+}
+function synced(recordChanged) {
+  if ($('account')) $('account').innerHTML = accountView();
+  if (!recordChanged) return;
+  const { plan, tramp } = ui.open ?? {};
+  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp))) { if (flying) endFly(); return go(null); }
+  if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
+  else show('paintHuts', isBagged, ui.open?.hut?.id ?? null);
 }
 async function addFiles(files) {
   const recs = [], notes = [];
@@ -266,7 +314,7 @@ async function addFiles(files) {
   if (added && !notes.length) {
     if (added.region !== ui.region) await setRegion(added.region);
     go({ tramp: added }, 'tramps');
-    map?.frame(added.points);
+    show('frame', added.points);
   } else {
     go(null, 'garmin');
     ui.msg = `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
@@ -274,18 +322,73 @@ async function addFiles(files) {
   }
   if (bagged.length) toast(`${plural(bagged.length, 'hut')} bagged`, bagged.map((h) => h.name).join(', '));
 }
-function saveBackup() {
+const saveBackup = () => download(new Blob([backup()], { type: 'application/json' }), `hut-record-${isoDay(new Date())}.json`);
+function download(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }));
-  a.download = `hut-record-${isoDay(new Date())}.json`;
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+// ---- Topo map ------------------------------------------------------------
+const pickHut = (h) => { go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
+const megabytes = (n) => `${Math.round(n / 1e6)} MB`;
+let saveTrouble = '';
+function topoSaveView() {
+  const { have, total } = packs.progress();
+  if (have === total) return `<p role="status">All four ranges are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
+  if (packs.saving()) return `<p role="status">Saving topo maps: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
+  return `<p>${saveTrouble || 'Save the maps for all four ranges, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
+}
+const drawSaving = () => { if ($('toposave')) $('toposave').innerHTML = topoSaveView(); };
+async function saveTopo() {
+  saveTrouble = '';
+  try {
+    const job = packs.saveAll(drawSaving);
+    drawSaving();
+    await job;
+    await Promise.all(REGIONS.flatMap((r) => ['height.png', 'dawn.webp', 'dawn2.webp', 'swiss.webp', 'swiss2.webp'].map((f) => fetch(`/terrain/${r.id}-${f}`)))); // the service worker keeps these
+  } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
+  drawSaving();
+}
+function gpsChanged({ on, follow, error }) {
+  $('gps').setAttribute('aria-pressed', on);
+  $('gps').classList.toggle('follow', follow);
+  if (error) toast('No position', error);
+}
+async function setTopo(on) {
+  if (on && !topo) {
+    const { createTopo } = await import('./topo.js');
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onPick: pickHut, onGps: gpsChanged });
+    topo.setHuts(huts);
+  }
+  document.body.classList.toggle('topo', on);
+  $('topo').setAttribute('aria-pressed', on);
+  if (!on) return topo?.stopGps();
+  if (innerWidth <= 760) snap(stops()[0]);
+  topo.resize();
+  topo.setRegion(ui.region);
+  drawLines();
+  topo.paintHuts(isBagged, ui.open?.hut?.id ?? null);
+}
+async function startTopo() {
+  packs = await import('./packs.js');
+  if (!await packs.openPacks()) { packs = null; return; }
+  $('topo').hidden = false;
+  $('topo').onclick = () => setTopo(!document.body.classList.contains('topo'));
+  $('gps').onclick = () => topo.gps();
+  if (ui.open?.look) draw();
+  // A phone on Wi-Fi saves the maps by itself. On mobile data it waits to be asked.
+  const net = navigator.connection, { have, total } = packs.progress();
+  if (have < total && matchMedia('(pointer:coarse)').matches && net?.type === 'wifi' && !net.saveData) saveTopo();
 }
 
 // ---- Flyby ---------------------------------------------------------------
 let flying = null;
 function startFly(t) {
   if (!map) return;
+  setTopo(false);
   const { m, visits } = facts(t);
   const pr = profile(t.points, m.km, 1000, 96);
   flying = { t, last: -1 };
@@ -295,7 +398,7 @@ function startFly(t) {
   $('h-hrbox').hidden = !t.points.some((p) => p[4]);
   $('speed').textContent = '1×';
   $('psvg').setAttribute('viewBox', '0 0 1000 96');
-  $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" fill="#1d3a2c"/><path d="${pr.d}" fill="none" stroke="#b9c4a6" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+  $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" class="fillp"/><path d="${pr.d}" fill="none" class="linep" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     + visits.map((v) => { const x = m.km[v.at] / m.km.at(-1) * 1000; return `<path d="M${x} 0V96" stroke="#f2622e" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }).join('')
     + '<path id="pnow" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>';
   map.fly.start(t.points, m, ({ at, i, f, km, playing }) => {
@@ -330,10 +433,11 @@ async function setRegion(id) {
   ui.region = id;
   try { localStorage.setItem('region', id); } catch { /* storage blocked */ }
   draw();
-  if (!map) return;
+  topo?.setRegion(id);
+  if (!map) return drawLines();
   $('load').textContent = 'Loading the ranges…';
   try {
-    if (await map.setRegion(id)) { $('load').textContent = ''; drawLines(); map.paintHuts(isBagged, ui.open?.hut?.id ?? null); }
+    if (await map.setRegion(id)) { $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
   } catch { $('load').textContent = 'The map did not load. Your huts and plans still work.'; }
 }
 const byId = (list, id) => list.find((x) => x.id === id);
@@ -345,15 +449,24 @@ $('panel').addEventListener('click', async (e) => {
   if (b.id.startsWith('t-')) return go(null, b.id.slice(2));
   if (d.region) { if (d.region !== ui.region) { ui.open = null; ui.find = ''; await setRegion(d.region); } return; }
   if (d.bag) return toggleBag(byId(huts, d.bag));
-  if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return map?.focus(h.lat, h.lon); }
+  if (d.hut) { const h = byId(huts, d.hut); go({ hut: h }); return show('focus', h.lat, h.lon); }
   if ('back' in d) return go(null);
+  if (d.map) { setLook('map', d.map); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
+  if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`).focus(); }
+  if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
+  if ('poster' in d) return savePoster();
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);
-  if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flat(); return l.length && map?.frame(l.map((x) => [x.lat, x.lon])); }
+  if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flat(); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
   if ('newplan' in d) return createPlan();
   if (d.planto) return createPlan(byId(huts, d.planto));
-  if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return map?.frame(t.points); }
+  if (d.tramp) { const t = byId(state.tramps, d.tramp); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('toposave' in d) return saveTopo();
+  if ('topopause' in d) return packs.pauseSaving();
+  if ('sync' in d) return syncNow();
+  if ('signout' in d) return signOut();
+  if ('resend' in d) { ui.sent = ''; return synced(false); }
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
   if ('deltramp' in d) {
@@ -371,7 +484,10 @@ $('panel').addEventListener('click', async (e) => {
 $('panel').addEventListener('input', (e) => {
   const el = e.target, { hut, plan } = ui.open ?? {};
   if (el.id === 'find') { ui.find = el.value; $('hutlist').innerHTML = hutListInner(); return; }
-  if (el.id === 'v-date') state.visits[hut.id].date = el.value;
+  if (el.id === 'v-date') {
+    state.visits[hut.id].date = el.value;
+    if ($('v-stamp')) $('v-stamp').innerHTML = stamp(hut, { bagged: true, date: el.value });
+  }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'p-name') plan.name = el.value;
   else if (el.id === 'p-notes') plan.notes = el.value;
@@ -404,29 +520,79 @@ $('panel').addEventListener('change', (e) => {
     keep(); draw();
   }
 });
+$('panel').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim(), b = e.target.querySelector('button');
+  b.disabled = true;
+  try { await sendLink(email); ui.sent = email; synced(false); } catch (err) { b.disabled = false; toast('Not sent', err.message); }
+});
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop')?.classList.add('over'); } });
 addEventListener('dragleave', () => $('drop')?.classList.remove('over'));
 addEventListener('drop', (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
 
 $('play').onclick = () => map.fly.toggle();
 $('close').onclick = endFly;
+$('stats').onclick = () => setLook('stats', !look.stats);
+$('look').onclick = () => go({ look: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
 
+// On phones the panel drags between the header alone, half the screen and nearly all of it.
+const grip = $('grip'), panel = $('panel');
+const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
+function snap(h) {
+  panel.style.setProperty('--ph', `${h}px`);
+  setTimeout(() => show('resize'), calm.matches ? 0 : 320);
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let drag = null;
+grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
+grip.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (Math.abs(e.clientY - drag.y) > 4) drag.moved = true;
+  if (!drag.moved) return;
+  panel.classList.add('drag');
+  const [lo, , hi] = stops();
+  panel.style.setProperty('--ph', `${Math.min(hi, Math.max(lo, drag.h + drag.y - e.clientY))}px`);
+});
+const nearest = () => stops().reduce((a, b) => (Math.abs(b - panel.offsetHeight) < Math.abs(a - panel.offsetHeight) ? b : a));
+function letGo() {
+  if (!drag) return;
+  panel.classList.remove('drag');
+  if (drag.moved) snap(nearest());
+  grip.dataset.moved = drag.moved ? '1' : '';
+  drag = null;
+}
+grip.addEventListener('pointerup', letGo);
+grip.addEventListener('pointercancel', letGo);
+grip.addEventListener('click', () => { // a tap steps through the sizes, which also works from a keyboard
+  if (grip.dataset.moved) { grip.dataset.moved = ''; return; }
+  const s = stops();
+  snap(s[(s.indexOf(nearest()) + 1) % 3]);
+});
+addEventListener('resize', () => panel.style.removeProperty('--ph'));
+
 async function start() {
+  dress();
+  loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
+  if (seed(record, hutIds)) save().catch(() => {});
   $('places').innerHTML = places.map((p) => `<option value="${esc(p.name)}">`).join('');
   draw();
+  startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
+  startTopo().catch(() => {});
+  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {});
   try {
-    map = createMap({ stage: $('stage'), marks: $('marks'), onPick: (h) => { go({ hut: h }, 'huts'); map.focus(h.lat, h.lon); } });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onPick: pickHut });
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
-  $('zin').onclick = () => map.zoom(0.6);
-  $('zout').onclick = () => map.zoom(1.65);
+  const flat = () => document.body.classList.contains('topo');
+  $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
+  $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => map.home();
+  $('home').onclick = () => (flat() ? topo.setRegion(ui.region) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;

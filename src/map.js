@@ -11,7 +11,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onPick }) {
+export function createMap({ stage, marks, onPick, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   stage.append(renderer.domElement);
@@ -25,6 +25,9 @@ export function createMap({ stage, marks, onPick }) {
   let region = null, height = null, gw = 0, gh = 0, ground = null, tiles = [];
   let huts = [], pins = [], lines = [], chosen = null;
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
+  let style = 'dawn', names = true;
+  const sunny = { value: 0 };
+  const skyColours = {};
   let dirty = true, glide = null, fly = null, last = 0, ticket = 0;
   const small = matchMedia('(max-width:760px)').matches;
   const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
@@ -40,7 +43,7 @@ export function createMap({ stage, marks, onPick }) {
   function makeSky() {
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-      uniforms: { haze: { value: new THREE.Color(HAZE) }, warm: { value: new THREE.Color(0xf4c493) }, cool: { value: new THREE.Color(0x9dbcc4) } },
+      uniforms: Object.assign(skyColours, { haze: { value: new THREE.Color(HAZE) }, warm: { value: new THREE.Color(0xf4c493) }, cool: { value: new THREE.Color(0x9dbcc4) } }),
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p; }',
       fragmentShader: 'varying vec3 d; uniform vec3 haze, warm, cool; void main(){ float h = normalize(d).y; vec3 c = mix(haze, warm, smoothstep(0.0, 0.10, h)); c = mix(c, cool, smoothstep(0.08, 0.5, h)); gl_FragColor = vec4(c, 1.0); \n#include <colorspace_fragment>\n }',
     });
@@ -107,10 +110,11 @@ export function createMap({ stage, marks, onPick }) {
     // Close to the ground the baked picture runs out of detail, so break it up
     // with canopy-sized grain that fades away with distance.
     mat.onBeforeCompile = (s) => {
+      s.uniforms.sunny = sunny;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vFar;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvAt = position; vFar = -mvPosition.z;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vAt; varying float vFar;
+        varying vec3 vAt; varying float vFar; uniform float sunny;
         float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }`)
@@ -120,7 +124,14 @@ export function createMap({ stage, marks, onPick }) {
           vec2 q = mod(vAt.xz, 40960.0);
           float g = grain(q / 85.0) * 0.5 + grain(q / 34.0) * 0.32 + grain(q / 14.0) * 0.18 * (1.0 - smoothstep(2500.0, 6000.0, vFar));
           float land = smoothstep(0.0, 0.03, diffuseColor.g - diffuseColor.b);
-          diffuseColor.rgb *= 1.0 + (g - 0.5) * 1.1 * near * land;
+          diffuseColor.rgb *= 1.0 + (g - 0.5) * 1.1 * near * land * (1.0 - sunny * 0.8);
+        }
+        // Bright sun: a pale, almost paper map with strong relief that reads outdoors.
+        if (sunny > 0.5) {
+          float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          float t = pow(clamp(lum * 2.6, 0.0, 1.0), 0.42);
+          vec3 tint = diffuseColor.rgb / max(lum, 0.002);
+          diffuseColor.rgb = t * t * mix(vec3(1.0), clamp(tint, 0.0, 2.2), 0.3) * 0.95;
         }`);
     };
     const group = new THREE.Group();
@@ -161,19 +172,41 @@ export function createMap({ stage, marks, onPick }) {
     ground = null; tiles = []; height = null;
   }
 
+  const picture = (id) => new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${sharp ? '2' : ''}.webp`).then((tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  });
+  async function setStyle(next, showNames) {
+    names = showNames;
+    dirty = true;
+    if (next === style && ground) return;
+    const swap = (next === 'swiss') !== (style === 'swiss');
+    style = next;
+    sunny.value = next === 'sun' ? 1 : 0;
+    const sky = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
+    ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(sky[i]));
+    scene.fog.color.set(sky[0]);
+    if (!ground || !swap) return;
+    const id = region.id, tex = await picture(id);
+    if (region.id !== id || style !== next || !ground) { tex.dispose(); return; }
+    const mat = ground.children[0].material;
+    mat.map.dispose(); mat.map = tex;
+    dirty = true;
+  }
+
   async function setRegion(id) {
     const mine = ++ticket;
     stopFly();
-    const next = regionById(id), base = `${import.meta.env.BASE_URL}terrain/${id}`;
-    const [h, tex] = await Promise.all([readHeights(`${base}-height.png`), new THREE.TextureLoader().loadAsync(`${base}-${sharp ? 'map2' : 'map'}.webp`)]);
+    const next = regionById(id), wore = style;
+    const [h, tex] = await Promise.all([readHeights(`${import.meta.env.BASE_URL}terrain/${id}-height.png`), picture(id)]);
     if (mine !== ticket) { tex.dispose(); return false; }
     dropGround();
     clearLines();
     region = next; height = h.data; gw = h.w; gh = h.h;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     ground = buildGround(tex);
     scene.add(ground);
+    if (wore !== style) { const now = style; style = wore; setStyle(now, names); }
     ctl.maxDistance = Math.max(region.sx, region.sz) * 1.9;
     home(true);
     return true;
@@ -193,7 +226,7 @@ export function createMap({ stage, marks, onPick }) {
   }
   function panelInset() {
     const r = document.getElementById('panel').getBoundingClientRect();
-    return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: r.height };
+    return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: Math.min(r.height, innerHeight * 0.6) };
   }
 
   function home(jump = false) {
@@ -291,7 +324,7 @@ export function createMap({ stage, marks, onPick }) {
     for (const p of seen) {
       const b = [p.x + 12, p.y - 14, p.x + p.wide, p.y + 12];
       const clash = boxes.some((o) => o[4] !== p && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      p.quiet = p.h.id !== chosen && (clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285));
+      p.quiet = p.h.id !== chosen && (!names || clash || b[2] > view.w + 10 || (b[2] > view.w - 64 && p.y < 285 && !small || b[2] > view.w - 64 && p.y < 125));
       if (!p.quiet) boxes.push([...b, null]);
     }
     for (const p of pins) {
@@ -328,8 +361,8 @@ export function createMap({ stage, marks, onPick }) {
     if (!region) return;
     for (const points of list) {
       const vs = drape(points);
-      addLine(vs, { color: 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
-      addLine(vs, { color: 0xffe9b8, linewidth: 3.5 });
+      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
+      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3.5 });
     }
   }
   /** Planned legs are straight, dashed lines: they show the order of stops, not the track. */
@@ -338,7 +371,7 @@ export function createMap({ stage, marks, onPick }) {
     if (!region) return;
     for (const [a, b] of legs) {
       const vs = Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90));
-      addLine(vs, { color: 0xffe9b8, linewidth: 3, dashed: true, dashSize: 260, gapSize: 180, depthTest: false });
+      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3, dashed: true, dashSize: 260, gapSize: 180, depthTest: false });
     }
   }
 
@@ -347,7 +380,7 @@ export function createMap({ stage, marks, onPick }) {
     clearLines();
     glide = null;
     const vs = points.map((p) => place(p[0], p[1], 35));
-    addLine(vs, { color: 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
+    addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
     fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, secs: Math.min(150, Math.max(30, total * 3)), turn: null };
@@ -445,6 +478,7 @@ export function createMap({ stage, marks, onPick }) {
 
   addEventListener('resize', resize);
   resize();
+  setStyle(look.map, look.names);
   requestAnimationFrame(loop);
-  return { setRegion, setHuts, paintHuts, showTracks, showPlan, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
+  return { setStyle, setRegion, setHuts, paintHuts, showTracks, showPlan, clearLines, focus, frame, home, zoom, rotate, tilt, pan, resize, fly: flyer };
 }

@@ -2,8 +2,9 @@
 
 For every region in src/data/regions.json this writes
   <id>-height.png  heights in metres, (R << 8 | G), one sample per two map pixels
-  <id>-map.webp    ground colour with dawn light, shadows and rivers painted in
-  <id>-map2.webp   the same at twice the detail, for larger screens
+  <id>-dawn.webp   ground colour with dawn light, shadows and rivers painted in
+  <id>-swiss.webp  the same with blue-green shade and valley mist
+  <id>-*2.webp     both again at twice the detail, for larger screens
 and fills in each hut's altitude in src/data/huts.json.
 
 Needs: pip install numpy scipy pillow
@@ -15,6 +16,7 @@ import io
 import json
 import math
 import pathlib
+import sys
 import urllib.request
 
 import numpy as np
@@ -94,6 +96,11 @@ def mix(a, b, t):
 
 
 def paint(z, res, region):
+    """Returns the (dawn, swiss) pictures."""
+    return [_paint(z, res, region, mist) for mist in (False, True)]
+
+
+def _paint(z, res, region, mist):
     """`res` is metres per pixel; `k` keeps features the same size at either detail."""
     h, w = z.shape
     k = 2 if res < 20 else 1
@@ -139,6 +146,11 @@ def paint(z, res, region):
         col = mix(col, [250, 244, 236], smooth(z + noise * 90, 2150, 2380))         # summit snow
     light = (sky * .52)[..., None] * np.array([.86, .98, 1.08]) + (sun * 1.12)[..., None] * np.array([1.16, .98, .74])
     col = col * light
+    if mist:
+        # Shaded faces lean blue-green, and pale mist settles in the valley floors.
+        col = mix(col, [38, 84, 92], (1 - smooth(sun, .08, .5)) * .42 * smooth(relief, 80, 240))
+        floor = ndi.zoom(ndi.gaussian_filter(ndi.minimum_filter(z[::4 * k, ::4 * k], 9), 4), 4 * k, order=1)[:h, :w]
+        col = mix(col, [188, 206, 196], (1 - smooth(z - floor, 10, 170)) * smooth(relief, 170, 380) * .26)
 
     # Rivers, sized by the land they drain.
     half = z[::2 * k, ::2 * k]
@@ -179,22 +191,28 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     regions = json.loads((ROOT / "src/data/regions.json").read_text())
     huts = json.loads((ROOT / "src/data/huts.json").read_text())
+    only = sys.argv[1:]  # name ranges to bake just those
     for r in regions:
+        if only and r["id"] not in only:
+            continue
         w, h = r["w"], r["h"]
         z = mosaic(12, r["x0"], r["y0"], w + 1, h + 1)
         res = 40075016.686 * math.cos(math.radians(r["lat"])) / WORLD
         grid = np.clip(ndi.gaussian_filter(z, 0.6)[::2, ::2], 0, None).round().astype(np.uint16)
         rgb = np.dstack([grid >> 8, grid & 255, np.zeros_like(grid)]).astype(np.uint8)
         Image.fromarray(rgb).save(OUT / f"{r['id']}-height.png")
-        Image.fromarray(paint(z[:h, :w], res, r)).save(OUT / f"{r['id']}-map.webp", quality=82, method=5)
         fine = mosaic(13, r["x0"] * 2, r["y0"] * 2, w * 2, h * 2)
-        Image.fromarray(paint(fine, res / 2, r)).save(OUT / f"{r['id']}-map2.webp", quality=74, method=5)
+        for size, grid_z, m, q in (("", z[:h, :w], res, 82), ("2", fine, res / 2, 74)):
+            for style, pic in zip(("dawn", "swiss"), paint(grid_z, m, r)):
+                Image.fromarray(pic).save(OUT / f"{r['id']}-{style}{size}.webp", quality=q, method=5)
         for hut in (x for x in huts if x["region"] == r["id"]):
             s = math.sin(math.radians(hut["lat"]))
             px = (hut["lon"] + 180) / 360 * WORLD - r["x0"]
             py = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - r["y0"]
             hut["alt"] = int(round(float(ndi.map_coordinates(z, [[py], [px]], order=1)[0]), -1))
         print(r["id"], z.min(), z.max())
+    if only:
+        return
     (ROOT / "src/data/huts.json").write_text(
         "[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in huts) + "\n]\n")
 

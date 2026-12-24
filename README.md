@@ -6,7 +6,17 @@ A hut bagging and tramp planning site for the Tararua, Aorangi and Ruahine range
 - **Plan:** days, stops and hours, with daily totals and how many new huts the trip adds.
 - **Tramps:** add Garmin FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 
-Records are kept in the browser (IndexedDB). Backups are made and loaded from the Garmin tab. No personal record is stored in this repository.
+The Look menu switches the map between dawn, Swiss mist and bright sun, and turns the stamps, bagging animation and other details on or off.
+
+Records are kept in the browser (IndexedDB) and synced when signed in. Backups are made and loaded from the Garmin tab. James2's huts and trip plans from their spreadsheet are in `src/data/record.json` and load the first time a browser opens the site.
+
+## Syncing
+
+`src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp and leg time syncs separately, and the latest change wins.
+
+## Offline and topo maps
+
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/topo.js` is a flat topo map with the phone's position. Its tiles come in packs (`src/packs.js` describes the files) that a phone can save. The topo button stays hidden until there are packs at `/topo/`, or at `VITE_TOPO_URL`.
 
 ## Run it
 
@@ -23,7 +33,7 @@ npm run build   # static site in dist/
 
 ```
 pip install numpy scipy pillow
-python scripts/bake_terrain.py
+python scripts/bake_terrain.py            # or name ranges to bake just those
 ```
 
 ## Data
