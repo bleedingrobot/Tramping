@@ -13,7 +13,7 @@ import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import record from './data/record.json';
 import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf } from './geo.js';
-import { isKept, keepAreas, keptAreas, keptMaps } from './areas.js';
+import { isKept, keepAreas, keptMaps, keptSheets } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { createMap } from './map.js';
@@ -1199,9 +1199,9 @@ const pickHut = (h) => { if (placer.isPlacing()) return placer.choose(h); go({ h
 const megabytes = (n) => (n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`);
 let saveTrouble = '';
 function topoSaveView() {
-  const { have, total } = packs.progress(keptMaps()), n = keptAreas().length;
+  const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
-  if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptAreas()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
+  if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptSheets()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
   if (packs.saving()) return `<p role="status">Saving topo maps: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
   return `<p>${saveTrouble || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
