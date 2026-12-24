@@ -1,5 +1,5 @@
 // Land the public has a right to walk on, baked by scripts/bake_land.py from the Outdoor Access Commission's data.
-import { regionById } from './geo.js';
+import { onMap, regionById } from './geo.js';
 
 const WORLD = 256 * 4096; // shapes are kept in zoom 12 pixels, the measure the areas are cut in
 /** Kinds of land, in the order they are drawn. */
@@ -149,14 +149,16 @@ export function paintLand(ctx, lands, { x, y, scale, dot = 1, wash = 0.32, roads
 }
 
 const long = (km) => (km < 0.95 ? `${Math.max(50, Math.round(km * 20) * 50)}\u00a0m` : `${km.toFixed(1)}\u00a0km`);
+// Te Urewera has been its own legal entity since 2014, so the data leaves it out, though section 5(2) of its Act gives the public freedom of entry.
+const UREWERA = 'te-urewera', OPEN = 'Te Urewera itself has no colour, because it is no longer Crown land and this data leaves it out. Its own Act lets the public in, with some limits. See <a href="https://teurewera.iwi.nz" target="_blank" rel="noopener">its visitor site</a> for alerts and permits.';
 /** The words and pages. lands() gives the areas loaded so far. */
 export function createLand({ esc, when, look }) {
   const chip = (k) => `<i class="lot" style="--c:${KINDS[k].color}"></i>`;
   const credit = '<a href="https://www.herengaanuku.govt.nz/maps/help/data-and-disclaimers" target="_blank" rel="noopener">Herenga ā Nuku Aotearoa, the Outdoor Access Commission</a>, CC BY 4.0';
   /** What the pop-up says about a place. */
-  function spot(found) {
+  function spot(found, lat, lon) {
     if (!found) return '<b>Not checked here</b><p>This spot is outside the areas the access layer covers, or its area has not loaded.</p>';
-    if (!found.length) return '<b>No public access recorded</b><p>This may be private or Māori land, or a riverbed or lake, which this map leaves out. Ask before you cross it.</p>';
+    if (!found.length) return `<b>No public access recorded</b>${lat !== undefined && onMap(UREWERA, lat, lon) ? `<p>${OPEN}</p>` : ''}<p>This may be private or Māori land, or a riverbed or lake, which this map leaves out. Ask before you cross it.</p>`;
     return found.slice(0, 3).map((l) => {
       const k = KINDS[l.kind], what = 'pf'.includes(l.kind) || !l.what || l.what === l.name ? '' : l.what;
       return `<b>${chip(l.kind)}${esc(l.name || k.name)}</b><small>${esc([l.name && k.name, what !== k.name && !what.startsWith('Conservation Park') && what, l.who && `Looked after by ${l.who}`].filter(Boolean).join('. '))}</small><p>${k.say}</p>`;
@@ -167,7 +169,7 @@ export function createLand({ esc, when, look }) {
       <p>Land you have a legal right to walk on. It helps most at bush edges and road ends, where a way in passes farms.</p>
       <button class="switch" role="switch" aria-checked="${look.land}" data-switch="land"><span>Show it on the maps<small>Tap a spot to see what kind of land it is</small></span><i></i></button>
       <h3>What the colours mean</h3><ul class="landkey">${['c', 'r', 'p', 'e', 'o', 'f'].map((k) => `<li>${chip(k)}<span><b>${KINDS[k].name}</b><small>${KINDS[k].say}${k === 'f' ? ' Coloured on the topo map once you are close in.' : ''}</small></span></li>`).join('')}</ul>
-      <h3>No colour</h3><p>No public right is recorded, so ask first. Many tracks cross private land because the owner allows it.</p>
+      <h3>No colour</h3><p>No public right is recorded, so ask first. Many tracks cross private land because the owner allows it.</p><p>${OPEN}</p>
       <p class="access"><b>Colour is not a promise that you can get through.</b> Land can close for lambing, logging, fire risk or safety, and the lines can be some metres out. Signs and the landholder come first.</p>
       <p><small>From ${credit}, built from LINZ, DOC and council records.${date ? ` Their data of ${esc(when(date))}, with outlines eased slightly.` : ''} It works without reception in the areas you keep.</small></p>`;
   }
@@ -176,6 +178,7 @@ export function createLand({ esc, when, look }) {
     const ways = legs.filter((l) => l.way);
     if (!ways.length || land === undefined) return '';
     if (!land) return '<p><small>Public access was not checked, as this area\'s land is not saved on this device.</small></p>';
+    if (land.id === UREWERA) return `<p><small>Public access was not checked for this plan. ${OPEN}</small></p>`;
     const off = ways.map((l) => ({ ...l, off: stretches(land, l.way) })).filter((l) => l.off.length), total = off.reduce((n, l) => n + l.off.reduce((k, s) => k + s.km, 0), 0);
     const gaps = legs.some((l) => l.from && l.to && l.from !== l.to && !l.way) ? ' Stops with no mapped track between them were not checked.' : '';
     if (!off.length) return `<p><small>The tracks in this plan keep to land recorded as open to the public.${gaps}</small></p>`;

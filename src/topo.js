@@ -7,6 +7,7 @@ import { pinKind, pinSign } from './pins.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { paintLand } from './land.js';
+import { TENT } from './camps.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -52,7 +53,7 @@ const LandLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onDrag, onMove, onPhotos, onPins, setThumb }) {
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
@@ -117,8 +118,23 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onDrag, onM
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
-  const signs = L.layerGroup().addTo(map);
+  const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
+  // ---- Campsites -----------------------------------------------------------
+  let pitched = [], ended = []; // the campsites' markers, and the road ends
+  const STEPS = [[0, 0], [28, 0], [-28, 0], [0, -30], [56, 0], [-56, 0]]; // pixels
+  const tentIcon = (step) => L.divIcon({ className: 'endpin', html: TENT, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
+  /** Many campsites are right beside a hut or a car park, so a tent steps aside from their signs until the map is close enough to tell them apart. */
+  function pitch() {
+    const close = map.getZoom() >= 11.5; // further out, a step would be kilometres
+    for (const t of pitched) {
+      t.by ??= [...all.map((h) => [h, 0]), ...ended.map((e) => [e, 12])].filter(([p]) => Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
+      if (!t.by.length) continue;
+      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = map.project([p.lat, p.lon]); return [q.x - at.x, q.y - up - at.y + 12]; }); // from the middle of the tent to the middle of each
+      const step = !close ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
+      if (step !== t.step) { t.step = step; t.m.setIcon(tentIcon(step)); }
+    }
+  }
   function drawPhotos() {
     prints.clearLayers();
     for (const g of gather(photos.map((p) => ({ ...map.project([p.lat, p.lon]), p })), 46)) {
@@ -141,6 +157,7 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onDrag, onM
   }
   map.on('zoomend', drawPhotos);
   map.on('zoomend', drawPins);
+  map.on('zoomend', pitch);
   const size = () => { box.classList.toggle('far', map.getZoom() < 11.5); box.classList.toggle('farther', map.getZoom() < 8.5); };
   map.on('zoomend', size);
   size();
@@ -150,7 +167,15 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onDrag, onM
     setHuts(huts) { all = huts; drawHuts(); },
     setEnds(ends) {
       signs.clearLayers();
+      ended = ends;
+      for (const t of pitched) t.by = null;
+      pitch();
       for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
+    },
+    setCamps(camps) {
+      tents.clearLayers();
+      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)).addTo(tents) }));
+      pitch();
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {

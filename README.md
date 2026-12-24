@@ -7,6 +7,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
+- **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
@@ -54,9 +55,13 @@ Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": 
 
 `src/weather.js` holds the rules and `src/check.js` the page. Forecasts come from Open-Meteo (free for non-commercial use, CC BY 4.0), reaching 10 days. Because forecast surface wind is for smoothed-out hills, places above 700 m also use the free wind at that height. River flows are live from the Hilltop servers of Greater Wellington and Marlborough councils (`"by"` in the file), compared with each river's own daily flows for December 2024 to November 2026 in `src/data/rivers.json`: "High" is the top fifth of days and "Very high" the top twentieth. The Wairau's gauge only has flows from July 2026, so its levels are scaled by how the nearby Branch River's full two years compare with the same months. Other areas link to their council's river page (`src/councils.js`): Horizons' terms ask for written consent to republish, Waikato's and Canterbury's servers need a login or key, and Southland's cannot be read by a browser from another site. The check only warns. It never says a trip is safe.
 
+## Campsites
+
+`src/data/camps.json` is made by `scripts/camps.py` from two DOC lists, and is part of the site's own code, so it works with no reception. Places set aside as nohoanga, and those DOC does not mark as public, are left out. `region` is null for the 74 that are on no area's map: they show on the maps and in the search, but can't be plan stops. A campsite within 300 m of a track is joined to it by `joinCamps` in `src/network.js` when an area loads. Those joins are kept apart in `beside`, so trip ideas and tracks walked see the network as it was. Campsites are never bagged.
+
 ## DOC alerts
 
-`src/alerts.js` shows the closures and alerts DOC has put on huts and tracks: on a hut's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
+`src/alerts.js` shows the closures and alerts DOC has put on huts, tracks and campsites: on a hut's or campsite's page, on any plan that uses the hut or walks the track, in the go or no-go check, on the trip sheet and listed for each area. They come through the Supabase function in `supabase/functions/doc-alerts/`, which holds DOC's key as the secret `DOC_API_KEY`, asks https://api.doc.govt.nz at most once an hour and keeps the answer in `doc_alerts`. The last ones read are kept on the device for when there is no reception, with their age. Trip suggestions leave out a hut whose alert says it is closed now. If DOC could not be asked, the site says so and never gives an all clear. Alerts for whole parks and roads are not in DOC's feed, so its alerts page is linked too. DOC plans to change its APIs in early 2027 (https://api.doc.govt.nz/news).
 
 ## Photos
 
@@ -78,7 +83,7 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 
 An optional layer, off until it is switched on in the Look menu or from the Plan tab. It shades land with a recorded right of public access on both maps, and a tap says what kind of land it is. Plans say how far their tracks leave that land, whether or not the layer is on. `src/land.js` holds all of it.
 
-`scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
+`scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
 
 ## Offline and topo maps
 
@@ -112,13 +117,14 @@ LINZ_KEY=... python scripts/pack_country.py      # the topo map under and betwee
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
+python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
 
 ## Data
 
-- Huts: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
+- Huts and campsites: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

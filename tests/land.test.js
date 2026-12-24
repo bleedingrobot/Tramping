@@ -70,6 +70,12 @@ test('a plan says how far it leaves public land, and what was not checked', () =
   assert.equal(stretches(land, inside.way), stretches(land, inside.way));
 });
 
+test('Te Urewera is not called private, as its own Act opens it', () => {
+  const land = readLand('te-urewera', read('public/land/te-urewera.json')), h = hut('Panekire Hut') ?? huts.find((x) => x.region === 'te-urewera');
+  assert.match(words.spot([], h.lat, h.lon), /lets the public in/);
+  assert.match(words.onPlan(land, [{ day: 0, leg: { from: 'A', to: 'B' }, way: { parts: [{ points: [[h.lat, h.lon], [h.lat + 0.02, h.lon]] }] } }], 1), /not checked for this plan/);
+});
+
 test('no colour never reads as an all clear', () => {
   assert.match(words.spot([]), /No public access recorded.*Ask before you cross/s);
   assert.match(words.spot(null), /Not checked here/);

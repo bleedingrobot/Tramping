@@ -20,7 +20,7 @@ export function courseOf(legs, isHut = () => false) {
     km += d / 1000;
   };
   // A stop is marked where the line passes it, as Garmin only keeps the ones that are on the course.
-  const mark = (place) => { if (!stops.has(place.id)) stops.set(place.id, { name: place.name, hut: isHut(place), at: points.at(-1) }); };
+  const mark = (place) => { if (!stops.has(place.id)) stops.set(place.id, { name: place.name, hut: isHut(place), camp: !!place.camp, at: points.at(-1) }); };
   for (const { from, to, way, leg } of legs) {
     for (const [place, name] of [[from, leg.from], [to, leg.to]]) if (!place && name?.trim()) unknown.add(name.trim());
     if (from && !leg.to?.trim()) blank.push(`after ${from.name}`);
@@ -47,7 +47,7 @@ export function gpxText({ name, course, height = () => null }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Hut tracker" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
 <metadata><name>${xml(name)}</name><desc>${xml(`Tracks: LINZ, CC BY 4.0${course.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. A plan, not a recording. Not for navigation on its own.`)}</desc></metadata>
-${course.stops.map((s) => `<wpt ${at(s.at)}><name>${xml(s.name)}</name><sym>${s.hut ? 'Lodge' : 'Trail Head'}</sym></wpt>\n`).join('')}<trk><name>${xml(name)}</name><type>hiking</type><trkseg>
+${course.stops.map((s) => `<wpt ${at(s.at)}><name>${xml(s.name)}</name><sym>${s.hut ? 'Lodge' : s.camp ? 'Campground' : 'Trail Head'}</sym></wpt>\n`).join('')}<trk><name>${xml(name)}</name><type>hiking</type><trkseg>
 ${course.points.map((p, i) => `<trkpt ${at(p)}>${known ? `<ele>${Math.round(tall[i])}</ele>` : ''}</trkpt>`).join('\n')}
 </trkseg></trk>
 </gpx>
