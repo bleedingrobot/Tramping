@@ -1298,7 +1298,7 @@ async function openHut(h) {
 const pickHut = (h) => { if (placer.isPlacing()) return placer.choose(h); go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
 const megabytes = (n) => (n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`);
 let saveTrouble = '';
-const topoSaveView = () => topoKept() + (seenSize() < 5e5 ? '' : `<p>Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. When that passes ${megabytes(LIMIT)}, the parts you looked at longest ago go first.</p><button class="link" data-toposeen>Clear it</button>`);
+const topoSaveView = () => topoKept() + (seenSize() < 5e5 ? '' : `<p style="margin-top:16px">Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. When that passes ${megabytes(LIMIT)}, the parts you looked at longest ago go first.</p><button class="link" data-toposeen>Clear it</button>`);
 function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
