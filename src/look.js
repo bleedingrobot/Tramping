@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, orange: true, names: true, tracks: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, orange: true, names: true, tracks: true, photos: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -17,6 +17,7 @@ export const SWITCHES = [
   ['orange', 'Orange for bagged huts only', 'Keeps hut orange for huts you have and the main button'],
   ['names', 'Hut names on the map', 'Turn off to see more of the ground'],
   ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked.'],
+  ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];
 

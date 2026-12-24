@@ -1,7 +1,8 @@
-// Keeps this device's record and the online copy the same, one hut, plan, tramp or leg time at a time.
+// Keeps this device's record and the online copy the same, one hut, plan, tramp, photo or leg time at a time.
 // Each item carries the time it was last changed, and the latest change wins. The record on the
 // device is always the one in use, so everything works offline and catches up later.
 import { state, save, itemsOf, stampEdits, applyItem } from './store.js';
+import { photosOnline, syncPictures } from './photos.js';
 
 // The publishable key is meant to be public: the table's rules only let people reach their own rows.
 const URL = import.meta.env?.VITE_SUPABASE_URL || 'https://iiyvjiorwfsroejrevdr.supabase.co';
@@ -58,6 +59,7 @@ async function run() {
     const { error } = await table().upsert(batch, { onConflict: 'user_id,kind,id' });
     if (error) throw error;
   }
+  await syncPictures(() => new Set(state.photos.map((p) => p.id)), () => changed(false));
 }
 
 export function syncNow() {
@@ -89,6 +91,7 @@ export async function startSync(ids, onChange) {
     const email = session?.user.email ?? '';
     if (email === account.email) return;
     account.email = email;
+    photosOnline(client, session?.user.id ?? '');
     account.status = '';
     changed(false);
     if (email) setTimeout(syncNow); // calls made inside this callback would wait on it for ever

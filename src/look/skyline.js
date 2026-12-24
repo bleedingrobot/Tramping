@@ -83,9 +83,12 @@ function paint(cx, W, H, layers, start, y) {
 
 const POINTS = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'];
 
+let last = null; // the page is redrawn on every small change, so keep the newest view and where it was turned to
+
 /** Fills `box` with a strip you can drag right round the compass. Other huts in sight are buttons. */
 export function drawSkyline(box, hut, region, grid, huts, isBagged) {
-  const { layers, seen, best } = survey(hut, region, grid, huts);
+  if (last?.id !== hut.id) last = { id: hut.id, found: survey(hut, region, grid, huts), turn: null };
+  const mine = last, { layers, seen, best } = mine.found;
   const W = 360 * PER_DEG, H = 250;
   const peak = Math.max(...layers.map((l) => Math.max(...l)));
   const skyline = Float32Array.from({ length: N }, (_, k) => Math.max(...layers.map((l) => l[k]))).sort();
@@ -130,7 +133,8 @@ export function drawSkyline(box, hut, region, grid, huts, isBagged) {
   }
   strip.append(inner);
   box.replaceChildren(strip);
-  strip.scrollLeft = W / 2 - strip.clientWidth / 2;
+  strip.scrollLeft = mine.turn ?? W / 2 - strip.clientWidth / 2;
+  strip.addEventListener('scroll', () => { mine.turn = strip.scrollLeft; }, { passive: true });
   // A mouse can't swipe, so let it drag.
   let from = null;
   strip.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') from = { x: e.clientX, at: strip.scrollLeft, moved: false }; });
