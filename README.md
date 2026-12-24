@@ -12,6 +12,8 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
+- **Today:** on the days of a plan the site opens with the time to the next hut, today's way, the light left, the saved weather and words to copy into the hut book (`src/today.js`). Someone's place on the way comes from the phone's position or a tap on a stop, and is kept on that device only.
+- **Looking back:** a tramp, photos or a hut from this day in a past year, or within three days of it, above the hut list (`src/back.js`).
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
