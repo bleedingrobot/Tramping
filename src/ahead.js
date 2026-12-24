@@ -58,6 +58,8 @@ export async function forecastsFor(points) {
     return { at: weather.at, saved: true, list: points.map((p) => nearest(weather, p)) };
   }
 }
+/** The saved forecast for one place, or null. */
+export async function savedFor(place) { const { weather } = await recall(); return weather ? { at: weather.at, saved: true, data: nearest(weather, place) } : null; }
 /** River flows by site, live or else saved, and when they were fetched. A river that did not answer is null. */
 export async function flowsFor(list) {
   if (!list.length) return { at: Date.now(), flows: [] };

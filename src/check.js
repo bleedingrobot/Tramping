@@ -7,7 +7,7 @@ import { ago } from './ready.js';
 import { DAYS_AHEAD, dayAt, gradeDay, riversNear } from './weather.js';
 
 const ICON = ['<path d="M5 12l5 5 9-10"/>', '<path d="M12 4v10M12 18.5v.5"/>', '<path d="M6 6l12 12M18 6L6 18"/>'];
-const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
+export const badge = (g) => `<span class="badge g${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span>`;
 const SAY = ['Looks good so far', 'Think twice', 'No-go'];
 const FAR = { ruahine: ['Horizons river levels', 'https://www.horizons.govt.nz/'], taranaki: ['Taranaki river levels', 'https://www.trc.govt.nz/'] };
 
@@ -132,5 +132,5 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     const c = recall(p);
     return c && c.start === p.start && c.shape === shape(p) ? c.at : 0;
   }
-  return { view, run, renew, checkedAt, swaps, summary, chosen: (p, i) => seen.get(p.id).others[i] };
+  return { view, links, run, renew, checkedAt, swaps, summary, chosen: (p, i) => seen.get(p.id).others[i] };
 }

@@ -31,8 +31,9 @@ import { buildNetwork, findWay, isFormed, isUnofficial, kindName, roadPlaces, wa
 import { state, load, save, seed, backup, restore, newId, CONDITIONS } from './store.js';
 import { createRoadends, carNote } from './roadends.js';
 import { createAlbum } from './album.js';
-import { createCheck } from './check.js';
+import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
+import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
 import { saveFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl } from './photos.js';
@@ -99,12 +100,13 @@ function draw() {
   $('ticks').style.setProperty('--n', list.length);
   $('ticks').innerHTML = list.map((_, i) => HUT(i < n)).join('');
   $('regions').innerHTML = REGIONS.map((x) => `<button data-region="${x.id}" aria-pressed="${x.id === ui.region}">${x.name}</button>`).join('');
-  for (const t of ['huts', 'plan', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
+  for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
   const view = open?.look ? lookView() : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
-    : { huts: hutList, plan: planList, tramps: trampList, garmin: garminView }[ui.tab]();
+    : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('body').innerHTML = view;
   if (!open && ui.tab === 'garmin') garmin.shown();
+  if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   drawExtras(open);
   album.fill($('body'));
   album.drawMarks(look.photos);
@@ -112,7 +114,7 @@ function draw() {
   map?.setOpenEnd(open?.end?.id ?? null);
 }
 function go(open, tab = ui.tab) {
-  ui.open = open; ui.tab = tab; ui.msg = '';
+  ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
   draw();
   $('body').scrollTop = 0;
   if (innerWidth <= 760 && $('body').offsetHeight < 100) snap(stops()[1]); // there is something to read, so lift the panel
@@ -249,7 +251,7 @@ function hutView(h) {
       <button class="alt" data-bag="${h.id}">Not bagged after all</button>`
     : `<button class="go" data-bag="${h.id}">Bag this hut</button>`}
     ${ends.hutSection(h)}
-    ${sky}${stand}
+    ${sky}${stand}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
     ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map(trampCard).join('')}` : ''}
@@ -354,6 +356,14 @@ const check = createCheck({
   hutOf: (id) => byId(huts, id), redraw: () => { if (ui.open?.check) draw(); },
 });
 const openPlan = () => ui.open?.plan ?? ui.open?.gear ?? ui.open?.sheet ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+
+// ---- Weather ---------------------------------------------------------------
+let forecastFor = null; // the range whose forecast has been asked for since the tab was opened
+const forecast = createForecast({
+  esc, metres, huts, badge, links: check.links,
+  redraw: () => { if (!ui.open && ui.tab === 'weather') { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } },
+});
+const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); }; // so the tab can have its own icon on a home screen
 
 // ---- Getting ready to go ---------------------------------------------------
 const soon = () => { // plans with a day still to come that the forecast reaches
@@ -783,6 +793,9 @@ $('panel').addEventListener('click', async (e) => {
   if ('saveprint' in d) { b.disabled = true; await savePrint(); b.disabled = false; return; }
   if (d.filter) { ui.filter = d.filter; return draw(); }
   if (d.tab) return go(null, d.tab);
+  if (d.wxhere) { forecast.choose(ui.open.hut.region, d.wxhere); return go(null, 'weather'); }
+  if (d.wxday) { forecast.toggle(d.wxday); const at = $('body').scrollTop; draw(); $('body').scrollTop = at; return $('body').querySelector(`[data-wxday="${d.wxday}"]`)?.focus({ preventScroll: true }); }
+  if ('wxnew' in d) return forecast.load(ui.region, true);
   if (d.plan) { const p = byId(state.plans, d.plan); go({ plan: p }, 'plan'); const l = planLines(p).flatMap((x) => [x.from, x.to]); return l.length && show('frame', l.map((x) => [x.lat, x.lon])); }
   if ('newplan' in d) return createPlan();
   if ('next' in d) return go({ next: true }, 'plan');
@@ -869,6 +882,7 @@ $('panel').addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.garminPick) garmin.pick(el.dataset.garminPick, el.checked);
   if (el.id === 'file') { const f = [...el.files]; el.value = ''; if (f.length) addFiles(f); }
+  if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
   if (el.dataset.leg) {
     const hut = findPlace(el.value, huts), dot = el.parentElement.querySelector('.dot');
@@ -1036,10 +1050,12 @@ async function start() {
   draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   startTopo().catch(() => {});
+  atAddress();
+  addEventListener('hashchange', atAddress);
   const freshen = () => { if (!document.hidden) ready.quietly().catch(() => {}); };
   setTimeout(freshen, 4000); // once the page itself has loaded
   for (const e of ['online', 'visibilitychange']) (e === 'online' ? window : document).addEventListener(e, freshen);
-  for (const e of ['online', 'offline']) addEventListener(e, () => { if (ui.open?.ready) draw(); });
+  for (const e of ['online', 'offline']) addEventListener(e, () => { if (ui.open?.ready) draw(); else if (!ui.open && ui.tab === 'weather') forecast.load(ui.region); });
   if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
     // The paintings and 3D maps are small beside the topo maps, so save them all unless data is short.
     const net = navigator.connection;
