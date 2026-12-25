@@ -25,5 +25,17 @@ const serviceWorker = {
     });
   },
 };
+// The 3D map is fetched beside the page's own script, not after it.
+const mapFirst = {
+  name: 'map-first',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_, { path, bundle }) {
+      const map = path === '/index.html' && Object.values(bundle).find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith('/src/map.js'));
+      return map ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${map.fileName}` }, injectTo: 'head' }] : [];
+    },
+  },
+};
 // share.html is the page a shared link opens. It is small, and never loads the 3D map or anyone's record.
-export default { plugins: [serviceWorker], build: { rollupOptions: { input: ['index.html', 'share.html'] } } };
+export default { plugins: [mapFirst, serviceWorker], build: { rollupOptions: { input: ['index.html', 'share.html'] } } };

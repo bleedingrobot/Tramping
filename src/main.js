@@ -12,10 +12,9 @@ import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import { MAPS as SHEETS, REGIONS, distance, isGap, middleOf, nearestArea, nextArea, onMap, crosses, regionById, regionOf, roomIn, sheetOf } from './geo.js';
-import { isKept, keepAreas, keepOld, keptMaps, keptSheets } from './areas.js';
+import { isKept, keepAreas, keepOld, keptMaps, keptSheets, packsOf } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
-import { createMap } from './map.js';
 import { heightIn, loadHeights } from './heights.js';
 import { drawSkyline } from './look/skyline.js';
 import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
@@ -64,7 +63,7 @@ import { createReady } from './ready.js';
 import { nearestHut } from './near.js';
 import { trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
-import { dropFiles, fileSizes, saveFiles } from './offline.js';
+import { countFiles, dropFiles, saveFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
@@ -99,6 +98,8 @@ const isShut = (h) => !!h.closed || alerts.shut(h);
 const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
+const mapCode = import('./map.js'); // a large part of the site, so the panel doesn't wait for it
+mapCode.catch(() => {});
 let map = null, topo = null, packs = null; // the 3D map, the topo map, and the topo tiles
 /** Tells both maps. Sending them to a hut or a track stops them following this device. */
 const show = (what, ...args) => { if (what === 'focus' || what === 'frame') gps.loose(); map?.[what](...args); topo?.[what](...args); };
@@ -1365,21 +1366,26 @@ function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
   if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptSheets()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
-  if (packs.saving()) return `<p role="status">Saving topo maps: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
+  if (packs.saving()) return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Topo maps saved so far' : 'Saving topo maps'}: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
   return `<p>${saveTrouble || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
-const drawSaving = () => {
+let drawnAt = 0, drawing = 0;
+/** Brings the figures for what is saved up to date, a few times a second at most, as files can arrive much faster than that. */
+function drawSaving() {
+  clearTimeout(drawing);
+  const wait = drawnAt + 250 - performance.now();
+  if (wait > 0) { drawing = setTimeout(drawSaving, wait); return; }
+  drawnAt = performance.now();
   if ($('toposave')) $('toposave').innerHTML = topoSaveView();
   for (const el of document.querySelectorAll('[data-saved]')) el.textContent = savedNote(el.dataset.saved);
-};
-async function saveTopo(onProgress = () => {}) {
+}
+/** Saves the topo maps, and the 3D maps and paintings beside them. With `patient` it waits out a lost connection. */
+async function saveTopo(onProgress = () => {}, patient = false) {
   saveTrouble = '';
-  try {
-    const job = packs.saveAll(() => { drawSaving(); onProgress(); }, keptMaps);
-    drawSaving();
-    await job;
-    await saveFiles();
-  } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
+  const job = packs.saveAll(() => { drawSaving(); onProgress(); }, keptMaps, patient);
+  drawSaving();
+  const [topoDone] = await Promise.allSettled([job, saveFiles(drawSaving).catch(() => {})]), e = topoDone.reason;
+  if (e && e.name !== 'AbortError') saveTrouble = e.name === 'QuotaExceededError' ? 'There is no room left for more maps on this device. What has arrived so far is kept.' : 'Saving stopped. What has arrived so far is kept.';
   drawSaving();
 }
 const flat = () => document.body.classList.contains('topo');
@@ -1453,7 +1459,8 @@ async function startTopo() {
 // The maps save by themselves on every device, and carry on when reception comes back. On mobile data, or with data saving on, they wait to be asked.
 function autoTopo() {
   const net = navigator.connection;
-  if (packs.wants(keptMaps()) && !packs.saving() && navigator.onLine && net?.type !== 'cellular' && !net?.saveData) saveTopo();
+  if (!navigator.onLine || net?.type === 'cellular' || net?.saveData) return;
+  if (packs.wants(keptMaps()) && !packs.saving()) saveTopo(undefined, true); else saveFiles().catch(() => {});
 }
 
 /** Old maps are saved with the rest of an area, and taken off this device when they are turned off. */
@@ -1466,16 +1473,19 @@ async function switchOld() {
 }
 
 // ---- All of New Zealand ----------------------------------------------------
-let filesIn = {}; // bytes of paintings, 3D map and tracks in each area
-fileSizes().then((s) => { filesIn = s; if (ui.open?.areas) draw(); }, () => {});
-const sizeOf = (id) => (packs?.sizeOf(id) ?? 0) + (filesIn[id] ?? 0);
+let filesIn = {}; // the paintings, 3D map and tracks of each area, as { have, total } in bytes
+const sizeOf = (id) => packsOf(id).reduce((n, k) => n + (packs?.sizeOf(k) ?? 0), filesIn[id]?.total ?? 0);
+let counted = null;
+/** Looks up which of the areas' files are here. It is only done once something needs to say so. */
+const countUp = () => { counted ??= countFiles().then((s) => { filesIn = s; if (ui.open?.areas) draw(); else drawSaving(); }, () => { counted = null; }); };
 function savedNote(id) {
+  countUp();
   if (!isKept(id)) return sizeOf(id) ? megabytes(sizeOf(id)) : '';
-  if (!packs?.wants([id])) return 'Saved';
-  const { have, total } = packs.progress([id]);
+  const topo = packs?.progress(packsOf(id)) ?? { have: 0, total: 0 }, files = filesIn[id] ?? { have: 0, total: 0 }, have = topo.have + files.have, total = topo.total + files.total;
+  if (total && have >= total) return 'Saved';
   return have ? `${Math.floor(have / total * 100)}% saved` : 'Waiting to save';
 }
-const areasPage = () => areasView({ esc, plural, huts, isBagged, isKept, savedNote, here: ui.gap ?? ui.region, trouble: saveTrouble, all: SHEETS.reduce((n, r) => n + (isKept(r.id) ? 0 : sizeOf(r.id)), 0) });
+const areasPage = () => (countUp(), areasView({ esc, plural, huts, isBagged, isKept, savedNote, here: ui.gap ?? ui.region, trouble: saveTrouble, all: SHEETS.reduce((n, r) => n + (isKept(r.id) ? 0 : sizeOf(r.id)), 0), left: Object.values(filesIn).length && !!packs && SHEETS.some((r) => savedNote(r.id) !== 'Saved') }));
 /** Keeps areas on this device, or takes them off it. */
 async function keepArea(ids, on) {
   if (on && ids.length > 1) {
@@ -1489,7 +1499,7 @@ async function keepArea(ids, on) {
   keepAreas(ids, on);
   draw(); $('body').scrollTop = at;
   $('body').querySelector(`[data-keep="${ids[0]}"]`)?.focus({ preventScroll: true });
-  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(); else await saveFiles().catch(() => {}); } else { for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); await dropFiles(ids[0]); }
+  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(undefined, true); else await saveFiles().catch(() => {}); } else { for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); await dropFiles(ids[0]); }
   drawSaving();
 }
 
@@ -1764,7 +1774,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('getready' in d) return ready.go();
   if ('around' in d) return around.open(ui.open.hut);
   if (d.night) { const [id, day] = d.night.split(','); return night.open(byId(huts, id), day); }
-  if ('toposave' in d) return saveTopo();
+  if ('toposave' in d) return saveTopo(undefined, true);
   if ('topopause' in d) return packs.pauseSaving();
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
@@ -2083,8 +2093,12 @@ async function start() {
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
   startTopo().catch(() => {});
-  import('./data/placenames.json').then((d) => { placeNames = d.default; if (isGap(hereId()) || ui.tab === 'tramps') draw(); }, () => {});
-  walks.load();
+  let after = () => { // what the first look at the map can do without
+    after = () => {};
+    import('./data/placenames.json').then((d) => { placeNames = d.default; if (isGap(hereId()) || ui.tab === 'tramps') draw(); }, () => {});
+    walks.load();
+  };
+  setTimeout(() => after(), 5000);
   atAddress();
   addEventListener('hashchange', atAddress);
   trail.start();
@@ -2103,6 +2117,7 @@ async function start() {
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
   try {
+    const { createMap } = await mapCode;
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onName: pickName, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
     album.redrawMarks(); pins.redrawMarks();
     sunButton();
@@ -2122,5 +2137,6 @@ async function start() {
     e.preventDefault();
   });
   await setRegion(ui.region);
+  after();
 }
 start();

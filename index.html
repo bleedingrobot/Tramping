@@ -9,6 +9,15 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>Hut tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%2314281f'/%3E%3Cpath fill='%23f2622e' d='M12 4 3.5 11H6v8h12v-8h2.5z'/%3E%3C/svg%3E">
+<script>
+// Asks for the ground of the area that will show while the rest of the site is still on its way. src/main.js and src/map.js then use the same files.
+try {
+  const area = localStorage.getItem('region') || 'tararua', look = JSON.parse(localStorage.getItem('look') || '{}').map;
+  if (/^[a-z-]+$/.test(area)) for (const f of [`terrain/${area}-height.png`, `terrain/${area}-${look === 'swiss' ? 'swiss' : 'dawn'}${matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `range/${area}.json`]) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `/${f}` }));
+  }
+} catch { /* storage blocked */ }
+</script>
 </head>
 <body>
 <div id="stage" tabindex="0" role="application" aria-label="3D map. Drag to move, arrow keys to pan, plus and minus to zoom."></div>

@@ -19,8 +19,8 @@ export function areaAt(fx, fy, huts) {
   return best;
 }
 
-/** `all` is the bytes still wanted to keep every area, and savedNote(id) says in a word or two how an area stands on this device. */
-export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here, trouble, all }) {
+/** `all` is the bytes still wanted to keep every area, `left` whether any kept area is still to arrive in full, and savedNote(id) says in a word or two how an area stands on this device. */
+export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here, trouble, all, left }) {
   const count = (list) => list.filter((h) => isBagged(h.id)).length;
   const kept = REGIONS.filter((r) => isKept(r.id)), mine = kept.length <= 8 ? REGIONS.filter((r) => isKept(r.id) || r.id === here) : [];
   const dot = (h) => { const [x, y] = spot(h.lat, h.lon); return `M${x.toFixed(0)} ${y.toFixed(0)}h0`; };
@@ -40,5 +40,5 @@ export function areasView({ esc, plural, huts, isBagged, isKept, savedNote, here
     <h3>North Island</h3><ul class="areas">${island(false)}</ul>
     <h3>South Island and Rakiura</h3><ul class="areas">${island(true)}</ul>
     <details class="gaps"><summary>Places between the hut areas</summary><p>These have 3D and topo maps, tracks and main roads, but no huts in the list.</p><ul class="areas">${GAPS.map(row).join('')}</ul></details>
-    ${MAPS.every((r) => isKept(r.id)) ? '<p>Everything is kept on this device.</p>' : `<button class="go" data-keepall>Save all of New Zealand${all ? ` (${all < 995e6 ? `${Math.round(all / 1e6)} MB` : `${(all / 1e9).toFixed(1)} GB`})` : ''}</button>`}`;
+    ${MAPS.every((r) => isKept(r.id)) ? `<p>${left ? 'Every area is chosen. What is still to come saves by itself on Wi-Fi while the site is open, and carries on where it stopped.' : 'Everything is kept on this device.'}</p>` : `<button class="go" data-keepall>Save all of New Zealand${all ? ` (${all < 995e6 ? `${Math.round(all / 1e6)} MB` : `${(all / 1e9).toFixed(1)} GB`})` : ''}</button>`}`;
 }

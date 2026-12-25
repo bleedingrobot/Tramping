@@ -1,4 +1,5 @@
 import { steady, fresh, rank, REST } from './steady.js';
+import { createPace } from './pace.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
@@ -25,6 +26,7 @@ import { planFlight } from './look/flight.js';
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
 const TALES_FROM = 38000, TALES_TO = 45000; // metres: how close the view has to be for the signs of place names, and how far off they go on
+const FADE = 210; // pixels of the ground's picture that its edges take to fade away
 const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -47,6 +49,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   const sunny = { value: 0 }, fade = { value: new THREE.Vector3(1, 1, 4) };
   const skyColours = {}, landMap = { value: new THREE.Texture() }, landOn = { value: 0 };
   let filming = null; // { W, H, after }: a video is being made at that size
+  const pace = createPace(); // how finely to draw while the map moves
+  let grain = Math.min(devicePixelRatio, 2); // the pixels it is being drawn with, for each of the page's
+  let read = -1e9; // when a list on the panel was last scrolled
+  document.getElementById('panel').addEventListener('scroll', () => { read = performance.now(); }, { passive: true, capture: true });
   let dirty = true, glide = null, fly = null, drift = null, last = 0, ticket = 0;
   const small = matchMedia('(max-width:760px)').matches;
   const sharp = !small && renderer.capabilities.maxTextureSize >= 8192;
@@ -158,24 +164,31 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   }
   /** The painted ground fades into haze at its edges. This takes the haze back out and lets the land beyond show through instead. */
   async function buildGround(tex, region, height, gw, gh) {
-    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true });
-    mat.onBeforeCompile = (s) => {
+    // Only the tiles at the edges fade, so only they are see-through. The rest are solid: the near ones are drawn first and hide the far ones, which saves a phone a lot of work.
+    // One pass is enough for ground: without forceSinglePass, three.js draws anything see-through and two-sided twice.
+    const rim = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, forceSinglePass: true });
+    const solid = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    const shade = (s) => {
       dress(s);
       s.uniforms.landMap = landMap; s.uniforms.landOn = landOn;
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D landMap; uniform float landOn;')
         .replace('#include <color_fragment>', `#include <color_fragment>
           if (landOn > 0.5) { vec4 lot = texture2D(landMap, vMapUv); if (lot.a > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lot.rgb / lot.a, vec3(2.2)), lot.a); }`);
+    };
+    solid.onBeforeCompile = shade;
+    rim.onBeforeCompile = (s) => {
+      shade(s);
       s.uniforms.fade = fade; s.uniforms.hazePaint = { value: new THREE.Color(HAZE).convertLinearToSRGB() };
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 fade, hazePaint;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          vec2 rim = min(vMapUv, 1.0 - vMapUv) * fade.xy; float own = smoothstep(fade.z, 210.0, min(rim.x, rim.y));
+          vec2 rim = min(vMapUv, 1.0 - vMapUv) * fade.xy; float own = smoothstep(fade.z, ${FADE}.0, min(rim.x, rim.y));
           if (own < 0.02) discard;
           if (own < 0.995) diffuseColor.rgb = pow(clamp((pow(diffuseColor.rgb, vec3(1.0 / 2.2)) - hazePaint * (1.0 - own)) / own, 0.0, 1.0), vec3(2.2));
           diffuseColor.a = own;`);
     };
     const group = new THREE.Group();
     const row = CH + 1, dx = region.sx / (gw - 1), dz = region.sz / (gh - 1);
-    const made = [];
+    const made = [], cell = region.w / (gw - 1), inner = (at, end) => at * cell > FADE && (end - at - CH) * cell > FADE;
     for (let R = 0; R < gh - 1; R += CH) for (let C = 0; C < gw - 1; C += CH) {
       const n = row * row + 4 * row;
       const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
@@ -196,7 +209,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       g.setIndex(indexes[2]);
       g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, mat);
+      const mesh = new THREE.Mesh(g, inner(C, gw - 1) && inner(R, gh - 1) ? solid : rim);
       mesh.renderOrder = -6;
       group.add(mesh);
       made.push(g);
@@ -205,12 +218,13 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     return { group, made };
   }
 
+  const groundMats = () => [...new Set(ground.children.map((m) => m.material))];
   function dropGround() {
     if (!ground) return;
     scene.remove(ground);
     tiles.forEach((g) => g.dispose());
-    const mat = ground.children[0].material;
-    mat.map.dispose(); mat.dispose();
+    const mats = groundMats();
+    mats[0].map.dispose(); mats.forEach((m) => m.dispose());
     ground = null; tiles = []; height = null;
   }
 
@@ -305,8 +319,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     if (!ground || !swap) return;
     const id = region.id, tex = await picture(id);
     if (region.id !== id || style !== next || !ground) { tex.dispose(); return; }
-    const mat = ground.children[0].material;
-    mat.map.dispose(); mat.map = tex;
+    const mats = groundMats();
+    mats[0].map.dispose(); mats.forEach((m) => { m.map = tex; });
     dirty = true;
   }
 
@@ -315,6 +329,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const mine = ++ticket;
     if (!stay) stopFly();
     const next = regionById(id), wore = style;
+    pace.pause();
     const [h, tex] = await Promise.all([loadHeights(id), picture(id)]);
     if (mine !== ticket) { tex.dispose(); return false; }
     const { group, made } = await buildGround(tex, next, h.data, h.w, h.h);
@@ -380,7 +395,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const w = filming?.W ?? innerWidth, h = filming?.H ?? innerHeight;
     const inset = filming ? { left: 0, bottom: fly ? 170 : 0 } : document.body.matches('.fly,.saving') ? { left: 0, bottom: 0 } : panelInset();
     view = { w, h, ...inset };
-    renderer.setPixelRatio(filming ? 1 : Math.min(devicePixelRatio, 2));
+    grain = filming ? 1 : Math.min(devicePixelRatio, 2);
+    renderer.setPixelRatio(grain);
     renderer.setSize(w, h, !filming);
     camera.aspect = w / h;
     camera.setViewOffset(w, h, -inset.left / 2, inset.bottom / 2, w, h);
@@ -551,7 +567,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       if (!p.show) { steady(p.sign, never, now); steady(p.name, never, now); }
       if (!p.el) { if (!p.show) continue; makeTale(p); }
       if (p.tale) p.el.classList.toggle('on', p.h.id === openEnd);
-      p.el.style.display = p.show ? '' : 'none';
+      raise(p);
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
@@ -606,6 +622,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     return covered;
   }
   const never = () => false;
+  /** Shows or hides a marker. There are over a thousand, so the page is only touched when that changes. */
+  const raise = (p) => { if (p.up !== p.show) { p.up = p.show; p.el.style.display = p.show ? '' : 'none'; } };
   /** Whether a box, with some room around it, touches any of the others but its own. */
   const hits = (boxes, b, own, room) => boxes.some((o) => o[4] !== own && b[0] - room < o[2] && b[2] + room > o[0] && b[1] - room < o[3] && b[3] + room > o[1]);
   let again = 0;
@@ -627,7 +645,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     }
     for (const p of pins) {
       if (!p.show) steady(p.name, never, now);
-      p.el.style.display = p.show ? '' : 'none';
+      raise(p);
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
@@ -793,14 +811,28 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   /** Follows the ground between points, which can be far apart on a straight track. */
   function trace(points, up = 35) {
     const out = [];
-    points.forEach((p, i) => {
-      const q = points[i + 1];
-      if (!q) { out.push(place(p[0], p[1], up)); return; }
-      const a = toWorld(region, p[0], p[1]), b = toWorld(region, q[0], q[1]);
-      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 80));
-      for (let k = 0; k < n; k++) out.push(place(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, up));
-    });
+    const add = (x, z) => out.push(new THREE.Vector3(x, heightAt(x, z) * LIFT + up, z));
+    let a = null;
+    for (const p of points) {
+      const b = toWorld(region, p[0], p[1]);
+      if (a) {
+        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 80));
+        for (let k = 0; k < n; k++) add(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n);
+      }
+      a = b;
+    }
+    if (a) add(a.x, a.z);
     return out;
+  }
+  const strips = new WeakMap(); // the points of a track -> { laid, xyz }, as all tracks are drawn again whenever another area's arrive
+  /** The pieces of a track as it lies on the ground: both ends of each, one after the other. */
+  function strip(points) {
+    const had = strips.get(points);
+    if (had?.laid === laid) return had.xyz;
+    const vs = trace(points, 25), xyz = new Float32Array(Math.max(0, vs.length - 1) * 6);
+    for (let i = 1; i < vs.length; i++) { vs[i - 1].toArray(xyz, i * 6 - 6); vs[i].toArray(xyz, i * 6 - 3); }
+    strips.set(points, { laid, xyz });
+    return xyz;
   }
   /** routes: [{region, points, formed, unofficial, done, todo}], where done and todo are the walked and unwalked pieces, if any is walked. Formed tracks, routes and unofficial routes are each drawn in one go. */
   function setRoutes(list) { routes = list; drawPaths(); }
@@ -811,16 +843,15 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     if (!region || !height) return;
     for (const [kind, walked] of ['track', 'route', 'unofficial'].flatMap((k) => [[k, false], [k, true]])) {
       const formed = kind === 'track', unofficial = kind === 'unofficial';
-      const xyz = [];
+      const some = [];
       for (const r of routes) {
         if (r.formed !== formed || !!r.unofficial !== unofficial) continue;
         const mid = r.points[r.points.length >> 1];
         if (r.region !== region.id && (onMap(region.id, mid[0], mid[1]) || !around(mid[0], mid[1], 90000))) continue; // neighbours overlap, so each track is drawn once
-        for (const piece of r.done ? (walked ? r.done : r.todo) : walked ? [] : [r.points]) {
-          const vs = trace(piece, 25);
-          for (let i = 1; i < vs.length; i++) xyz.push(...vs[i - 1].toArray(), ...vs[i].toArray());
-        }
+        for (const piece of r.done ? (walked ? r.done : r.todo) : walked ? [] : [r.points]) some.push(strip(piece));
       }
+      const xyz = new Float32Array(some.reduce((n, s) => n + s.length, 0));
+      some.reduce((n, s) => (xyz.set(s, n), n + s.length), 0);
       if (!xyz.length) continue;
       const g = new LineSegmentsGeometry().setPositions(xyz);
       const l = new LineSegments2(g, new LineMaterial({ color: pathColour(walked), transparent: true, fog: false, linewidth: walked ? 3.4 : formed ? 1.8 : 1.5, opacity: walked ? 1 : 0.85, dashed: !formed, dashSize: unofficial ? 35 : 110, gapSize: 90 }));
@@ -1047,13 +1078,17 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       if (glide.t >= 1) glide = null;
       dirty = true;
     } else ctl.update();
-    if (sky.tick(dt)) dirty = true;
-    if (rivers.tick(dt, dirty)) dirty = true;
+    // Moving water and weather need a new picture, but the markers over it stay where they are. On a phone they wait while a list is scrolled, so that the list runs smoothly.
+    let flow = false;
+    if (!small || now - read > 250) { flow = sky.tick(dt); flow = rivers.tick(dt, dirty) || flow; }
     if (filming) dirty = true;
     if (seek) goHere();
     wander(now);
     lookAround(now);
-    if (!dirty) return;
+    const fineness = filming ? 1 : Math.min(devicePixelRatio, 2) * pace.step(now, dirty);
+    if (fineness !== grain) { grain = fineness; renderer.setPixelRatio(grain); flow = true; }
+    if (!dirty && !flow) return;
+    const still = !dirty;
     dirty = false;
     if (!fly && !glide && !drift) {
       const q = ctl.target, to = q.clone();
@@ -1080,6 +1115,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     landOn.value = shaded && !fly && !filming && !document.body.classList.contains('saving') ? 1 : 0; // flybys, videos and the screen saver go without
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
+    if (still) return;
     drawPins();
     if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name })), dotAt()); return; }
     drawPhotos();
