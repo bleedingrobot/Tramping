@@ -68,7 +68,7 @@ export function createSkyBar({ box, look, centre, show, trouble }) {
     again() { return light(); },
     /** The range changed, so a live forecast is for the wrong place. */
     moved() { if (!open) return; if (live) { live = null; goLive(); } else { draw(); light(); } },
-    /** A switch in the Look menu changed. */
+    /** A switch in Settings changed. */
     changed() { if (!look.light && !look.weather) this.toggle(false); if (!look.weather) { weather = 'clear'; live = null; } if (!look.light) { hour = 7; season = 'today'; } if (open) { draw(); light(); } },
   };
 }

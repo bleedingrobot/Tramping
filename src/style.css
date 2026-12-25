@@ -396,3 +396,8 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 #flyshot.up{opacity:1;transform:rotate(-1.5deg);pointer-events:auto}#flyshot[hidden]{display:none}#flyshot img{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover}#flyshot span{display:block;margin-top:7px;font:600 18px/1.2 var(--h);overflow-wrap:anywhere}#flyshot span:empty{display:none}
 @media(max-width:760px){#flyshot{left:12px;top:12px;width:min(56vw,300px)}#flyshot img{max-height:30vh}#flyshot span{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#flyshot{transition:none}}
+/* The settings pages */
+.setlist{border-top:1px solid var(--rule)}.setrow{display:grid;grid-template-columns:28px 1fr 18px;gap:14px;align-items:center;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;font:600 19px/1.2 var(--h)}.setrow:hover span{text-decoration:underline}.setrow small{display:block;margin-top:2px;font:400 14px/1.4 Barlow,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.setrow svg{width:28px;fill:none;stroke:var(--tus);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.setrow .on{width:18px;stroke:var(--dim);stroke-width:2.4}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}.styles button{padding:0 0 7px;border:0;border-radius:6px;overflow:hidden;background:var(--bush2);color:var(--tus);cursor:pointer;font:600 17px var(--h)}.seth{margin-bottom:10px}.styles img{display:block;width:100%;height:auto;margin-bottom:6px}.styles [aria-pressed=true]{background:var(--tus);color:var(--bush);box-shadow:0 0 0 3px var(--tus)}
+.room{margin-top:12px}.room:empty{display:none}.setlist+.link,.setlist~.link{margin-top:18px;text-align:left}

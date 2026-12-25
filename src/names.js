@@ -75,7 +75,7 @@ export function createNames({ esc, plural, metres, huts, areaName, ui, look, go,
     if (!areas.has(ui.region)) learn(ui.region);
     if (!areas.has(ui.region)) return `${head}<p>The stories for this area are not on this device yet. They load by themselves when you have reception.</p>`;
     if (!n) return `${head}<p>There are no stories to show for this area yet.</p>${away()}`;
-    return `${head}<p>${plural(n, 'name')} with a recorded origin. ${look.origins ? 'Tap one here or on the map.' : 'Turn on Place name stories in the Look menu to see them on the map.'}</p>
+    return `${head}<p>${plural(n, 'name')} with a recorded origin. ${look.origins ? 'Tap one here or on the map.' : 'Turn on Place name stories in Settings to see them on the map.'}</p>
       <input type="search" id="n-find" placeholder="Find a name or a word" aria-label="Find a name or a word in its story" value="${esc(ui.open.find ?? '')}">
       <div class="seg">${SORTS.map(([k, t]) => `<button data-namesort="${k}" aria-pressed="${(ui.open.sort ?? 'all') === k}">${t}</button>`).join('')}</div>
       <div id="namelist">${rows()}</div>${away()}`;

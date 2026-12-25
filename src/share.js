@@ -122,7 +122,7 @@ export function createShare({ toast, redraw, prepare }) {
   /** The part of a page that makes, sends and turns off its link. data is what the link would show now. */
   function box(kind, about, data) {
     const row = find(kind, about), who = kind === 'trip' ? 'the person at home' : 'the people you want to read it';
-    if (!account.email) return `<div class="linkbox"><p>Sign in with Google on the Garmin tab to make a link. Until then nothing leaves this device.</p><button class="alt" data-tab="garmin">Go to sign in</button></div>`;
+    if (!account.email) return `<div class="linkbox"><p>Sign in with Google to make a link. Until then nothing leaves this device.</p><button class="alt" data-settings="account">Go to sign in</button></div>`;
     if (!row) return `<div class="linkbox"><button class="go" data-linkmake="${kind}"${busy ? ' disabled' : ''}>${busy || 'Make the link'}</button><p><small>Anyone who has the link can open it without signing in, so send it only to ${who}. You can turn it off at any time.</small></p></div>`;
     const stale = row.mark !== markOf(data);
     return `<div class="linkbox live"><p><b>${stale ? 'The link shows an older version' : 'The link is on'}</b><br><a href="${esc(addressOf(row))}" target="_blank" rel="noopener">${esc(addressOf(row).replace(/^https?:\/\//, ''))}</a></p>
@@ -135,9 +135,9 @@ export function createShare({ toast, redraw, prepare }) {
     settle();
     const rows = list.filter(live);
     return rows.map((r) => `<div class="linkbox live"><p><b>${esc(r.name || 'Untitled')}</b><br><small>${r.kind === 'trip' ? 'For someone at home' : 'Tramp story'}. Last sent ${esc(tellTime(nzTime(r.changed)))}.</small></p><button class="alt" data-linksend="${r.id}">Copy or send the link</button><button class="link danger" data-linkoff="${r.id}">Turn off the link</button></div>`).join('')
-      || `<p>${account.email ? 'No links are on.' : 'Sign in on the Garmin tab to make and see your links.'}</p>`;
+      || `<p>${account.email ? 'No links are on.' : 'Sign in to make and see your links.'}</p>`;
   }
-  const trouble = (e) => (e.message === 'offline' ? 'Links need reception. Try again when you are online.' : e.message === 'signed-out' ? 'Your sign-in has to be renewed. Try again in a minute, or sign in on the Garmin tab.' : 'Try again in a moment.');
+  const trouble = (e) => (e.message === 'offline' ? 'Links need reception. Try again when you are online.' : e.message === 'signed-out' ? 'Your sign-in has to be renewed. Try again in a minute, or sign in again from Settings.' : 'Try again in a moment.');
   /** Handles a press in the panel. Returns whether it was one of these buttons. */
   function press(d) {
     if (!d.linkmake && !d.linksend && !d.linkoff) return false;

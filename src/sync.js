@@ -119,7 +119,7 @@ export async function startSync(ids, onChange) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   if (!failed) return '';
   history.replaceState(history.state, '', location.pathname);
-  return 'Google sign-in did not finish. Try again from the Garmin tab.';
+  return 'Google sign-in did not finish. Try again from Settings.';
 }
 
 /** Whether the Supabase project has Google sign-in switched on yet. Null when it cannot be asked. */

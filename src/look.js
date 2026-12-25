@@ -1,4 +1,4 @@
-// The Look menu: how the site is dressed, kept per device.
+// The choices on the settings pages (src/settings.js): how the site is dressed, kept per device.
 const KEY = 'look';
 const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
@@ -47,6 +47,13 @@ export function setLook(key, value) {
   look[key] = value;
   try { localStorage.setItem(KEY, JSON.stringify(look)); } catch { /* storage blocked */ }
   dress();
+}
+/** Puts the map style and switches back to how they started, and says which switches changed. Old maps stay as they are, because turning them on is a download. */
+export function resetLook() {
+  const changed = SWITCHES.map(([k]) => k).filter((k) => k !== 'old' && look[k] !== DEFAULTS[k]);
+  for (const k of ['map', ...changed]) look[k] = DEFAULTS[k];
+  setLook('map', DEFAULTS.map);
+  return changed;
 }
 export function dress() {
   const d = document.documentElement.dataset;
