@@ -4,7 +4,7 @@
 // Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
 // and one for each sheet between the hut areas (scripts/pack_gaps.py).
 // "more-<area>" has the closer tiles that an area's own pack leaves out, away from its huts (scripts/pack_closer.py).
-// "old-<area>-<year>" packs are the old maps of the home areas (scripts/pack_old.py). Elsewhere those come from MapsPast.
+// "old-<area>-<year>" packs are the old maps (scripts/pack_old.py). Closer in than they go, those come from MapsPast.
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
 import { GAPS, REGIONS } from './geo.js';
 import { oldPacks, oldTile } from './old.js';
@@ -124,7 +124,7 @@ export async function tile(key, signal, year = null) {
     if (blob) return blob;
   }
   if (missed) throw missed;
-  if (!year || near.some((id) => live[id] || held[id])) return null;
+  if (!year || (at[0] < 14 && near.some((id) => live[id] || held[id]))) return null; // the packs have zoom 14 beside the tracks only
   const name = `mapspast/${year}/${key}`, had = await getSeen(name);
   if (had) return had.blob;
   const blob = await oldTile(year, key, signal);
@@ -132,8 +132,8 @@ export async function tile(key, signal, year = null) {
   return blob;
 }
 
-/** The areas whose old maps are packed. */
-export const oldAreas = () => REGIONS.filter((r) => oldPacks([r.id]).some((id) => live[id] || held[id])).map((r) => r.id);
+/** Whether old maps of any of these areas are saved on this device. */
+export const hasOld = (areas) => oldPacks(areas).some((id) => whole(held[id]));
 
 /** Bytes saved and wanted for the areas named. An older edition that is all here counts, as it works. */
 export function progress(ids) {
