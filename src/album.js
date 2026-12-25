@@ -90,7 +90,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     const n = await waiting(new Set(state.photos.map((p) => p.id))).catch(() => 0);
     if (!$('upwait')) return;
     $('upwait').innerHTML = !n ? '' : account.email ? `<p><small>${plural(n, 'photo')} still to upload. They go up by themselves when you have reception.</small></p>`
-      : `<p><small>${plural(n, 'photo')} only on this device. Sign in on the Garmin tab to back them up and see them everywhere.</small></p>`;
+      : `<p><small>${plural(n, 'photo')} only on this device. Sign in from Settings to back them up and see them everywhere.</small></p>`;
   }
   let marksFor = '';
   function drawMarks(on) {
@@ -240,7 +240,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
         <div class="stick" id="t-add">${picks()}</div>`
       : `<p>Google no longer lets other sites search your photos, but it will give you a copy of them. This page looks through that copy on your own computer and picks out the ones taken near a hut or track in any area, or during one of your recorded tramps. Photos with no location are matched by date. Only the ones you choose are added.</p>
         <ol><li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a>, choose Deselect all, then tick Google Photos.</li><li>To make it smaller, choose only the yearly albums with tramps in them.</li><li>Ask for zip files. Google emails you when they are ready, which can take hours or days.</li><li>Download them all to a computer and choose them here together. Zips from two Google accounts can go in together too.</li></ol>
-        ${state.tramps.length ? '' : '<p><strong>There are no recorded tramps on this device.</strong> Photos with no location are found by matching their times to your tramps, so sign in or add your tramps on the Garmin tab first.</p>'}
+        ${state.tramps.length ? '' : '<p><strong>There are no recorded tramps on this device.</strong> Photos with no location are found by matching their times to your tramps, so sign in from Settings or add your tramps on the Garmin tab first.</p>'}
         ${choose}`}`;
   }
   const redraw = () => { if (ui.open?.takeout) { draw(); watchFound(); } };
