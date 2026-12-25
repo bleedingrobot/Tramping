@@ -1,6 +1,6 @@
 // The Look menu: how the site is dressed, kept per device.
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, flyshots: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -38,6 +38,7 @@ export const SWITCHES = [
   ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
   ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],
   ['birds', 'Birds at each hut', 'What you are likely to meet, their calls, and the ones you have heard or seen'],
+  ['flyshots', 'Photos in flybys and videos', 'Each photo comes up where you took it'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
 ];
 

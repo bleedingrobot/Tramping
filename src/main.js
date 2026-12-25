@@ -21,6 +21,7 @@ import { drawSkyline } from './look/skyline.js';
 import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
 import { sunAt } from './look/sun.js';
 import { createFilm } from './look/film.js';
+import { along, flySecs, HOLD, some, timetable } from './look/shots.js';
 import { createAround } from './look/around.js';
 import { createNightSky } from './look/nighthut.js';
 import { createSkyBar } from './look/skybar.js';
@@ -1462,9 +1463,10 @@ let flying = null;
 function startFly(t) {
   if (!map) return;
   setTopo(false);
-  const { m, visits } = facts(t);
+  const { m, visits } = facts(t), all = look.flyshots ? along(t.points, m.km, album.onTramp(t)) : [];
+  const secs = flySecs(m.km.at(-1), all.length), shots = timetable(all, secs);
   const pr = profile(t.points, m.km, 1000, 96);
-  flying = { t, last: -1 };
+  flying = { t, last: -1, shot: null, urls: new Map(), made: [] };
   document.body.classList.add('fly');
   $('h-name').textContent = t.name;
   $('h-when').textContent = when(t.date);
@@ -1473,6 +1475,7 @@ function startFly(t) {
   $('psvg').setAttribute('viewBox', '0 0 1000 96');
   $('psvg').innerHTML = `<path d="${pr.d}L1000 96L0 96Z" class="fillp"/><path d="${pr.d}" fill="none" class="linep" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     + visits.map((v) => { const x = m.km[v.at] / m.km.at(-1) * 1000; return `<path d="M${x} 0V96" stroke="#f2622e" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }).join('')
+    + shots.map((s) => `<path d="M${s.at * 1000} 0V16" stroke="#f3e6c4" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join('')
     + '<path id="pnow" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>';
   map.fly.start(t.points, m, ({ at, i, f, km, playing }) => {
     const a = t.points[i], b = t.points[Math.min(i + 1, t.points.length - 1)];
@@ -1480,6 +1483,7 @@ function startFly(t) {
     $('h-km').textContent = `${km.toFixed(1)} km`;
     $('h-t').textContent = hrs(m.moving[i] / 3600);
     $('h-hr').textContent = a[4] ?? '–';
+    flying.playing = playing;
     $('scrub').value = at * 1000;
     $('pnow').setAttribute('d', `M${at * 1000} 0V96`);
     $('play').innerHTML = playing ? PAUSE : PLAY;
@@ -1487,13 +1491,42 @@ function startFly(t) {
     const k = visits.findIndex((v) => i >= v.from && i <= v.to);
     if (k >= 0 && k !== flying.last && playing) toast(visits[k].hut.name, metres(visits[k].hut.alt));
     if (k >= 0) flying.last = k;
-  });
+    const now = at * secs, n = shots.findIndex((s) => now >= s.from - 1e-6 && now < s.from + HOLD);
+    showShot(shots[n]?.p ?? null, shots[n < 0 ? shots.findIndex((s) => s.from > now) : n + 1]?.p);
+  }, { secs });
   $('play').focus();
 }
+/** Puts up the photo the flight has come to, or takes the last one down, and fetches the next. */
+async function showShot(p, next) {
+  const f = flying, get = (x) => { if (!f.urls.has(x.id)) f.urls.set(x.id, fullPicture(x.id).then((b) => { if (!b) return thumbUrl(x.id); const url = URL.createObjectURL(b); if (flying === f) f.made.push(url); else URL.revokeObjectURL(url); return url; })); return f.urls.get(x.id); };
+  if (!f) return; // the last frame of a flight that has been left
+  if (next) get(next);
+  if (f.shot === p) return;
+  f.shot = p;
+  const box = $('flyshot');
+  if (!p) { box.classList.remove('up'); return; }
+  const url = await get(p), img = box.querySelector('img');
+  if (url) img.src = url;
+  await img.decode().catch(() => {});
+  if (flying !== f || f.shot !== p) return;
+  if (!url) return box.classList.remove('up'); // not on this device, and no reception
+  img.alt = p.note || 'Photo from the tramp';
+  box.querySelector('span').textContent = p.note;
+  box.hidden = false;
+  requestAnimationFrame(() => box.classList.toggle('up', flying === f && f.shot === p));
+}
+$('flyshot').onclick = () => {
+  if (!flying?.shot) return;
+  if (flying.playing) map.fly.toggle();
+  const { t, shot } = flying;
+  album.look(album.onTramp(t).map((p) => p.id), shot.id);
+};
 function endFly() {
   if (!flying) return;
-  const t = flying.t;
+  const { t, made } = flying;
   flying = null;
+  $('flyshot').hidden = true; $('flyshot').classList.remove('up'); $('flyshot').querySelector('img').removeAttribute('src');
+  made.forEach((url) => URL.revokeObjectURL(url));
   document.body.classList.remove('fly');
   map.fly.stop();
   map.resize();
@@ -1837,13 +1870,16 @@ const film = createFilm({
 });
 const fileName = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tramp';
 const onFilm = (h) => ({ id: h.id, name: h.name, art: h.art === false ? '' : paintingOf(h) });
+const FILM_SHOTS = 8; // more would make the video too long to send
 function filmTramp(t) {
   if (!map) return;
   const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
   const pts = t.points.map((p, i) => [m.km[i] / end, p[2]]).filter((p, i) => p[1] !== null && i % every === 0), lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(lo + 100, ...pts.map((p) => p[1]));
   film.make({
     name: t.name, line: when(t.date), file: fileName(t.name), huts: visits.map((v) => onFilm(v.hut)),
-    figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], [`${new Set(visits.map((v) => v.hut.id)).size}`, visits.length === 1 ? 'hut' : 'huts']],
+    figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], ...(visits.length ? [[`${new Set(visits.map((v) => v.hut.id)).size}`, visits.length === 1 ? 'hut' : 'huts']] : [])],
+    shots: !look.flyshots ? [] : some(along(t.points, m.km, album.onTramp(t).filter((p) => inStory(t, p))), FILM_SHOTS, (x) => x.p.id === t.story?.cover)
+      .map(({ p, at }) => ({ at, note: p.note, load: async () => (await fullPicture(p.id)) ?? (await fetch(await thumbUrl(p.id)).then((r) => r.blob())) })),
     tramp: { points: t.points, m, visits, profile: pts.map(([f, a]) => [f, (a - lo) / (hi - lo)]) },
   });
 }
