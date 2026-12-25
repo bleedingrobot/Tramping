@@ -167,6 +167,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
 - Birds: records from [GBIF](https://www.gbif.org), CC0 and CC BY 4.0. Calls: Department of Conservation, reusable with credit, and iNaturalist observers, CC0 and CC BY 4.0. Photos: iNaturalist observers, CC0 and CC BY 4.0. Each is named on the bird's page.
+- Music for videos: made for this site with [ACE-Step v1 3.5B](https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B) (Apache 2.0). `scripts/music/README.md` has the words and seeds.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.

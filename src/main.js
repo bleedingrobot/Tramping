@@ -1859,7 +1859,7 @@ async function playSaver(byHand = false) {
 }
 // ---- Video ----------------------------------------------------------------
 const film = createFilm({
-  box: $('film'), map: () => map, download, trouble: toast,
+  box: $('film'), map: () => map, download, trouble: toast, music: () => look.music,
   begin() { setTopo(false); document.body.classList.add('filming'); },
   ended(relit) { // put the map back as it was
     document.body.classList.remove('filming');

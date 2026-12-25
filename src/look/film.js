@@ -1,4 +1,5 @@
 // Films the 3D map as a tall clip to send: a flight along a tramp, or a slow pass over a whole range.
+import { chooseMusic } from './music.js';
 import { nzTime, sunAt } from './sun.js';
 
 const W = 720, H = 1280, END = 3.2; // the picture, and seconds on the closing card
@@ -6,7 +7,8 @@ const SHOT = 2.6; // seconds the walker waits for each photo
 const CARD = 772; // how far down a hut's card sits: just under the walker, just above the figures
 const FACE = '"Barlow Condensed","Arial Narrow",sans-serif';
 const TYPES = ['video/mp4;codecs=avc1.4D401F', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-export const filmType = () => (globalThis.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? null : null);
+const WITH_SOUND = ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; // AAC first: every phone and chat app plays it
+export const filmType = (sound = false) => (globalThis.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? (sound ? WITH_SOUND : TYPES).find((t) => MediaRecorder.isTypeSupported(t)) ?? null : null);
 
 /** Seconds of flying for a tramp: long ones get longer, but nobody watches a long clip. */
 export const lengthOf = (km) => Math.round(Math.min(26, Math.max(12, 9 + km * 0.35)));
@@ -14,7 +16,8 @@ export const lengthOf = (km) => Math.round(Math.min(26, Math.max(12, 9 + km * 0.
 const ease = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
-export function createFilm({ box, map, download, trouble, begin, ended }) {
+/** music() says whether to ask for a track first. */
+export function createFilm({ box, map, download, trouble, begin, ended, music = () => false }) {
   let on = false, stop = null;
 
   function shade(cx, low) { // darkens the top and bottom so the words read
@@ -114,11 +117,13 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
 
   /** shot: { name, line, figures, huts: [{id, name}], file, shots: [{at, note, load}], and either tramp {points, m, visits, profile} or range {region, lat, lon} } */
   async function make(shot) {
-    const type = filmType();
-    if (on) return;
-    if (!type) return trouble('No video on this browser', 'Try Chrome, Edge or Safari, up to date.');
-    on = true; begin();
+    if (on || !box.hidden) return;
+    if (!filmType()) return trouble('No video on this browser', 'Try Chrome, Edge or Safari, up to date.');
     box.hidden = false;
+    const tune = music() ? await chooseMusic(box, trouble) : { id: '', player: null };
+    if (!tune) return close();
+    const { player } = tune, type = filmType(!!player) ?? filmType();
+    on = true; begin();
     box.innerHTML = '<div class="reel"><canvas width="720" height="1280"></canvas><p role="status">Filming. Keep this page open.</p><div class="bar"><i class="y"></i></div><button class="alt" data-cancel>Cancel</button></div>';
     box.querySelector('[data-cancel]').onclick = () => finish(null);
     box.focus();
@@ -134,11 +139,12 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
       map().film(null); map().fly.stop(); map().tour(null);
       if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); }
       rec?.stream.getTracks().forEach((t) => t.stop());
+      player?.end();
       on = false;
       ended(!!shot.range && !mid);
-      if (blob) show(blob, shot); else close();
+      if (blob) show(blob, shot, !!player); else close();
     }
-    const rest = () => { if (!rec) return; if (document.hidden && rec.state === 'recording') rec.pause(); else if (!document.hidden && rec.state === 'paused') rec.resume(); };
+    const rest = () => { if (!rec) return; player?.wait(document.hidden); if (document.hidden && rec.state === 'recording') rec.pause(); else if (!document.hidden && rec.state === 'paused') rec.resume(); };
     stop = () => finish(null);
     try {
       const arts = await Promise.all(shot.huts.map((h) => picture(h.art)));
@@ -182,7 +188,7 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
           if (!mid && !lit) lit = map().setSky({ ...sunAt(nzTime(`${new Date().getFullYear()}-03-28`, 7.9 + 2 * Math.min(1, clock / secs)), shot.range.lat, shot.range.lon), weather: 'clear', quick: true }).then(() => { lit = null; }, () => {}); // without the pictures for it, the painted light stays
         }
         const flown = shot.tramp ? tick?.at ?? 0 : Math.min(1, clock / secs);
-        if (flown >= 1 && !up) { tail += dt; closing(cx, tail / END, shot.name, shot.line, shot.figures, [...shots.map((x) => x.art), ...arts]); }
+        if (flown >= 1 && !up) { tail += dt; player?.level(Math.max(0, 1 - tail / (END - 0.3))); closing(cx, tail / END, shot.name, shot.line, shot.figures, [...shots.map((x) => x.art), ...arts]); }
         bar.style.width = `${Math.min(100, (flown * secs + shown * SHOT + tail) / (secs + shots.length * SHOT + END) * 100)}%`;
         if (!rec && !document.hidden) record();
         else if (tail >= END && rec.state === 'recording') { rec.stop(); }
@@ -191,7 +197,9 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
       else map().tour({ secs, far: 25000, from: 0.7, to: 0.4, turn: [0.5, -0.15], tilt: [0.86, 1.08] });
       function record() {
         const parts = [];
-        rec = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 7e6 });
+        const stream = cv.captureStream(30);
+        if (player) { stream.addTrack(player.track()); player.play(tune.id).catch(() => {}); } // loaded already
+        rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 7e6, ...(player && { audioBitsPerSecond: 160000 }) });
         rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
         rec.onstop = () => { const blob = new Blob(parts, { type: type.split(';')[0] }); if (blob.size) finish(blob); else { finish(null); trouble('The video did not save', 'Try again, or use another browser.'); } };
         rec.onerror = () => { finish(null); trouble('The video stopped', 'Try again, or use another browser.'); };
@@ -204,13 +212,15 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
 
   let url = '';
   function close() { box.hidden = true; box.replaceChildren(); if (url) URL.revokeObjectURL(url); url = ''; }
-  function show(blob, shot) {
+  function show(blob, shot, sound) {
     const ext = blob.type.includes('mp4') ? 'mp4' : 'webm', file = new File([blob], `${shot.file}.${ext}`, { type: blob.type });
     let can = false;
     try { can = !!navigator.canShare?.({ files: [file] }); } catch { /* no sharing here */ }
     url = URL.createObjectURL(blob);
-    box.innerHTML = `<div class="reel"><video controls loop autoplay muted playsinline></video><p>${(blob.size / 1e6).toFixed(blob.size < 1e7 ? 1 : 0)} MB</p><div class="pick">${can ? '<button class="go" data-send>Share</button>' : ''}<button class="${can ? 'alt' : 'go'}" data-keep>Save</button><button class="alt" data-done>Done</button></div></div>`;
-    box.querySelector('video').src = url;
+    box.innerHTML = `<div class="reel"><video controls loop playsinline></video><p>${(blob.size / 1e6).toFixed(blob.size < 1e7 ? 1 : 0)} MB</p><div class="pick">${can ? '<button class="go" data-send>Share</button>' : ''}<button class="${can ? 'alt' : 'go'}" data-keep>Save</button><button class="alt" data-done>Done</button></div></div>`;
+    const v = box.querySelector('video');
+    v.src = url; v.muted = !sound;
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); // some browsers only start a silent one
     box.querySelector('[data-keep]').onclick = () => download(blob, file.name);
     box.querySelector('[data-done]').onclick = close;
     if (can) box.querySelector('[data-send]').onclick = () => navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') trouble('It could not be shared', 'Save it, then send it from your gallery.'); });
