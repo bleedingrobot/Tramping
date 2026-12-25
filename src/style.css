@@ -385,3 +385,7 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 /* Visits to a hut */
 #visits{margin:0 0 20px}#visits h3{margin-top:18px}#visits li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--rule)}#visits li input{width:auto;flex:0 1 200px}#visits .x{width:44px;margin-right:-12px}#visits .alt{margin-top:12px}
 .sums ul{margin:0 0 12px;padding-left:20px}.sums li{margin:4px 0}.sums table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 12px}.sums th,.sums td{padding:7px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:400}.sums thead th{color:var(--dim);font-size:14px}.sums th:first-child{text-align:left}
+/* Day walks, and the panel's name away from the huts */
+.sign.stroll .board{fill:#e8b04a;stroke:#14281f}.sign.stroll .p{fill:#14281f}.sign.stroll .l{fill:none;stroke:#14281f;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.been{color:var(--hut);font-weight:600}
+.count.away{font-size:16px;line-height:1.25;color:var(--dim)}.count.away b{display:none}#title.long{font-size:28px}
+@media(max-width:760px){.count.away{max-width:36vw;text-align:right;justify-self:end;margin-left:10px}#title.long{font-size:22px}}

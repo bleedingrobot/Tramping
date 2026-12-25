@@ -37,6 +37,9 @@ export function toWorld(region, lat, lon) {
   return { x: (px - region.w / 2) * region.mpp, z: (py - region.h / 2) * region.mpp };
 }
 
+/** The place at a point of an area's map, the other way round from toWorld. */
+export const fromWorld = (region, x, z) => ({ lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * (z / region.mpp + region.y0 + region.h / 2) / WORLD))) * 180 / Math.PI, lon: (x / region.mpp + region.x0 + region.w / 2) / WORLD * 360 - 180 });
+
 function inside(region, lat, lon) {
   const { px, py } = toPixel(region, lat, lon);
   return px >= 0 && py >= 0 && px <= region.w && py <= region.h;
@@ -86,6 +89,12 @@ export function distance(aLat, aLon, bLat, bLon) {
   const h = Math.sin((bLat - aLat) * r / 2) ** 2
     + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin((bLon - aLon) * r / 2) ** 2;
   return 12742017.6 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Metres inside an area's edge, or below nothing for metres outside it. */
+export function roomIn(region, { lat, lon }) {
+  const { px, py } = toPixel(region, lat, lon), x = Math.max(-px, px - region.w), y = Math.max(-py, py - region.h);
+  return -(x < 0 && y < 0 ? Math.max(x, y) : Math.hypot(Math.max(0, x), Math.max(0, y))) * region.mpp;
 }
 
 /**

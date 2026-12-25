@@ -71,7 +71,7 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
 
   function take(data) {
     if (!data) return;
-    got = data;
+    got = data; walked.clear();
     own = new Map([...(data.huts?.list ?? []), ...(data.camps?.list ?? [])].filter((x) => byDoc.has(x.id)).map((x) => [byDoc.get(x.id).id, x]));
     tracks = (data.tracks?.list ?? []).map((t) => {
       const walk = t.lines.length ? null : walks.find((w) => w.name === t.name); // no line from DOC, so go by the huts on it
@@ -116,6 +116,23 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
     const mine = own.has(c.id) ? gather([{ ...own.get(c.id), name: c.name }]) : [];
     return `<h3>DOC alerts</h3>${mine.map(row).join('')}${mine.length || !got.camps ? '' : '<p>None for this campsite.</p>'}${age(['camps'])}`;
   }
+  // ---- Day walks ---------------------------------------------------------
+  const walked = new Map(); // walk -> the alerts on its track, until newer ones arrive
+  function forWalk(w) {
+    if (!walked.has(w)) {
+      const box = boxOf(w.lines.flat());
+      walked.set(w, gather(tracks.filter((t) => t.name === w.name || (t.lines.length && meet(t.box, box) && w.lines.some((l) => follows(l, t.lines))))));
+    }
+    return walked.get(w);
+  }
+  /** For a day walk's page. */
+  function onWalk(w) {
+    if (!got) return '';
+    const list = forWalk(w);
+    return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for this track.</p>'}${age(['tracks'])}`;
+  }
+  /** A word for a day walk in a list, or ''. */
+  const markWalk = (w) => { const list = got ? forWalk(w) : []; return !list.length ? '' : list.some(isClosure) ? 'Closed or unsafe' : 'DOC alert'; };
   /** Those that bear on a plan. legs come from planLegs, so a place that is not filled in yet is null. */
   function onPlan(legs) {
     if (!got) return [];
@@ -148,5 +165,5 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   /** DOC puts some alerts on the next hut along too, so one that names another hut and not this one does not shut it. */
   const aboutOther = (a, h) => !a.title.includes(h.name) && huts.some((x) => x !== h && a.title.includes(x.name));
   const shut = (h) => !!own.get(h.id)?.alerts.some((a) => closedNow(a) && !aboutOther(a, h));
-  return { load, take, shut, atHut, atCamp, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  return { load, take, shut, atHut, atCamp, onWalk, markWalk, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }

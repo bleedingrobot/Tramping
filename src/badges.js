@@ -20,12 +20,12 @@ export function hutDays(visits, passes) {
   return days;
 }
 
-export const FAMILIES = [['count', 'How many huts'], ['area', 'Areas'], ['high', 'High and low'], ['season', 'Seasons'], ['kind', 'Kinds of hut and visit'], ['walk', 'On foot']];
+export const FAMILIES = [['count', 'How many huts'], ['area', 'Areas'], ['high', 'High and low'], ['season', 'Seasons'], ['kind', 'Kinds of hut and visit'], ['day', 'Day walks'], ['walk', 'On foot']];
 
 /**
  * All the badges and how far along each one is: { id, family, name, what, have, need, say, left, art, mark, dated }.
  * `left` is the huts still to go where that is a fixed list, `dated` is true where only visits with a date count.
- * passes: [{ id, date }] for huts on recorded tramps. tramps: [{ km, climb }]. here: the area being looked at.
+ * passes: [{ id, date }] for huts on recorded tramps. tramps: [{ km, climb, date, area, day, loop }], where day and loop come from kindOfWalk in walks.js. here: the area being looked at.
  */
 export function badges({ huts, visits, passes = [], tramps = [], pins = [], here = '' }) {
   const got = huts.filter((h) => visits[h.id]), days = hutDays(visits, passes), out = [];
@@ -70,6 +70,17 @@ export function badges({ huts, visits, passes = [], tramps = [], pins = [], here
   add('kind', 'friend', 'Old friend', 'Go back to the same hut on five separate trips.', Math.max(0, ...[...days.values()].map((d) => tripsOf(d).length)), 5, { ...dated, art: 'night/tararua/mid-waiohine-hut', mark: 'house' });
   add('kind', 'logbook', 'Keeper of the book', 'Write notes for ten huts.', got.filter((h) => visits[h.id].note?.trim()).length, 10, { art: 'night/ruahine/rangiwahia-hut', mark: 'pen' });
   add('kind', 'pins', 'Track scout', 'Leave five track notes on the map.', pins.length, 5, { art: 'huts/ruahine/rangiwahia-hut', mark: 'flag' });
+
+  // Day walks have no hut to paint, so their patches are drawn in patches.js: `scene` names the drawing.
+  const strolls = tramps.filter((t) => t.day), far = strolls.reduce((s, t) => s + t.km, 0), longest = Math.max(0, ...strolls.map((t) => t.km)), steepest = Math.max(0, ...strolls.map((t) => t.climb));
+  const parts = new Set(strolls.filter((t) => t.date).map((t) => season(t.date)));
+  for (const [n, name, scene] of [[1, 'First day walk', 'bush'], [10, 'Ten day walks', 'lake'], [50, 'Fifty day walks', 'coast']]) add('day', `day-${n}`, name, n === 1 ? 'Record a day walk: 1 km or more, there and home in a day, with no hut on the way.' : `Record ${n} day walks.`, strolls.length, n, { scene, mark: n === 1 ? 'boot' : String(n) });
+  add('day', 'day-loop', 'Full circle', 'Walk a loop of 3 km or more that ends where it began, without coming back the same way.', strolls.some((t) => t.loop) ? 1 : 0, 1, { scene: 'lake', mark: 'loop' });
+  add('day', 'day-places', 'Out and about', 'Go on day walks in five different parts of the country.', new Set(strolls.map((t) => t.area)).size, 5, { scene: 'coast', mark: '5' });
+  add('day', 'day-seasons', 'Any weather', 'Go on a day walk in summer, autumn, winter and spring.', parts.size, 4, { scene: 'seasons', mark: 'leaf', still: and(SEASONS.filter((s) => !parts.has(s))) });
+  add('day', 'day-climb', 'Up for lunch', 'Climb 800 m on one day walk.', steepest, 800, { say: `Best so far ${count(steepest)} of 800 m`, scene: 'tops', mark: 'peak' });
+  add('day', 'day-long', 'Big day out', 'Walk 20 km on one day walk.', longest, 20, { say: `Best so far ${count(longest)} of 20 km`, scene: 'tops', mark: '20' });
+  add('day', 'day-100', 'Hundred by day', 'Walk 100 km on day walks.', far, 100, { say: `${count(Math.min(far, 100))} of 100 km`, scene: 'bush', mark: '100' });
 
   const km = tramps.reduce((s, t) => s + t.km, 0), climb = tramps.reduce((s, t) => s + t.climb, 0), walk = (n) => ({ say: `${count(Math.min(km, n))} of ${count(n)} km` });
   add('walk', 'km-100', 'Hundred k', 'Walk 100 km on recorded tramps.', km, 100, { ...walk(100), art: 'posters/aorangi', mark: '100' });
