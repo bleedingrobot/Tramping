@@ -60,6 +60,12 @@ export function regionOf(points) {
   return [...near].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 }
 
+/** Whether any of a track is on an area's map. */
+export function crosses(id, points) {
+  const region = regionById(id), every = Math.max(1, Math.floor(points.length / 40));
+  return points.some((p, i) => i % every === 0 && inside(region, p[0], p[1]));
+}
+
 /** The hut area that holds a track or, where there is none, the map sheet that holds most of it. Null if it is off every map. */
 export function sheetOf(points) {
   const area = regionOf(points);
