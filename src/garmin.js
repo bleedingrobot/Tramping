@@ -7,7 +7,7 @@ const SAY = {
   'bad-key': 'Garmin did not accept the key. It may have run out or been copied in part. Make a new one and paste it here.',
   'garmin-busy': 'Garmin asked us to slow down. Try again in a few minutes.',
   'garmin-down': 'Garmin did not answer. Try again later.',
-  'signed-out': 'Your sign-in has run out. Sign out and in again below.',
+  'signed-out': 'Your sign-in has run out. Sign out and in again from Settings.',
   'no-file': 'Garmin has no recording for this one.',
 };
 const say = (e) => SAY[e.message] ?? (navigator.onLine ? 'That did not work. Try again later.' : 'This needs a connection.');

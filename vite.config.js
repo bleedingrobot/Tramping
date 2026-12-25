@@ -33,7 +33,7 @@ const mapFirst = {
     order: 'post',
     handler(_, { path, bundle }) {
       const map = path === '/index.html' && Object.values(bundle).find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith('/src/map.js'));
-      return map ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${map.fileName}` }, injectTo: 'head' }] : [];
+      return map ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${map.fileName}`, onload: 'askEarly()' }, injectTo: 'head' }] : [];
     },
   },
 };

@@ -34,6 +34,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
   stage.append(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(HAZE);
