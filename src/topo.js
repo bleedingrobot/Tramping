@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { MAPS } from './geo.js';
 import { tile } from './packs.js';
 import { createSweep } from './sweep.js';
-import { pinKind, pinSign } from './pins.js';
+import { against, pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
@@ -56,14 +56,20 @@ const LandLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onName, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
   const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
-  map.on('click', (e) => onTap(e.latlng.lat, e.latlng.lng, 10 * 156543 * Math.cos(e.latlng.lat * Math.PI / 180) / 2 ** map.getZoom()));
+  const tapped = ({ latlng: { lat, lng: lon } }) => { const m = 156543 * Math.cos(lat * Math.PI / 180) / 2 ** map.getZoom(); return { lat, lon, reach: 10 * m, gap: (points) => against(points, lat, lon).m / m }; };
+  map.on('click', (e) => onTap(tapped(e)));
+  /** A tap on a track is for the tramp that went along it. Where there is none, it says what the track is. */
+  function sayTrack(layer, label) {
+    const words = L.popup({ autoPanPaddingTopLeft: [20, 60] }).setContent(label);
+    return layer.on('click', (e) => { L.DomEvent.stop(e); if (!onTramp(tapped(e))) words.setLatLng(e.latlng).openOn(map); }).on('remove', () => words.close());
+  }
   const old = createSweep({ map, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), led = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
@@ -232,10 +238,10 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
     /** routes: [{points, formed, unofficial, label, done}], where done is the walked pieces, if any, and label is ready-made HTML for the pop-up. */
     setRoutes(routes) {
       paths.clearLayers(); walked.clearLayers();
-      for (const r of routes) L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(paths);
+      for (const r of routes) sayTrack(L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }), r.label).addTo(paths);
       for (const r of routes) for (const piece of r.done ?? []) {
         L.polyline(piece, { renderer: brush, color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(walked);
-        L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60] }).addTo(walked);
+        sayTrack(L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }), r.label).addTo(walked);
       }
     },
     /** routes: [{ points, way, label }], the way the guide goes. */

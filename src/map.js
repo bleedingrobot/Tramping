@@ -12,6 +12,7 @@ import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
 import { gather } from './near.js';
+import { pixelsTo } from './tap.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
 import { flySecs } from './look/shots.js';
@@ -267,6 +268,17 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
       at.addScaledVector(ray, step); far += step;
     }
     return null;
+  }
+
+  /** Pixels from a finger to a line as it is drawn. Only the part near `at`, the ground under the finger, is looked at, so a line behind a ridge is not found. */
+  function gapTo(points, at, x, y) {
+    const far = (at.far * 0.06 + 60) / 111320, wide = far / Math.cos(at.lat * Math.PI / 180), near = (p) => p && Math.abs(p[0] - at.lat) < far && Math.abs(p[1] - at.lon) < wide;
+    const pts = points.map((p, i) => {
+      if (!near(p) && !near(points[i - 1]) && !near(points[i + 1])) return null;
+      V.copy(place(p[0], p[1], 35)).project(camera);
+      return V.z < 1 ? { x: (V.x + 1) / 2 * view.w, y: (1 - V.y) / 2 * view.h } : null;
+    });
+    return pixelsTo(pts, x, y);
   }
 
   const pause = () => new Promise((ok) => setTimeout(ok));
@@ -966,7 +978,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     down = null;
     if (from?.pointerId !== e.pointerId || e.button || Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 6 || e.timeStamp - from.timeStamp > 600 || !region || !height || fly || drift || filming) return;
     const at = under(e.clientX, e.clientY);
-    if (at) onTap(at.lat, at.lon, Math.min(200, at.far * 0.008));
+    if (at) onTap({ lat: at.lat, lon: at.lon, reach: Math.min(200, at.far * 0.008), gap: (points) => gapTo(points, at, e.clientX, e.clientY) });
   });
   // A drag, pinch or scroll that starts on a hut or sign moves the map as if it had started on the ground beside it.
   let held = null, dragged = false;
