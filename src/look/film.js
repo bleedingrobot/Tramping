@@ -2,6 +2,7 @@
 import { nzTime, sunAt } from './sun.js';
 
 const W = 720, H = 1280, END = 3.2; // the picture, and seconds on the closing card
+const SHOT = 2.6; // seconds the walker waits for each photo
 const CARD = 772; // how far down a hut's card sits: just under the walker, just above the figures
 const FACE = '"Barlow Condensed","Arial Narrow",sans-serif';
 const TYPES = ['video/mp4;codecs=avc1.4D401F', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
@@ -68,6 +69,38 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
     cx.globalAlpha = a * Math.abs(1 - 2 * lift); cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 24; cx.fillStyle = '#f3e6c4'; cx.fillRect(x, y, all, h + 20); cx.shadowBlur = 0;
     cx.drawImage(art, x + 10, y + 10, w, h); cx.fillStyle = '#14281f'; cx.textBaseline = 'middle'; cx.fillText(name, x + w + 32, y + h / 2 + 12, text); cx.restore();
   }
+  /** A photo from the walk, as a print laid over the map. a runs from 0 to 1 as it comes and goes. */
+  function print(cx, { art, note }, a, k) {
+    const s = Math.min((W - 120) / art.width, 640 / art.height), w = art.width * s, h = art.height * s, foot = note ? 74 : 16;
+    cx.save(); cx.globalAlpha = 0.45 * a; cx.fillStyle = '#0d1c15'; cx.fillRect(0, 0, W, H); cx.globalAlpha = a;
+    cx.translate(W / 2, 650); cx.rotate((k % 2 ? 0.022 : -0.022) * a); cx.scale(0.9 + 0.1 * a, 0.9 + 0.1 * a);
+    cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 36; cx.fillStyle = '#fffdf6'; cx.fillRect(-w / 2 - 16, -h / 2 - 16, w + 32, h + 16 + foot); cx.shadowBlur = 0;
+    cx.drawImage(art, -w / 2, -h / 2, w, h);
+    if (note) {
+      cx.fillStyle = '#14281f'; cx.font = `600 34px ${FACE}`; cx.textAlign = 'center';
+      let text = note;
+      while (text.length > 1 && cx.measureText(text).width > w) text = `${text.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
+      cx.fillText(text, 0, h / 2 + 48);
+    }
+    cx.restore();
+  }
+  /** Draws the middle of a picture to fill a box. */
+  function fill(cx, a, x, y, w, h) {
+    const s = Math.max(w / a.width, h / a.height), sw = w / s, sh = h / s;
+    cx.drawImage(a, (a.width - sw) / 2, (a.height - sh) / 2, sw, sh, x, y, w, h);
+  }
+  /** A photo made small enough that several can be held at once, or null if it can't be had. */
+  async function shrunk(shot) {
+    try {
+      const full = await createImageBitmap(await shot.load()), s = Math.min(1, 900 / Math.max(full.width, full.height));
+      if (s === 1) return { ...shot, art: full };
+      const c = document.createElement('canvas');
+      c.width = Math.round(full.width * s); c.height = Math.round(full.height * s);
+      const cx = c.getContext('2d');
+      cx.imageSmoothingQuality = 'high'; cx.drawImage(full, 0, 0, c.width, c.height); full.close();
+      return { ...shot, art: c };
+    } catch { return null; }
+  }
   function closing(cx, k, name, line, list, arts) {
     cx.fillStyle = `rgba(20,40,31,${0.95 * ease(k * 3)})`; cx.fillRect(0, 0, W, H);
     cx.save(); cx.globalAlpha = ease(k * 3 - 0.35);
@@ -75,11 +108,11 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
     y += 52; small(cx, line, y, 38, '#ffd0b8');
     y += 110; figures(cx, list, y);
     const show = arts.filter(Boolean).slice(0, 4), w = (W - 88 - 20) / 2;
-    show.forEach((a, i) => cx.drawImage(a, 44 + (i % 2) * (w + 20), y + 84 + Math.floor(i / 2) * (w * 0.725 + 20), w, w * 0.725));
+    show.forEach((a, i) => fill(cx, a, 44 + (i % 2) * (w + 20), y + 84 + Math.floor(i / 2) * (w * 0.725 + 20), w, w * 0.725));
     cx.restore();
   }
 
-  /** shot: { name, line, figures, huts: [{id, name}], file, and either tramp {points, m, visits, profile} or range {region, lat, lon} } */
+  /** shot: { name, line, figures, huts: [{id, name}], file, shots: [{at, note, load}], and either tramp {points, m, visits, profile} or range {region, lat, lon} } */
   async function make(shot) {
     const type = filmType();
     if (on) return;
@@ -91,7 +124,7 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
     box.focus();
     const cv = box.querySelector('canvas'), cx = cv.getContext('2d', { alpha: false }), bar = box.querySelector('i');
     cx.fillStyle = '#14281f'; cx.fillRect(0, 0, W, H);
-    let rec = null, tail = 0, clock = 0, over = false, seen = [], tick = null, lit = null;
+    let rec = null, tail = 0, clock = 0, over = false, seen = [], tick = null, lit = null, shots = [], up = null, shown = 0;
     const secs = shot.tramp ? lengthOf(shot.tramp.m.km.at(-1)) : 13, mid = map().light;
 
     function finish(blob) {
@@ -110,6 +143,7 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
     try {
       const arts = await Promise.all(shot.huts.map((h) => picture(h.art)));
       await document.fonts?.load(`700 90px ${FACE}`);
+      shots = (await Promise.all((shot.shots ?? []).map(shrunk))).filter(Boolean);
       if (over) return;
       map().film({ W, H, after(gl, dt, spots, dot) {
         if (over) return;
@@ -133,19 +167,23 @@ export function createFilm({ box, map, download, trouble, begin, ended }) {
           cx.fillStyle = '#fff'; cx.fillRect(x0 + tick.at * w - 1.5, top - 6, 3, h + 6);
           const low = dot?.y > CARD - 40;
           const k = visits.findIndex((v) => tick.i >= v.from && tick.i <= v.to);
-          if (k >= 0 && seen.at(-1)?.k !== k && !(clock - (seen.at(-1)?.at ?? -9) < 1.2)) seen.push({ k, at: clock, lift: low ? 1 : 0 });
+          if (k >= 0 && !up && seen.at(-1)?.k !== k && !(clock - (seen.at(-1)?.at ?? -9) < 1.2)) seen.push({ k, at: clock, lift: low ? 1 : 0 });
           const s = seen.at(-1);
           if (s) {
             if (low || s.lift > 0) s.lift = Math.min(1, s.lift + dt / 0.3);
             painting(cx, arts[s.k], shot.huts[s.k].name, clock - s.at, s.lift);
           }
+          // The walker waits while a photo is up. One that comes with a hut's card waits for the card to go.
+          if (up && clock - up.from >= SHOT) { up = null; shown++; map().fly.speed(1); }
+          if (!up && rec && shots[shown] && tick.at >= Math.min(0.97, Math.max(0.06, shots[shown].at)) && !(s && clock - s.at < 2.6)) { up = { from: clock }; map().fly.speed(0); }
+          if (up) { const t = clock - up.from; print(cx, shots[shown], Math.min(ease(t / 0.35), ease((SHOT - t) / 0.35)), shown); }
         } else if (shot.range) {
           figures(cx, shot.figures, H - 130);
           if (!mid && !lit) lit = map().setSky({ ...sunAt(nzTime(`${new Date().getFullYear()}-03-28`, 7.9 + 2 * Math.min(1, clock / secs)), shot.range.lat, shot.range.lon), weather: 'clear', quick: true }).then(() => { lit = null; }, () => {}); // without the pictures for it, the painted light stays
         }
         const flown = shot.tramp ? tick?.at ?? 0 : Math.min(1, clock / secs);
-        if (flown >= 1) { tail += dt; closing(cx, tail / END, shot.name, shot.line, shot.figures, arts); }
-        bar.style.width = `${Math.min(100, (flown * secs + tail) / (secs + END) * 100)}%`;
+        if (flown >= 1 && !up) { tail += dt; closing(cx, tail / END, shot.name, shot.line, shot.figures, [...shots.map((x) => x.art), ...arts]); }
+        bar.style.width = `${Math.min(100, (flown * secs + shown * SHOT + tail) / (secs + shots.length * SHOT + END) * 100)}%`;
         if (!rec && !document.hidden) record();
         else if (tail >= END && rec.state === 'recording') { rec.stop(); }
       } });

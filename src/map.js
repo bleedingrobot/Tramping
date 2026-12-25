@@ -14,6 +14,7 @@ import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
+import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
@@ -858,7 +859,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
-const time = secs ?? Math.min(150, Math.max(30, total * 3));
+    const time = secs ?? flySecs(total);
     fly = { vs, km: m.km, total, at: 0, playing: true, speed: 1, onTick, walked, far, secs: time };
     fly.plan = planFlight({ at: (km) => along(km).v, total, secs: time, far, ground: (x, z) => heightAt(x, z) * LIFT });
     ctl.enabled = false;
@@ -903,6 +904,7 @@ const time = secs ?? Math.min(150, Math.max(30, total * 3));
   const flyer = {
     start: startFly, stop: stopFly,
     toggle() { if (!fly) return; if (fly.at >= 1) { fly.at = 0; fly.playing = true; } else fly.playing = !fly.playing; tickFly(0); },
+    /** 0 holds the walker where they are. */
     speed(s) { if (fly) fly.speed = s; },
     seek(at) { if (fly) { fly.at = at; tickFly(0); } },
   };
