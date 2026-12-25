@@ -24,6 +24,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
+- **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
@@ -66,7 +67,7 @@ Deploy the function by hand when `supabase/functions/share` changes, with JWT ch
 
 Add it to `src/data/regions.json` and its huts to `src/data/huts.json` (`"art": false` until a hut has a painting, `"poster": false` until the area has a poster), add its council to `src/councils.js`, then run the scripts under Terrain, tracks and topo maps. `tiles` and `step` are explained in `scripts/bake_terrain.py`.
 
-The third of the country that lies in no hut area is covered by the sheets in `src/data/gaps.json`, so that the 3D map is clear wherever someone scrolls or stands. A sheet has land, tracks, main roads and rivers, but no huts or access land. Its topo map has all of its land at zoom 13, and zoom 14 beside tracks. The top of the panel shows its name, and the lists show the nearest hut area. In the code `REGIONS` is the hut areas and `MAPS` is those and the sheets: badges, totals and tramps only ever use `REGIONS`.
+The third of the country that lies in no hut area is covered by the sheets in `src/data/gaps.json`, so that the 3D map is clear wherever someone scrolls or stands. A sheet has land, tracks, main roads and rivers, but no huts or access land. Its topo map has all of its land at zoom 13, and zoom 14 beside tracks. The top of the panel names the place in the middle of the map, or the sheet when zoomed far out, and the lists show the nearest day walks and hut area. In the code `REGIONS` is the hut areas and `MAPS` is those and the sheets: badges, totals and tramps only ever use `REGIONS`.
 
 ## Weather and rivers
 
@@ -81,6 +82,14 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 ## Campsites
 
 `src/data/camps.json` is made by `scripts/camps.py` from two DOC lists, and is part of the site's own code, so it works with no reception. Places set aside as nohoanga, and those DOC does not mark as public, are left out. `region` is null for the 74 that are on no area's map: they show on the maps and in the search, but can't be plan stops. A campsite within 300 m of a track is joined to it by `joinCamps` in `src/network.js` when an area loads. Those joins are kept apart in `beside`, so trip ideas and tracks walked see the network as it was. Campsites are never bagged.
+
+## Day walks and place names
+
+`scripts/daywalks.py` makes `src/data/daywalks.json` and `src/data/placenames.json`. Both are part of the site's own code, loaded after the page, so they work with no reception. Walks DOC gives more than a day for are left out. A walk starts at the end of its line nearest a road, and its page says when that is over 200 m off. DOC's line is sometimes only part of a walk, or a group of tracks: `fit` in `src/walks.js` spots those by their time, leaves out the length and never marks them as walked. Otherwise a walk is walked once a recording covers 70% of it. Council tracks are not in DOC's list.
+
+A recorded tramp is a day walk if it is 1 km or more, began and finished on the same day, and passed no hut (`kindOfWalk`). It is worked out each time, never stored. The badges' pictures are drawn in `src/look/patches.js`, as there is no hut to paint.
+
+The names are the New Zealand Gazetteer's settlements, lakes, bays, beaches, islands and waterfalls. The closest for its size gives the name (`REACH` in `src/whereabouts.js`). The register has only the middle of each lake, so beside a very large one it is named after a town or bay.
 
 ## DOC alerts
 
@@ -151,13 +160,14 @@ node scripts/bake_walks.mjs                      # which DOC walks pass each hut
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
 curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.py gaz.csv   # place name stories, after rivers and peaks
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
+LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
 
 ## Data
 
-- Huts and campsites: Department of Conservation, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
+- Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.

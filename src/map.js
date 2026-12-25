@@ -7,7 +7,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
-import { MAPS, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
+import { MAPS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
@@ -418,6 +418,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const dist = Math.max((s.z + 3000) / (t * (view.h - view.bottom) / view.h), (s.x + 3000) / (t * (view.w - view.left) / view.h));
     move(c, dist * 1.15, 0.8, 0);
   }
+  /** The place in the middle of what can be seen, and about how many metres of land are in view. */
+  const middle = () => (region ? { ...fromWorld(region, ctl.target.x, ctl.target.z), wide: camera.position.distanceTo(ctl.target) * Math.tan(camera.fov * Math.PI / 360) * 2 * Math.min(1, camera.aspect) } : null);
   const zoom = (f) => { const w = where(); move(ctl.target.clone(), Math.max(ctl.minDistance, w.dist * f), w.tilt, w.turn); };
   const rotate = () => { const w = where(); move(ctl.target.clone(), w.dist, Math.max(w.tilt, 0.5), w.turn + Math.PI / 4); };
   const tilt = () => { const w = where(); move(ctl.target.clone(), w.dist, w.tilt < 0.3 ? 0.95 : 0.02, w.turn); };
@@ -1079,5 +1081,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, focus, frame, home, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

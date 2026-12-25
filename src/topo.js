@@ -255,6 +255,11 @@ export function createTopo({ box, panel, icon, onTap, onPick, onEnd, onCamp, onN
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
+    /** The place in the middle of what the panel leaves in sight, and how many metres of land are in view. */
+    inSight() {
+      const phone = innerWidth <= 760, size = map.getSize(), c = map.containerPointToLatLng([(size.x + (phone ? 0 : panel.offsetWidth)) / 2, (size.y - (phone ? Math.min(height(), size.y * 0.56) : 0)) / 2]);
+      return { lat: c.lat, lon: c.lng, wide: map.distance(map.containerPointToLatLng([0, size.y / 2]), map.containerPointToLatLng([size.x, size.y / 2])) };
+    },
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
     resize: () => map.invalidateSize({ animate: false }),

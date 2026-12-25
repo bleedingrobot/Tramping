@@ -21,7 +21,7 @@ test('every badge has a drawing on the site, a family and its own id', () => {
   const list = badges({ huts, visits: visit(huts) });
   assert.equal(new Set(list.map((b) => b.id)).size, list.length);
   for (const b of list) {
-    assert.ok(existsSync(new URL(`../public/art/${b.art}.webp`, import.meta.url)), `${b.id}: ${b.art}`);
+    assert.ok(b.scene || existsSync(new URL(`../public/art/${b.art}.webp`, import.meta.url)), `${b.id}: ${b.art}`);
     assert.ok(FAMILIES.some(([f]) => f === b.family));
     assert.doesNotMatch(patchSvg(b) + patchSvg({ ...b, have: 0 }) + b.say, /NaN|undefined|Infinity/);
   }
