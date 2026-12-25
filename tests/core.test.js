@@ -496,12 +496,14 @@ test('Garmin activities are matched to tramps already here and likely ones are t
 });
 
 test('a walk away from the hut areas is offered from Garmin, unticked, and has a map sheet', async () => {
-  const { sheetOf, regionOf, isGap } = await import('../src/geo.js'), town = [-38.1368, 176.2497]; // Rotorua
+  const { crosses, sheetOf, regionOf, isGap } = await import('../src/geo.js'), town = [-38.1368, 176.2497]; // Rotorua
   const a = (activityId, type, [startLatitude, startLongitude] = town) => ({ activityId, startTimeGMT: `2026-03-0${activityId}T00:00:00`, type, startLatitude, startLongitude });
   assert.equal(regionOf([town]), null);
   assert.equal(sheetOf([town]), 'near-rotorua');
   assert.ok(isGap(sheetOf([town, [-38.14, 176.26]])));
   assert.equal(sheetOf([[-33.87, 151.2]]), null); // Sydney
+  const lake = [[-38.22, 176.36], [-38.23, 176.37]]; // on two sheets that overlap, so its line is drawn on both
+  assert.deepEqual(['near-rotorua', 'near-whakatane', 'tararua'].map((id) => crosses(id, lake)), [true, true, false]);
   const h = hut('Powell Hut');
   assert.equal(sheetOf([[h.lat, h.lon]]), h.region);
   const got = sortOut([a(1, 'walking'), a(2, 'hiking'), a(3, 'road_biking'), a(4, 'walking', [-33.87, 151.2])], [], [h]);

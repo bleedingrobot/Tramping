@@ -11,7 +11,7 @@ import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork,
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
-import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf, sheetOf } from './geo.js';
+import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, crosses, regionById, regionOf, sheetOf } from './geo.js';
 import { isKept, keepAreas, keepOld, keptMaps, keptSheets } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
@@ -209,12 +209,14 @@ function go(open, tab = ui.tab) {
   if (innerWidth <= 760 && $('body').offsetHeight < 100) snap(stops()[1]); // there is something to read, so lift the panel
   drawLines();
 }
+/** The tramps of the area in view, and those filed under another whose map overlaps this one. */
+const trampsHere = () => { const here = hereId(); return state.tramps.filter((t) => t.region === ui.region || t.region === here || crosses(here, t.points)); };
 function drawLines() {
   if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
   else if (openPlan()) show('showPlan', planLines(openPlan()));
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
-  else show('showTracks', state.tramps.filter((t) => t.region === ui.region || t.region === ui.gap).map((t) => t.points), look.tracks && look.walked);
+  else show('showTracks', trampsHere().map((t) => t.points), look.tracks && look.walked);
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish));
 }
 

@@ -749,13 +749,13 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     const every = Math.max(1, Math.floor(points.length / 3000));
     return points.filter((_, i) => i % every === 0 || i === points.length - 1).map((p) => place(p[0], p[1], 35));
   };
-  /** With `faint` they are a hint under the walked tracks, for the stretches no mapped track covers. */
+  /** With `faint` they are thinner and the colour of the walked tracks, so that they fill in the stretches no mapped track covers. */
   function showTracks(list, faint = false) {
     clearLines();
     if (!region) return;
     for (const points of list) {
       const vs = drape(points);
-      if (faint) { addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 1.5, opacity: 0.45 }); continue; }
+      if (faint) { addLine(vs, { color: pathColour(true), linewidth: 2.5, opacity: 0.8 }); continue; }
       addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
       addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3.5 });
     }
