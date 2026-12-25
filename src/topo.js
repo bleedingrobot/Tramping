@@ -157,7 +157,16 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
   // ---- Campsites -----------------------------------------------------------
-  let pitched = [], ended = []; // the campsites' markers, and the road ends
+  let pitched = [], ended = [], posts = []; // the campsites' markers, the road ends, and their markers
+  /** Like the huts, only the signs in view and just outside it are on the page. */
+  function drawStands() {
+    const near = map.getBounds().pad(0.4);
+    for (const [list, layer] of [[pitched, tents], [posts, signs]]) for (const t of list) {
+      const here = near.contains(t.m.getLatLng());
+      if (here !== t.on) { t.on = here; if (here) layer.addLayer(t.m); else layer.removeLayer(t.m); }
+    }
+  }
+  map.on('moveend', drawStands);
   const STEPS = [[0, 0], [28, 0], [-28, 0], [0, -30], [56, 0], [-56, 0]]; // pixels
   const tentIcon = (step) => L.divIcon({ className: 'endpin', html: TENT, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
   /** Many campsites are right beside a hut or a car park, so a tent steps aside from their signs until the map is close enough to tell them apart. */
@@ -199,6 +208,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   size();
   map.on('dragstart', () => onDrag());
 
+  const drawn = new Map(); // the points of a track -> { done, label, wipe } for the lines drawn for it
   return {
     setHuts(huts) { all = huts; drawHuts(); },
     setEnds(ends) {
@@ -206,15 +216,16 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       ended = ends;
       for (const t of pitched) t.by = null;
       pitch();
-      for (const e of ends) L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)).addTo(signs);
+      posts = ends.map((e) => ({ m: L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)) }));
+      drawStands();
     },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
     /** The place whose page is open: its sign is larger, and stays when the others go. */
     setOpenEnd(id) { openName = id; drawNames(); },
     setCamps(camps) {
       tents.clearLayers();
-      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)).addTo(tents) }));
-      pitch();
+      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)) }));
+      pitch(); drawStands();
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
@@ -237,12 +248,20 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     },
     /** routes: [{points, formed, unofficial, label, done}], where done is the walked pieces, if any, and label is ready-made HTML for the pop-up. */
     setRoutes(routes) {
-      paths.clearLayers(); walked.clearLayers();
-      for (const r of routes) sayTrack(L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }), r.label).addTo(paths);
-      for (const r of routes) for (const piece of r.done ?? []) {
-        L.polyline(piece, { renderer: brush, color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(walked);
-        sayTrack(L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }), r.label).addTo(walked);
+      // Every area that arrives brings its tracks along, so the ones already here stay as they are.
+      const now = new Set(routes.map((r) => r.points));
+      for (const [points, d] of drawn) if (!now.has(points)) { d.wipe(); drawn.delete(points); }
+      const news = routes.filter((r) => { const d = drawn.get(r.points); if (d && d.done === r.done && d.label === r.label) return false; d?.wipe(); return true; });
+      for (const r of news) {
+        const under = [], over = [];
+        drawn.set(r.points, { done: r.done, label: r.label, wipe() { under.forEach((l) => paths.removeLayer(l)); over.forEach((l) => walked.removeLayer(l)); } });
+        under.push(sayTrack(L.polyline(r.points, { renderer: brush, ...(r.unofficial ? { color: '#14202b', weight: 4, opacity: 0.85, dashArray: '0.1 8' } : { color: '#8a1d6b', weight: 3, opacity: 0.6, dashArray: r.formed ? null : '6 6' }) }), r.label).addTo(paths));
+        for (const piece of r.done ?? []) {
+          over.push(L.polyline(piece, { renderer: brush, color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(walked));
+          over.push(sayTrack(L.polyline(piece, { renderer: brush, color: '#d6400f', weight: 4.5, dashArray: r.unofficial ? '0.1 8' : r.formed ? null : '7 7' }), r.label).addTo(walked));
+        }
       }
+      if (news.length) walked.eachLayer((l) => l.bringToFront());
     },
     /** routes: [{ points, way, label }], the way the guide goes. */
     setGuided(routes) {

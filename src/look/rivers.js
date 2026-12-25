@@ -54,7 +54,7 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
       }`,
   });
   let mesh = null, on = false, region = null, ticket = 0, style = 'dawn', since = 0, stirred = performance.now();
-  for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(e, () => { stirred = performance.now(); }, { passive: true, capture: true });
+  for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(e, (x) => { if (!x.target.closest?.('#panel')) stirred = performance.now(); }, { passive: true, capture: true });
 
   function build(lines) {
     const pos = [], way = [], wide = [], index = [];

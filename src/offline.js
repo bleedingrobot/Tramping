@@ -26,36 +26,63 @@ export async function filesSaved() {
     return { have: total - bytes(await missing(await caches.open('files'), list)), total };
   } catch { return null; }
 }
+let job = null; // the saving under way
 /** Saves whatever is not here yet, a few at a time. Throws if any did not arrive; the rest are kept. */
-export async function saveFiles(onProgress = () => {}) {
-  await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 20000))]); // the site itself is saved by then
-  const cache = await caches.open('files'), list = await wanted(), todo = await missing(cache, list), total = bytes(list);
-  let have = total - bytes(todo), failed = 0;
-  await Promise.all([1, 2, 3, 4].map(async () => {
-    for (let f = todo.shift(); f; f = todo.shift()) {
-      try {
-        const r = await fetch(f[0], { signal: AbortSignal.timeout(60000) }); // the service worker keeps it on the way past
-        if (!r.ok) throw new Error(`${r.status}`);
-        const blob = await r.blob();
-        if (!await cache.match(key(...f))) await cache.put(key(...f), new Response(blob, { headers: { 'Content-Type': blob.type } })); // on a first visit it is not in charge yet
-        have += f[1][1];
-        onProgress({ have, total });
-      } catch { failed++; }
+export function saveFiles(onProgress = () => {}) {
+  watchers.add(onProgress);
+  job ??= (async () => {
+    // Areas can be added while it runs, so it looks again until there is nothing left. A lost connection gets a few more tries, further apart.
+    for (let tries = 0, failed = 1; failed; tries++) {
+      if (tries) await new Promise((ok) => setTimeout(ok, 4000 * 3 ** (tries - 1)));
+      failed = await saveRound();
+      if (failed && (tries === 3 || !navigator.onLine)) throw new Error(`${failed} files did not arrive`);
     }
-  }));
-  if (failed) throw new Error(`${failed} files did not arrive`);
+  })().finally(() => { job = null; });
+  return job.finally(() => watchers.delete(onProgress));
+}
+const watchers = new Set();
+async function saveRound() {
+  await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 20000))]); // the site itself is saved by then
+  const cache = await caches.open('files');
+  let failed = 0;
+  for (const gone = new Set(); ;) {
+    const list = await wanted(), todo = (await missing(cache, list)).filter(([path]) => !gone.has(path)), total = bytes(list);
+    let have = total - bytes(todo), lost = false;
+    if (!todo.length) return failed;
+    await Promise.all([1, 2, 3, 4].map(async () => {
+      for (let f = todo.shift(); f && !lost; f = todo.shift()) {
+        gone.add(f[0]);
+        try {
+          const r = await fetch(f[0], { signal: AbortSignal.timeout(60000) }); // the service worker keeps it on the way past
+          if (!r.ok) throw new Error(`${r.status}`);
+          const blob = await r.blob();
+          if (!await cache.match(key(...f))) await cache.put(key(...f), new Response(blob, { headers: { 'Content-Type': blob.type } })); // on a first visit it is not in charge yet
+          have += f[1][1];
+          count(f, 1);
+          for (const tell of watchers) tell({ have, total });
+        } catch { failed++; lost = !navigator.onLine; }
+      }
+    }));
+    if (lost) return failed;
+  }
 }
 /** Takes an area's paintings, 3D map and tracks off this device. */
 export async function dropFiles(id) {
   const cache = await caches.open('files');
   for (const r of await cache.keys()) if (areaOf(new URL(r.url).pathname) === id) await cache.delete(r);
+  if (areas[id]) areas[id].have = 0;
 }
-/** The bytes each area's files take up here, as { id: bytes }. */
-export async function fileSizes() {
-  const r = await fetch('/files.json'), out = {}, small = smallScreen();
-  if (!r.ok) return out;
-  for (const [path, f] of Object.entries(await r.json())) { const id = areaOf(path); if (id && !(small && LARGE.test(path))) out[id] = (out[id] ?? 0) + f[1]; }
-  return out;
+/** Each area's files, as { id: { have, total } } in bytes. It is kept up to date as they are saved. */
+const areas = {};
+const count = ([path, f], way) => { const id = areaOf(path); if (areas[id]) areas[id].have += way * f[1]; };
+export async function countFiles() {
+  const r = await fetch('/files.json'), small = smallScreen();
+  if (!r.ok) return areas;
+  const list = Object.entries(await r.json()).filter(([path]) => areaOf(path) && !(small && LARGE.test(path)));
+  const left = new Set(await caches.open('files').then((c) => missing(c, list)).catch(() => list));
+  for (const id of Object.keys(areas)) delete areas[id];
+  for (const f of list) { const a = areas[areaOf(f[0])] ??= { have: 0, total: 0 }; a.total += f[1][1]; if (!left.has(f)) a.have += f[1][1]; }
+  return areas;
 }
 /** Brings in a newer version of the site itself, if there is one. */
 export async function updateSite() {

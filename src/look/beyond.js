@@ -2,6 +2,7 @@
 // It is a grid of squares (scripts/bake_beyond.py). All of them share one small picture, and the ones near the middle of the view get a closer one each.
 import * as THREE from 'three';
 import grid from '../data/beyond.json' with { type: 'json' };
+import { grab } from '../early.js';
 import { readHeights } from '../heights.js';
 
 const { x0: X0, y0: Y0, side: SIDE, cols: COLS, rows: ROWS } = grid;
@@ -12,7 +13,7 @@ const SINK = 300; // metres it drops away under the area's own ground, which lie
 
 /** A picture for the 3D map, unpacked off the main thread so that the map does not stumble. */
 export async function loadPicture(url) {
-  const r = await fetch(url);
+  const r = await grab(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   const t = new THREE.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
   t.flipY = false; t.needsUpdate = true;

@@ -1,4 +1,5 @@
 // The height grid behind each range, shared by the 3D map and the drawings made from it.
+import { grab } from './early.js';
 import { toWorld } from './geo.js';
 
 let last = { id: null, job: null };
@@ -15,7 +16,7 @@ export function loadHeights(id) {
 
 /** The heights in a picture made by scripts/bake_terrain.py. */
 export async function readHeights(url, Kind = Float32Array) {
-  const res = await fetch(url);
+  const res = await grab(url);
   if (!res.ok) throw new Error('Terrain did not load');
   const img = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const cv = document.createElement('canvas');
