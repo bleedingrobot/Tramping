@@ -57,7 +57,7 @@ export function createBack({ esc, plural, when, isoDay, huts, state, facts, onTr
     const hut = x.hut ?? (x.tramp ? facts(x.tramp).visits.map((v) => v.hut).sort((a, b) => b.alt - a.alt)[0] : x.photos[0].lat === null ? null : near(x.photos[0]));
     if (hut && hut.art !== false) return `${ART}huts/${hut.id}.webp`;
     const r = regionById(x.tramp?.region ?? hut?.region);
-    return r && r.poster !== false ? `${ART}posters/${r.id}.webp` : '';
+    return r && !r.gap && r.poster !== false ? `${ART}posters/${r.id}.webp` : '';
   }
   function card() {
     if (!look.memories || hidden()) return '';

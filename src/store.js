@@ -194,7 +194,7 @@ function merge(into, d, hutIds) {
     const ok = isObj(t) && Array.isArray(t.points) && t.points.length > 1
       && t.points.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
     if (!ok || into.tramps.some((q) => q.id === t.id)) continue;
-    into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 20), date: day(t.date), points: t.points, ...(isObj(t.story) && { story: tale(t.story) }) });
+    into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 40), date: day(t.date), points: t.points, ...(isObj(t.story) && { story: tale(t.story) }) });
     tramps++;
   }
   for (const p of Array.isArray(d.photos) ? d.photos : []) {

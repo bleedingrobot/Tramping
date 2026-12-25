@@ -495,6 +495,19 @@ test('Garmin activities are matched to tramps already here and likely ones are t
   assert.deepEqual(got.map((x) => [x.id, x.pick]), [['5', false], ['4', false], ['3', true]]);
 });
 
+test('a walk away from the hut areas is offered from Garmin, unticked, and has a map sheet', async () => {
+  const { sheetOf, regionOf, isGap } = await import('../src/geo.js'), town = [-38.1368, 176.2497]; // Rotorua
+  const a = (activityId, type, [startLatitude, startLongitude] = town) => ({ activityId, startTimeGMT: `2026-03-0${activityId}T00:00:00`, type, startLatitude, startLongitude });
+  assert.equal(regionOf([town]), null);
+  assert.equal(sheetOf([town]), 'near-rotorua');
+  assert.ok(isGap(sheetOf([town, [-38.14, 176.26]])));
+  assert.equal(sheetOf([[-33.87, 151.2]]), null); // Sydney
+  const h = hut('Powell Hut');
+  assert.equal(sheetOf([[h.lat, h.lon]]), h.region);
+  const got = sortOut([a(1, 'walking'), a(2, 'hiking'), a(3, 'road_biking'), a(4, 'walking', [-33.87, 151.2])], [], [h]);
+  assert.deepEqual(got.map((x) => [x.id, x.pick]), [['2', false], ['1', false]]);
+});
+
 test('routes from OpenStreetMap, NZ Route Guides and James2\'s recordings join up with the tracks and are counted as unofficial', async () => {
   const { buildNetwork, findWay } = await import('../src/network.js');
   const net = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), id = (n) => hut(n).id;

@@ -11,7 +11,7 @@ import { look, MAPS, SWITCHES, setLook, dress, loadArt, stamp, posters, artwork,
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
-import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf } from './geo.js';
+import { MAPS as SHEETS, REGIONS, isGap, middleOf, nearestArea, onMap, regionById, regionOf, sheetOf } from './geo.js';
 import { isKept, keepAreas, keepOld, keptMaps, keptSheets } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
@@ -186,7 +186,7 @@ function draw() {
   const view = open?.areas ? areasPage() : open?.look ? lookView() : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.links ? linksView() : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
-  for (const id of new Set([ui.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
+  for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
   listPlaces(openPlan()?.region ?? ui.region);
   $('body').innerHTML = (ui.gap && !open && ui.tab !== 'garmin' ? `<p class="nearest">The nearest huts to ${esc(areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
   if (!open && ui.tab === 'garmin') garmin.shown();
@@ -214,7 +214,7 @@ function drawLines() {
   else if (openPlan()) show('showPlan', planLines(openPlan()));
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
-  else show('showTracks', state.tramps.filter((t) => t.region === ui.region).map((t) => t.points), look.tracks && look.walked);
+  else show('showTracks', state.tramps.filter((t) => t.region === ui.region || t.region === ui.gap).map((t) => t.points), look.tracks && look.walked);
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish));
 }
 
@@ -1161,14 +1161,17 @@ function profile(points, km, w = 340, h = 64) {
   const y = (v) => h - 3 - (v - lo) / (hi - lo) * (h - 8);
   return { y, d: `M${pts.map((p) => `${(p[0] / end * w).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('L')}` };
 }
-function trampCard(t) {
+function trampCard(t, area = '') {
   const { m } = facts(t), d = profile(t.points, m.km).d;
-  return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
+  return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([area, when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
     ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" class="fillp"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
 }
 function trampList() {
-  const mine = state.tramps.filter((t) => t.region === ui.region).sort((a, b) => b.date.localeCompare(a.date));
-  return walkedButton() + yearButton() + (mine.map(trampCard).join('') || '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>');
+  const latest = (list) => list.sort((a, b) => b.date.localeCompare(a.date)), mine = latest(state.tramps.filter((t) => t.region === ui.region));
+  // Walks on the sheets between the hut areas are listed whichever area is open, as there is no hut list to find them from.
+  const away = latest(state.tramps.filter((t) => isGap(t.region))).sort((a, b) => (b.region === ui.gap) - (a.region === ui.gap));
+  const others = away.length ? `<h3>Away from the hut areas</h3>${away.map((t) => trampCard(t, areaName(t.region))).join('')}` : '';
+  return walkedButton() + yearButton() + (ui.gap ? others : '') + (ui.gap && others && mine.length ? `<h3>${esc(areaName(ui.region))}</h3>` : '') + (mine.map((t) => trampCard(t)).join('') || (ui.gap && others ? '' : '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>')) + (ui.gap ? '' : others);
 }
 function trampView(t) {
   const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
@@ -1250,7 +1253,7 @@ async function addRecordings(recs, notes, restored = null) {
   const bagged = [], before = state.tramps.length, had = medals();
   const fresh = recs.filter((r) => { const had = state.tramps.some((t) => isIn(t, r)); if (had) notes.push(`${r.name}: already added.`); return !had; });
   for (const r of joinDays(fresh)) {
-    const region = regionOf(r.points);
+    const region = sheetOf(r.points);
     if (!region) { notes.push(`${r.name}: this track is not near any of the areas on this site.`); continue; }
     const start = r.points[0][3];
     for (const v of hutVisits(r.points, hutsAlong(r.points))) {
@@ -1265,7 +1268,7 @@ async function addRecordings(recs, notes, restored = null) {
   if (added || restored) keep();
   if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}${restored.guides ? `. Also ${plural(restored.guides, 'guided route')}` : ''}.`);
   if (added && !notes.length) {
-    if (added.region !== ui.region) await setRegion(added.region);
+    await goThere(added);
     go({ tramp: added }, 'tramps');
     show('frame', added.points);
   } else {
@@ -1502,6 +1505,8 @@ function settle(id) {
   const at = isGap(id) ? gps.follow && gps.here || middleOf(regionById(id)) : null;
   ui.gap = at ? id : null; ui.region = at ? nearestArea(at.lat, at.lon) : id; ui.moved = null;
 }
+/** Goes to the area or map sheet a tramp is on, if the panel is not about it already. */
+const goThere = async (t) => { if (t.region !== (ui.gap ?? ui.region) && SHEETS.some((r) => r.id === t.region)) await setRegion(t.region); };
 async function setRegion(id) {
   gps.loose();
   settle(id);
@@ -1611,7 +1616,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.wheretrip) { const { region, t } = where.trip(d.wheretrip), { start } = where; if (region !== ui.region) await setRegion(region); return takeTrip(t, start); }
   if (d.take) return takeTrip(trip.found[d.take]);
   if (d.planto) return createPlan(byId(huts, d.planto));
-  if (d.tramp) { const t = byId(state.tramps, d.tramp); if (t.region !== ui.region && REGIONS.some((r) => r.id === t.region)) await setRegion(t.region); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
+  if (d.tramp) { const t = byId(state.tramps, d.tramp); await goThere(t); go({ tramp: t }, 'tramps'); return show('frame', t.points); }
   if ('solid' in d) { b.disabled = true; await saveSolid(); b.disabled = false; return; }
   if ('film' in d) return ui.open.tramp ? filmTramp(ui.open.tramp) : filmRange();
   if ('fly' in d) return startFly(ui.open.tramp);
@@ -1887,7 +1892,7 @@ const trail = createTrail({
     const plan = ui.open?.peek ? null : openPlan(), tramp = ui.open?.tramp ?? ui.open?.story, pin = ui.open?.pin;
     if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin))) ui.open = null; // deleted since
     const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? openPlan())?.region;
-    if (area && area !== ui.region && REGIONS.some((r) => r.id === area)) setRegion(area); else draw();
+    if (area && area !== (isGap(area) ? ui.gap : ui.region) && SHEETS.some((r) => r.id === area)) setRegion(area); else draw();
     $('body').scrollTop = view.top ?? 0;
     drawLines();
   },

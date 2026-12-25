@@ -1,6 +1,6 @@
-// The direct Garmin link: finds activities that began in one of the site's areas and brings in the ones that are chosen.
+// The direct Garmin link: finds activities that began on one of the site's maps and brings in the ones that are chosen.
 // The key goes once to the garmin function in supabase/functions, which keeps it. It is never stored here.
-import { distance, regionOf } from './geo.js';
+import { distance, regionOf, sheetOf } from './geo.js';
 
 const KEY_PAGE = 'https://connect.garmin.com/app/settings/personalApiToken';
 const SAY = {
@@ -19,7 +19,8 @@ export function utc(text) {
   const t = Date.parse(`${String(text ?? '').replace(' ', 'T').replace(/Z$/, '')}Z`);
   return Number.isNaN(t) ? null : t / 1000;
 }
-/** Tidies Garmin's list: drops repeats, tramps already here and anything that began outside every area, newest first, and picks the likely tramps. */
+/** Tidies Garmin's list: drops repeats, tramps already here, anything that began off every map and anything not on foot away from the hut areas.
+ * Newest first, with the likely tramps picked. */
 export function sortOut(activities, tramps, places) {
   const seen = new Set(), out = [];
   for (const a of activities) {
@@ -29,7 +30,8 @@ export function sortOut(activities, tramps, places) {
     // A later day of a joined-up tramp starts part-way through it.
     if (tramps.some((x) => x.points[0][3] && t > x.points[0][3] - 120 && t < x.points.at(-1)[3] + 120)) continue;
     const placed = a.startLatitude != null && a.startLongitude != null;
-    if (placed ? !regionOf([[a.startLatitude, a.startLongitude]]) : !/hik|mountaineer/.test(a.type)) continue; // a hike with no place is shown, but not ticked
+    const at = [[a.startLatitude, a.startLongitude]];
+    if (placed ? !(ON_FOOT.test(a.type) ? sheetOf(at) : regionOf(at)) : !/hik|mountaineer/.test(a.type)) continue; // a hike with no place is shown, but not ticked
     const near = placed && places.some((p) => distance(p.lat, p.lon, a.startLatitude, a.startLongitude) < NEAR);
     out.push({ id: String(a.activityId), name: a.activityName || 'Tramp', t, km: (a.distance ?? 0) / 1000, hours: (a.elapsedDuration ?? 0) / 3600, type: a.type, pick: near && ON_FOOT.test(a.type) });
   }
@@ -53,8 +55,8 @@ export function createGarmin({ esc, plural, when, hrs, isoDay, state, places, ac
     if (!linked) return `${note}<ol><li><a href="${KEY_PAGE}" target="_blank" rel="noopener">Open Garmin's key page</a>, sign in and choose Create Key. One year is the longest it can last.</li><li>Copy the key. Garmin shows it only once.</li><li>Paste it here.</li></ol>
       <form id="garminkey"><label for="gkey">Garmin key</label><input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="go">Link Garmin</button></form>
       <p><small>The key is kept on your Supabase server and is never sent back to a phone or computer. It can only read from Garmin.</small></p>`;
-    const list = !found ? '' : !found.length ? '<p role="status">Nothing new on Garmin near any hut area.</p>'
-      : `<p role="status">${plural(found.length, 'recording')} on Garmin ${found.length === 1 ? 'is' : 'are'} not here yet. The likely tramps are ticked.</p><ul class="found">${found.map((a) => `<li><label><input type="checkbox" data-garmin-pick="${esc(a.id)}"${a.pick ? ' checked' : ''}><span><b>${esc(a.name)}</b><small>${[when(isoDay(new Date(a.t * 1000))), a.km ? `${a.km.toFixed(1)} km` : '', a.hours ? hrs(a.hours) : '', a.type.replace(/_/g, ' ')].filter(Boolean).map(esc).join(' · ')}</small></span></label></li>`).join('')}</ul>
+    const list = !found ? '' : !found.length ? '<p role="status">Nothing new on Garmin. A walk shows here once your watch has synced with Garmin Connect.</p>'
+      : `<p role="status">${plural(found.length, 'recording')} on Garmin ${found.length === 1 ? 'is' : 'are'} not here yet. The likely tramps are ticked. Tick any other walk you want to add.</p><ul class="found">${found.map((a) => `<li><label><input type="checkbox" data-garmin-pick="${esc(a.id)}"${a.pick ? ' checked' : ''}><span><b>${esc(a.name)}</b><small>${[when(isoDay(new Date(a.t * 1000))), a.km ? `${a.km.toFixed(1)} km` : '', a.hours ? hrs(a.hours) : '', a.type.replace(/_/g, ' ')].filter(Boolean).map(esc).join(' · ')}</small></span></label></li>`).join('')}</ul>
         <button class="go" data-garmin="add"${chosen().length ? '' : ' disabled'}>${addLabel()}</button>`;
     return `${note}${list}<button class="${found?.length ? 'alt' : 'go'}" data-garmin="check">${found ? 'Check again' : 'Check Garmin for tramps'}</button><button class="link" data-garmin="unlink">Unlink Garmin</button>`;
   }

@@ -1,7 +1,7 @@
 // The story of a tramp: its track, huts, photos and words on one page. The same page is read on the site, sent as a link
 // and laid out for printing, so what someone checks before sharing is what others get.
 import huts from './data/huts.json' with { type: 'json' };
-import { distance, REGIONS } from './geo.js';
+import { distance, MAPS, REGIONS } from './geo.js';
 import { esc, stampSvg } from './look/stamps.js';
 
 const nzDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' });
@@ -60,7 +60,7 @@ export function cleanStory(d) {
   if (!d || !list(d.days).length) return null;
   const spot = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
   return {
-    name: s(d.name, 200), region: s(d.region, 20), words: s(d.words, 20000), km: n(d.km), climb: n(d.climb), hours: n(d.hours), cover: s(d.cover, 40),
+    name: s(d.name, 200), region: s(d.region, 40), words: s(d.words, 20000), km: n(d.km), climb: n(d.climb), hours: n(d.hours), cover: s(d.cover, 40),
     days: list(d.days).slice(0, 100).map((x) => ({
       date: DAY.test(x?.date) ? x.date : '', km: n(x?.km), climb: n(x?.climb), lines: list(x?.lines).map((l) => list(l).filter(spot)).filter((l) => l.length > 1),
       huts: list(x?.huts).map((h) => ({ id: s(h?.id, 100), note: s(h?.note), company: s(h?.company, 500) })).filter((h) => huts.some((q) => q.id === h.id)),
@@ -78,7 +78,7 @@ export const datesOf = (d) => {
   const a = d.days[0].date, b = d.days.at(-1).date, long = { day: 'numeric', month: 'long', year: 'numeric' };
   return a === b ? tell(a, long) : `${tell(a, a.slice(0, 4) === b.slice(0, 4) ? { day: 'numeric', month: 'long' } : long)} to ${tell(b, long)}`;
 };
-export const areaOfStory = (d) => REGIONS.find((r) => r.id === d.region)?.long ?? '';
+export const areaOfStory = (d) => MAPS.find((r) => r.id === d.region)?.long ?? '';
 /** The heights along the way, as a filled outline with a mark at each hut. */
 export function profileSvg(d) {
   const pts = [];

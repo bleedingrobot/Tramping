@@ -1,5 +1,5 @@
 // Your tramping year as cards to share: the figures first, then a picture for each one.
-import { regionOf, regionById, REGIONS, toWorld } from '../geo.js';
+import { sheetOf, regionById, REGIONS, toWorld } from '../geo.js';
 import { measure } from '../analyse.js';
 
 const W = 1080, H = 1350; // 4:5, the tallest shape most apps show whole
@@ -180,7 +180,7 @@ const CARDS = {
   },
 
   async day(cx, s, { loadHeights }) {
-    const b = s.best, region = regionById(regionOf(b.points));
+    const b = s.best, region = regionById(sheetOf(b.points));
     const at = b.points.map((p) => (region ? toWorld(region, p[0], p[1]) : { x: p[1] * 84000, z: -p[0] * 111000 }));
     const mid = (k) => [Math.min(...at.map((p) => p[k])), Math.max(...at.map((p) => p[k]))], [xa, xb] = mid('x'), [za, zb] = mid('z');
     const k = Math.min(880 / Math.max(800, xb - xa), 560 / Math.max(800, zb - za)), px = (p) => [W / 2 + (p.x - (xa + xb) / 2) * k, 830 + (p.z - (za + zb) / 2) * k];
