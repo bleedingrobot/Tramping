@@ -156,6 +156,7 @@ python scripts/pack_old.py <area>                 # the old maps, from MapsPast'
 LINZ_KEY=... python scripts/bake_beyond.py       # the 3D land under and between the areas
 LINZ_KEY=... python scripts/pack_country.py      # the topo map under and between the areas, after pack_topo.py
 LINZ_KEY=... python scripts/pack_gaps.py         # a closer topo map for the sheets between them, after pack_country.py
+LINZ_KEY=... python scripts/pack_closer.py       # the closer tiles the areas' own packs leave out, after all of those
 python scripts/bake_nz.py                        # the map of the whole country
 node scripts/bake_walks.mjs                      # which DOC walks pass each hut and road end
 python scripts/hut_facts.py                      # bunks, types, closures and web pages from DOC
@@ -187,10 +188,17 @@ Not for navigation.
 
 `src/trail.js` gives each page, the topo map and anything that covers the screen a step in the browser's history, so Back on a phone closes one at a time. A new thing that covers the whole screen needs a line in `COVERS` in `src/main.js`.
 
+## Staying quick
+
+- `src/map.js` draws only when something has changed. Moving water and weather redraw the ground but not the markers, and on a phone they wait while a list is scrolled.
+- `src/pace.js` draws the moving map a little coarser on a phone that can't keep up. It is always sharp at rest.
+- See-through, two-sided materials need `forceSinglePass`, or three.js draws them twice.
+- The panel shows before the 3D map's code runs, and `src/early.js` has the first area's files on their way by then. Saving maps for later waits until the first map is up.
+
 ## Working without reception
 
 - `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
-- `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one.
+- `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one. A download that breaks off waits for the connection and carries on, in the middle of a file if need be. Saved files and tile lists are only opened when a tile is asked for, so keep it that way: reading them all as the site opened took seconds on a phone with the whole country saved.
 - `src/ahead.js` keeps a ten-day forecast for places spread over the kept areas, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.
 - `src/ready.js` is the Get ready to go page, which fetches all of this and shows what is saved and how old it is.
 - After days away the sign-in has to be renewed. Until then the person stays signed in on the page and changes wait on the device.

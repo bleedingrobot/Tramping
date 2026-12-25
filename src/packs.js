@@ -206,8 +206,8 @@ export async function saveAll(onProgress, ids, patient = false) {
     misses = 0;
   };
   const begin = async (id, now) => {
-    const prefix = `${now.v}/`;
-    await wait(store('readwrite').put(JSON.stringify(await getJson(`${id}.json?v=${now.v}`)), slot(id, 'list', prefix)));
+    const prefix = `${now.v}/`, list = JSON.stringify(await getJson(`${id}.json?v=${now.v}`));
+    await wait(store('readwrite').put(list, slot(id, 'list', prefix)));
     return { ...plain({ ...now, prefix }), has: now.parts.map(() => false) };
   };
   const save = async (id) => {
@@ -236,9 +236,10 @@ export async function saveAll(onProgress, ids, patient = false) {
     for (let id; (id = ids().find((k) => !skip.has(k) && wants([k])));) {
       try { await save(id); } catch (e) {
         if (signal.aborted || e?.name === 'QuotaExceededError') throw e;
+        console.warn('Topo map', id, e);
         if (e instanceof Wrong) { trouble = e; skip.add(id); continue; }
         if (!patient || ++misses > 12) throw e;
-        const quiet = rest(navigator.onLine ? Math.min(60000, 3000 * 2 ** misses) : 600000, signal);
+        const quiet = rest(navigator.onLine ? Math.min(60000, 1500 * 2 ** misses) : 600000, signal);
         onProgress();
         await quiet;
         onProgress();
