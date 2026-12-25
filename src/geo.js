@@ -60,6 +60,20 @@ export function regionOf(points) {
   return [...near].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 }
 
+/** The hut area that holds a track or, where there is none, the map sheet that holds most of it. Null if it is off every map. */
+export function sheetOf(points) {
+  const area = regionOf(points);
+  if (area) return area;
+  const every = Math.max(1, Math.floor(points.length / 400)), some = points.filter((_, i) => i % every === 0);
+  const best = GAPS.map((r) => ({ r, n: some.filter((p) => inside(r, p[0], p[1])).length })).reduce((a, b) => (b.n > a.n || (b.n === a.n && b.n && edge(b.r, some[0]) > edge(a.r, some[0])) ? b : a));
+  return best.n > some.length * 0.5 ? best.r.id : null;
+}
+/** How many pixels inside a map a place is, so that of two sheets the one with more land around it is used. */
+function edge(region, [lat, lon]) {
+  const { px, py } = toPixel(region, lat, lon);
+  return Math.min(px, py, region.w - px, region.h - py);
+}
+
 /** Great-circle distance in metres. */
 export function distance(aLat, aLon, bLat, bLon) {
   const r = Math.PI / 180;
