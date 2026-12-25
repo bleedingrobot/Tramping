@@ -27,7 +27,7 @@ export const SWITCHES = [
   ['tracks', 'Tracks on the map', 'Solid lines are formed tracks. Dashed lines are routes: rougher, and often unmarked. Dotted lines are unofficial routes that are not on the Topo50 map or in DOC\'s records, from © OpenStreetMap contributors, NZ Route Guides, LINZ\'s 1999 maps or your own GPS recordings.'],
   ['walked', 'Colour in tracks you have walked', 'Orange for every stretch your recorded tramps have covered'],
   ['guided', 'Guided routes on the map', 'Blue-green lines someone has written up, with arrows the way they go. Close arrows mean one way.'],
-  ['old', 'Old maps', 'A button on the topo map that slides between today and 1939 to 1999. Works with no reception in Tararua, Aorangi, Ruahine and Taranaki, if you keep them. Turn off to save space.'],
+  ['old', 'Show old maps', 'A button on the topo map that slides between today and 1939 to 1999. Turning it off also takes the saved ones off this device.'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
