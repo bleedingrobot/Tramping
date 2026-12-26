@@ -16,9 +16,10 @@ export function createResearch({ esc, plural, when, isoDay, huts, list = notes }
   const nameOf = (id) => huts.find((h) => h.id === id).name;
   const again = (n) => ({ due: `<b class="warned">Needs checking again (was due ${when(n.recheck)})</b>`, soon: `<b>Check again by ${when(n.recheck)}</b>`, fresh: `Check again by ${when(n.recheck)}` }[standing(n, today())]);
   const dates = (n) => `${n.added === n.checked ? `Added and checked ${when(n.checked)}` : `Added ${when(n.added)}. Last checked ${when(n.checked)}`}. ${again(n)}.`;
-  const note = (n) => `<section class="found"><h4>${esc(n.topic)}</h4><p class="dates">${dates(n)}</p>
-    <ul class="why">${n.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    <p class="dates">From ${n.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}.</p></section>`;
+  const gaps = (n) => (n.gaps ? `<p class="gap">Still to find out</p><ul class="why">${n.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : '');
+  const note = (n, i) => `<details class="found"${i ? '' : ' open'}><summary><span><strong>${esc(n.topic)}</strong><small>${dates(n)}</small></span></summary>
+    <ul class="why">${n.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${gaps(n)}
+    <p class="from">From ${n.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}.</p></details>`;
 
   function atHut(h) {
     const here = list.filter((n) => n.huts.includes(h.id));
@@ -30,7 +31,7 @@ export function createResearch({ esc, plural, when, isoDay, huts, list = notes }
   }
   /** Every note in the country, the ones that need checking first. */
   function view() {
-    const row = (n) => `<div class="found"><h4>${esc(n.topic)}</h4><p class="dates">${dates(n)}</p>${n.huts.map((id) => `<button class="link" data-hut="${esc(id)}">${esc(nameOf(id))}</button>`).join(' ')}</div>`;
+    const row = (n) => `<div class="found"><strong>${esc(n.topic)}</strong><small>${dates(n)}</small>${n.huts.map((id) => `<button class="link" data-hut="${esc(id)}">${esc(nameOf(id))}</button>`).join(' ')}</div>`;
     const sorted = byDue(list), due = sorted.filter(isDue), rest = sorted.filter((n) => !isDue(n));
     return `<button class="back" data-back>All plans</button><h2>Research notes</h2>
       <p>${due.length ? `${plural(due.length, 'note')} to check again.` : 'Nothing needs checking again yet.'} The next ones due are first.</p>

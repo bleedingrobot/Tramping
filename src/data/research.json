@@ -1,58 +1,350 @@
 [
-  {
-    "id": "forks-te-ekaou-best-way",
-    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
-    "topic": "Best way in",
-    "points": [
-      "Cross the farm at Komako, on Pohangina Valley East Road, with the farmer's permission. The farm track goes to Te Ekaou Hut first, then a steep cut track goes on to Forks Hut.",
-      "Road to Te Ekaou: about 4.5 km, measured on the Topo50 map. tramper.nz says 3 km. Te Ekaou to Forks: about 1.7 km. DOC asks for caution on the steep part.",
-      "Both huts fit in a day, back the same way. 5 to 7 hours return is our estimate, not a published time."
-    ],
-    "sources": [
-      { "name": "DOC: Te Ekaou Hut", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/" },
-      { "name": "tramper.nz: Te Ekaou Hut", "url": "https://tramper.nz/7086/te-ekaou-hut/" }
-    ],
-    "added": "2026-12-27",
-    "checked": "2026-12-27",
-    "recheck": "2027-12-27"
-  },
-  {
-    "id": "forks-te-ekaou-permission",
-    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
-    "topic": "Permission to cross the farm",
-    "points": [
-      "You must arrange it with the landowner first, and it is up to them. DOC cannot give out their details.",
-      "On 5 October 2026 the farm was closed for lambing. We found no date for it opening again, so ask.",
-      "Ask the Manawatū Deerstalkers how to reach the farmer. They replaced the deck at Forks Hut and reported on the access. Their branch phone is 06 356 8747."
-    ],
-    "sources": [
-      { "name": "DOC: Forks Hut", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/" },
-      { "name": "Ruahine Users Group minutes, 5 October 2026", "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf" },
-      { "name": "Manawatū Deerstalkers", "url": "https://www.deerstalkers.org.nz/branches/north-island/manawatu" }
-    ],
-    "added": "2026-12-27",
-    "checked": "2026-12-27",
-    "recheck": "2027-01-27"
-  },
-  {
-    "id": "forks-te-ekaou-other-ways",
-    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
-    "topic": "If you can't cross the farm",
-    "points": [
-      "Makawakawa Stream: a bit over 5 km up the stream bed from the road bridge to Forks Hut, with no track. Low flow and a dry forecast only. Trampers report one waterfall to scramble around and narrow gorges that can't be passed in a flood.",
-      "Te Ekaou Stream: 2 to 4 hours, says tramper.nz. About 3 km on grassy banks, 1 km in the stream, then a steep climb to the track between the huts.",
-      "Takapari Road: 5 km and 2.5 to 5 hours from the road end to Forks Hut, partly off track. The road needs a 4WD and is usually shut to vehicles from June to October.",
-      "Check the right to walk the streams with the Outdoor Access Commission first. tramper.nz says both have public strips beside them, and the public access map shows a gap of about 100 m on the Makawakawa. DOC says no public road reaches the park from here."
-    ],
-    "sources": [
-      { "name": "tramper.nz: Forks Hut", "url": "https://tramper.nz/7082/forks-hut-ruahine-/" },
-      { "name": "tramper.nz: Te Ekaou Hut", "url": "https://tramper.nz/7086/te-ekaou-hut/" },
-      { "name": "tramper.nz forum, 2016", "url": "https://tramper.nz/forums/thread/8872" },
-      { "name": "DOC: way in by Takapari Road", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/mid-pohangina-hut/" },
-      { "name": "Outdoor Access Commission", "url": "https://www.herengaanuku.govt.nz/" }
-    ],
-    "added": "2026-12-27",
-    "checked": "2026-12-27",
-    "recheck": "2027-12-27"
-  }
+ {
+  "id": "forks-te-ekaou-best-way",
+  "huts": [
+   "ruahine/te-ekaou-hut",
+   "ruahine/forks-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Cross the farm at Komako, on Pohangina Valley East Road, with the farmer's permission. The farm track reaches Te Ekaou Hut first, then a cut track goes on to Forks Hut. Both fit in a day.",
+   "Ask if you may drive across. In June 2021 a Palmerston North party was allowed to park at a water tank near the park boundary, 10 minutes' walk from Te Ekaou Hut.",
+   "If you walk from the road, it is about 4.5 km to Te Ekaou, measured on the Topo50 map. tramper.nz says 3 km.",
+   "Te Ekaou to Forks is 1.9 km and took that party about an hour. It is mostly easy going through bush, then a very steep drop beside a cliff to the stream forks. You cross the stream to reach the hut.",
+   "Walking from the road and back, 5 to 7 hours is our estimate, not a published time."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Ekaou Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/"
+   },
+   {
+    "name": "Palmerston North club report, June 2021",
+    "url": "https://www.pntmc.org.nz/newsletters/files/2021-08-01.pdf"
+   },
+   {
+    "name": "tramper.nz: Te Ekaou Hut",
+    "url": "https://tramper.nz/7086/te-ekaou-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "forks-te-ekaou-permission",
+  "huts": [
+   "ruahine/te-ekaou-hut",
+   "ruahine/forks-hut"
+  ],
+  "topic": "Permission to cross the farm",
+  "points": [
+   "You must arrange it with the landowner first, and it is up to them. DOC cannot give out their details.",
+   "On 5 October 2026 access was by phoning the farmer, and closed for lambing.",
+   "The Manawatū Deerstalkers look after both huts and reported on the access, so ask them how to reach the farmer. Their branch phone is 06 356 8747."
+  ],
+  "gaps": [
+   "Whether the farm has opened again since lambing.",
+   "Whether you may drive across now, as the 2021 party did."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/"
+   },
+   {
+    "name": "Ruahine Users Group minutes, 5 October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf"
+   },
+   {
+    "name": "Manawatū Deerstalkers",
+    "url": "https://www.deerstalkers.org.nz/branches/north-island/manawatu"
+   },
+   {
+    "name": "Wild Things: Te Ekaou Hut",
+    "url": "https://www.wildthings.club/huts/manawatu-wanganui/te-ekaou-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "forks-te-ekaou-other-ways",
+  "huts": [
+   "ruahine/te-ekaou-hut",
+   "ruahine/forks-hut"
+  ],
+  "topic": "If you can't cross the farm",
+  "points": [
+   "Makawakawa Stream: about 5 km up the stream bed from the road bridge to Forks Hut, with no track. Low flow and a dry forecast only. Trampers report one waterfall to scramble around, and narrow gorges that can't be passed in a flood.",
+   "Te Ekaou Stream: 2 to 4 hours, says tramper.nz. About 3 km on grassy banks, 1 km in the stream, then a steep climb to the track between the huts.",
+   "Takapari Road: 5 km and 2.5 to 5 hours from the road end to Forks Hut, partly off track. The track starts 200 m past the end of the gravel. You need a 4WD, and the road is generally open to vehicles only from early November to the end of May."
+  ],
+  "gaps": [
+   "Whether you have a right to walk the streams. tramper.nz says both have public strips beside them, and the public access map shows a gap of about 100 m on the Makawakawa. DOC says no public road reaches the park from here. Ask the Outdoor Access Commission."
+  ],
+  "sources": [
+   {
+    "name": "tramper.nz: Forks Hut",
+    "url": "https://tramper.nz/7082/forks-hut-ruahine-/"
+   },
+   {
+    "name": "tramper.nz: Te Ekaou Hut",
+    "url": "https://tramper.nz/7086/te-ekaou-hut/"
+   },
+   {
+    "name": "tramper.nz forum, 2016",
+    "url": "https://tramper.nz/forums/thread/8872"
+   },
+   {
+    "name": "DOC: way in by Takapari Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/mid-pohangina-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "forks-te-ekaou-state",
+  "huts": [
+   "ruahine/te-ekaou-hut",
+   "ruahine/forks-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Visitors' comments in June and October 2026 call both huts clean, tidy and dry. In June Forks had plenty of dry wood.",
+   "The Manawatū Deerstalkers replaced the deck at Forks Hut, as reported in October 2026.",
+   "Water is from a tank at Te Ekaou and from the river at Forks."
+  ],
+  "sources": [
+   {
+    "name": "Hutbagger: Forks Hut",
+    "url": "https://hutbagger.co.nz/huts/forks-hut"
+   },
+   {
+    "name": "Hutbagger: Te Ekaou Hut",
+    "url": "https://hutbagger.co.nz/huts/te-ekaou-hut"
+   },
+   {
+    "name": "DOC: Te Ekaou Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/"
+   },
+   {
+    "name": "DOC: Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "north-mangahao-choice",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "There are two ways in, and no marked track all the way on either. You need to be good with a map, compass and GPS.",
+   "From the east, Kopikopiko Road near Pahīatua: about 2 hours each way, but only with the farm's permission. This is the short way, so ask first.",
+   "From the west, Scotts Road near Tokomaru: no farm permission mentioned by DOC or any report we read. Allow 5 hours or more each way, so start early or stay a night."
+  ],
+  "sources": [
+   {
+    "name": "DOC: North Mangahao Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-mangahao-bivvy/"
+   },
+   {
+    "name": "Wellington club report, December 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-12-01_hard-to-find-huts-putting-navigation-to"
+   },
+   {
+    "name": "Parawai club report, February 2025",
+    "url": "https://www.parawaitc.org.nz/trip-reports-2025/trip-report-276"
+   },
+   {
+    "name": "tramper.nz: North Mangahao Bivouac",
+    "url": "https://tramper.nz/5431/north-mangahao-bivouac/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "north-mangahao-east",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "From the east, over the farm",
+  "points": [
+   "The land is a working farm and access isn't open all year. In 2019 a Wellington party rang DOC's Masterton office a few days ahead, and DOC helped them find the farm manager.",
+   "Their way: about 30 minutes through paddocks, climbing 100 m above the stream, then an old grassed 4WD track into the bush. After about 30 minutes more, reach a stream junction at the foot of the spur below the bivvy, and climb the spur on a compass bearing.",
+   "It took them about 2 hours from the car. A 2012 party also took 2 hours in, but about 3 hours out in the dark after losing the trail."
+  ],
+  "gaps": [
+   "Whether the farm lets people cross now. The newest report we found that used this way is from 2019."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, December 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-12-01_hard-to-find-huts-putting-navigation-to"
+   },
+   {
+    "name": "Trip blog, March 2012",
+    "url": "https://trippytramping.blogspot.com/2012/03/northen-taurarua-huts.html"
+   },
+   {
+    "name": "tramper.nz: North Mangahao Bivouac",
+    "url": "https://tramper.nz/5431/north-mangahao-bivouac/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "north-mangahao-west",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "From the west, by Punga Hut",
+  "points": [
+   "Park by the locked gate at the end of Scotts Road, without blocking it. Go over the stile and the bridge, and follow Centre Road (M1) through Gordon Kear Forest. Pass the Te Araroa shelter, Moturimu Whare, then take Scrub Ridge Road.",
+   "Follow the ridge over point 686. Past some big rocks, turn down the track with orange triangles to Punga Hut (also called Miro Hut), grid reference BN34 195 095. About 2 hours from the gate.",
+   "From Punga Hut there is no reliable track for the last 1.5 to 2 km. Sidle south-east through the bush between the 500 and 560 m contours, then climb to the bivvy. Stay off the tops, which are thick with leatherwood.",
+   "That last part usually takes about 3 hours each way. Reports run from 1.5 to 4 hours.",
+   "Whole days: a 2025 party left the gate at 9:12 am and was back at 8:20 pm. A 2024 party finished in the dark."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, November 2018",
+    "url": "https://reports.wtmc.org.nz/reports/2018-11-24_finding-north-mangahao-bivvy"
+   },
+   {
+    "name": "Wellington club report, April 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-04-20_punga-hut-and-north-managaho-biv-tararua"
+   },
+   {
+    "name": "Parawai club report, February 2025",
+    "url": "https://www.parawaitc.org.nz/trip-reports-2025/trip-report-276"
+   },
+   {
+    "name": "Caleb Smith: Punga Hut, 2024",
+    "url": "https://calebsmith.co.nz/2024/02/25/punga-hut-or-bust/"
+   },
+   {
+    "name": "Victoria University club report, 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2364"
+   },
+   {
+    "name": "Hutbagger comments, 2023 to 2026",
+    "url": "https://hutbagger.co.nz/huts/north-mangahao-bivvy"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "north-mangahao-forest",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "Rules in Gordon Kear Forest",
+  "points": [
+   "It is a working pine forest. Logging trucks can be on Scotts Road at any time, weekends included.",
+   "Don't park past the locked gate, or the car may be towed.",
+   "Te Araroa's notes of 8 December 2026 list no closure here. Moturimu Whare is the only place in the forest you may camp, and it is free. Gas cookers only."
+  ],
+  "gaps": [
+   "Whether any logging near Centre Road or Scrub Ridge Road is planned."
+  ],
+  "sources": [
+   {
+    "name": "Te Araroa trail notes",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/5/html?ShowAllContent=true"
+   },
+   {
+    "name": "DOC: Burtton's Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/burttons-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "north-mangahao-hazards",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "What makes it hard",
+  "points": [
+   "Tape and markers near Punga Hut give out after about 20 minutes, and pink tape often leads the wrong way. Follow your compass, not the tape.",
+   "Expect steep muddy gullies, one bank about 20 m high, bush lawyer and leatherwood. Turn back early enough to do the bush part in daylight.",
+   "The bivvy is hidden, low and painted green. A trickle of a stream runs about a minute from it, so find that first.",
+   "Older Topo50 maps have the bivvy in the wrong place. It is at grid reference BN34 208 088."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, April 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-04-20_punga-hut-and-north-managaho-biv-tararua"
+   },
+   {
+    "name": "Parawai club report, February 2025",
+    "url": "https://www.parawaitc.org.nz/trip-reports-2025/trip-report-276"
+   },
+   {
+    "name": "Wellington club report, December 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-12-01_hard-to-find-huts-putting-navigation-to"
+   },
+   {
+    "name": "Wellington club report, November 2018",
+    "url": "https://reports.wtmc.org.nz/reports/2018-11-24_finding-north-mangahao-bivvy"
+   },
+   {
+    "name": "Route Guides: North Mangahao Bivouac",
+    "url": "https://routeguides.co.nz/places/233"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "north-mangahao-state",
+  "huts": [
+   "tararua/north-mangahao-bivvy"
+  ],
+  "topic": "What the bivvy is like",
+  "points": [
+   "Two bunks and free. Too low to sit up in. It has a long drop, and water from the small stream.",
+   "Visitors in 2026 call it tidy, warm and dry.",
+   "Punga Hut on the way has 4 bunks, a dirt floor and a fireplace. It isn't a DOC hut, and comments on it are mixed: some mention rat droppings."
+  ],
+  "sources": [
+   {
+    "name": "DOC: North Mangahao Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-mangahao-bivvy/"
+   },
+   {
+    "name": "Hutbagger comments, 2023 to 2026",
+    "url": "https://hutbagger.co.nz/huts/north-mangahao-bivvy"
+   },
+   {
+    "name": "Wellington club report, December 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-12-01_hard-to-find-huts-putting-navigation-to"
+   },
+   {
+    "name": "Hutbagger: Punga Hut",
+    "url": "https://hutbagger.co.nz/huts/punga-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ }
 ]

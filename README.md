@@ -128,7 +128,7 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 
 `src/data/research.json` holds what was found out about huts when someone looked into them, shown on each hut's page by `src/research.js`. The Research notes page, opened from the Plan tab, lists them all with the ones to check again first. One note covers one topic, so that facts which go out of date at different speeds have their own dates.
 
-- `id`, `huts` (every hut it is about), `topic`, `points` (one fact each; say so when a figure is an estimate) and `sources` (each `name` and `url`).
+- `id`, `huts` (every hut it is about), `topic`, `points` (one fact each; say so when a figure is an estimate) and `sources` (each `name` and `url`). `gaps` is optional: what was looked for and not found.
 - `added` is the day it was first written, `checked` the day every point was last read at its source, and `recheck` the day to look again. All are New Zealand dates. Checking a note again changes `checked` and `recheck`, never `added`.
 - Set `recheck` by how fast the facts change: a month for closures, permission and slips; six months for road and season rules; a year for routes, times and huts. Use the known date when there is one.
 - This repository is public. Never put a landowner's name, number or address here.
