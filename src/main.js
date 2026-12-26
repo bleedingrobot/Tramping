@@ -13,7 +13,7 @@ import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import { MAPS as SHEETS, REGIONS, distance, isGap, middleOf, nearestArea, nextArea, onMap, crosses, regionById, regionOf, roomIn, sheetOf } from './geo.js';
 import { oldPacks } from './old.js';
-import { isKept, keepAreas, keepOld, keptMaps, keptSheets, packsOf } from './areas.js';
+import { HOME, allMaps, isKept, keepAreas, keepEveryOld, keepOld, keepsEveryOld, keptAreas, keptMaps, keptSheets, oldMaps, packsOf } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { heightIn, loadHeights } from './heights.js';
@@ -442,34 +442,63 @@ function downloadsPage() {
     <p id="room" class="room"></p>
     ${packs ? `<h3>Old maps</h3><div id="oldsave">${oldSaveView()}</div>` : ''}`;
 }
-// Only the home areas have old maps to keep. Someone who asks for them gets them ahead of the rest.
-let oldFirst = false;
-const oldHere = () => oldPacks(keptSheets().filter((id) => packs.oldAreas().includes(id)));
-const mapsWanted = () => { const ids = keptMaps(), old = oldFirst && look.old ? oldHere() : []; return [...old, ...ids.filter((id) => !old.includes(id))]; };
+// The old maps of the home areas are saved with those areas. The rest of the country's are a download of their own.
+let oldFirst = false; // someone asked for the home areas' old maps, so they go ahead of the rest
+const oldHere = () => oldPacks(keptAreas().filter((id) => HOME.includes(id)));
+const mapsWanted = () => { const ids = allMaps(), old = oldFirst && look.old ? oldHere() : []; return [...old, ...ids.filter((id) => !old.includes(id))]; };
+const bar = (have, total) => `<div class="bar"><i class="y" style="width:${total ? have / total * 100 : 0}%"></i></div>`;
 function oldSaveView() {
-  const { have, total } = packs.progress(oldHere()), can = REGIONS.filter((r) => packs.oldAreas().includes(r.id)), mine = can.filter((r) => isKept(r.id));
-  const list = (rs) => new Intl.ListFormat('en-NZ').format(rs.map((r) => esc(r.name)));
-  const restOf = '<p><small>Anywhere else, old maps need reception. The parts you have looked at stay here for a while.</small></p>';
-  if (!can.length) return '<p>The list of old maps has not arrived. Try again when you have reception.</p>';
-  if (!mine.length) return `<p>Old maps can be downloaded for ${list(can)}. Choose one of those areas above first.</p>${restOf}`;
-  if (look.old && !packs.wants(oldHere())) return `<p role="status">Old maps from 1939, 1969, 1979 and 1999 are saved for ${list(mine)} (${megabytes(total)}). They work with no reception.</p>${restOf}`;
-  const left = megabytes(total - have);
-  if (look.old && packs.saving() && (oldFirst || have)) return `<p role="status">Saving old maps: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div>${restOf}`;
-  return `<p>From 1939, 1969, 1979 and 1999, for ${list(mine)}.</p><button class="alt" data-oldsave>${have ? 'Carry on downloading' : 'Download old maps'} (${left})</button><div class="room">${restOf}</div>`;
+  const all = packs.progress(oldMaps()), left = megabytes(all.total - all.have);
+  if (!all.total) return '<p>The list of old maps has not arrived. Try again when you have reception.</p>';
+  if (look.old && keepsEveryOld()) {
+    const off = '<div><button class="link" data-oldoff>Take them off this device</button></div>';
+    if (!packs.wants(oldMaps())) return `<p role="status">Old maps of all New Zealand from 1939, 1969, 1979 and 1999 are saved (${megabytes(all.total)}). They work with no reception.</p>${off}`;
+    const shown = `${megabytes(all.have)} of ${megabytes(all.total)}`;
+    if (!packs.saving()) return `<p>${saveTrouble || 'Old maps of all New Zealand are not all here yet.'}</p><button class="alt" data-oldsave="all">Carry on downloading (${left})</button>${off}`;
+    if (!oldNow && packs.wants(keptMaps())) return `<p role="status">Old maps of all New Zealand come next, once today's maps are saved: ${shown}</p>${bar(all.have, all.total)}${off}`;
+    return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Old maps saved so far' : 'Saving old maps of all New Zealand'}: ${shown}</p>${bar(all.have, all.total)}<button class="link" data-topopause>Pause</button>${off}`;
+  }
+  return `<p>Maps from 1939, 1969, 1979 and 1999. With no reception, only the ones saved here will show.</p>${homeOldView()}
+    <button class="alt" data-oldsave="all">Download old maps of all New Zealand (${left})</button>
+    <p><small>This comes after today's maps, so it doesn't slow them down. It is a big download, so Wi-Fi is best.</small></p>`;
 }
-async function saveOld() {
+/** The old maps of the home areas, which come with those areas. */
+function homeOldView() {
+  const { have, total } = packs.progress(oldHere()), names = new Intl.ListFormat('en-NZ').format(keptAreas().filter((id) => HOME.includes(id)).map((id) => esc(regionById(id).name)));
+  if (!total) return '';
+  if (look.old && !packs.wants(oldHere())) return `<p role="status">Saved for ${names} (${megabytes(total)}).</p>`;
+  if (look.old && packs.saving() && (oldFirst || have)) return `<p role="status">Saving them for ${names}: ${megabytes(have)} of ${megabytes(total)}</p>${bar(have, total)}`;
+  return `<button class="alt" data-oldsave="home">${have ? 'Carry on downloading' : 'Download'} just ${names} (${megabytes(total - have)})</button>`;
+}
+let oldNow = false; // only the old maps are being saved, not today's before them
+async function saveOld(every) {
   if (!navigator.onLine) return toast('You are offline', 'Download the old maps when you have reception.');
-  oldFirst = true;
+  if (every) { keepEveryOld(true); navigator.storage?.persist?.().catch(() => {}); } else oldFirst = true;
   if (!look.old) { setLook('old', true); keepOld(true); oldButton(); draw(); }
-  if (packs.saving()) return drawSaving(); // they come next, once the area on its way is here
+  if (packs.saving()) return drawSaving(); // they come next, once what is on its way is here
+  if (every && onWifi() && packs.wants(keptMaps())) return saveTopo(undefined, true); // today's maps first
   saveTrouble = '';
+  oldNow = true;
   try { // only these, so that no more is fetched on mobile data than the button said
-    const job = packs.saveAll(drawSaving, oldHere, true);
+    const job = packs.saveAll(drawSaving, () => (every ? (keepsEveryOld() ? oldMaps() : []) : oldHere()), true);
     drawSaving();
     await job;
+    oldNow = false;
     autoTopo();
-  } catch (e) { if (e.name !== 'AbortError') saveTrouble = 'Saving stopped. What has arrived so far is kept.'; }
+  } catch (e) { saveTrouble = troubleOf(e); } finally { oldNow = false; }
   drawSaving();
+}
+/** Takes the old maps off this device, but for those that come with the home areas. */
+async function dropOld() {
+  if (!confirm('Take the old maps of all New Zealand off this device? You can download them again.')) return;
+  keepEveryOld(false);
+  await dropSpare(oldMaps());
+  drawSaving();
+}
+/** Deletes those of these packs that this device is no longer to hold. */
+async function dropSpare(ids) {
+  const keep = allMaps();
+  for (const id of ids) if (!keep.includes(id)) await packs?.dropArea(id);
 }
 /** How much this site takes up on the device, once the browser has worked it out. */
 async function tellRoom() {
@@ -717,7 +746,7 @@ const soon = () => { // plans with a day still to come that the forecast reaches
 const photoIds = () => state.photos.map((p) => p.id);
 const ready = createReady({
   esc, plans: soon, check, getAlerts: async (force) => { await alerts.load(force); if (force && !isFresh((await aheadTimes()).alerts)) throw new Error('alerts'); }, packs: () => packs, sync: async () => { if (account.email) { await syncNow(); if (account.status !== 'ok') throw new Error('sync'); } },
-  saveTopo: async (onProgress) => { await saveTopo(onProgress); if (!packs || saveTrouble) throw new Error('topo'); },
+  saveTopo: async (onProgress) => { await saveTopo(onProgress, false, keptMaps); if (!packs || saveTrouble) throw new Error('topo'); autoTopo(); },
   record() {
     const n = account.email ? unsent() : 0;
     return { ok: !!account.email && !n && account.status !== 'error', name: 'Your huts, plans and tramps', say: !account.email ? 'On this device only. Sign in from Settings to keep a copy online.' : n ? `On this device. ${plural(n, 'change')} will be sent when you are online.` : 'On this device, and copied online' };
@@ -1462,13 +1491,15 @@ function drawSaving() {
   tellSettings();
   for (const el of document.querySelectorAll('[data-saved]')) el.textContent = savedNote(el.dataset.saved);
 }
+/** What to say of a download that stopped, or nothing if it was paused. */
+const troubleOf = (e) => (!e || e.name === 'AbortError' ? '' : e.name === 'QuotaExceededError' ? 'There is no room left for more maps on this device. What has arrived so far is kept.' : 'Saving stopped. What has arrived so far is kept.');
 /** Saves the topo maps, and the 3D maps and paintings beside them. With `patient` it waits out a lost connection. */
-async function saveTopo(onProgress = () => {}, patient = false) {
+async function saveTopo(onProgress = () => {}, patient = false, wanted = mapsWanted) {
   saveTrouble = '';
-  const job = packs.saveAll(() => { drawSaving(); onProgress(); }, mapsWanted, patient);
+  const job = packs.saveAll(() => { drawSaving(); onProgress(); }, wanted, patient);
   drawSaving();
   const [topoDone] = await Promise.allSettled([job, saveFiles(drawSaving).catch(() => {})]), e = topoDone.reason;
-  if (e && e.name !== 'AbortError') saveTrouble = e.name === 'QuotaExceededError' ? 'There is no room left for more maps on this device. What has arrived so far is kept.' : 'Saving stopped. What has arrived so far is kept.';
+  saveTrouble = troubleOf(e);
   drawSaving();
 }
 const flat = () => document.body.classList.contains('topo');
@@ -1540,19 +1571,19 @@ async function startTopo() {
   addEventListener('online', autoTopo);
 }
 // The maps save by themselves on every device, and carry on when reception comes back. On mobile data, or with data saving on, they wait to be asked.
+const onWifi = () => { const net = navigator.connection; return navigator.onLine && net?.type !== 'cellular' && !net?.saveData; };
 function autoTopo() {
-  if (!packs) return;
-  const net = navigator.connection;
-  if (!navigator.onLine || net?.type === 'cellular' || net?.saveData) return;
-  if (packs.wants(keptMaps()) && !packs.saving()) saveTopo(undefined, true); else saveFiles().catch(() => {});
+  if (!packs || !onWifi()) return;
+  if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else saveFiles().catch(() => {});
 }
 
 /** Old maps are saved with the rest of an area, and taken off this device when they are turned off. */
 async function switchOld() {
-  const before = keptMaps();
+  const before = allMaps();
   keepOld(look.old);
+  if (!look.old) keepEveryOld(false);
   oldButton();
-  if (look.old) autoTopo(); else { packs?.pauseSaving(); for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); }
+  if (look.old) autoTopo(); else { packs?.pauseSaving(); await dropSpare(before); }
   drawSaving();
 }
 
@@ -1584,7 +1615,7 @@ async function keepArea(ids, on) {
   keepAreas(ids, on);
   draw(); $('body').scrollTop = at;
   $('body').querySelector(`[data-keep="${ids[0]}"]`)?.focus({ preventScroll: true });
-  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(undefined, true); else await saveFiles().catch(() => {}); } else { for (const id of before) if (!keptMaps().includes(id)) await packs?.dropArea(id); await dropFiles(ids[0]); }
+  if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(undefined, true); else await saveFiles().catch(() => {}); } else { await dropSpare(before); await dropFiles(ids[0]); }
   drawSaving();
 }
 
@@ -1862,7 +1893,8 @@ $('panel').addEventListener('click', async (e) => {
   if ('around' in d) return around.open(ui.open.hut);
   if (d.night) { const [id, day] = d.night.split(','); return night.open(byId(huts, id), day); }
   if ('toposave' in d) return saveTopo(undefined, true);
-  if ('oldsave' in d) return saveOld();
+  if ('oldsave' in d) return saveOld(d.oldsave === 'all');
+  if ('oldoff' in d) return dropOld();
   if ('topopause' in d) return packs.pauseSaving();
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);

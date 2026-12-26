@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchPart, packsAt } from '../src/packs.js';
-import { closer, keptMaps, packsOf } from '../src/areas.js';
+import { fetchPart, packsAt, sound } from '../src/packs.js';
+import { HOME, allMaps, closer, keepAreas, keepEveryOld, keepOld, keptMaps, oldMaps, packsOf } from '../src/areas.js';
+import { MAPS } from '../src/geo.js';
 
 const FILE = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
 /** A server that breaks off after `cut` bytes, if given, and notes where each answer began. */
@@ -40,4 +41,22 @@ test('the closer tiles of an area are saved with it and looked for after its own
   assert.deepEqual(packsOf('otago'), ['otago', closer('otago')]);
   assert.ok(keptMaps().includes('more-tararua'));
   assert.deepEqual(packsAt(13, 7942, 5258).slice(-1), ['more-otago']);
+});
+test('the old maps of the whole country are only saved once asked for, after all of today\'s', () => {
+  const ids = MAPS.map((r) => r.id), others = ids.filter((id) => !HOME.includes(id)), old = (list) => list.filter((id) => id.startsWith('old-'));
+  keepAreas(others, true);
+  assert.equal(old(allMaps()).length, 4 * HOME.length);
+  keepEveryOld(true);
+  const all = allMaps();
+  assert.deepEqual(all.slice(0, keptMaps().length), keptMaps());
+  assert.deepEqual(old(all).sort(), oldMaps().sort());
+  keepOld(false);
+  assert.deepEqual(old(allMaps()), []);
+  keepOld(true); keepEveryOld(false); keepAreas(others, false);
+});
+test('only what is really a picture is shown as a tile', async () => {
+  const webp = new Blob(['RIFF1234WEBP']), png = new Blob([Uint8Array.of(0x89, 0x50, 0x4e, 0x47)]);
+  assert.equal((await sound(webp)).type, 'image/webp');
+  assert.equal((await sound(png)).type, 'image/png');
+  for (const bad of [new Blob([]), new Blob([new Uint8Array(50)]), new Blob(['<html>']), { size: 9, arrayBuffer: () => Promise.reject(new Error('gone')) }]) assert.equal(await sound(bad), null);
 });

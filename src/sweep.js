@@ -1,7 +1,7 @@
 // The line that slides across the topo map, with an old map to the left of it and today's to the right.
 import L from 'leaflet';
 import { YEARS } from './old.js';
-import { areasAt, oldAreas } from './packs.js';
+import { areasAt, hasOld } from './packs.js';
 
 const $ = (id) => document.getElementById(id);
 const EDGE = 26; // px the line keeps from the sides, so its handle can always be reached
@@ -40,7 +40,7 @@ export function createSweep({ map, height, tiles }) {
     if (!on) return;
     const { left, width, bottom } = room(), size = map.getSize(), c = map.containerPointToLatLng([left + width / 2, (size.y - bottom) / 2]);
     const n = 2 ** 12, r = c.lat * Math.PI / 180, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n);
-    const has = oldAreas(), here = navigator.onLine || areasAt(12, x, y).some((id) => has.includes(id));
+    const here = navigator.onLine || hasOld(areasAt(12, x, y));
     $('yearnote').textContent = here ? YEARS.find(([k]) => k === year)[1] : 'With no reception, only old maps you have already looked at here will show.';
   }
   function draw() {

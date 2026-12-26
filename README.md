@@ -18,7 +18,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Go or no-go:** grades each day of a plan at its highest point, offers better days, and finds trips in the areas kept on the device with better weather.
 - **Guided routes:** routes someone has written up, each with a start, a finish and a way round, shown by arrows on both maps. Add a GPX file from NZ Route Guides and paste in its words (`src/guided.js`).
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby.
-- **Old maps:** a line that slides across the topo map, with 1939, 1969, 1979 or 1999 on one side and today on the other (`src/sweep.js`, `src/old.js`). Today's tracks are left off the old side, and today's huts stay on both, so a hut drawn with no marker has gone. The four home areas work with no reception. Elsewhere the maps come straight from [MapsPast](https://mapspast.org.nz), with its owner's permission.
+- **Old maps:** a line that slides across the topo map, with 1939, 1969, 1979 or 1999 on one side and today on the other (`src/sweep.js`, `src/old.js`). Today's tracks are left off the old side, and today's huts stay on both, so a hut drawn with no marker has gone. The four home areas are saved with today's maps. The rest of the country is a separate download, asked for in Settings under Maps on this device. The packs share out the tiles where areas overlap, so it is all or nothing. They hold zoom 14 beside huts and tracks only, so elsewhere the closest look comes straight from [MapsPast](https://mapspast.org.nz), with its owner's permission.
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
@@ -152,7 +152,8 @@ LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or afte
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
-python scripts/pack_old.py <area>                 # the old maps, from MapsPast's scans; add a year in src/old.js too
+python scripts/pack_old.py <area>                 # the old maps of a home area, from MapsPast's scans; add a year in src/old.js too
+python scripts/pack_old.py --rest                # and of the rest of the country, about two hours the first time
 LINZ_KEY=... python scripts/bake_beyond.py       # the 3D land under and between the areas
 LINZ_KEY=... python scripts/pack_country.py      # the topo map under and between the areas, after pack_topo.py
 LINZ_KEY=... python scripts/pack_gaps.py         # a closer topo map for the sheets between them, after pack_country.py
