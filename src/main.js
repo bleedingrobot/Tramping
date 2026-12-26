@@ -65,7 +65,7 @@ import { createReady } from './ready.js';
 import { nearestHut } from './near.js';
 import { trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
-import { countFiles, dropFiles, saveFiles } from './offline.js';
+import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
@@ -456,7 +456,7 @@ function oldSaveView() {
     const shown = `${megabytes(all.have)} of ${megabytes(all.total)}`;
     if (!packs.saving()) return `<p>${saveTrouble || 'Old maps of all New Zealand are not all here yet.'}</p><button class="alt" data-oldsave="all">Carry on downloading (${left})</button>${off}`;
     if (!oldNow && packs.wants(keptMaps())) return `<p role="status">Old maps of all New Zealand come next, once today's maps are saved: ${shown}</p>${bar(all.have, all.total)}${off}`;
-    return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Old maps saved so far' : 'Saving old maps of all New Zealand'}: ${shown}</p>${bar(all.have, all.total)}<button class="link" data-topopause>Pause</button>${off}`;
+    return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Old maps saved so far' : 'Saving old maps of all New Zealand'}: ${shown}</p>${bar(all.have, all.total)}${stayNote()}<button class="link" data-topopause>Pause</button>${off}`;
   }
   return `<p>Maps from 1939, 1969, 1979 and 1999. With no reception, only the ones saved here will show.</p>${homeOldView()}
     <button class="alt" data-oldsave="all">Download old maps of all New Zealand (${left})</button>
@@ -1469,14 +1469,16 @@ let saveTrouble = '';
 function picturesKept() {
   countUp();
   const list = keptSheets().map((id) => filesIn[id]).filter(Boolean), have = list.reduce((n, f) => n + f.have, 0), total = list.reduce((n, f) => n + f.total, 0);
-  return total - have > 5e5 ? `<p role="status">3D maps, tracks and paintings: ${megabytes(have)} of ${megabytes(total)} saved.</p>` : '';
+  return total - have > 5e5 ? `<p role="status">3D maps, tracks and paintings: ${megabytes(have)} of ${megabytes(total)} saved.</p>${savingFiles() ? '' : '<button class="alt" data-toposave>Carry on saving</button>'}` : '';
 }
+/** What to do while something is being saved. */
+const stayNote = () => `<p><small>${'wakeLock' in navigator ? 'Keep this page open. The screen stays on until it is done.' : 'Keep this page open and the screen on.'} If you leave, it carries on when you come back.</small></p>`;
 const topoSaveView = () => topoKept() + picturesKept() + (seenSize() < 5e5 ? '' : `<p style="margin-top:16px">Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. When that passes ${megabytes(LIMIT)}, the parts you looked at longest ago go first.</p><button class="link" data-toposeen>Clear it</button>`);
 function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
   if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptSheets()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
-  if (packs.saving()) return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Topo maps saved so far' : 'Saving topo maps'}: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div><button class="link" data-topopause>Pause</button>`;
+  if (packs.saving()) return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Topo maps saved so far' : 'Saving topo maps'}: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div>${stayNote()}<button class="link" data-topopause>Pause</button>`;
   return `<p>${saveTrouble || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
 let drawnAt = 0, drawing = 0;
@@ -1486,19 +1488,27 @@ function drawSaving() {
   const wait = drawnAt + 250 - performance.now();
   if (wait > 0) { drawing = setTimeout(drawSaving, wait); return; }
   drawnAt = performance.now();
+  stayAwake();
   if ($('toposave')) $('toposave').innerHTML = topoSaveView();
   if ($('oldsave')) $('oldsave').innerHTML = oldSaveView();
   tellSettings();
   for (const el of document.querySelectorAll('[data-saved]')) el.textContent = savedNote(el.dataset.saved);
 }
+let awake = null; // keeps the screen on, as a phone stops a page's downloads when it goes dark
+async function stayAwake() {
+  const want = !document.hidden && (ui.open?.settings === 'downloads' || !!ui.open?.ready) && ((packs?.saving() && !packs.waiting()) || savingFiles());
+  if (!want) { awake?.then((lock) => lock?.release()); awake = null; return; }
+  awake ??= Promise.resolve(navigator.wakeLock?.request('screen')).then((lock) => { lock?.addEventListener('release', () => { awake = null; }); return lock; }, () => null); // refused when the battery is low
+}
 /** What to say of a download that stopped, or nothing if it was paused. */
 const troubleOf = (e) => (!e || e.name === 'AbortError' ? '' : e.name === 'QuotaExceededError' ? 'There is no room left for more maps on this device. What has arrived so far is kept.' : 'Saving stopped. What has arrived so far is kept.');
 /** Saves the topo maps, and the 3D maps and paintings beside them. With `patient` it waits out a lost connection. */
+const savePictures = () => saveFiles(drawSaving).catch(() => {}).then(countFiles).then((s) => { filesIn = s; drawSaving(); }, () => {}); // counted again, as some are kept by being looked at
 async function saveTopo(onProgress = () => {}, patient = false, wanted = mapsWanted) {
   saveTrouble = '';
   const job = packs.saveAll(() => { drawSaving(); onProgress(); }, wanted, patient);
   drawSaving();
-  const [topoDone] = await Promise.allSettled([job, saveFiles(drawSaving).catch(() => {})]), e = topoDone.reason;
+  const [topoDone] = await Promise.allSettled([job, savePictures()]), e = topoDone.reason;
   saveTrouble = troubleOf(e);
   drawSaving();
 }
@@ -1568,13 +1578,23 @@ async function startTopo() {
   };
   if (ui.open?.settings) draw();
   mapUp.then(autoTopo);
-  addEventListener('online', autoTopo);
+  addEventListener('online', backAgain);
+  addEventListener('pageshow', (e) => { if (e.persisted) backAgain(); });
+  document.addEventListener('visibilitychange', backAgain);
 }
 // The maps save by themselves on every device, and carry on when reception comes back. On mobile data, or with data saving on, they wait to be asked.
 const onWifi = () => { const net = navigator.connection; return navigator.onLine && net?.type !== 'cellular' && !net?.saveData; };
+let paused = false; // someone pressed Pause, so nothing starts again by itself while the site is open
 function autoTopo() {
-  if (!packs || !onWifi()) return;
-  if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else saveFiles().catch(() => {});
+  if (!packs || paused || !onWifi()) return;
+  if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else savePictures();
+}
+/** Downloads stop when a phone sleeps or shows another app. They carry on as soon as it is back. */
+function backAgain() {
+  if (document.hidden) return;
+  packs?.nudge(); nudgeFiles();
+  autoTopo();
+  drawSaving();
 }
 
 /** Old maps are saved with the rest of an area, and taken off this device when they are turned off. */
@@ -1892,10 +1912,10 @@ $('panel').addEventListener('click', async (e) => {
   if ('getready' in d) return ready.go();
   if ('around' in d) return around.open(ui.open.hut);
   if (d.night) { const [id, day] = d.night.split(','); return night.open(byId(huts, id), day); }
-  if ('toposave' in d) return saveTopo(undefined, true);
-  if ('oldsave' in d) return saveOld(d.oldsave === 'all');
+  if ('toposave' in d) { paused = false; return saveTopo(undefined, true); }
+  if ('oldsave' in d) { paused = false; return saveOld(d.oldsave === 'all'); }
   if ('oldoff' in d) return dropOld();
-  if ('topopause' in d) return packs.pauseSaving();
+  if ('topopause' in d) { paused = true; return packs.pauseSaving(); }
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
   if ('sync' in d) return syncNow();
