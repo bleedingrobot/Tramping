@@ -38,5 +38,17 @@
  "tararua/island-forks-hut": {
   "note": "No track goes to this hut. Most people go up the Waitewaewae River from Waitewaewae Hut when it is low. The road to Ōtaki Forks, where that way starts, is closed for now.",
   "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-peaks-main-range-circuit/"
+ },
+ "ruahine/piripiri-hut": {
+  "note": "No maintained track leads here. The ways in are over the Ngamoko tops, through thick leatherwood and with no markers. The stream below the hut crosses private land.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/piripiri-hut/"
+ },
+ "ruahine/kelly-knight-hut": {
+  "note": "The track to this hut is closed, because it crosses private land. The open way is over the tops from Mania Road, about 8 hours, with no track or markers for much of it.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/kelly-knight-hut/"
+ },
+ "ruahine/pourangaki-hut": {
+  "note": "There is no track all the way from a road. The way in is over the open tops from Mania Road, about 7 hours, with no markers past the Whanahuia Range.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/pourangaki-hut/"
  }
 }
