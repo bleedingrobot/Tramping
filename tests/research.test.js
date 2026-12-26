@@ -12,6 +12,7 @@ test('every research note is complete, dated and about a real hut', () => {
   for (const n of notes) {
     assert.ok(n.huts.length && n.huts.every((h) => ids.has(h)), n.id);
     assert.ok(n.topic && n.points.length && n.points.every((p) => p.trim()), n.id);
+    if (n.gaps) assert.ok(n.gaps.length && n.gaps.every((g) => g.trim()), n.id);
     assert.ok(n.sources.length && n.sources.every((s) => s.name && s.url.startsWith('https://')), n.id);
     for (const k of ['added', 'checked', 'recheck']) assert.ok(DAY.test(n[k]) && new Date(n[k]).toISOString().startsWith(n[k]), `${n.id} ${k}`);
     assert.ok(n.added <= n.checked && n.checked < n.recheck, n.id);
