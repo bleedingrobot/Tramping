@@ -1,9 +1,9 @@
 // Moving sun, night and weather for the 3D map. Off, it leaves the painted dawn alone.
+import { still } from '../low.js';
 import * as THREE from 'three';
 import { castShadows } from './sun.js';
 
 export const WEATHERS = [['clear', 'Clear'], ['cloud', 'Cloud'], ['mist', 'Mist'], ['storm', 'Storm'], ['snow', 'Snow']];
-const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const RAD = Math.PI / 180;
 
 // Light for each height of the sun: [degrees, sky light, sunlight, horizon, band above it, overhead].
@@ -203,7 +203,7 @@ export function createSky({ scene, dome, lift, sharp }) {
 
   /** Moves the weather along. True while something is moving and the map needs drawing again. */
   function tick(dt) {
-    if (!u.skyOn.value || calm.matches) return false;
+    if (!u.skyOn.value || still()) return false;
     const w = want?.weather;
     if (w !== 'cloud' && w !== 'mist' && w !== 'storm' && w !== 'snow') return false;
     u.skyTime.value += dt;

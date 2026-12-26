@@ -406,3 +406,11 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 #body .found .why{margin:8px 0}#body .found li{margin-bottom:6px;padding:0;border:0}.found .gap{margin:10px 0 0;font:600 17px/1.2 var(--h);color:var(--link)}.found .from{margin:0 0 6px;font-size:14px;line-height:1.5}.found .from a{color:var(--link)}
 .found figure{margin:10px 0}.found figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.found figure img{display:block;width:100%;height:auto;border-radius:4px}.found figcaption{margin-top:8px}.found .key{display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.35;margin-bottom:4px}.found .key i{flex:0 0 22px;height:6px;border-radius:3px;transform:translateY(-3px);box-shadow:0 0 0 1px #fff6}
 #readerpage:has(.large){overflow:auto;background:#14251e}#readerpage .large{display:block;min-width:100%;width:max(100%,1100px);max-width:none;height:auto}
+/* Low battery mode: the flat map only. The tiles are turned to dark once and then sit still, so this costs nothing while the map is not moving. */
+[data-low=on] .topo :is(#topo,#play-saver){display:none}
+#lowbar{position:fixed;z-index:1;top:34px;left:calc(var(--sheet) + 10px);display:grid;gap:6px;justify-items:start}#lowbar button{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bush);cursor:pointer;font:16px var(--h);text-align:left}#lowbar b{font-weight:600}#lowbar span{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#lowbar [hidden],#lowbar[hidden],#offer[hidden],:is(.placing,.fly,.saving,.filming) #lowbar{display:none}
+#offer{position:fixed;z-index:6;left:50%;top:16px;transform:translateX(-50%);width:min(400px,calc(100vw - 32px));padding:16px;border-radius:8px;background:var(--bush);border:1px solid var(--line);box-shadow:0 8px 30px #000a}#offer>b{font:700 26px/1.1 var(--h)}#offer p{margin:6px 0 0}
+[data-dark=on] .topo #topomap{background:#10181c}
+[data-dark=on] .topo #topomap :is(.leaflet-tile-pane,.leaflet-old-pane,.leaflet-overlay-pane,.leaflet-arrows-pane){filter:invert(1) hue-rotate(180deg) brightness(.85)}
+[data-dark=on] .credit{background:#10181cd9;color:#c9d3c8}

@@ -1049,7 +1049,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
 
   // ---- Video -------------------------------------------------------------
   /** Draws at the video's size and hands over every picture with the huts in it, until called with null. */
-  function film(to) { filming = to; resize(); }
+  function film(to) { filming = to; resize(); wake(); }
   /** Where the walker's dot is in the picture, or null when there is none. */
   function dotAt() {
     if (!walker.visible) return null;
@@ -1058,15 +1058,20 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   }
 
   // ---- Loop --------------------------------------------------------------
+  /** Out of sight under the topo map. */
+  const hidden = () => !filming && !fly && document.body.classList.contains('topo');
+  /** Starts drawing again once the map can be seen. */
+  function wake() { if (!asleep || hidden()) return; asleep = false; last = performance.now(); requestAnimationFrame(loop); }
   ctl.addEventListener('change', () => { dirty = true; });
   ctl.addEventListener('start', () => { glide = null; hands = ctl.target.clone(); });
   ctl.addEventListener('end', () => { if (hands && hands.distanceTo(ctl.target) > where().dist * 0.03) onDrag(); hands = null; });
 
+  let asleep = false;
   function loop(now) {
+    if (hidden()) { asleep = dirty = true; return; } // nothing runs until wake()
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (!filming && !fly && document.body.classList.contains('topo')) { dirty = true; return; } // out of sight under the topo map
     if (!region || !ground) { if (dirty) { renderer.render(scene, camera); dirty = false; } return; }
     if (fly) { if (fly.playing) tickFly(dt); }
     else if (drift) tickTour(dt);
@@ -1130,5 +1135,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

@@ -1,5 +1,6 @@
 // The night sky from a hut: a picture for its page, and the whole screen to look round, slide through the night and save.
 // Works with no reception: the stars, the land and the sums are all on the device.
+import { still } from '../low.js';
 import NAMES from '../data/sky/names.json' with { type: 'json' };
 import { REGIONS, regionById } from '../geo.js';
 import { loadHeights } from '../heights.js';
@@ -62,7 +63,6 @@ export async function nightPicture(hut, day, W, H) {
 }
 
 export function createNight({ box, huts, isBagged, download, trouble, onHut }) {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let on = false, hut = null, day = '', land = null, seen = [], night = null, t = 0, az = 0, tilt = 20, tall = 70, names = true, red = false, playing = false, follow = false, drift = 0;
   let p = null, sky = null, W = 0, H = 0, frame = 0, need = true, job = 0, touched = 0, then = 0, painted = 0, before = null, drew = 0, spots = [];
   const compass = createCompass(() => { need = true; }), fingers = new Map();
@@ -155,7 +155,7 @@ export function createNight({ box, huts, isBagged, download, trouble, onHut }) {
   function draw(now) {
     const view = setView(), scale = Math.min(2, devicePixelRatio || 1) * (playing || fingers.size ? 0.75 : 1);
     p.setLand(land);
-    p.paint({ view, scale, time: calm.matches ? 0 : now / 1000 }, sky);
+    p.paint({ view, scale, time: still() ? 0 : now / 1000 }, sky);
     const c = $('.over'), d = Math.min(2, devicePixelRatio || 1);
     if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
     const cx = c.getContext('2d');
@@ -220,7 +220,7 @@ export function createNight({ box, huts, isBagged, download, trouble, onHut }) {
     if (playing) { goTo(t + dt * (night.to - night.from) / 26000); if (t >= night.to) { playing = false; buttons(); } }
     if (follow && compass.settle()) need = true;
     // Stars twinkle for a while after the last touch, then rest to spare the battery.
-    const alive = !calm.matches && now - touched < 40000 && now - painted > 60;
+    const alive = !still() && now - touched < 40000 && now - painted > 60;
     if (!need && !alive) return;
     need = false; painted = now; drew++;
     try { draw(now); } catch { recover(); }

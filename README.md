@@ -34,6 +34,17 @@ The gear button opens Settings (`src/settings.js`): map style, which maps to kee
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
+## Low battery mode
+
+The battery button beside the map, or the switch at the top of Settings, turns it on. Chrome also lets the site offer it once when the battery falls to 20%. It is never turned on without asking. `src/low.js` holds the choice, on this device only and apart from the settings, which it never changes: anything that behaves differently asks `low.on`, or `still()` for things that move by themselves.
+
+- Only the topo map is shown, and the 3D map is not even loaded if the site opens in this mode. Flybys, videos and the screen saver say why they don't play.
+- The position is looked up every two minutes, for as long as it takes to get within 25 m, and only while the map or the Today page can be seen (`save` in `src/gps.js`). The strip over the map says how old it is and has an Update button.
+- Downloads and syncing that start by themselves wait, and a download never keeps the screen on. Anything someone asks for still runs. DOC alerts are still fetched when the site opens.
+- The dark map is a CSS filter over the tiles and lines, so anything drawn in those panes must still be told apart when turned round. It has its own switch, for strong sun.
+
+With or without this mode, the 3D map stops its drawing loop while the topo map covers it: call `map.wake()` when it comes back into view.
+
 ## Syncing
 
 Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp, photo, track note and leg time syncs separately, and the latest change wins.
