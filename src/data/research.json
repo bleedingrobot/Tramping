@@ -401,5 +401,1269 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "ohau-choice",
+  "huts": [
+   "tararua/south-ohau-hut",
+   "tararua/north-ohau-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Both huts are one trip from Poads Road. In low, settled water, walk up the river: about 3 h 30 to South Ohau Hut, or 3 to 4 hours to North Ohau Hut. The two rivers meet about 1 h 15 below each hut.",
+   "One party did both in a weekend: North Ohau Hut on the first night, over Deception Spur to South Ohau Hut the next day, and out down the river. Another came out from South Ohau Hut in one day with a side trip to North Ohau Hut.",
+   "If the river is up or rain is coming, go to South Ohau Hut over the tops by Waiopehu Hut. It is much longer, but stays out of the river. North Ohau Hut has no track that avoids the river."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/ohau-huts.webp",
+    "width": 1400,
+    "height": 1847,
+    "alt": "Topo map of the ways to North Ohau and South Ohau huts from Poads Road",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Marked track over Waiopehu to South Ohau Hut"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Ōhau Gorge Track, then the river or the taped track beside it, to North Ohau Hut"
+     },
+     {
+      "color": "#1257d6",
+      "text": "Up the South Ōhau River to South Ohau Hut"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-12_otaki-and-ohau-bush-bash-tararua-forest"
+   },
+   {
+    "name": "Wellington club report, January 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-01-17_northern-crossing-with-a-difference-tararua-forest"
+   },
+   {
+    "name": "Trip blog, April 2014",
+    "url": "https://trippytramping.blogspot.com/2014/04"
+   },
+   {
+    "name": "Tararua Footprints: Ōhau Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/OhauValley"
+   },
+   {
+    "name": "DOC: North Ohau Hut",
+    "url": "https://doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-ohau-hut"
+   },
+   {
+    "name": "DOC: South Ohau Hut via Waiopehu and Dora Ridge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/south-ohau-hut-via-waiopehu-and-dora-ridge/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ohau-river",
+  "huts": [
+   "tararua/south-ohau-hut",
+   "tararua/north-ohau-hut"
+  ],
+  "topic": "Up the river",
+  "points": [
+   "Follow the Ōhau Gorge Track from Poads Road to the Blackwater Stream junction. DOC warns of slips along it, and in December 2026 added a warning about an active one: stay off it during and just after heavy rain.",
+   "From there to the river forks is about 40 minutes in the river. Or take Ozzie's Track, on the west side above the river. It starts just past the grassy clearing where Ōhau Hut once stood, and the tree sign is easy to miss.",
+   "Ozzie's Track isn't a DOC track or on the topo map. In January 2026 it was mostly benched, with a few slower bits. Its top end is in the South Ōhau, about 100 m above the forks, marked only with red and blue tape.",
+   "To South Ohau Hut from the forks: about 1 h 15, with thigh-deep pools and big boulders in the last kilometre.",
+   "To North Ohau Hut from the forks: about 1 h 15. A short gorge with a waist-deep pool comes first, past a large slip, then it gets easier. A 2015 party was on tiptoe in some pools."
+  ],
+  "gaps": [
+   "How the newest slip on the Ōhau Gorge Track looks on the ground. We found DOC's warning, but no trip report since."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Ohau Gorge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/ohau-gorge-track/"
+   },
+   {
+    "name": "Wellington club report, January 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-01-05_ozzies-track"
+   },
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-12_otaki-and-ohau-bush-bash-tararua-forest"
+   },
+   {
+    "name": "Wellington club report, January 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-01-17_northern-crossing-with-a-difference-tararua-forest"
+   },
+   {
+    "name": "Tararua Footprints: Ōhau Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/OhauValley"
+   },
+   {
+    "name": "Trip blog, April 2014",
+    "url": "https://trippytramping.blogspot.com/2014/04"
+   },
+   {
+    "name": "Tararua club report, January 2015",
+    "url": "https://ttc.org.nz/TripReports/2015-01-14-NorthOhauHut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "south-ohau-tops",
+  "huts": [
+   "tararua/south-ohau-hut"
+  ],
+  "topic": "Over the tops by Waiopehu",
+  "points": [
+   "Poads Road to Waiopehu Hut is 4 to 5 hours. DOC says to carry at least 2 litres each, as there is no water on the climb.",
+   "Then over Twin Peak and Richards Knob, along Dora Ridge past Butcher Saddle, and down Yeates Track to the hut. DOC gives 8 to 9 hours in all from Poads Road, on a different page 7 to 8.",
+   "Yeates Track is steep: about 1 h 15 up, or up to 1 h 30 down. It was cleared early in 2026, and in July 2026 was steep and slippery near the hut.",
+   "Te Matawai Hut is about 2 hours from South Ohau Hut this way. A March 2024 party took 1 h 30 coming down."
+  ],
+  "sources": [
+   {
+    "name": "DOC: South Ohau Hut via Waiopehu and Dora Ridge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/south-ohau-hut-via-waiopehu-and-dora-ridge/"
+   },
+   {
+    "name": "DOC: South Ohau Hut",
+    "url": "https://www.doc.govt.nz/link/61258814dbfd43419f8e90d0b4bf134d.aspx"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "Tararua Footprints: Ōhau Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/OhauValley"
+   },
+   {
+    "name": "Wellington club report, March 2024",
+    "url": "https://reports.wtmc.org.nz/reports/undated-156_evening-picnic-at-carkeek"
+   },
+   {
+    "name": "Hut Bagger: South Ohau Hut",
+    "url": "https://www.hutbagger.co.nz/huts/south-ohau-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "north-ohau-deception",
+  "huts": [
+   "tararua/north-ohau-hut",
+   "tararua/south-ohau-hut"
+  ],
+  "topic": "Between the huts, over Deception Spur",
+  "points": [
+   "This is a route, not a track. Going from North Ohau Hut, a marked trail behind the toilet climbs to the ridge south of point 897, then it is off track along the ridge. A 2014 party took 5 h 20 to South Ohau Hut by Girdlestone Saddle.",
+   "From the river forks, the foot of the spur is a very steep scramble through bush lawyer for the first 15 to 20 minutes. Allow about 2 h 30 to the ridge near point 865.",
+   "In July 2014 the ribbons from point 897 down to North Ohau Hut came and went, and it took about an hour of pushing through bush."
+  ],
+  "gaps": [
+   "A report on this route from the last ten years. These are from 2009 to 2014, so the markers may have gone."
+  ],
+  "sources": [
+   {
+    "name": "Trip blog, April 2014",
+    "url": "https://trippytramping.blogspot.com/2014/04"
+   },
+   {
+    "name": "Wellington club report, July 2014",
+    "url": "https://reports.wtmc.org.nz/reports/undated-751_north-ohau-hut"
+   },
+   {
+    "name": "Tararua Footprints: Ōhau Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/OhauValley"
+   },
+   {
+    "name": "Trip blog, August 2009",
+    "url": "https://windy.gen.nz/2009/08/25/trip-ohau-deception-spur-and-mangahao/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ohau-hazards",
+  "huts": [
+   "tararua/south-ohau-hut",
+   "tararua/north-ohau-hut"
+  ],
+  "topic": "Hazards and permission",
+  "points": [
+   "The river comes up fast in heavy rain and can't be crossed. The way out of South Ohau Hut is then up Yeates Track to Butcher Saddle and out by Gable End Ridge or Waiopehu. From North Ohau Hut we found only the river or the rough climb to the ridge, so wait for it to drop.",
+   "Get the right river at the forks: parties have gone up the North Ōhau by mistake in the dark.",
+   "The first kilometre from Poads Road is private farmland. No dogs."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Ōhau Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/OhauValley"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "DOC: Ohau Gorge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/ohau-gorge-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "south-ohau-state",
+  "huts": [
+   "tararua/south-ohau-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Ten bunks, built in 2008, with a potbelly stove, a roof water tank and a good camping flat.",
+   "A visitor in September 2025 found no dry firewood."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/south-ohau-hut.webp",
+    "width": 1066,
+    "height": 600,
+    "alt": "South Ohau Hut, a wooden hut with a covered deck in the bush",
+    "credit": "South Ohau Hut. Photo: Bev Bacon, Department of Conservation, CC BY 4.0."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: South Ohau Hut",
+    "url": "https://www.doc.govt.nz/link/61258814dbfd43419f8e90d0b4bf134d.aspx"
+   },
+   {
+    "name": "Hut Bagger: South Ohau Hut",
+    "url": "https://www.hutbagger.co.nz/huts/south-ohau-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "north-ohau-state",
+  "huts": [
+   "tararua/north-ohau-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Four bunks, small and quiet, free, opened in June 2006. Water comes off the roof into a tank, and the river is close.",
+   "Visitors found mould on the bunks, walls and ceiling from December 2025 to February 2026. The mattresses were cleaned in February, and in April 2026 it was called a nice little hut.",
+   "There is no fire listed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: North Ohau Hut",
+    "url": "https://doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-ohau-hut"
+   },
+   {
+    "name": "Hut Bagger: North Ohau Hut",
+    "url": "https://www.hutbagger.co.nz/huts/north-ohau-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "otaki-gorge-road",
+  "huts": [
+   "tararua/waitewaewae-hut",
+   "tararua/nichols-hut",
+   "tararua/anderson-memorial-hut",
+   "tararua/island-forks-hut"
+  ],
+  "topic": "Road closure",
+  "points": [
+   "Ōtaki Gorge Road, the usual way to Ōtaki Forks, has been closed by a slip near Roaring Meg bridge since mid November 2026. DOC doesn't expect it to open until later in January 2027. The council gave no date on 16 December.",
+   "The council says to stay out of the closed area on foot and by bike as well.",
+   "The Pukeatua Track also reaches Ōtaki Forks, from South Mangaone Road in 6 to 7 hours. A student walked it to Parawai Lodge in April 2025, when road works had shut the gorge road. We couldn't confirm that it is open now, so ask DOC first.",
+   "Until the road opens, the surest way to these huts is from Poads Road over the main range, or from the Wairarapa side."
+  ],
+  "gaps": [
+   "Whether DOC's older emergency track around Blue Bluff can be reached at the moment. The new slip is about 1 km from there, so don't count on it."
+  ],
+  "sources": [
+   {
+    "name": "Kapiti news, 16 December 2026",
+    "url": "https://www.kcnews.co.nz/2026/12/16/roaring-meg-a-bridge-to-nowhere-in-otaki-gorge/"
+   },
+   {
+    "name": "Infrastructure News, 7 December 2026",
+    "url": "https://infrastructurenews.co.nz/story/battle-to-get-otaki-gorge-rd-reopened-by-christmas"
+   },
+   {
+    "name": "Te Araroa trail notes, Wellington region",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/6/html?ShowAllContent=true"
+   },
+   {
+    "name": "DOC: Tararua Peaks and Main Range Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-peaks-main-range-circuit/"
+   },
+   {
+    "name": "DOC: Pukeatua Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/pukeatua-track/"
+   },
+   {
+    "name": "Victoria University club report, April 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2335"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "waitewaewae-ways",
+  "huts": [
+   "tararua/waitewaewae-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Ōtaki Forks when the road is open: 10 km, 5 to 7 hours. Parties took 4 h 30 to 6 hours from Parawai Lodge.",
+   "Cross two swing bridges, climb over the top of a large slip, then go by Papa Creek and Saddle Creek to the Plateau, about halfway. Orange triangles mark the junction at Arapito Creek. The main track sidles around the bend of the river to the hut.",
+   "The low water shortcut follows Arapito Creek down to the Ōtaki River and then up it, with no markers. A 2020 party found the pool in front of the hut over chest deep and crossed 20 to 30 m upstream. Leave it alone if the river is up.",
+   "From the tops: Anderson Memorial Hut 4 to 5 hours, Nichols Hut 5 hours. The descent from Shoulder Knob drops over 900 m and is very steep in places."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitewaewae Hut Track",
+    "url": "https://www.doc.govt.nz/link/1654bb5a2d0e42d6906800b39085b571.aspx"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "DOC: Tararua Peaks and Main Range Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-peaks-main-range-circuit/"
+   },
+   {
+    "name": "Wellington club report, February 2020",
+    "url": "https://reports.wtmc.org.nz/reports/2020-02-14_the-wtmc-takes-over-island-forks-hut"
+   },
+   {
+    "name": "Wellington club report, January 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-01-14_the-island-forks-wet-undies-club-tararua"
+   },
+   {
+    "name": "Wellington club report, no date",
+    "url": "https://wtmc.org.nz/trip-report/mini-sk-turned-section-of-the-ta/"
+   },
+   {
+    "name": "Victoria University club report, April 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2335"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "waitewaewae-hazards",
+  "huts": [
+   "tararua/waitewaewae-hut"
+  ],
+  "topic": "Hazards",
+  "points": [
+   "The side streams on the track have no bridges and come up quickly in rain. In February 2026 a visitor said they were hard to cross in the wet.",
+   "On the large slip, a January 2023 party lost the orange tape on the way back and had to slide down a steep hillside to the track. Turn back to the last marker if you lose it.",
+   "Going on to the tops, carry plenty: DOC says there is no water on the 1,000 m climb."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitewaewae Hut Track",
+    "url": "https://www.doc.govt.nz/link/1654bb5a2d0e42d6906800b39085b571.aspx"
+   },
+   {
+    "name": "DOC: Tararua Middle Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-middle-crossing/"
+   },
+   {
+    "name": "Wellington club report, January 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-01-14_the-island-forks-wet-undies-club-tararua"
+   },
+   {
+    "name": "Hut Bagger: Waitewaewae Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waitewaewae-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "waitewaewae-state",
+  "huts": [
+   "tararua/waitewaewae-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Sixteen bunks. It was repainted in September 2024 and got a new roof in March 2025.",
+   "Tidy in 2026, but short of dry wood, with rats about in June. Busy with Te Araroa walkers in summer."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Waitewaewae Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waitewaewae-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "main-range-line",
+  "huts": [
+   "tararua/dracophyllum-hut",
+   "tararua/nichols-hut",
+   "tararua/anderson-memorial-hut",
+   "tararua/waitewaewae-hut"
+  ],
+  "topic": "Best way in: one trip along the range",
+  "points": [
+   "These four huts are on one line, so bag them together. From Poads Road: Waiopehu Hut 4 to 5 hours, Te Matawai Hut 4 to 5, Dracophyllum Hut 4 to 5, Nichols Hut 3 to 4, Waitewaewae Hut 5, then Ōtaki Forks 5 to 7. DOC allows 4 to 5 days.",
+   "Anderson Memorial Hut is a side trip from Junction Knob, between Nichols and Waitewaewae. A Wellington party took just under 2 hours there and back.",
+   "While Ōtaki Gorge Road is closed, you can't be picked up at Ōtaki Forks. Go in and out from Poads Road, or cross to the Wairarapa.",
+   "From the Wairarapa, the Middle Crossing reaches Anderson Memorial Hut: Holdsworth to Powell Hut and Mid Waiohine Hut, then a climb of over 950 m to Aokaparangi, and 2 to 3 hours along the tops."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "Wellington club report, no date",
+    "url": "https://wtmc.org.nz/trip-report/mini-sk-turned-section-of-the-ta/"
+   },
+   {
+    "name": "DOC: Tararua Middle Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-middle-crossing/"
+   },
+   {
+    "name": "Te Araroa trail notes, Wellington region",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/6/html?ShowAllContent=true"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "main-range-hazards",
+  "huts": [
+   "tararua/dracophyllum-hut",
+   "tararua/nichols-hut",
+   "tararua/anderson-memorial-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Most of the way is in the open above 1,000 m, and the last part to Nichols Hut and over Mt Crawford has no formed track. Wait at a hut for clear weather: DOC warns of extreme wind, rain and snow even in summer.",
+   "Te Matawai to Dracophyllum has steep drops and scrambling between Pukematawai and Butcher Knob. Te Araroa says it is not a section for bad weather.",
+   "At Junction Knob, take care which way you leave. The route from Anderson Memorial Hut up to it was hard to find in wind and cloud in January 2023.",
+   "There is no sure water between huts."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   },
+   {
+    "name": "DOC: Tararua Peaks and Main Range Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-peaks-main-range-circuit/"
+   },
+   {
+    "name": "Te Araroa trail notes, Wellington region",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/6/html?ShowAllContent=true"
+   },
+   {
+    "name": "Hut Bagger: Anderson Memorial Hut",
+    "url": "https://www.hutbagger.co.nz/huts/anderson-memorial-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "dracophyllum-state",
+  "huts": [
+   "tararua/dracophyllum-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks, free, with no fire and a small water tank. Don't count on a bunk: in April 2025 it was full and someone camped outside.",
+   "Sites for six tents were built in June 2025.",
+   "It is damp. In October 2026 it had been cleaned and the mattresses were usable."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/dracophyllum-hut.webp",
+    "width": 1066,
+    "height": 600,
+    "alt": "Dracophyllum Hut, a tiny bright orange hut on a grassy clearing",
+    "credit": "Dracophyllum Hut. Photo: Joe Hansen, Department of Conservation, CC BY 4.0."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Dracophyllum Hut",
+    "url": "https://www.doc.govt.nz/link/58a79cf633714d24859bbb65e8c23404.aspx"
+   },
+   {
+    "name": "Victoria University club report, April 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2335"
+   },
+   {
+    "name": "Hut Bagger: Dracophyllum Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dracophyllum-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "nichols-state",
+  "huts": [
+   "tararua/nichols-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, just below Nichols Peak. Ten people were in it on one January night in 2020, so carry a tent in summer. Four campsites were added in June 2025.",
+   "Visitors were still giving it good reviews in July 2026."
+  ],
+  "sources": [
+   {
+    "name": "Tararua club report, January 2020",
+    "url": "https://ttc.org.nz/TripReports/2020-01-20-Park"
+   },
+   {
+    "name": "Hut Bagger: Nichols Hut",
+    "url": "https://www.hutbagger.co.nz/huts/nichols-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "anderson-state",
+  "huts": [
+   "tararua/anderson-memorial-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, built in 1979 and painted orange in March 2022, so it no longer looks like DOC's photo.",
+   "Dracophyllum and Nichols are the busy huts on Te Araroa. This one is off the trail."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/anderson-memorial-hut.webp",
+    "width": 1066,
+    "height": 600,
+    "alt": "Anderson Memorial Hut before 2022, pale green with a red roof",
+    "credit": "Anderson Memorial Hut before it was painted orange. Photo: Department of Conservation, CC BY 4.0."
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Anderson Memorial Hut",
+    "url": "https://www.hutbagger.co.nz/huts/anderson-memorial-hut"
+   },
+   {
+    "name": "Te Araroa trail notes, Wellington region",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/6/html?ShowAllContent=true"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "carkeek-choice",
+  "huts": [
+   "tararua/carkeek-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "No DOC track goes to this hut. Every way in is several days, so join it to the main range huts.",
+   "With Nichols Hut: go down to Park Forks and up the spur to Carkeek. It is the shorter way, but it means crossing the Park River. By track length we make it about 3 h 30 each way; we found no party's time for all of it.",
+   "Along the tops: 5 to 6 hours from Arete Hut or Tarn Ridge Hut, over Lancaster and along Carkeek Ridge. No big river, but it needs clear weather.",
+   "From Poads Road, two parties in January 2025 slept at Te Matawai or Arete Hut and reached Carkeek the next afternoon."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/carkeek.webp",
+    "width": 1400,
+    "height": 1805,
+    "alt": "Topo map of the ways to Carkeek Hut",
+    "key": [
+     {
+      "color": "#c2188b",
+      "text": "Nichols Hut to Park Forks, over the river and up the spur"
+     },
+     {
+      "color": "#1257d6",
+      "text": "Along the tops from Arete Hut or Tarn Ridge Hut over Lancaster"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Carkeek Hut",
+    "url": "https://www.doc.govt.nz/link/3bb248d9f8404e7db743e3d48ed18bb1.aspx"
+   },
+   {
+    "name": "Tararua Footprints: Waiohine Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/WaiohineValley"
+   },
+   {
+    "name": "Trip blog, January 2025",
+    "url": "https://mrgilbe2.blogspot.com/2025/02/carkeek-hut-seventh-times-charm.html"
+   },
+   {
+    "name": "Wellington club report, January 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-01-17_northern-crossing-with-a-difference-tararua-forest"
+   },
+   {
+    "name": "Wellington club report, March 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-03-05_carkeek-ridge-and-carkeek-hut"
+   },
+   {
+    "name": "Victoria University club report, January 2024",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2260"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "carkeek-ridge",
+  "huts": [
+   "tararua/carkeek-hut"
+  ],
+  "topic": "Along the tops over Lancaster",
+  "points": [
+   "In 2021 a party took 5 hours from Tarn Ridge Hut. In January 2025 another took 5 h 30 from Arete Hut. In 2024 Lancaster to the hut took just under 4 hours, both ways.",
+   "The drop off Lancaster towards Thompson is steep and is where people go wrong. In 2024 a party took the wrong spur, then found cairns down the right one. In 2025 there was no obvious way at first, then a clear line over the edge.",
+   "Along the ridge there are erosion chutes and slips. The large slip about halfway is easy to go around."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, March 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-03-05_carkeek-ridge-and-carkeek-hut"
+   },
+   {
+    "name": "Wellington club report, March 2024",
+    "url": "https://reports.wtmc.org.nz/reports/undated-156_evening-picnic-at-carkeek"
+   },
+   {
+    "name": "Wellington club report, January 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-01-17_northern-crossing-with-a-difference-tararua-forest"
+   },
+   {
+    "name": "Trip blog, January 2025",
+    "url": "https://mrgilbe2.blogspot.com/2025/02/carkeek-hut-seventh-times-charm.html"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "carkeek-forks",
+  "huts": [
+   "tararua/carkeek-hut",
+   "tararua/nichols-hut"
+  ],
+  "topic": "Between Nichols and Carkeek by Park Forks",
+  "points": [
+   "Volunteers cut the track from Nichols Hut to Park Forks not long before January 2024, and the one from the forks up to Carkeek too. Nichols visitors say it is well marked going down, and less so coming up.",
+   "At the forks, the spur starts at a cairn on the Carkeek side of the Park River. It is just under 2 hours up to the hut, and 1 h 30 to 1 h 45 down.",
+   "Going down from Carkeek, the bearing changes about four times. A January 2025 party lost the markers and turned back once. A steep erosion gully cuts into the track too.",
+   "The river is the catch: that party's first crossing was waist deep, with slippery rocks, after more than a week with no real rain."
+  ],
+  "sources": [
+   {
+    "name": "Victoria University club report, January 2024",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2260"
+   },
+   {
+    "name": "Wellington club report, January 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-01-17_northern-crossing-with-a-difference-tararua-forest"
+   },
+   {
+    "name": "Tararua Footprints: Waiohine Valley",
+    "url": "https://ttc.org.nz/TararuaFootprints/WaiohineValley"
+   },
+   {
+    "name": "Hut Bagger: Nichols Hut",
+    "url": "https://www.hutbagger.co.nz/huts/nichols-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "carkeek-state",
+  "huts": [
+   "tararua/carkeek-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, built in 1962 or 1963. It was painted orange in 2018 and had a window replaced in March 2024.",
+   "In January 2025 there was coal and cut firewood by the hut, and it was empty when they arrived."
+  ],
+  "gaps": [
+   "A report on the state of the hut from 2026."
+  ],
+  "sources": [
+   {
+    "name": "Trip blog, January 2025",
+    "url": "https://mrgilbe2.blogspot.com/2025/02/carkeek-hut-seventh-times-charm.html"
+   },
+   {
+    "name": "DOC: Carkeek Hut",
+    "url": "https://www.doc.govt.nz/link/3bb248d9f8404e7db743e3d48ed18bb1.aspx"
+   },
+   {
+    "name": "Hut Bagger: Carkeek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/carkeek-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "island-forks-choice",
+  "huts": [
+   "tararua/island-forks-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Up the Waitewaewae River from Waitewaewae Hut, in low water only. A 2020 party took 2 h 30 up in low water. A 2023 party took longer in deeper water. Allow a long day from Ōtaki Forks, or two.",
+   "There is no track. Go over the swing bridge above Waitewaewae Hut, drop to the river about 20 m past it, and take the left branch at the forks. The middle has grassy banks good for camping. The last part has deep pools and rock scrambles.",
+   "While Ōtaki Gorge Road is closed, that way in is shut too. The other ways are below."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/island-forks.webp",
+    "width": 1400,
+    "height": 1475,
+    "alt": "Topo map of the way to Island Forks Hut up the Waitewaewae River",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Marked track from Ōtaki Forks to Waitewaewae Hut and the swing bridge"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Up the river, no track, low water only"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2020",
+    "url": "https://reports.wtmc.org.nz/reports/2020-02-14_the-wtmc-takes-over-island-forks-hut"
+   },
+   {
+    "name": "Wellington club report, January 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-01-14_the-island-forks-wet-undies-club-tararua"
+   },
+   {
+    "name": "Tararua Footprints: Ōtaki River System",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/OtakiRiverSystem"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "island-forks-other",
+  "huts": [
+   "tararua/island-forks-hut"
+  ],
+  "topic": "Other ways in",
+  "points": [
+   "From Waiopehu, down Oriwa Ridge and a spur to the hut, all off track. A visitor in June 2025 found it good travel. Another party on Oriwa in January 2024 found pink markers, a working rainwater tank at the old Oriwa bivvy, and dense leatherwood near the summit. We found no time for the whole way.",
+   "From the west by the Mick Track: in July 2021 a party took about 7 h 30 from the Waitohu Stream. It starts on private land by the quarry, needs the landowner's permission, and the gate may be locked at dusk.",
+   "From the Waitewaewae Track, over the ridge from Saddle Creek and the Waitatapia Stream: one strong solo walker took about 9 hours from Ōtaki Forks in August 2019, with supplejack and leatherwood to push through."
+  ],
+  "gaps": [
+   "Who to ask about the Mick Track now. We've left out the name in the 2021 report, as this site is public."
+  ],
+  "sources": [
+   {
+    "name": "tramper.nz: Island Forks Hut",
+    "url": "https://tramper.nz/8867/island-forks-hut-island-forks-biv/"
+   },
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-12_otaki-and-ohau-bush-bash-tararua-forest"
+   },
+   {
+    "name": "Tararua club report, July 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-07-02-Waitewaewae"
+   },
+   {
+    "name": "Trip blog, August 2019",
+    "url": "https://tararualite.blogspot.com/2019/08/waitatapia-island-forks.html"
+   },
+   {
+    "name": "Tararua Footprints: Ōtaki River System",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/OtakiRiverSystem"
+   },
+   {
+    "name": "Hut Bagger: Island Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/island-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "island-forks-hazards",
+  "huts": [
+   "tararua/island-forks-hut"
+  ],
+  "topic": "Hazards",
+  "points": [
+   "In the wet there is no easy way out of the valley above the hut, and the river below it can't be walked. Go with a settled forecast.",
+   "In 2020 the deepest pool was just over standing depth with the river low, so line your pack.",
+   "Set a turn-around time if you go up and back in a day. The 2023 party reached the hut at 5.22 pm and camp just before 7."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Ōtaki River System",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/OtakiRiverSystem"
+   },
+   {
+    "name": "Wellington club report, February 2020",
+    "url": "https://reports.wtmc.org.nz/reports/2020-02-14_the-wtmc-takes-over-island-forks-hut"
+   },
+   {
+    "name": "Wellington club report, January 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-01-14_the-island-forks-wet-undies-club-tararua"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "island-forks-state",
+  "huts": [
+   "tararua/island-forks-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks, used by DOC for its wildlife work, and open to the public. Outside there is a picnic table, a fire pit and room for tents. Water is from the river.",
+   "In January 2026 it was warm and dry inside, and needed paint outside."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Island Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/island-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kapakapanui-choice",
+  "huts": [
+   "tararua/kapakapanui-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Ngatiawa Road. DOC gives 3 to 4 hours straight to the hut, and 7 to 9 hours for the loop over the summit. It makes a full day, or an easy night out.",
+   "Go clockwise, hut first: it is the shorter way to the hut, and the loop is easier that way round. The loop is about 13 km with 1,040 m of climbing.",
+   "A 2013 party took 2 h 40 to the hut, and 7 h 40 for the whole loop with long stops.",
+   "The tracks split at the river forks, about 12 minutes from the road. The hut track goes up beside the creek, then zig-zags. The hut to the summit is about an hour."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kapakapanui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/kapakapanui-hut/"
+   },
+   {
+    "name": "DOC: Kapakapanui Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/kapakapanui-track/"
+   },
+   {
+    "name": "Wild Things: Kapakapanui Loop",
+    "url": "https://www.wildthings.club/trails/wellington/waikanae/kapakapanui-loop/"
+   },
+   {
+    "name": "Trip blog, October 2013",
+    "url": "https://windy.gen.nz/2013/12/25/daywalk-the-kapakapanui-triangle/"
+   },
+   {
+    "name": "Tararua Footprints: Ngātiawa",
+    "url": "https://ttc.org.nz/TararuaFootprints/NgatiawaWaikanaeAndMangaoneValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kapakapanui-hazards",
+  "huts": [
+   "tararua/kapakapanui-hut"
+  ],
+  "topic": "Permission, river and track",
+  "points": [
+   "The track starts across private land. Keep to the markers, keep dogs on a lead and park clear of the gates.",
+   "DOC counts nine river crossings with no bridge in the first 20 minutes. Expect wet feet, and turn back if the river is up.",
+   "The track is steep, rooty and muddy, and DOC suggests going somewhere else in the wet."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kapakapanui Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/kapakapanui-track/"
+   },
+   {
+    "name": "Tararua Footprints: Ngātiawa",
+    "url": "https://ttc.org.nz/TararuaFootprints/NgatiawaWaikanaeAndMangaoneValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kapakapanui-renata",
+  "huts": [
+   "tararua/kapakapanui-hut"
+  ],
+  "topic": "On to Renata Hut",
+  "points": [
+   "The ridge from the summit joins Kapakapanui to Maymorn Junction and Renata Hut. In July 2025 a walker took 6 h 30 from Renata Hut to the car.",
+   "In April 2025 a student party climbed from Waiotauru Hut to the ridge by an overgrown spur, then took 3 h 30 from Kapakapanui Hut to the road."
+  ],
+  "sources": [
+   {
+    "name": "Tararua club report, July 2025",
+    "url": "https://ttc.org.nz/TripReports/2025-07-07Kapakapanui-RenataHut"
+   },
+   {
+    "name": "Victoria University club report, Renata loop, April 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2341"
+   },
+   {
+    "name": "Tararua Footprints: Ngātiawa",
+    "url": "https://ttc.org.nz/TararuaFootprints/NgatiawaWaikanaeAndMangaoneValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kapakapanui-state",
+  "huts": [
+   "tararua/kapakapanui-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, looked after by the Deerstalkers, and done up in 2019. There is little room to camp. You may get phone signal behind the toilet.",
+   "Very clean in December 2025. In July 2026 a visitor found graffiti and rubbish, and the fire hard to draw. Another walker found the fire out of order in July 2025. Take kindling and warm gear."
+  ],
+  "sources": [
+   {
+    "name": "Tararua club report, July 2025",
+    "url": "https://ttc.org.nz/TripReports/2025-07-07Kapakapanui-RenataHut"
+   },
+   {
+    "name": "Hut Bagger: Kapakapanui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kapakapanui-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "elder-choice",
+  "huts": [
+   "tararua/elder-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Akatarawa Saddle: walk the 4WD road to Maymorn Junction (about 2 h 30), then Renata Hut, then 4 to 5 hours along Renata Ridge to Elder Hut. A February 2025 party did it in one day, and arrived just before 4 pm.",
+   "From Kaitoke: 8 to 9 hours up Marchant Ridge to Alpha Hut, then 3 to 4 hours over Alpha and Aston to Elder Hut. This one is a good side trip on a Southern Crossing.",
+   "Best of both is one way: Akatarawa Saddle, Elder, Alpha, Kaitoke, in 3 days. That party did it in two, with an 11 h 30 second day.",
+   "The way from Ōtaki Forks over Mt Hector is out while Ōtaki Gorge Road is closed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Renata-Alpha Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/renata-alpha-crossing/"
+   },
+   {
+    "name": "Parawai club report, February 2025",
+    "url": "https://parawaitc.org.nz/trip-reports-2025/trip-report-278"
+   },
+   {
+    "name": "DOC: Tararua Southern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-southern-crossing/"
+   },
+   {
+    "name": "Tararua Footprints: Renata to Alpha",
+    "url": "https://ttc.org.nz/TararuaFootprints/RenataAlphaCrossing"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "elder-hazards",
+  "huts": [
+   "tararua/elder-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Between Elder Hut and Alpha Hut you are on the open tops. Finding the way off Aston towards Elder is hard in poor visibility.",
+   "If the weather turns before Aston, go back to Renata Hut. If it turns after, go on to Alpha Hut. Don't try to get out by the rivers on either side, because they have gorges.",
+   "The road from Akatarawa Saddle is shared with four wheel drives, and has deep puddles and a slip near Maymorn Junction."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Renata to Alpha",
+    "url": "https://ttc.org.nz/TararuaFootprints/RenataAlphaCrossing"
+   },
+   {
+    "name": "DOC: Renata-Alpha Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/renata-alpha-crossing/"
+   },
+   {
+    "name": "Victoria University club report, Renata loop, April 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2341"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "elder-water",
+  "huts": [
+   "tararua/elder-hut"
+  ],
+  "topic": "Water",
+  "points": [
+   "Carry water in. A visitor on 14 September 2026 found the tap on the hut's tank broken, and a party in February 2025 found it wasn't working either."
+  ],
+  "gaps": [
+   "Whether the tap has been mended since September 2026."
+  ],
+  "sources": [
+   {
+    "name": "Parawai club report, February 2025",
+    "url": "https://parawaitc.org.nz/trip-reports-2025/trip-report-278"
+   },
+   {
+    "name": "Hut Bagger: Elder Hut",
+    "url": "https://www.hutbagger.co.nz/huts/elder-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "elder-state",
+  "huts": [
+   "tararua/elder-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Four bunks at about 1,100 m, above the bush line, opened in March 2006. It got new cladding in July 2026. No fire is listed.",
+   "Earlier visitors found black mould. In 2026 they found new mattresses and a clean hut, with the tracks well cut."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Elder Hut",
+    "url": "https://www.hutbagger.co.nz/huts/elder-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tararua-west-hunting",
+  "huts": [
+   "tararua/kapakapanui-hut",
+   "tararua/elder-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "DOC is shooting goats, deer and pigs in parts of the forest park from 10 August 2026 to 30 June 2027, from the air and on the ground with dogs. The area is on DOC's map. Wear something bright and don't be surprised by a helicopter."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Renata to Alpha",
+    "url": "https://ttc.org.nz/TararuaFootprints/RenataAlphaCrossing"
+   },
+   {
+    "name": "Tararua Footprints: Ngātiawa",
+    "url": "https://ttc.org.nz/TararuaFootprints/NgatiawaWaikanaeAndMangaoneValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-30"
+ },
+ {
+  "id": "winchcombe-choice",
+  "huts": [
+   "tararua/winchcombe-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Waiohine Gorge over Cone and along Neill Ridge. A Wellington party took 2 h 15 to Cone Hut on a Friday night, 6 h 50 to the bivvy on Saturday, and 7 hours back to the car on Sunday.",
+   "The alternative is the Neill Winchcombe Circuit, 3 days: on from the bivvy to Mt Hector, along the Dress Circle to Alpha Hut, and back by Bull Mound and Cone Hut. It is about 37 km with 3,000 m of climbing.",
+   "In September 2026 a fast party went from Cone Hut past the bivvy to Alpha Hut in one day, 11 to 12 hours.",
+   "While Ōtaki Gorge Road is closed, don't plan to come out over Kime Hut to Ōtaki Forks."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/winchcombe.webp",
+    "width": 1400,
+    "height": 993,
+    "alt": "Topo map of the ways to Winchcombe Bivvy",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Cone Hut over Cone and along Neill Ridge, a marked track"
+     },
+     {
+      "color": "#c2188b",
+      "text": "On to Mt Hector and Kime Hut, open ridge with no formed track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, no date",
+    "url": "https://wtmc.org.nz/trip-report/winchcombe-biv-tararua-forest-park/"
+   },
+   {
+    "name": "DOC: Neill Winchcombe Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/neill-winchcombe-circuit/"
+   },
+   {
+    "name": "Trip blog, September 2026",
+    "url": "https://sarahtrampsnz.com/neill-winchcombe-circuit-tararua-range/"
+   },
+   {
+    "name": "Wild Things: Neill Winchcombe Loop",
+    "url": "https://www.wildthings.club/trails/wellington/greytown/neill-winchcombe-loop/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "winchcombe-hazards",
+  "huts": [
+   "tararua/winchcombe-bivvy"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Neill Ridge has steep ups and downs, and a large slip that you go around through the bush on the side that hasn't slipped.",
+   "The bivvy is about 30 m off the track just before the bush ends, and is easy to walk past.",
+   "Beyond the bivvy there is no formed route to Mt Hector, only a narrow, exposed ridge with steep drops. Check the weather there, and wait or turn back if it is poor. In September 2026 there were snow drifts about a metre deep.",
+   "If you do the circuit, the Tauwharenīkau River below Bull Mound has no bridge. It was mid-thigh deep in September 2026, and may not be passable after rain."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Neill Winchcombe Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/neill-winchcombe-circuit/"
+   },
+   {
+    "name": "Wellington club report, no date",
+    "url": "https://wtmc.org.nz/trip-report/winchcombe-biv-tararua-forest-park/"
+   },
+   {
+    "name": "Trip blog, September 2026",
+    "url": "https://sarahtrampsnz.com/neill-winchcombe-circuit-tararua-range/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "winchcombe-state",
+  "huts": [
+   "tararua/winchcombe-bivvy"
+  ],
+  "topic": "What the bivvy is like",
+  "points": [
+   "Two bunks in a tiny bivvy, and free. It was flown in during April 2021, the third on this site. The Backcountry Trust owns it and volunteers look after it. There is a toilet with no walls.",
+   "Bring a small tent in case it is full. There is room for one, or two at a squeeze.",
+   "Water comes off the roof into a tank, which was about a third full in June 2026. Carry enough to get by if it is empty.",
+   "In great condition in June 2026. The track to it was cut and marked again not long before January 2025, and there is phone signal."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Winchcombe Bivouac",
+    "url": "https://www.doc.govt.nz/link/b821a863b6be4eed992cf6e81edc58cf.aspx"
+   },
+   {
+    "name": "Tararua club report, January 2025",
+    "url": "https://ttc.org.nz/TripReports/2025-01-09NeillWinchcombe"
+   },
+   {
+    "name": "Hut Bagger: Winchcombe Biv No. 3",
+    "url": "https://hutbagger.co.nz/huts/winchcombe-biv-no-3-2021"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
