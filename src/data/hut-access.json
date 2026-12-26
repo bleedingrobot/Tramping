@@ -1,1 +1,34 @@
-{"ruahine/te-ekaou-hut": {"note": "There is no public road from Pohangina Valley East Road to the park here. The way in crosses a farm, and only by arranging it with the landowner first. DOC cannot give out their details.", "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/"}, "ruahine/top-gorge-hut": {"note": "No marked track leads here from a road end. The ways in are unofficial and mostly along the upper Pohangina River, from Longview or Leon Kinvig huts.", "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/top-gorge-hut/"}, "ruahine/hapi-daze-hut": {"note": "The old way in over private land from Paget and Ellison Roads is closed.", "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/happy-daze-hut/"}, "ruahine/forks-hut": {"note": "There is no public road from Pohangina Valley East Road to the park here. The way in crosses a farm to Te Ekaou Hut, and only by arranging it with the landowner first. DOC cannot give out their details.", "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/"}, "tararua/north-mangahao-bivvy": {"note": "There are no tracks to this bivvy. DOC's way in is from Scotts Road, through the forestry and then through bush with few landmarks, so you need good navigation skills.", "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-mangahao-bivvy/"}}
+{
+ "ruahine/te-ekaou-hut": {
+  "note": "There is no public road from Pohangina Valley East Road to the park here. The way in crosses a farm, and only by arranging it with the landowner first. DOC cannot give out their details.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/"
+ },
+ "ruahine/top-gorge-hut": {
+  "note": "No marked track leads here from a road end. The ways in are unofficial and mostly along the upper Pohangina River, from Longview or Leon Kinvig huts.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/top-gorge-hut/"
+ },
+ "ruahine/hapi-daze-hut": {
+  "note": "The old way in over private land from Paget and Ellison Roads is closed.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/happy-daze-hut/"
+ },
+ "ruahine/forks-hut": {
+  "note": "There is no public road from Pohangina Valley East Road to the park here. The way in crosses a farm to Te Ekaou Hut, and only by arranging it with the landowner first. DOC cannot give out their details.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/"
+ },
+ "tararua/north-mangahao-bivvy": {
+  "note": "There are no tracks to this bivvy. DOC's way in is from Scotts Road, through the forestry and then through bush with few landmarks, so you need good navigation skills.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-mangahao-bivvy/"
+ },
+ "tararua/north-ohau-hut": {
+  "note": "There is no track all the way to this hut. DOC gives 3 to 4 hours up the Ōhau valley, and you need a map, compass and GPS. People start from Poads Road and walk up the river, so go only when it is low.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/north-ohau-hut/"
+ },
+ "tararua/carkeek-hut": {
+  "note": "No DOC track goes to this hut and it is a day or more from any road. DOC gives about 5 hours from Tarn Ridge Hut, finding your own way.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/carkeek-hut/"
+ },
+ "tararua/island-forks-hut": {
+  "note": "No track goes to this hut. Most people go up the Waitewaewae River from Waitewaewae Hut when it is low. The road to Ōtaki Forks, where that way starts, is closed for now.",
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-peaks-main-range-circuit/"
+ }
+}
