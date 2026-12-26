@@ -1,0 +1,58 @@
+[
+  {
+    "id": "forks-te-ekaou-best-way",
+    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
+    "topic": "Best way in",
+    "points": [
+      "Cross the farm at Komako, on Pohangina Valley East Road, with the farmer's permission. The farm track goes to Te Ekaou Hut first, then a steep cut track goes on to Forks Hut.",
+      "Road to Te Ekaou: about 4.5 km, measured on the Topo50 map. tramper.nz says 3 km. Te Ekaou to Forks: about 1.7 km. DOC asks for caution on the steep part.",
+      "Both huts fit in a day, back the same way. 5 to 7 hours return is our estimate, not a published time."
+    ],
+    "sources": [
+      { "name": "DOC: Te Ekaou Hut", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/te-ekaou-hut/" },
+      { "name": "tramper.nz: Te Ekaou Hut", "url": "https://tramper.nz/7086/te-ekaou-hut/" }
+    ],
+    "added": "2026-12-27",
+    "checked": "2026-12-27",
+    "recheck": "2027-12-27"
+  },
+  {
+    "id": "forks-te-ekaou-permission",
+    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
+    "topic": "Permission to cross the farm",
+    "points": [
+      "You must arrange it with the landowner first, and it is up to them. DOC cannot give out their details.",
+      "On 5 October 2026 the farm was closed for lambing. We found no date for it opening again, so ask.",
+      "Ask the Manawatū Deerstalkers how to reach the farmer. They replaced the deck at Forks Hut and reported on the access. Their branch phone is 06 356 8747."
+    ],
+    "sources": [
+      { "name": "DOC: Forks Hut", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/forks-hut/" },
+      { "name": "Ruahine Users Group minutes, 5 October 2026", "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf" },
+      { "name": "Manawatū Deerstalkers", "url": "https://www.deerstalkers.org.nz/branches/north-island/manawatu" }
+    ],
+    "added": "2026-12-27",
+    "checked": "2026-12-27",
+    "recheck": "2027-01-27"
+  },
+  {
+    "id": "forks-te-ekaou-other-ways",
+    "huts": ["ruahine/te-ekaou-hut", "ruahine/forks-hut"],
+    "topic": "If you can't cross the farm",
+    "points": [
+      "Makawakawa Stream: a bit over 5 km up the stream bed from the road bridge to Forks Hut, with no track. Low flow and a dry forecast only. Trampers report one waterfall to scramble around and narrow gorges that can't be passed in a flood.",
+      "Te Ekaou Stream: 2 to 4 hours, says tramper.nz. About 3 km on grassy banks, 1 km in the stream, then a steep climb to the track between the huts.",
+      "Takapari Road: 5 km and 2.5 to 5 hours from the road end to Forks Hut, partly off track. The road needs a 4WD and is usually shut to vehicles from June to October.",
+      "Check the right to walk the streams with the Outdoor Access Commission first. tramper.nz says both have public strips beside them, and the public access map shows a gap of about 100 m on the Makawakawa. DOC says no public road reaches the park from here."
+    ],
+    "sources": [
+      { "name": "tramper.nz: Forks Hut", "url": "https://tramper.nz/7082/forks-hut-ruahine-/" },
+      { "name": "tramper.nz: Te Ekaou Hut", "url": "https://tramper.nz/7086/te-ekaou-hut/" },
+      { "name": "tramper.nz forum, 2016", "url": "https://tramper.nz/forums/thread/8872" },
+      { "name": "DOC: way in by Takapari Road", "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/huts/mid-pohangina-hut/" },
+      { "name": "Outdoor Access Commission", "url": "https://www.herengaanuku.govt.nz/" }
+    ],
+    "added": "2026-12-27",
+    "checked": "2026-12-27",
+    "recheck": "2027-12-27"
+  }
+]
