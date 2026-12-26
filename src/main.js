@@ -944,8 +944,14 @@ async function printReader() {
   addEventListener('afterprint', () => { document.title = title; $('print').innerHTML = ''; $('print').className = 'paper'; whole.remove(); }, { once: true });
   print();
 }
+/** A map or photo from the research notes, large enough to read, to be moved about with a finger. */
+function openPicture(img) {
+  reader.querySelector('[data-printreader]').hidden = true;
+  $('readerpage').innerHTML = `<img class="large" src="${esc(img.getAttribute('src'))}" alt="${esc(img.alt)}">`;
+  reader.showModal();
+}
 reader.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d) return; if ('shutreader' in d) reader.close(); if ('printreader' in d) printReader(); });
-reader.addEventListener('close', () => { free(reading); reading = null; $('readerpage').innerHTML = ''; });
+reader.addEventListener('close', () => { free(reading); reading = null; $('readerpage').innerHTML = ''; reader.querySelector('[data-printreader]').hidden = false; });
 const sizePages = () => $('readerpage').style.setProperty('--zoom', Math.min(1, innerWidth / 810));
 addEventListener('resize', sizePages); sizePages();
 
@@ -1868,6 +1874,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
+  if (d.picture) return openPicture(b.querySelector('img'));
   if ('research' in d) return go({ research: true }, 'plan');
   if ('offland' in d) return showOff(plan);
   if (d.settings) { go({ settings: d.settings }); if (d.settings === 'links') share.refresh(true); return; }

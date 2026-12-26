@@ -13,6 +13,29 @@
    "Te Ekaou to Forks is 1.9 km and took that party about an hour. It is mostly easy going through bush, then a very steep drop beside a cliff to the stream forks. You cross the stream to reach the hut.",
    "Walking from the road and back, 5 to 7 hours is our estimate, not a published time."
   ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/forks-te-ekaou.webp",
+    "width": 1400,
+    "height": 1010,
+    "alt": "Topo map of the ways in to Te Ekaou and Forks huts from Komako",
+    "key": [
+     {
+      "color": "#c2188b",
+      "text": "Farm track, only with permission"
+     },
+     {
+      "color": "#d9480f",
+      "text": "Track between the huts"
+     },
+     {
+      "color": "#1257d6",
+      "text": "Makawakawa Stream, low flow only, no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
+  ],
   "sources": [
    {
     "name": "DOC: Te Ekaou Hut",
@@ -118,6 +141,15 @@
    "The Manawatū Deerstalkers replaced the deck at Forks Hut, as reported in October 2026.",
    "Water is from a tank at Te Ekaou and from the river at Forks."
   ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/te-ekaou-hut.webp",
+    "width": 1062,
+    "height": 596,
+    "alt": "Te Ekaou Hut, a small hut with a red roof in the bush",
+    "credit": "Te Ekaou Hut. Photo: Kane Sayer, Department of Conservation, CC BY 4.0."
+   }
+  ],
   "sources": [
    {
     "name": "Hutbagger: Forks Hut",
@@ -150,6 +182,29 @@
    "There are two ways in, and no marked track all the way on either. You need to be good with a map, compass and GPS.",
    "From the east, Kopikopiko Road near Pahīatua: about 2 hours each way, but only with the farm's permission. This is the short way, so ask first.",
    "From the west, Scotts Road near Tokomaru: no farm permission mentioned by DOC or any report we read. Allow 5 hours or more each way, so start early or stay a night."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/north-mangahao.webp",
+    "width": 1400,
+    "height": 1083,
+    "alt": "Topo map of the two ways in to North Mangahao Bivvy",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Forest roads, drawn roughly: follow the signs"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Cut track to Punga Hut, then dashed where there is no reliable track"
+     },
+     {
+      "color": "#1257d6",
+      "text": "Rough way from Kopikopiko Road, only with the farm's permission"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye from the map and trip reports, so don't navigate by them."
+   }
   ],
   "sources": [
    {
