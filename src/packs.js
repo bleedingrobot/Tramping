@@ -173,11 +173,13 @@ export const sizeOf = (id) => (live[id] ?? held[id])?.parts.reduce((a, b) => a +
 /** Whether any of these areas has files still to fetch, or a newer edition. */
 export const wants = (ids) => ids.some((id) => live[id] && (!whole(held[id]) || held[id].v !== live[id].v));
 
-let stop = null, resting = null;
+let stop = null, resting = null, misses = 0; // misses: how many tries in a row have failed
 export const saving = () => !!stop;
 /** Whether saving is only waiting for the connection to come back. */
 export const waiting = () => !!resting;
 export const pauseSaving = () => stop?.abort();
+/** Tries again at once if it is waiting, as when the phone wakes up. */
+export const nudge = () => { misses = 0; resting?.(); };
 /** Resolves after a while, or as soon as the connection comes back. Saving can be stopped meanwhile. */
 const rest = (ms, signal) => new Promise((ok, no) => {
   const end = () => { clearTimeout(timer); removeEventListener('online', end); signal.removeEventListener('abort', end); resting = null; if (signal.aborted) no(signal.reason); else ok(); };
@@ -218,7 +220,8 @@ export async function fetchPart(url, size, got, signal) {
 export async function saveAll(onProgress, ids, patient = false) {
   if (stop || !db) return;
   const { signal } = stop = new AbortController(), partial = new Map(), skip = new Set();
-  let trouble = null, misses = 0;
+  let trouble = null;
+  misses = 0;
   const get = async (id, i, size, v, prefix) => {
     const at = slot(id, i, prefix), old = await wait(store('readonly').get(at));
     if (old?.size === size) return;
@@ -262,8 +265,9 @@ export async function saveAll(onProgress, ids, patient = false) {
         if (signal.aborted || e?.name === 'QuotaExceededError') throw e;
         console.warn('Topo map', id, e);
         if (e instanceof Wrong) { trouble = e; skip.add(id); continue; }
-        if (!patient || ++misses > 12) throw e;
-        const quiet = rest(navigator.onLine ? Math.min(60000, 1500 * 2 ** misses) : 600000, signal);
+        misses++;
+        if (!patient || (navigator.onLine && misses > 12)) throw e;
+        const quiet = rest(Math.min(30000, 1500 * 2 ** misses), signal); // tried even when the browser says it is offline, as it can be wrong for a while after the phone wakes
         onProgress();
         await quiet;
         onProgress();

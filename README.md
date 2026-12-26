@@ -196,6 +196,8 @@ Not for navigation.
 - See-through, two-sided materials need `forceSinglePass`, or three.js draws them twice.
 - The panel shows before the 3D map's code runs, and `src/early.js` has the first area's files on their way by then. Saving maps for later waits until the first map is up.
 
+A phone stops a page's downloads when it sleeps or shows another app. `backAgain` in `src/main.js` starts them again as soon as the site is back on screen, unless someone pressed Pause, and the screen is kept on while Maps on this device is open and something is on its way.
+
 ## Working without reception
 
 - `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
