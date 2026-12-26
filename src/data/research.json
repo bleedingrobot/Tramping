@@ -4023,5 +4023,1894 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-pohangina-choice",
+  "huts": [
+   "ruahine/mid-pohangina-hut",
+   "ruahine/ngamoko-hut",
+   "ruahine/piripiri-hut",
+   "ruahine/leon-kinvig-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Go up the river from Pohangina Base at low flow for Mid Pohangina and Ngamoko. Two huts and back is a good weekend. Start from Limestone Road for Leon Kinvig.",
+   "A Wellington party did Mid Pohangina, Ngamoko and Piripiri over one weekend in February 2026: 5 h 30 to Mid Pohangina, 2 h 30 on to Ngamoko, then a 12 h second day over the tops to Piripiri and out.",
+   "The full trip is Limestone Road to Leon Kinvig (5 to 7 h), down the river to Mid Pohangina (6 to 8 h), then out (5 to 7 h), by DOC's times. You need a car at each end.",
+   "Mid Pohangina can also be reached from Tamaki West Road by Stanfield and Cattle Creek, 13 km and 6 h 30, which adds two huts, or from Takapari Road, 10 km and 5 h 30 to 7 h 30."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/pohangina.webp",
+    "width": 1400,
+    "height": 1381,
+    "alt": "Map of the tracks and river routes to Mid Pohangina, Ngamoko, Piripiri, Leon Kinvig, Stanfield, Cattle Creek and Traverse huts",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mid Pohangina Hut",
+    "url": "https://www.doc.govt.nz/link/54eec3d64ec3448498e9eb370e2922da.aspx"
+   },
+   {
+    "name": "DOC: Limestone Road to Pohangina Valley East Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/limestone-road-to-pohangina-valley-east-road/"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-pohangina-start",
+  "huts": [
+   "ruahine/mid-pohangina-hut",
+   "ruahine/ngamoko-hut",
+   "ruahine/piripiri-hut"
+  ],
+  "topic": "Starting from Pohangina Base",
+  "points": [
+   "The track start on the topo map is closed, with no trespassing signs. Walk in through Pohangina Base instead, which is public land.",
+   "Go to the fire depot at the back of the base, over the fence, and follow the taped track down to the river. Then walk up the river to the start of the DOC track, about an hour. Two reports from February 2026 give the same directions.",
+   "The land on both sides of the river before the park is private. Stay in the river bed.",
+   "The Ruahine Users Group said in October 2026 that access here is good as long as people stay in the river. DOC's page has a map of the public land."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mid Pohangina Hut",
+    "url": "https://www.doc.govt.nz/link/54eec3d64ec3448498e9eb370e2922da.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Hut Bagger: Mid Pohangina Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mid-pohangina-hut"
+   },
+   {
+    "name": "Ruahine Users Group minutes, October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-pohangina-way",
+  "huts": [
+   "ruahine/mid-pohangina-hut",
+   "ruahine/ngamoko-hut",
+   "ruahine/leon-kinvig-hut"
+  ],
+  "topic": "Up the valley",
+  "points": [
+   "The sidle track climbs high above the river for 3 to 4 hours. Some orange markers face along the track and are hard to see.",
+   "The swing bridge below Mid Pohangina is gone. A marked detour leads to the crossing.",
+   "Mid Pohangina to Ngamoko is in the river, 2 to 3 h, with many crossings. They were knee deep, some more, at low flow in February 2026.",
+   "Leon Kinvig to Ngamoko is 4 to 5 h down the river. About an hour below Leon Kinvig a gorge cannot be walked. A short, steep 15 minute track on the true left goes round it.",
+   "From Ngamoko a track climbs behind the hut to the Ngamoko Range, which you can follow north to Shorts Track and Limestone Road."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Limestone Road to Pohangina Valley East Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/limestone-road-to-pohangina-valley-east-road/"
+   },
+   {
+    "name": "DOC: Mid Pohangina Hut",
+    "url": "https://www.doc.govt.nz/link/54eec3d64ec3448498e9eb370e2922da.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Hut Bagger: Mid Pohangina Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mid-pohangina-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-kinvig-way",
+  "huts": [
+   "ruahine/leon-kinvig-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The hut was moved about 600 m down the river after Cyclone Gabrielle. The topo map, and the marker on this site, still show the old place, where only the fireplace pad is left. Follow the new signs. The old tracks are closed.",
+   "If your tramp does not bag this hut by itself, that is why. Tick it by hand.",
+   "From Limestone Road: up Shorts Track to the Ngamoko Range, then the poled route down a long open ridge to the south-east. DOC says 5 to 7 h. Out over Toka and Knights Track took a Wellington party 5 h 30 for 8.8 km in May 2025.",
+   "From Kashmir Road by Longview: 14.7 km, 6 h from the hut to Longview in May 2025, with five river crossings between the new and old sites.",
+   "After heavy rain the new site is cut off from the east, because you must cross the river."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Leon Kinvig Hut",
+    "url": "https://www.doc.govt.nz/link/2387df0ebd814f509af1787a563926b9.aspx"
+   },
+   {
+    "name": "DOC: Limestone Road to Pohangina Valley East Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/limestone-road-to-pohangina-valley-east-road/"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_leon-kinvig-hut-ruahine-traverse-ruahine-forest"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-piripiri-way",
+  "huts": [
+   "ruahine/piripiri-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "There is no marked way to Piripiri, and DOC says only fit, very experienced people should try. The open tops are ringed with thick leatherwood.",
+   "In February 2026 a party left Ngamoko at 6.30 am: 1.5 km down the river to a slip, up a side stream and spur, through leatherwood from about 1,000 m, over the saddle and down to Piripiri Stream. It took 5 h.",
+   "Getting out along an unofficial trapline spur to the main valley track took another 5 h, then 2 h to Pohangina Base.",
+   "Do not follow Piripiri Stream down to the Pohangina River without asking. DOC says it crosses private land and needs permission.",
+   "The map shows a route over the Ngamoko tops from the track above Ngamoko Hut. DOC says it is not maintained and is overgrown."
+  ],
+  "gaps": [
+   "Who to ask about the private land on Piripiri Stream."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Piripiri Hut",
+    "url": "https://www.doc.govt.nz/link/f0ef8a55fe4c411e85a350935187cbc7.aspx"
+   },
+   {
+    "name": "DOC: Ngamoko Hut",
+    "url": "https://www.doc.govt.nz/link/ea5b09765440466da803b9cbfed47b07.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-pohangina-hazards",
+  "huts": [
+   "ruahine/mid-pohangina-hut",
+   "ruahine/ngamoko-hut",
+   "ruahine/piripiri-hut",
+   "ruahine/leon-kinvig-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Keep out of the valley when the river is up. The routes between the huts are in the water.",
+   "Piripiri Stream had fresh slips and many fallen trees in February 2026, a week after a storm.",
+   "In the side streams near Piripiri the rock is slippery, with waterfalls to climb round.",
+   "Stock graze above parts of the river. Treat the water.",
+   "Knights Track is slippery on wet grass. Someone broke an ankle there in May 2025."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_leon-kinvig-hut-ruahine-traverse-ruahine-forest"
+   },
+   {
+    "name": "DOC: Limestone Road to Pohangina Valley East Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/limestone-road-to-pohangina-valley-east-road/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-mid-pohangina-hut-state",
+  "huts": [
+   "ruahine/mid-pohangina-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks and a woodburner, with a water tank outside. The Palmerston North Tramping and Mountaineering Club looks after it and suggests at least $5 a night.",
+   "A new roof, burner and paint in March 2024. In excellent condition in February 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/mid-pohangina-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mid Pohangina Hut",
+    "credit": "Photo: David Middleditch, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mid Pohangina Hut",
+    "url": "https://www.doc.govt.nz/link/54eec3d64ec3448498e9eb370e2922da.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Hut Bagger: Mid Pohangina Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mid-pohangina-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-ngamoko-hut-state",
+  "huts": [
+   "ruahine/ngamoko-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, a wood stove and a rainwater tank. Looked after by the same Palmerston North club.",
+   "Very cosy and in good condition in February 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/ngamoko-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Ngamoko Hut",
+    "credit": "Photo: Dean Richards, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Ngamoko Hut",
+    "url": "https://www.doc.govt.nz/link/ea5b09765440466da803b9cbfed47b07.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-piripiri-hut-state",
+  "huts": [
+   "ruahine/piripiri-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "2 bunks, an open fire and water from the stream. Basic, and seldom visited. Built about 1982 and done up in 2019."
+  ],
+  "gaps": [
+   "No recent word on its state. The 2026 party stopped for lunch and did not describe it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/piripiri-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Piripiri Hut",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Piripiri Hut",
+    "url": "https://www.doc.govt.nz/link/f0ef8a55fe4c411e85a350935187cbc7.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Hut Bagger: Piripiri Hut",
+    "url": "https://www.hutbagger.co.nz/huts/piripiri-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-leon-kinvig-hut-state",
+  "huts": [
+   "ruahine/leon-kinvig-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and a woodburner, with water from the river. Reclad, relined and given new windows, deck, toilet and woodshed. The work finished in June 2025.",
+   "Rain sometimes comes down the chimney, DOC says."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Leon Kinvig Hut",
+    "url": "https://www.doc.govt.nz/link/2387df0ebd814f509af1787a563926b9.aspx"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_leon-kinvig-hut-ruahine-traverse-ruahine-forest"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-tamaki-way",
+  "huts": [
+   "ruahine/stanfield-hut",
+   "ruahine/cattle-creek-hut",
+   "ruahine/traverse-a-frame-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three huts are reached from Tamaki West Road, near Dannevirke, and the tracks start at the picnic area 200 m past the road end.",
+   "Stanfield: 2 h by the Homes Ridge Track, or 5.1 km and 2 h 30 up the river. A Palmerston North party went in by the ridge and out by the river in February 2026, with easy crossings at low flow. The ridge was windy.",
+   "Cattle Creek: 4 km and 2 h past Stanfield. Go 400 m up the river to an orange post, climb steeply to the ridge, then take the left junction down to the stream.",
+   "Traverse (A-Frame): 3.1 km and 2 h 30, a steep climb to Takapari Road, then right for 100 m.",
+   "Cattle Creek to Mid Pohangina is about 4 km and 2 h 30 down the river, with no markers."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/pohangina.webp",
+    "width": 1400,
+    "height": 1381,
+    "alt": "Map of the tracks and river routes to Mid Pohangina, Ngamoko, Piripiri, Leon Kinvig, Stanfield, Cattle Creek and Traverse huts",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Stanfield Hut",
+    "url": "https://www.doc.govt.nz/link/89db12db33484ab48ccebc26868c0e78.aspx"
+   },
+   {
+    "name": "DOC: Cattle Creek Hut",
+    "url": "https://www.doc.govt.nz/link/8403ca6c7c1d46b09e83a84e9986eabe.aspx"
+   },
+   {
+    "name": "DOC: Stanfield to Cattle Creek",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/stanfield-hut-to-cattle-creek-hut-track/"
+   },
+   {
+    "name": "DOC: A Frame Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/a-frame-hut-and-takapari-road-track/"
+   },
+   {
+    "name": "DOC: Mid Pohangina Hut",
+    "url": "https://www.doc.govt.nz/link/54eec3d64ec3448498e9eb370e2922da.aspx"
+   },
+   {
+    "name": "Palmerston North club newsletter, March 2026",
+    "url": "https://pntmc.org.nz/newsletters/files/2026-03-01.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-tamaki-hazards",
+  "huts": [
+   "ruahine/stanfield-hut",
+   "ruahine/cattle-creek-hut",
+   "ruahine/traverse-a-frame-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The river way to Stanfield has no markers, and the track to Cattle Creek crosses the river too. Do not go when it is high.",
+   "Cattle Creek and the Traverse Hut are in the wind. DOC calls Cattle Creek prone to strong winds and heavy rain."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Stanfield Hut",
+    "url": "https://www.doc.govt.nz/link/89db12db33484ab48ccebc26868c0e78.aspx"
+   },
+   {
+    "name": "DOC: Cattle Creek Hut",
+    "url": "https://www.doc.govt.nz/link/8403ca6c7c1d46b09e83a84e9986eabe.aspx"
+   },
+   {
+    "name": "DOC: A Frame Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/a-frame-hut-and-takapari-road-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-stanfield-hut-state",
+  "huts": [
+   "ruahine/stanfield-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks, woodburner and a rainwater tank. Built in 1965, with a big overhaul by volunteers in November 2021.",
+   "Full but with just enough beds on a March 2026 night. It loses the sun early in winter."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/stanfield-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Stanfield Hut",
+    "credit": "Photo: Megan Dimozantos, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Stanfield Hut",
+    "url": "https://www.doc.govt.nz/link/89db12db33484ab48ccebc26868c0e78.aspx"
+   },
+   {
+    "name": "Hut Bagger: Stanfield Hut",
+    "url": "https://www.hutbagger.co.nz/huts/stanfield-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-cattle-creek-hut-state",
+  "huts": [
+   "ruahine/cattle-creek-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and heating at about 720 m, on a flat among regrowing scrub. Built in the late 1960s. Rainwater tank.",
+   "In March 2026 a hole in the roof had soaked the firewood, and wind kept blowing the fire out. In November 2026 a visitor found it sheltered while the ridge was very windy."
+  ],
+  "gaps": [
+   "Whether the roof has been fixed."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/cattle-creek-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Cattle Creek Hut",
+    "credit": "Photo: Nina Mercer, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cattle Creek Hut",
+    "url": "https://www.doc.govt.nz/link/8403ca6c7c1d46b09e83a84e9986eabe.aspx"
+   },
+   {
+    "name": "Hut Bagger: Cattle Creek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cattle-creek-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-traverse-a-frame-hut-state",
+  "huts": [
+   "ruahine/traverse-a-frame-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "2 bunks and a sleeping platform with no mattresses on it, at 1,092 m with views both ways.",
+   "Volunteers restored it and painted the artwork on the front."
+  ],
+  "gaps": [
+   "Where to get water. DOC's text does not say, so carry some up."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/traverse-a-frame-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Traverse (A-Frame) Hut",
+    "credit": "Photo: Demelza Low, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Traverse (A-Frame) Hut",
+    "url": "https://www.doc.govt.nz/link/24b460ca56a54adebca5bac45c66a1e2.aspx"
+   },
+   {
+    "name": "DOC: A Frame Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/a-frame-hut-and-takapari-road-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-kiritaki-way",
+  "huts": [
+   "ruahine/kiritaki-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Start at Kumeti Road, 13 km from Dannevirke. Walk 1.3 km up Mangapuaka Stream, with no markers, to the track on the true right.",
+   "DOC says 5 to 6 h: along the crossing track for 2 to 3 h, south down a ridge to Oruakeretaki Stream, then steeply up to the hut.",
+   "A Wellington party took 6 h with breaks in July 2023, for 8.7 km and about 1,050 m of climb.",
+   "They came out down Oruakeretaki Stream in 4 h 45. That way has a gorge with a steep way round, ropes or chains over boulders, and comes out on farmland. Check first whether you may cross the farm.",
+   "There are ways from the Pohangina side too. Visitors in February 2025 and September 2026 used the No. 1 Line Track, and the first called it good access. DOC's track there ends at a lookout about 2 km up, so the rest is not a DOC track. The car park is on private land, open to the public.",
+   "tramper.nz lists Oruakeretaki Stream from Fairbrother Road as a marked route, 5 km and about 2 h 30. A visitor walked out to that road by a track they called the Sea-Mac in October 2026.",
+   "Another way is Raparapawai Stream from Loveday Road, 6.5 km and 2 h 30 to 5 h (tramper.nz). A Napier party came out that way in January 2021."
+  ],
+  "gaps": [
+   "Whether the public may come out over the farm at the bottom of Oruakeretaki Stream.",
+   "How long the way from No. 1 Line takes, and the state of the track past the lookout.",
+   "Whether the Sea-Mac track is the same as the stream route."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kumeti Road tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/kumeti-road-end-tramping-tracks/"
+   },
+   {
+    "name": "Wellington club report, July 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-07-28_kiritaki-hut-ruahine-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Kiritaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kiritaki-hut"
+   },
+   {
+    "name": "DOC: No. 1 Line tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/no1-line-tracks/"
+   },
+   {
+    "name": "Napier club report, January 2021",
+    "url": "https://www.napiertrampingclub.org.nz/?p=13162"
+   },
+   {
+    "name": "tramper.nz: Kiritaki Hut",
+    "url": "https://tramper.nz/1618/kiritaki-hut-keretaki-hut-seamac-motel/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-kiritaki-hazards",
+  "huts": [
+   "ruahine/kiritaki-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track runs through tunnels of leatherwood on an exposed, windy and often cloudy ridge.",
+   "The drop to the stream and the climb to the hut are steep and slippery.",
+   "Leave it alone when Mangapuaka Stream is high."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kumeti Road tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/kumeti-road-end-tramping-tracks/"
+   },
+   {
+    "name": "Wellington club report, July 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-07-28_kiritaki-hut-ruahine-forest-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-kiritaki-hut-state",
+  "huts": [
+   "ruahine/kiritaki-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and a rainwater tank, in a clearing at about 790 m. Renovated in late 2024 and February 2025, with chimney work a year later.",
+   "It filled up in July 2023 and there is little flat, sheltered ground for tents."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kiritaki Hut",
+    "url": "https://www.doc.govt.nz/link/ab37146efd81482aa1c49645858fd3c3.aspx"
+   },
+   {
+    "name": "Wellington club report, July 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-07-28_kiritaki-hut-ruahine-forest-park"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   },
+   {
+    "name": "Hut Bagger: Kiritaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kiritaki-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-oroua-closure",
+  "huts": [
+   "ruahine/iron-gate-hut",
+   "ruahine/alice-nash-memorial-heritage-lodge",
+   "ruahine/triangle-hut",
+   "ruahine/toka-bivvy"
+  ],
+  "topic": "Closed track",
+  "points": [
+   "DOC has closed the Iron Gate Hut Track. An active slip about 2 km past Alice Nash Lodge is not safe to cross (alert reviewed 17 September 2026).",
+   "Alice Nash Lodge and the way up to Tunupo are not affected.",
+   "A way round three slips was being looked at in February 2026, but there was no route and no money for it. Do not count on it opening soon.",
+   "Trips in 2025 did get past on foot or up the river. They described narrow, crumbling edges and few handholds, and that was before this closure."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Iron Gate Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/iron-gate-hut-track/"
+   },
+   {
+    "name": "DOC: Iron Gate Hut",
+    "url": "https://www.doc.govt.nz/link/9b94a8eaa217412399b5185edf0cf63e.aspx"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   },
+   {
+    "name": "Wellington club report, Iron Gate, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_riddles-in-the-ruahines-and-crackle-conundrums"
+   },
+   {
+    "name": "Wellington club report, June 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-06-20_top-gorge-hut-ruahine-range"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-oroua-choice",
+  "huts": [
+   "ruahine/alice-nash-memorial-heritage-lodge",
+   "ruahine/iron-gate-hut",
+   "ruahine/triangle-hut",
+   "ruahine/rangiwahia-hut",
+   "ruahine/toka-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Alice Nash Lodge is a 30 minute walk from the Ōroua car park, and Rangiwahia Hut is 2 to 3 h from Renfrew Road. Both are easy.",
+   "With the main track closed, reach Iron Gate from Renfrew Road: over the Whanahuia Range to Triangle Hut (6 to 8 h), then 2 to 3 h down the Ōroua River. That gets you Rangiwahia, Triangle and Iron Gate in a weekend.",
+   "Iron Gate can also be reached over the tops from Longview Hut, 5 to 6 h by DOC's time.",
+   "Toka Bivvy is 4 h 30 from Limestone Road or 5 h from the Ōroua car park over Tunupo. The last part, off the Ngamoko Range, has no markers."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/oroua.webp",
+    "width": 1400,
+    "height": 2283,
+    "alt": "Map of the tracks to Rangiwahia, Triangle, Iron Gate, Alice Nash, Toka and Leon Kinvig huts, with the slip marked",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Alice Nash Lodge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/alice-nash-memorial-heritage-lodge-track/"
+   },
+   {
+    "name": "DOC: Renfrew Road to Table Flat Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/renfrew-roadend-to-table-flat-roadend/"
+   },
+   {
+    "name": "DOC: Table Flat to Kashmir crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/table-flat-kashmir-roadend-west-east-crossing/"
+   },
+   {
+    "name": "DOC: Rangiwahia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangiwahia-hut-track/"
+   },
+   {
+    "name": "DOC: Toka Bivvy",
+    "url": "https://www.doc.govt.nz/link/215f73896668458ebb55ca78dc9a8ca0.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-rangiwahia-way",
+  "huts": [
+   "ruahine/rangiwahia-hut",
+   "ruahine/triangle-hut"
+  ],
+  "topic": "To Rangiwahia and Triangle",
+  "points": [
+   "Rangiwahia: a well graded track from Renfrew Road, with an arched wooden bridge over a deep ravine. A Palmerston North party took about 2 h up in February 2026.",
+   "That party found Rangiwahia Road damaged by a storm, with parts open only to 4WD, and drove round by Apiti. Check the road before you go.",
+   "Triangle: from Rangiwahia Hut to the top of the range, north for about 40 minutes, then steeply down the east side. A Wellington party in September 2025 took 1 h 45, 1 h 15 and 3 h for the three parts, slowed by snow.",
+   "The hut is across the Ōroua River, which was swift and needed care on that trip.",
+   "Deadmans Track makes a loop back from Rangiwahia Hut over Mangahuia, 5 to 6 h."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rangiwahia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangiwahia-hut-track/"
+   },
+   {
+    "name": "DOC: Renfrew Road to Table Flat Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/renfrew-roadend-to-table-flat-roadend/"
+   },
+   {
+    "name": "DOC: Rangiwahia and Deadmans Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangiwahia-hut-deadmans-track/"
+   },
+   {
+    "name": "Wellington club report, September 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   },
+   {
+    "name": "Palmerston North club newsletter, March 2026",
+    "url": "https://pntmc.org.nz/newsletters/files/2026-03-01.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-oroua-rules",
+  "huts": [
+   "ruahine/rangiwahia-hut",
+   "ruahine/alice-nash-memorial-heritage-lodge"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Rangiwahia must be booked all year. It was full on the Saturday a party passed in September 2025. There are no gas cookers, so take your own.",
+   "Alice Nash Lodge belongs to the Manawatū branch of the Deerstalkers Association. Pay with a cash donation, a hut ticket or a pass.",
+   "No dogs for walkers in the park."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rangiwahia Hut",
+    "url": "https://www.doc.govt.nz/link/752fb67ee0c64719a8919a9fea94214c.aspx"
+   },
+   {
+    "name": "DOC: Alice Nash Memorial Heritage Lodge",
+    "url": "https://www.doc.govt.nz/link/65e3210eb14148c38fa2ff259cad4842.aspx"
+   },
+   {
+    "name": "Wellington club report, September 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-oroua-hazards",
+  "huts": [
+   "ruahine/alice-nash-memorial-heritage-lodge",
+   "ruahine/iron-gate-hut",
+   "ruahine/triangle-hut",
+   "ruahine/rangiwahia-hut",
+   "ruahine/toka-bivvy"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Whanahuia and Ngamoko ranges are exposed. In September 2025 a party met sleet and strong side winds that were not forecast.",
+   "Triangle to Iron Gate is partly in the Ōroua River. Do not go when it is high.",
+   "South of Tunupo there is a tricky climb down (May 2025)."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Renfrew Road to Table Flat Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/renfrew-roadend-to-table-flat-roadend/"
+   },
+   {
+    "name": "Wellington club report, September 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_leon-kinvig-hut-ruahine-traverse-ruahine-forest"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-alice-nash-memorial-heritage-lodge-state",
+  "huts": [
+   "ruahine/alice-nash-memorial-heritage-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and heating, with a view up the Ōroua River. Built in 2007 after the old lodge burned down.",
+   "A party walked in by torchlight in under 30 minutes in May 2025."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Alice Nash Memorial Heritage Lodge",
+    "url": "https://www.doc.govt.nz/link/65e3210eb14148c38fa2ff259cad4842.aspx"
+   },
+   {
+    "name": "Wellington club report, Iron Gate, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_riddles-in-the-ruahines-and-crackle-conundrums"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-iron-gate-hut-state",
+  "huts": [
+   "ruahine/iron-gate-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks, woodburner, a big deck and an outside tap. Rebuilt in 2019.",
+   "No sun reaches the valley in winter, and the wood was damp in May 2025."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/iron-gate-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Iron Gate Hut",
+    "credit": "Photo: Michael Christie, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Iron Gate Hut",
+    "url": "https://www.doc.govt.nz/link/9b94a8eaa217412399b5185edf0cf63e.aspx"
+   },
+   {
+    "name": "Wellington club report, Iron Gate, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-23_riddles-in-the-ruahines-and-crackle-conundrums"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-triangle-hut-state",
+  "huts": [
+   "ruahine/triangle-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, heating and water from the river. Renovated in February 2024.",
+   "Dry wood was hard to find in September 2025. A visitor in December 2026 called it a beautiful hut in a stunning spot."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/triangle-hut.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Triangle Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Triangle Hut",
+    "url": "https://www.doc.govt.nz/link/1c4a6935422b4836a9d5c8b45c5e6db8.aspx"
+   },
+   {
+    "name": "Wellington club report, September 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Triangle Hut",
+    "url": "https://www.hutbagger.co.nz/huts/triangle-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-rangiwahia-hut-state",
+  "huts": [
+   "ruahine/rangiwahia-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "13 bunks and a woodburner with firewood, above the bush at about 1,310 m. Bring kindling.",
+   "Warm and cosy in September 2025. Fresh firewood came in by helicopter in February 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/rangiwahia-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Rangiwahia Hut",
+    "credit": "Photo: Peter Daly, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rangiwahia Hut",
+    "url": "https://www.doc.govt.nz/link/752fb67ee0c64719a8919a9fea94214c.aspx"
+   },
+   {
+    "name": "Wellington club report, September 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   },
+   {
+    "name": "Palmerston North club newsletter, March 2026",
+    "url": "https://pntmc.org.nz/newsletters/files/2026-03-01.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-toka-bivvy-state",
+  "huts": [
+   "ruahine/toka-bivvy"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "2 bunks, no heating, at 1,320 m in a boggy basin below the ridge. A slow stream runs through it.",
+   "Rebuilt in 2020, with floating rafts laid over the bog.",
+   "From here it is 3 h 30 to Leon Kinvig, 5 h 30 to Top Gorge and 7 h to Longview, by DOC's times."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Toka Bivvy",
+    "url": "https://www.doc.govt.nz/link/215f73896668458ebb55ca78dc9a8ca0.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-purity-permission",
+  "huts": [
+   "ruahine/purity-hut",
+   "ruahine/kelly-knight-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "Purity Hut needs the farm owner's permission every time, at least 48 hours ahead. DOC's Manawatū office gives the contact.",
+   "The farm is closed to walkers from 1 June to 31 October, and may close at other times.",
+   "The Kelly Knight Hut Track is closed, because it crosses private land in the middle (DOC alert, 6 October 2026). DOC's old directions over Kohunui Station no longer apply.",
+   "The Users Group said in October 2026 that DOC wants to ask the new owner about a route round the private block. In February it was before the Māori Land Court."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Purity Hut",
+    "url": "https://www.doc.govt.nz/link/7bc4f303dca945a28621ff72166ef59d.aspx"
+   },
+   {
+    "name": "DOC: Purity Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/purity-hut-track/"
+   },
+   {
+    "name": "DOC: Kelly Knight Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/kelly-knight-hut-track/"
+   },
+   {
+    "name": "Ruahine Users Group minutes, October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-purity-choice",
+  "huts": [
+   "ruahine/purity-hut",
+   "ruahine/kelly-knight-hut",
+   "ruahine/pourangaki-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Purity is 3 to 4 h from Mangakukeke Road, with permission. Poles cross the farm for 30 to 40 minutes, then it is steep all the way.",
+   "Kelly Knight and Pourangaki have no open track from a road. DOC's way is from Mania Road, near Rangiwahia, over the open tops: about 7 h to Pourangaki and 8 h to Kelly Knight.",
+   "All three in one trip, with the farm's permission: Purity, then 4 to 5 h by Wooden Peg to Kelly Knight, over to Pourangaki and out to Mania Road. A party took just under 4 h from Pourangaki to Kelly Knight in good weather.",
+   "Pourangaki to Rangiwahia Hut along the tops took a party about 5 h in April 2008."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/kawhatau.webp",
+    "width": 1400,
+    "height": 2061,
+    "alt": "Map of the tracks and routes to Kawhatau Base, Crow, McKinnon, Purity, Kelly Knight and Pourangaki huts",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Purity Hut",
+    "url": "https://www.doc.govt.nz/link/7bc4f303dca945a28621ff72166ef59d.aspx"
+   },
+   {
+    "name": "DOC: Purity and Kelly Knight loop",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/purity-kelly-knight-hut-loop-track/"
+   },
+   {
+    "name": "DOC: Pourangaki Hut",
+    "url": "https://www.doc.govt.nz/link/1296d5b089c247908100fbdd7e7a2c00.aspx"
+   },
+   {
+    "name": "DOC: Kelly Knight Hut",
+    "url": "https://www.doc.govt.nz/link/ec90c12985904974b524b6db3d60d55a.aspx"
+   },
+   {
+    "name": "Wellington club forum: Pourangaki Hut",
+    "url": "https://wtmc.org.nz/forums/topic/pourangaki-hut-ruahines"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-mania-way",
+  "huts": [
+   "ruahine/kelly-knight-hut",
+   "ruahine/pourangaki-hut"
+  ],
+  "topic": "From Mania Road",
+  "points": [
+   "Park at the end of Mania Road and follow the track to the Whanahuia Range. There the track and its markers stop.",
+   "Go over the tops to Maungamahue (1,661 m), then on to meet the track between the two huts. Turn north-east for Pourangaki or north-west for Kelly Knight.",
+   "A Victoria University party needed 8 h to Pourangaki in winter 2025, in snow up to the thigh, against 6 h planned.",
+   "They went out down the Pourangaki River to Kelly Knight, then up Pari Stream and a spur to avoid the farms."
+  ],
+  "gaps": [
+   "Whether the way up Pari Stream is on public land the whole way."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pourangaki Hut",
+    "url": "https://www.doc.govt.nz/link/1296d5b089c247908100fbdd7e7a2c00.aspx"
+   },
+   {
+    "name": "DOC: Kelly Knight Hut",
+    "url": "https://www.doc.govt.nz/link/ec90c12985904974b524b6db3d60d55a.aspx"
+   },
+   {
+    "name": "Victoria University club report, August 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2376"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-purity-hazards",
+  "huts": [
+   "ruahine/purity-hut",
+   "ruahine/kelly-knight-hut",
+   "ruahine/pourangaki-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The tops are open, mostly unmarked and very windy. DOC asks for expert navigation.",
+   "Mangaweka (1,733 m) is the highest point in the park, and snow can come at any time of year.",
+   "On the farm keep to the poles, leave gates as you find them and stay clear of stock and machinery."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pourangaki Hut",
+    "url": "https://www.doc.govt.nz/link/1296d5b089c247908100fbdd7e7a2c00.aspx"
+   },
+   {
+    "name": "DOC: Purity to Kawhatau Base",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/purity-to-kawhatau-base-track/"
+   },
+   {
+    "name": "DOC: Purity Hut",
+    "url": "https://www.doc.govt.nz/link/7bc4f303dca945a28621ff72166ef59d.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-purity-hut-state",
+  "huts": [
+   "ruahine/purity-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, heating and a tap, at about 1,330 m above the bush, with views to the central volcanoes. Built in 2006.",
+   "Lovely, steep to reach and rarely busy, a visitor said in May 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/purity-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Purity Hut",
+    "credit": "Photo: Lucy Rattray, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Purity Hut",
+    "url": "https://www.doc.govt.nz/link/7bc4f303dca945a28621ff72166ef59d.aspx"
+   },
+   {
+    "name": "DOC: Purity Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/purity-hut-track/"
+   },
+   {
+    "name": "Hut Bagger: Purity Hut",
+    "url": "https://www.hutbagger.co.nz/huts/purity-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-kelly-knight-hut-state",
+  "huts": [
+   "ruahine/kelly-knight-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and heating, with water from the river at 660 m. Built in 1975.",
+   "It needs work. In February 2026 a visitor found rats, and bees getting in through the louvre windows."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/kelly-knight-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kelly Knight Hut",
+    "credit": "Photo: Kane Sayer, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kelly Knight Hut",
+    "url": "https://www.doc.govt.nz/link/ec90c12985904974b524b6db3d60d55a.aspx"
+   },
+   {
+    "name": "Hut Bagger: Kelly Knight Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kelly-knight-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-pourangaki-hut-state",
+  "huts": [
+   "ruahine/pourangaki-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and heating at 840 m. Sheltered even when the tops are blowing a gale, a forum post says.",
+   "The mattresses were very mouldy in winter 2025. Volunteers put on a new roof and repainted the hut in March 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/pourangaki-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Pourangaki Hut",
+    "credit": "Photo: Monika Coles, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pourangaki Hut",
+    "url": "https://www.doc.govt.nz/link/1296d5b089c247908100fbdd7e7a2c00.aspx"
+   },
+   {
+    "name": "Wellington club forum: Pourangaki Hut",
+    "url": "https://wtmc.org.nz/forums/topic/pourangaki-hut-ruahines"
+   },
+   {
+    "name": "Victoria University club report, August 2025",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2376"
+   },
+   {
+    "name": "Hut Bagger: Pourangaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/pourangaki-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-kawhatau-access",
+  "huts": [
+   "ruahine/kawhatau-base-hut",
+   "ruahine/mckinnon-hut",
+   "ruahine/crow-hut",
+   "ruahine/wakelings-hut"
+  ],
+  "topic": "Getting to the start",
+  "points": [
+   "You can no longer drive to Kawhatau Base. The way in is up the Kawhatau River from Rangitane Road, and it cannot be walked when the river is high.",
+   "DOC starts at the Rangitane Road bridge, 9.5 km from the base. There is no car park at the bridge.",
+   "A Wellington party in October 2026 parked by a DOC sign about 3 km up the road past the bridge, where a good track drops to the river. From there it was 6.5 km and 2 h to the base.",
+   "Stay on the public side of the fence where there are trespass signs, and follow the markers.",
+   "A better way in is on DOC's list, but the Users Group had no progress to report in October 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Crow Hut",
+    "url": "https://www.doc.govt.nz/link/cbbe59e1d0a24ed0a40f297a5caffdb9.aspx"
+   },
+   {
+    "name": "DOC: McKinnon Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/mckinnon-hut-track/"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   },
+   {
+    "name": "Ruahine Users Group minutes, October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-kawhatau-choice",
+  "huts": [
+   "ruahine/kawhatau-base-hut",
+   "ruahine/mckinnon-hut",
+   "ruahine/crow-hut",
+   "ruahine/wakelings-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Kawhatau Base, Crow and McKinnon make a three-day loop. The October 2026 party walked in on day 1 (2 h), went up Colenso Spur, over the Mokai Patea tops to Crow and on up to McKinnon on day 2 (10 h, 1,800 m of climb), then out over the tops on day 3 (6 h).",
+   "DOC gives McKinnon 8 to 10 h straight from the road, up a long ridge from the true left of the river, about 8 km up. You pass the base only if you go 1.5 km further.",
+   "DOC's times for the loop: 7 to 9 h to Colenso trig, 6 to 8 h on to Crow, 8 to 9 h out.",
+   "Wakelings is over the range from Crow, 5 km and about 3 h (our estimate from the map). It also links to Maropea Forks (about 3 h 30, our estimate), and to Waikamaka up the Waikamaka River."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/kawhatau.webp",
+    "width": 1400,
+    "height": 2061,
+    "alt": "Map of the tracks and routes to Kawhatau Base, Crow, McKinnon, Purity, Kelly Knight and Pourangaki huts",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   },
+   {
+    "name": "DOC: McKinnon Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/mckinnon-hut-track/"
+   },
+   {
+    "name": "DOC: Rangitane Road to Crow Hut loop",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangitane-road-to-crow-hut-loop-track/"
+   },
+   {
+    "name": "Napier club report, October 2020",
+    "url": "https://www.napiertrampingclub.org.nz/10/a-little-bit-of-everything-in-the-back-country/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-kawhatau-hazards",
+  "huts": [
+   "ruahine/kawhatau-base-hut",
+   "ruahine/mckinnon-hut",
+   "ruahine/crow-hut",
+   "ruahine/wakelings-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The poled ridge from the Mokai Patea tops down to Crow is very steep at the top. DOC calls it slightly hair-raising. People find it easier going up, so think about doing the loop the other way round.",
+   "Near Crow Hut there is a small rock bluff by the river.",
+   "The tops have few marks, with bogs, tarns and deep tussock. A Napier party had a white-out there at Easter 2015.",
+   "The cableway below the base: read the instructions, keep your hands off the cable, and carry a locator beacon. When the river is low it is easy to walk across.",
+   "In October 2026 ropes left by a hunter helped on the way down to the river. Do not rely on them."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rangitane Road to Crow Hut loop",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangitane-road-to-crow-hut-loop-track/"
+   },
+   {
+    "name": "DOC: Purity to Kawhatau Base",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/purity-to-kawhatau-base-track/"
+   },
+   {
+    "name": "Napier club report, April 2015",
+    "url": "https://www.napiertrampingclub.org.nz/?p=6316"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-kawhatau-base-hut-state",
+  "huts": [
+   "ruahine/kawhatau-base-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "DOC's old field base, with 8 bunks, a separate kitchen and a bathroom, and room to camp.",
+   "In October 2026 there was no power or running water. The tanks were empty, and water from the river was a 40 to 50 minute round trip. Fill up on the way in."
+  ],
+  "gaps": [
+   "DOC has no page for the hut, so we could not confirm the bunks or whether it stays open."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   },
+   {
+    "name": "DOC: Rangitane Road to Crow Hut loop",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/rangitane-road-to-crow-hut-loop-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-mckinnon-hut-state",
+  "huts": [
+   "ruahine/mckinnon-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, woodburner and a rainwater tank at 1,400 m, just above the bush.",
+   "Draughty: snow blew in under the door in August 2026. Shut the windows when you leave."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/mckinnon-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "McKinnon Hut",
+    "credit": "Photo: Monika Coles, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: McKinnon Hut",
+    "url": "https://www.doc.govt.nz/link/4a396adcdf474f10b257219b248d7ccd.aspx"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   },
+   {
+    "name": "Hut Bagger: Mckinnon Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mckinnon-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-crow-hut-state",
+  "huts": [
+   "ruahine/crow-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and a wood stove in a lovely clearing above the river, with water from the river.",
+   "In great condition in June 2026. A visitor then said the track down from Rongotea and up to the 1,471 m point was in mint condition."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/crow-hut.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Inside Crow Hut",
+    "credit": "Photo: Demelza Low, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Crow Hut",
+    "url": "https://www.doc.govt.nz/link/cbbe59e1d0a24ed0a40f297a5caffdb9.aspx"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-17_tramping-trapping-snailing-stomping-and-giggling-in"
+   },
+   {
+    "name": "Hut Bagger: Crow Hut",
+    "url": "https://www.hutbagger.co.nz/huts/crow-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-wakelings-hut-state",
+  "huts": [
+   "ruahine/wakelings-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks, an open fire and water from the river. It stands among big beech trees, with a river flat for tents nearby.",
+   "Well looked after, a visitor said in November 2024. Hut Bagger lists a fifth bunk with no mattress."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/wakelings-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Wakelings Hut",
+    "credit": "Photo: Brian Dobbie, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wakelings Hut",
+    "url": "https://www.doc.govt.nz/link/8c193bc45a6045db9f8b364fac810029.aspx"
+   },
+   {
+    "name": "Napier club report, October 2020",
+    "url": "https://www.napiertrampingclub.org.nz/10/a-little-bit-of-everything-in-the-back-country/"
+   },
+   {
+    "name": "Hut Bagger: Wakelings Hut",
+    "url": "https://www.hutbagger.co.nz/huts/wakelings-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-mokai-access",
+  "huts": [
+   "ruahine/otukota-hut",
+   "ruahine/iron-bark-hut"
+  ],
+  "topic": "Access over the farm",
+  "points": [
+   "From Mokai Road the way up to the park is an unformed legal road over a private farm. DOC updated the directions on 18 December 2026.",
+   "Do not follow the old orange triangles. They mark a track the public can no longer use.",
+   "Use a GPS and the Outdoor Access Commission's map to stay on the legal road. It is very steep.",
+   "The line on our map over the farm is the old track, so do not follow that either.",
+   "There is no legal way out from Iron Bark Hut over Mokai Station.",
+   "DOC hopes to build a new track to Otukota along the boundary by Bruce Ridge, once the council has finished with the road (February 2026)."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mokai Road to Otukota Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/mokai-road-end-to-otukota-hut/"
+   },
+   {
+    "name": "DOC: Ruahine Corner to Rangitane Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/ruahine-corner-to-rangitane-road/"
+   },
+   {
+    "name": "Ruahine Users Group minutes, October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Agenda-and-Minutes-October-2026_2.pdf"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   },
+   {
+    "name": "Outdoor Access Commission maps",
+    "url": "https://www.herengaanuku.govt.nz/maps"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ru-mokai-choice",
+  "huts": [
+   "ruahine/otukota-hut",
+   "ruahine/iron-bark-hut",
+   "ruahine/colenso-hut",
+   "ruahine/maropea-forks-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Mokai Road to Otukota (4 to 5 h), Iron Bark (3 h) and Colenso (5 to 6 h) is three days in, by DOC's times.",
+   "Otukota can also be reached with no farm to cross: up the Kawhatau River from Rangitane Road, by Kawhatau Base and Colenso trig, over the Mokai Patea tops and steeply down. DOC gives 6 to 8 h for that in the other direction, so allow longer.",
+   "From the east, over Armstrong Saddle, is another way. A Napier pair went from the Sunrise car park to Maropea Forks in a day in January 2017 (20 km), then to Colenso the next day (7 h 30).",
+   "That trip went on from Colenso to Kylie Bivvy, Upper Makaroro and Barlow, and took four days.",
+   "Some parties fly in to Ruahine Corner and walk out to Rangitane Road in four days, by Colenso, Iron Bark and Otukota."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/mokai.webp",
+    "width": 1400,
+    "height": 1795,
+    "alt": "Map of the tracks to Otukota, Iron Bark, Colenso, Ruahine Corner, Maropea Forks, Wakelings and Crow huts",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes on the tops or with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mokai Road to Otukota Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/mokai-road-end-to-otukota-hut/"
+   },
+   {
+    "name": "DOC: Ruahine Corner to Rangitane Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/ruahine-corner-to-rangitane-road/"
+   },
+   {
+    "name": "DOC: Iron Bark Hut",
+    "url": "https://www.doc.govt.nz/link/8e302676fa9944d282720718156b7d09.aspx"
+   },
+   {
+    "name": "Napier club report, January 2017",
+    "url": "https://www.napiertrampingclub.org.nz/01/ruahine-ramble-to-lake-colenso/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-mokai-way",
+  "huts": [
+   "ruahine/otukota-hut",
+   "ruahine/iron-bark-hut",
+   "ruahine/colenso-hut",
+   "ruahine/maropea-forks-hut"
+  ],
+  "topic": "Hut to hut",
+  "points": [
+   "Mokai Road to Otukota: over the tops, then about 2 h down a ridge to the river.",
+   "Otukota to Iron Bark: 5 km, 3 h. Along the river, or by a high track if it is up. You still have to cross the river by Otukota.",
+   "DOC removed the swing bridge at Iron Bark (alert, 1 December 2026), so expect to wade there too. A cable bridge was planned for 2026. We found nothing to say it is in.",
+   "Iron Bark to Colenso: up and over a long ridge through forest, past the turn-off to Lake Colenso. The short side track to the lake is worth it.",
+   "Colenso to Ruahine Corner: down to the Mangatera River, up it for about 30 minutes, then up Potae Creek and over Potae, 4 to 6 h.",
+   "Maropea Forks to Colenso: by the Unknown Campsite, about 3 h to it and 3 h on. The track was overgrown with fern and fallen trees in 2017.",
+   "Maropea Forks from Top Maropea is down the river. It took a Napier pair about 3 h."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Ruahine Corner to Rangitane Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/ruahine-corner-to-rangitane-road/"
+   },
+   {
+    "name": "DOC: Iron Bark Hut",
+    "url": "https://www.doc.govt.nz/link/8e302676fa9944d282720718156b7d09.aspx"
+   },
+   {
+    "name": "Ruahine Users Group minutes, February 2026",
+    "url": "https://www.napiertrampingclub.org.nz/wp-content/uploads/Ruahine-Users-Group-Meeting-Minutes-Feb-26.pdf"
+   },
+   {
+    "name": "Napier club report, January 2017",
+    "url": "https://www.napiertrampingclub.org.nz/01/ruahine-ramble-to-lake-colenso/"
+   },
+   {
+    "name": "tramper.nz: Colenso Hut",
+    "url": "https://tramper.nz/4139"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-mokai-hazards",
+  "huts": [
+   "ruahine/otukota-hut",
+   "ruahine/iron-bark-hut",
+   "ruahine/colenso-hut",
+   "ruahine/maropea-forks-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Maropea, Waikamaka and Mangatera rivers have no bridges on these ways. Allow a spare day for rain.",
+   "The tops between Mokai Road and the bush are unmarked and exposed.",
+   "The Mokai Road end is steep and slippery. DOC recommends 4WD or AWD."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mokai Road to Otukota Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/mokai-road-end-to-otukota-hut/"
+   },
+   {
+    "name": "DOC: Ruahine Corner to Rangitane Road",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/ruahine-corner-to-rangitane-road/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ru-otukota-hut-state",
+  "huts": [
+   "ruahine/otukota-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, a wood stove and a rainwater tank, at 650 m by the river. New roof, deck and woodshed in the 2021 to 2022 renovation.",
+   "A good basic hut, a visitor said in September 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/otukota-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Otukota Hut",
+    "credit": "Photo: Matt Short, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Otukota Hut",
+    "url": "https://www.doc.govt.nz/link/a80dd49618354afa903a8db1669e67da.aspx"
+   },
+   {
+    "name": "Hut Bagger: Otukota Hut",
+    "url": "https://www.hutbagger.co.nz/huts/otukota-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-iron-bark-hut-state",
+  "huts": [
+   "ruahine/iron-bark-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and a wood stove, with water from the river. A new roof and paint in April 2024.",
+   "A visitor in September 2026 called it a good basic hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Iron Bark Hut",
+    "url": "https://www.doc.govt.nz/link/8e302676fa9944d282720718156b7d09.aspx"
+   },
+   {
+    "name": "Hut Bagger: Iron Bark Hut",
+    "url": "https://www.hutbagger.co.nz/huts/iron-bark-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-colenso-hut-state",
+  "huts": [
+   "ruahine/colenso-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks, a wood stove and a rainwater tank, about 5 minutes from Lake Colenso.",
+   "A new roof, ceiling, burner and woodshed in late 2021. Visitors in 2025 and 2026 liked it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/colenso-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Colenso Hut",
+    "credit": "Photo: Steve Wilman, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Colenso Hut",
+    "url": "https://www.doc.govt.nz/link/d2281ee5bed04aa8bf6f48a414de41c9.aspx"
+   },
+   {
+    "name": "tramper.nz: Colenso Hut",
+    "url": "https://tramper.nz/4139"
+   },
+   {
+    "name": "Hut Bagger: Colenso Hut",
+    "url": "https://www.hutbagger.co.nz/huts/colenso-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ru-maropea-forks-hut-state",
+  "huts": [
+   "ruahine/maropea-forks-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and a wood stove. Water is from the river. Built by the army in 2014, insulated and double glazed.",
+   "Whio live on the river here."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/ruahine/maropea-forks-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Maropea Forks Hut",
+    "credit": "Photo: Lucy Rattray, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Maropea Forks Hut",
+    "url": "https://www.doc.govt.nz/link/0f116fb6e1714a47985cc2bf45976ec5.aspx"
+   },
+   {
+    "name": "Napier club report, January 2017",
+    "url": "https://www.napiertrampingclub.org.nz/01/ruahine-ramble-to-lake-colenso/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
