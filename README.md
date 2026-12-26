@@ -38,6 +38,12 @@ Records are kept in the browser (IndexedDB) and synced when signed in. With the 
 
 Sign-in is with Google only. `src/sync.js` keeps devices the same through a Supabase project, using the table in `supabase/migrations/`. `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) point a build at another project. Each hut, plan, tramp, photo, track note and leg time syncs separately, and the latest change wins.
 
+## Nightly backup
+
+Each night at 14:20 UTC the database copies whatever changed in `items` into `backup.items`, and calls `supabase/functions/backup/` to copy new photos into the private bucket `photo-backups` (`supabase/migrations/20261227000000_backup.sql`). No browser can reach either. Nothing is cleared, and photos stop being copied when the project's 1 GB of storage is nearly full. Garmin keys and share links are left out. `select * from backup.runs order by at desc` shows how each night went.
+
+To put things back as they were at a moment, run `select backup.restore('<user id>', '2026-12-27 09:00+13')` in the SQL editor. Add `array['visit']` for some kinds only, and an array of ids for single items. Later additions stay, and devices take the change in at their next sync. It is all in the same Supabase project, so it does not help if the project itself is deleted: Settings, Backup saves a file for that, without photos.
+
 ## Badges and track notes
 
 `src/badges.js` works badges out from the record each time, so nothing about them is stored or synced. To add one, add a line there with a painting from `public/art` for its patch (`src/look/patches.js`). Season badges need a date: the date a hut was bagged, or a recorded tramp that passed it. Snow is not recorded anywhere, so June to August stands in for it.
