@@ -87,7 +87,8 @@ async function fetchTile(id, key, signal) {
   if (!t) return null;
   const [part, start, length] = t, r = await fetch(file(id, part, v), { headers: { Range: `bytes=${start}-${start + length - 1}` }, signal });
   if (r.status !== 206) { r.body?.cancel(); throw new Error(`Tile ${key}: ${r.status}`); }
-  const blob = new Blob([await r.arrayBuffer()], { type: 'image/webp' });
+  const blob = await sound(await r.blob());
+  if (blob?.size !== length) throw new Error(`Tile ${key} arrived broken`);
   putSeen(`${id}/${key}`, blob, v);
   return blob;
 }
@@ -101,21 +102,44 @@ export function packsAt(z, x, y) {
   const areas = areasAt(z, x, y);
   return z <= 10 ? ['nz', ...areas] : z === 13 ? [...areas, ...areas.map(closer)] : [...areas, 'nz-between'];
 }
+/** A picture read off this device, or null if what came back isn't one. A phone's storage can lose or garble part of a file. */
+export async function sound(blob) {
+  const bytes = await blob.arrayBuffer().catch(() => null), head = bytes && new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength));
+  const webp = head?.[0] === 0x52 && head[1] === 0x49, png = head?.[0] === 0x89 && head[1] === 0x50;
+  return bytes?.byteLength === blob.size && (webp || png) ? new Blob([bytes], { type: webp ? 'image/webp' : 'image/png' }) : null;
+}
+const SLOW = 6000; // ms to wait for this device's storage before asking the network instead
+const inTime = (job) => (navigator.onLine ? Promise.race([job, new Promise((_, no) => { setTimeout(no, SLOW, new Error('Storage is slow')); })]) : job);
+/** A tile out of a saved area, or null if that has none. A file that can't be read is let go, to be saved again. */
+async function heldTile(id, key) {
+  const h = held[id], t = (await heldList(id))[key];
+  if (!t || !h.has[t[0]]) return null;
+  const [part, start, length] = t, at = slot(id, part, h.prefix);
+  for (let go = 0; go < 2; go++) {
+    const file = await open(at), blob = file && await sound(file.slice(start, start + length));
+    if (blob?.size === length) return blob;
+    opened.delete(at);
+  }
+  console.warn('Topo map', id, 'file', part, 'can not be read');
+  if (navigator.onLine && held[id] === h && h.has[part]) { h.has[part] = false; await wait(store('readwrite').delete(at)); }
+  return null;
+}
+const seenTile = async (key) => { const had = await getSeen(key), blob = had && await sound(had.blob); return blob && { v: had.v, blob }; };
+const CLEAR = 2; // the edition of tiles from MapsPast: until 26 December 2026 they were kept with white between the sheets
 /** One tile, from today's map or from an old one. */
 export async function tile(key, signal, year = null) {
   const at = key.split('/').map(Number), near = year ? oldPacks(areasAt(...at), [year]) : packsAt(...at);
   for (const id of near) {
-    const h = held[id];
-    if (!h) continue;
+    if (!held[id]) continue;
     try {
-      const t = (await heldList(id))[key], file = t && h.has[t[0]] && await open(slot(id, t[0], h.prefix));
-      if (file) return file.slice(t[1], t[1] + t[2], 'image/webp');
+      const blob = await inTime(heldTile(id, key));
+      if (blob) return blob;
     } catch { /* can't be read just now, so look elsewhere */ }
   }
   let missed = null;
   for (const id of near) {
     if (!live[id]) continue;
-    const had = await getSeen(`${id}/${key}`);
+    const had = await seenTile(`${id}/${key}`);
     if (had?.v === live[id].v) return had.blob;
     let blob = fetchTile(id, key, signal);
     // A tile of an older edition stands in when the new one can't be had, or is slow to come.
@@ -125,10 +149,10 @@ export async function tile(key, signal, year = null) {
   }
   if (missed) throw missed;
   if (!year || (at[0] < 14 && near.some((id) => live[id] || held[id]))) return null; // the packs have zoom 14 beside the tracks only
-  const name = `mapspast/${year}/${key}`, had = await getSeen(name);
-  if (had) return had.blob;
+  const name = `mapspast/${year}/${key}`, had = await seenTile(name);
+  if (had && (had.v === CLEAR || !navigator.onLine)) return had.blob;
   const blob = await oldTile(year, key, signal);
-  if (blob) putSeen(name, blob, 1);
+  if (blob) putSeen(name, blob, CLEAR);
   return blob;
 }
 

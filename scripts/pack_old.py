@@ -38,6 +38,7 @@ YEARS = {
     1999: ['nzms260-1999'],
 }
 PAPER = (239, 232, 214)  # where no sheet was printed, as in src/style.css
+WHITE = 250  # the scans' own paper is never this light, and the gaps are 254 as often as 255
 WIDE, CLOSE = 9, 14
 QUALITY = 38
 PER_SECOND = 40
@@ -79,13 +80,13 @@ def fetch(series, key, keep=True):
 
 
 def sheet(year, key, keep=True):
-    """A year's tile, or None where nothing was printed. Pure white is the gap between sheets."""
+    """A year's tile, or None where nothing was printed. White is the gap between sheets."""
     out, gap = np.full((256, 256, 3), PAPER, np.uint8), np.ones((256, 256), bool)
     for series in YEARS[year]:
         data = fetch(series, key, keep)
         if data:
             img = np.asarray(Image.open(io.BytesIO(data)).convert('RGBA'))
-            blank = (img[..., 3] < 128) | (img[..., :3] == 255).all(-1)
+            blank = (img[..., 3] < 128) | (img[..., :3] >= WHITE).all(-1)
             use = gap & ~blank
             out[use] = img[..., :3][use]
             gap &= blank

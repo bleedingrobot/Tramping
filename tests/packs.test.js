@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchPart, packsAt } from '../src/packs.js';
+import { fetchPart, packsAt, sound } from '../src/packs.js';
 import { HOME, allMaps, closer, keepAreas, keepEveryOld, keepOld, keptMaps, oldMaps, packsOf } from '../src/areas.js';
 import { MAPS } from '../src/geo.js';
 
@@ -53,4 +53,10 @@ test('the old maps of the whole country are only saved once asked for, after all
   keepOld(false);
   assert.deepEqual(old(allMaps()), []);
   keepOld(true); keepEveryOld(false); keepAreas(others, false);
+});
+test('only what is really a picture is shown as a tile', async () => {
+  const webp = new Blob(['RIFF1234WEBP']), png = new Blob([Uint8Array.of(0x89, 0x50, 0x4e, 0x47)]);
+  assert.equal((await sound(webp)).type, 'image/webp');
+  assert.equal((await sound(png)).type, 'image/png');
+  for (const bad of [new Blob([]), new Blob([new Uint8Array(50)]), new Blob(['<html>']), { size: 9, arrayBuffer: () => Promise.reject(new Error('gone')) }]) assert.equal(await sound(bad), null);
 });

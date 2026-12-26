@@ -26,7 +26,8 @@ const TopoLayer = L.GridLayer.extend({
       img.alt = '';
       img.style.cssText = `position:absolute;width:${wide}%;height:${wide}%;left:${-100 * (x % 2 ** got.up)}%;top:${-100 * (y % 2 ** got.up)}%`;
       box.style.overflow = 'hidden';
-      img.onload = img.onerror = () => { URL.revokeObjectURL(url); done(null, box); };
+      img.onload = () => { URL.revokeObjectURL(url); done(null, box); };
+      img.onerror = () => { URL.revokeObjectURL(url); img.remove(); done(new Error('Not a picture'), box); }; // or the browser shows its broken-picture sign
       img.src = url;
       box.append(img);
     }, (e) => done(e, box));
