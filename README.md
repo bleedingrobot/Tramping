@@ -124,6 +124,15 @@ Routes people add are kept in their record and synced as `guide` items. `src/dat
 
 The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere.
 
+## Research notes
+
+`src/data/research.json` holds what was found out about huts when someone looked into them, shown on each hut's page by `src/research.js`. The Research notes page, opened from the Plan tab, lists them all with the ones to check again first. One note covers one topic, so that facts which go out of date at different speeds have their own dates.
+
+- `id`, `huts` (every hut it is about), `topic`, `points` (one fact each; say so when a figure is an estimate) and `sources` (each `name` and `url`).
+- `added` is the day it was first written, `checked` the day every point was last read at its source, and `recheck` the day to look again. All are New Zealand dates. Checking a note again changes `checked` and `recheck`, never `added`.
+- Set `recheck` by how fast the facts change: a month for closures, permission and slips; six months for road and season rules; a year for routes, times and huts. Use the known date when there is one.
+- This repository is public. Never put a landowner's name, number or address here.
+
 ## Public access land
 
 An optional layer, off until it is switched on in Settings or from the Plan tab. It shades land with a recorded right of public access on both maps, and a tap says what kind of land it is. Plans say how far their tracks leave that land, whether or not the layer is on. `src/land.js` holds all of it.
