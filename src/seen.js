@@ -1,7 +1,7 @@
 // Map tiles that have only been looked at, in areas not kept on this device, so they aren't fetched twice and still show with no reception.
 // They have a database of their own, apart from the areas someone chose to keep, and never count as a saved area.
-// When they pass LIMIT, the ones looked at longest ago go first.
-export const LIMIT = 150e6; // bytes: about 12,000 tiles
+// They stay until someone clears them. Only when the device is full do some go, the ones looked at longest ago first.
+const ROOM = 20e6; // bytes to let go at a time when it is, about 1,600 tiles
 const HOUR = 36e5;
 let db = null, total = 0;
 const notes = new Map(); // key -> { v, size, at }: the edition a tile is from, and when it was last looked at
@@ -10,7 +10,7 @@ const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.res
 /** Runs one change to both stores, and settles once it is on the disk. */
 const change = (job) => new Promise((ok, no) => {
   const tx = db.transaction(['tiles', 'notes'], 'readwrite');
-  tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(tx.error);
+  tx.oncomplete = ok; tx.onabort = tx.onerror = (e) => no(tx.error ?? e.target.error);
   job(tx.objectStore('tiles'), tx.objectStore('notes'));
 });
 const forget = (key) => { total -= notes.get(key)?.size ?? 0; notes.delete(key); };
@@ -28,7 +28,13 @@ export function oldest(list, most) {
   for (const [k, n] of [...list].sort((a, b) => a[1].at - b[1].at)) { if (size <= most) break; out.push(k); size -= n.size; }
   return out;
 }
-const trim = (most) => remove(oldest(notes, most));
+export const isFull = (e) => e?.name === 'QuotaExceededError';
+/** Lets go of the tiles looked at longest ago, to make room for this many bytes. Returns false once there are none left. */
+export async function makeRoom(size = 0) {
+  if (!notes.size) return false;
+  await remove(oldest(notes, Math.max(0, total - Math.max(ROOM, size)))).catch(() => {});
+  return true;
+}
 
 export async function openSeen() {
   try {
@@ -38,7 +44,6 @@ export async function openSeen() {
     const [keys, all] = await Promise.all([wait(list.getAllKeys()), wait(list.getAll())]);
     keys.forEach((k, i) => { notes.set(k, all[i]); total += all[i].size; });
     db = opened;
-    if (total > LIMIT) await trim(LIMIT * 0.9);
   } catch { /* storage blocked: tiles are fetched each time */ }
 }
 /** { blob, v }, or null if it isn't here. */
@@ -55,13 +60,12 @@ export async function getSeen(key) {
 /** Keeps a tile, in place of any older edition of it. Never throws, as the map shows without it. */
 export async function putSeen(key, blob, v) {
   if (!db) return;
-  const n = { v, size: blob.size, at: Date.now() };
+  const n = { v, size: blob.size, at: Date.now() }, put = () => change((tiles, list) => { tiles.put(blob, key); list.put(n, key); });
   try {
-    await change((tiles, list) => { tiles.put(blob, key); list.put(n, key); });
+    await put().catch(async (e) => { if (!isFull(e) || !await makeRoom()) throw e; await put(); });
     forget(key);
     notes.set(key, n); total += n.size;
-    if (total > LIMIT) await trim(LIMIT * 0.9);
-  } catch { await trim(total / 2).catch(() => {}); } // most likely the disk is full
+  } catch { /* it is fetched again next time */ }
 }
 export const seenSize = () => total;
 /** Lets go of one pack's tiles, or of everything. */

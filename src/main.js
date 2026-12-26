@@ -75,7 +75,7 @@ import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './hom
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
 import { createShare } from './share.js';
 import { bookPages, drawPages, storyPages } from './yearbook.js';
-import { LIMIT, dropSeen, seenSize } from './seen.js';
+import { dropSeen, seenSize } from './seen.js';
 import { drawWay } from './waymap.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1473,7 +1473,7 @@ function picturesKept() {
 }
 /** What to do while something is being saved. */
 const stayNote = () => `<p><small>${'wakeLock' in navigator ? 'Keep this page open. The screen stays on until it is done.' : 'Keep this page open and the screen on.'} If you leave, it carries on when you come back.</small></p>`;
-const topoSaveView = () => topoKept() + picturesKept() + (seenSize() < 5e5 ? '' : `<p style="margin-top:16px">Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. When that passes ${megabytes(LIMIT)}, the parts you looked at longest ago go first.</p><button class="link" data-toposeen>Clear it</button>`);
+const topoSaveView = () => topoKept() + picturesKept() + (seenSize() < 5e5 ? '' : `<p style="margin-top:16px">Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. It stays until you clear it. Only if this device runs out of room do the parts you looked at longest ago go.</p><button class="link" data-toposeen>Clear it</button>`);
 function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
