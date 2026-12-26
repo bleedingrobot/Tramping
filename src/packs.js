@@ -9,7 +9,7 @@
 import { GAPS, REGIONS } from './geo.js';
 import { oldPacks, oldTile } from './old.js';
 import { closer } from './areas.js';
-import { dropSeen, getSeen, openSeen, putSeen } from './seen.js';
+import { dropSeen, getSeen, isFull, makeRoom, openSeen, putSeen } from './seen.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
 let db = null, live = {}; // live: the newest edition of each area, { v, parts }
@@ -229,7 +229,9 @@ export async function saveAll(onProgress, ids, patient = false) {
     const blob = await fetchPart(file(id, i, v), size, partial.get(at), signal);
     partial.delete(at);
     const put = () => wait(store('readwrite').put(blob, at));
-    await put().catch(async () => { await dropSeen(); await put(); }); // an area someone chose to keep comes before what was only looked at
+    for (let done = false; !done;) { // an area someone chose to keep comes before what was only looked at
+      try { await put(); done = true; } catch (e) { if (!isFull(e) || !await makeRoom(2 * size)) throw e; }
+    }
     misses = 0;
   };
   const begin = async (id, now) => {
