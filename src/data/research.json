@@ -4333,7 +4333,7 @@
   ],
   "topic": "What the hut is like",
   "points": [
-   "2 bunks, an open fire and water from the stream. Basic, and seldom visited."
+   "2 bunks, an open fire and water from the stream. Basic, and seldom visited. Built about 1982 and done up in 2019."
   ],
   "gaps": [
    "No recent word on its state. The 2026 party stopped for lunch and did not describe it."
@@ -4355,6 +4355,10 @@
    {
     "name": "Wellington club report, February 2026",
     "url": "https://reports.wtmc.org.nz/reports/2026-02-20_piripiri-hut-when-a-gamble-pays-off"
+   },
+   {
+    "name": "Hut Bagger: Piripiri Hut",
+    "url": "https://www.hutbagger.co.nz/huts/piripiri-hut"
    }
   ],
   "added": "2026-12-27",
@@ -4523,7 +4527,11 @@
   ],
   "topic": "What the hut is like",
   "points": [
-   "8 bunks and heating at about 720 m, on a flat among regrowing scrub. Built in the late 1960s."
+   "8 bunks and heating at about 720 m, on a flat among regrowing scrub. Built in the late 1960s. Rainwater tank.",
+   "In March 2026 a hole in the roof had soaked the firewood, and wind kept blowing the fire out. In November 2026 a visitor found it sheltered while the ridge was very windy."
+  ],
+  "gaps": [
+   "Whether the roof has been fixed."
   ],
   "pictures": [
    {
@@ -4538,6 +4546,10 @@
    {
     "name": "DOC: Cattle Creek Hut",
     "url": "https://www.doc.govt.nz/link/8403ca6c7c1d46b09e83a84e9986eabe.aspx"
+   },
+   {
+    "name": "Hut Bagger: Cattle Creek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cattle-creek-hut"
    }
   ],
   "added": "2026-12-27",
@@ -4961,7 +4973,7 @@
   "topic": "What the hut is like",
   "points": [
    "6 bunks, heating and water from the river. Renovated in February 2024.",
-   "Dry wood was hard to find in September 2025."
+   "Dry wood was hard to find in September 2025. A visitor in December 2026 called it a beautiful hut in a stunning spot."
   ],
   "pictures": [
    {
@@ -4980,6 +4992,10 @@
    {
     "name": "Wellington club report, September 2025",
     "url": "https://reports.wtmc.org.nz/reports/2025-09-05_triangle-hut-traverse-ruahine-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Triangle Hut",
+    "url": "https://www.hutbagger.co.nz/huts/triangle-hut"
    }
   ],
   "added": "2026-12-27",
@@ -5255,10 +5271,8 @@
   ],
   "topic": "What the hut is like",
   "points": [
-   "8 bunks and heating, with water from the river at 660 m."
-  ],
-  "gaps": [
-   "Any dated word on its state since the track closed."
+   "8 bunks and heating, with water from the river at 660 m. Built in 1975.",
+   "It needs work. In February 2026 a visitor found rats, and bees getting in through the louvre windows."
   ],
   "pictures": [
    {
@@ -5273,6 +5287,10 @@
    {
     "name": "DOC: Kelly Knight Hut",
     "url": "https://www.doc.govt.nz/link/ec90c12985904974b524b6db3d60d55a.aspx"
+   },
+   {
+    "name": "Hut Bagger: Kelly Knight Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kelly-knight-hut"
    }
   ],
   "added": "2026-12-27",
