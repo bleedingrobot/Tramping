@@ -13,6 +13,7 @@
 // Asks for the ground of the area that will show, once the scripts are here and before they run. src/early.js hands these over when the map wants them.
 function askEarly() {
   try {
+    if (JSON.parse(localStorage.getItem('lowbattery'))?.on) return; // the 3D map stays shut
     const area = localStorage.getItem('region') || 'tararua', look = JSON.parse(localStorage.getItem('look') || '{}').map;
     if (/^[a-z-]+$/.test(area)) window.early = Object.fromEntries([`/terrain/${area}-height.png`, `/terrain/${area}-${look === 'swiss' ? 'swiss' : 'dawn'}${matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `/range/${area}.json`]
       .map((url) => { const file = fetch(url); file.catch(() => {}); return [url, file]; }));
@@ -47,6 +48,7 @@ function askEarly() {
   <button id="topo" aria-label="Topo map" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg></button>
   <button id="old" aria-label="Old maps" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 7.5V12l3 2"/></svg></button>
   <button id="gps" aria-label="Show where I am" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle class="c" cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button id="low" aria-label="Low battery mode" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21.5 10.5v3M6 10v4"/></svg></button>
   <button id="photos" aria-label="Photos"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <button id="pins" aria-label="Track notes"><svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/></svg></button>
   <button id="spot" aria-label="What bird is that?"><svg viewBox="0 0 24 24"><path d="M3 18c6 1 13-1 13-8l4-2-4-1a3.6 3.6 0 0 0-7 0c0 4-3 5-6 5M10 18v3M13 17v4M13 7v.1"/></svg></button>
@@ -60,6 +62,7 @@ function askEarly() {
   <button id="tilt" aria-label="Switch between tilted and overhead view"><svg viewBox="0 0 24 24"><path d="M2 18l7-11 4 6 2-3 7 8z"/></svg></button>
   <button id="home" aria-label="Show the whole range"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
+<div id="lowbar" role="group" aria-label="Low battery mode" hidden><button data-lowoff><b>Low battery mode</b><span>Turn off</span></button><button data-lownow hidden><b role="status"></b><span>Update</span></button></div>
 <section id="skybar" aria-label="Sun and weather" hidden></section>
 <div id="foot">Not for navigation. Huts and campsites: Department of Conservation, CC BY 4.0. Tracks: LINZ and Department of Conservation, CC BY 4.0, <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Place names: LINZ, CC BY 4.0. Terrain: Mapzen, LINZ.<span class="landcredit"> Access land: Herenga ā Nuku, the Outdoor Access Commission, CC BY 4.0.</span></div>
 <button id="flyshot" aria-label="See this photo in full" hidden><img alt=""><span></span></button>
@@ -94,6 +97,7 @@ function askEarly() {
 <div id="night" role="dialog" aria-label="Night sky" tabindex="-1" hidden></div>
 <div id="film" role="dialog" aria-label="Video" tabindex="-1" hidden></div>
 <dialog id="reader" aria-label="Preview"><div class="rbar"><button class="alt" data-shutreader>Close</button><button class="go" data-printreader>Print or save PDF</button></div><div id="readerpage"></div></dialog>
+<div id="offer" role="alertdialog" aria-labelledby="offer-t" aria-describedby="offer-d" hidden><b id="offer-t"></b><p id="offer-d">Low battery mode shows the flat map only and pauses downloads and syncing. Saved maps, plans and your position still work.</p><button class="go" data-offeryes>Turn it on</button><button class="alt" data-offerno>Not now</button></div>
 <div id="toast" role="status"></div>
 <article id="print" class="paper"></article>
 <datalist id="places"></datalist>

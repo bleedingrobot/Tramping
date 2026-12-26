@@ -11,7 +11,7 @@ const recall = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catc
 const NOT_YET = 'sign-in not renewed yet'; // Supabase waits a minute after a failed renewal before it tries again
 /** How many changes on this device have not been sent yet. */
 export const unsent = () => Object.values(state.sync ?? {}).filter((s) => s[1] > account.at).length;
-// status: '' | busy | renewing | ok | offline | error
+// status: '' | paused | busy | renewing | ok | offline | error
 
 let client = null, changed = () => {}, hutIds = null, timer, running = null, again = false;
 
@@ -73,6 +73,14 @@ async function run() {
   await syncPictures(() => new Set(state.photos.map((p) => p.id)), photoGone, () => changed(false));
 }
 
+let holding = false;
+/** Stops syncing by itself, in low battery mode. Changes wait on this device, and syncNow still works when someone asks for it. */
+export function holdSync(on) {
+  holding = on;
+  if (on) clearTimeout(timer);
+  if (on && running) running.then(() => holding && syncAlone()); else syncAlone();
+}
+function syncAlone() { if (!holding) return syncNow(); if (account.email) setStatus('paused'); }
 export function syncNow() {
   clearTimeout(timer);
   if (!account.email) return Promise.resolve();
@@ -80,14 +88,14 @@ export function syncNow() {
   if (!navigator.onLine) { setStatus('offline'); return Promise.resolve(); }
   setStatus('busy');
   running = run().then(() => setStatus('ok'), (e) => {
-    if (e.message === NOT_YET && navigator.onLine && account.email) { setStatus('renewing'); timer = setTimeout(syncNow, 61000); return; }
+    if (e.message === NOT_YET && navigator.onLine && account.email) { setStatus('renewing'); timer = setTimeout(syncAlone, 61000); return; }
     console.warn('Sync failed', e);
     setStatus(navigator.onLine ? 'error' : 'offline');
   }).finally(() => { running = null; if (again) { again = false; syncSoon(); } });
   return running;
 }
 export function syncSoon() {
-  if (!account.email) return;
+  if (!account.email || holding) return;
   clearTimeout(timer);
   timer = setTimeout(syncNow, 2000);
 }
@@ -113,10 +121,10 @@ export async function startSync(ids, onChange) {
     photosOnline(client, session?.user.id ?? '');
     account.status = '';
     changed(false);
-    if (email) setTimeout(syncNow); // calls made inside this callback would wait on it for ever
+    if (email) setTimeout(syncAlone); // calls made inside this callback would wait on it for ever
   });
-  addEventListener('online', syncNow);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  addEventListener('online', syncAlone);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAlone(); });
   if (!failed) return '';
   history.replaceState(history.state, '', location.pathname);
   return 'Google sign-in did not finish. Try again from Settings.';

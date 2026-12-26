@@ -1,4 +1,6 @@
 // The choices on the settings pages (src/settings.js): how the site is dressed, kept per device.
+import { low, still } from './low.js';
+
 const KEY = 'look';
 const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
@@ -57,7 +59,9 @@ export function resetLook() {
 }
 export function dress() {
   const d = document.documentElement.dataset;
-  d.map = look.map;
+  d.map = low.on && low.dark ? 'dawn' : look.map;
+  d.low = low.on ? 'on' : 'off';
+  d.dark = low.on && low.dark ? 'on' : 'off';
   for (const [k] of SWITCHES) d[k] = look[k] ? 'on' : 'off';
 }
 
@@ -96,7 +100,7 @@ export function press(hut, date) { return onScreen(`<div class="ink">${stamp(hut
 /** Drops a badge's patch onto the middle of the screen. */
 export const award = (patch) => onScreen(`<div class="sewn-on">${patch}</div>`, 2900);
 function onScreen(html, ms = 2100) {
-  if (!look.press || matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
+  if (!look.press || still()) return false;
   document.getElementById('press')?.remove();
   const el = document.createElement('div');
   el.id = 'press';

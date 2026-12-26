@@ -1,5 +1,6 @@
 // The settings pages: one short list to start from, and a page for each kind of setting.
 import { MAPS, SWITCHES, look } from './look.js';
+import { low } from './low.js';
 
 /** Which page each switch is on. */
 export const GROUPS = {
@@ -38,10 +39,15 @@ const row = (to, icon, title, note) => `<li><button class="setrow" ${to}><svg vi
 const switches = (page) => GROUPS[page].map((k) => SWITCHES.find(([x]) => x === k))
   .map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${look[k]}" data-switch="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('');
 
+/** Low battery mode, and its dark screen while it is on. They are not among SWITCHES, as they change none of the other settings. */
+const lowSwitches = () => [['on', 'Low battery mode', 'Flat map only, nothing moves, your position every 2 minutes, and downloads and syncing wait. Everything goes back when you turn it off.'], ...(low.on ? [['dark', 'Dark map and screen', 'Uses less power on most newer phones. Turn it off if it is hard to read in the sun.']] : [])]
+  .map(([k, t, d]) => `<button class="switch" role="switch" aria-checked="${low[k]}" data-low="${k}"><span>${t}<small>${d}</small></span><i></i></button>`).join('');
+
 /** The first page. notes gives the line under a row where it changes: { downloads, account, links }, already safe to show. */
 function first(notes) {
   const page = (k) => row(`data-settings="${k}"`, k, TITLES[k][0], notes[k] ?? TITLES[k][1]);
   return `<button class="back" data-back>Done</button><h2>Settings</h2>
+    ${lowSwitches()}
     <h3>Map style</h3><div class="styles">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}"><img src="/art/style-${k}.webp" width="480" height="300" alt="">${t}</button>`).join('')}</div>
     <p><small>Bright sun is easiest to read outdoors.</small></p>
     <h3>Maps and going offline</h3><ul class="setlist">${page('downloads')}${row('data-ready', 'ready', 'Get ready to go', 'Fetch the newest of everything before you leave')}</ul>

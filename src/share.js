@@ -1,5 +1,6 @@
 // Links to one trip or one tramp. What a link shows is a copy, sent only when someone presses the button, so later
 // changes stay private until they are sent too. Supabase keeps the copies, and each person can only reach their own.
+import { low } from './low.js';
 import { account, asMe } from './sync.js';
 import { esc } from './look/stamps.js';
 import { nzTime, tellTime } from './home.js';
@@ -156,6 +157,6 @@ export function createShare({ toast, redraw, prepare }) {
     })().catch((e) => toast('No link was made', e.say ?? trouble(e))).finally(() => { busy = ''; redraw(); });
     return true;
   }
-  addEventListener('online', () => setTimeout(() => refresh(true), 3000));
+  addEventListener('online', () => setTimeout(() => low.on || refresh(true), 3000));
   return { box, all, press, drop, refresh, find, outAt, sayOut, count: () => { settle(); return list.filter(live).length; } };
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { toWorld } from '../geo.js';
 import { loadRange } from '../range.js';
+import { still } from '../low.js';
 
 const STEP = 90; // metres between points, so the water follows the ground
 
@@ -23,7 +24,6 @@ export function bend(line) {
 }
 
 export function createRivers({ scene, sky, heightAt, lift, small }) {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const u = {
     t: { value: 0 }, view: { value: 1 }, ink: { value: new THREE.Vector3() }, glint: { value: new THREE.Vector3() }, high: { value: 1 }, solid: { value: 1 },
     haze: { value: new THREE.Color() }, fogNear: { value: 1 }, fogFar: { value: 2 },
@@ -122,7 +122,7 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
     },
     /** Moves the water along. True when the map needs drawing for it: 24 times a second at most, and on a phone only until it is left alone, to save the battery. */
     tick(dt, busy) {
-      if (!mesh || calm.matches) return false;
+      if (!mesh || still()) return false;
       since += dt;
       if (!busy && (since < 1 / 25 || (small && performance.now() - stirred > 15000))) return false;
       u.t.value = (u.t.value + Math.min(since, 0.1) * (u.high.value > 1 ? 2 : 1)) % 4096;

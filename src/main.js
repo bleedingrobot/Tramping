@@ -7,6 +7,7 @@ import '@fontsource/barlow-condensed/latin-ext-600.css';
 import '@fontsource/barlow-condensed/latin-ext-700.css';
 import './style.css';
 import './share.css';
+import { low, setLow, watchBattery } from './low.js';
 import { look, resetLook, setLook, dress, loadArt, stamp, posters, artwork, press, award } from './look.js';
 import huts from './data/huts.json';
 import roadends from './data/roadends.json';
@@ -32,7 +33,7 @@ import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, isIn, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, unsent, signIn, signOut, callGarmin } from './sync.js';
+import { account, startSync, syncNow, syncSoon, holdSync, unsent, signIn, signOut, callGarmin } from './sync.js';
 import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
@@ -66,7 +67,7 @@ import { createReady } from './ready.js';
 import { nearestHut } from './near.js';
 import { trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
-import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles } from './offline.js';
+import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
@@ -154,7 +155,7 @@ async function followTopo() {
   const next = nextArea(SHEETS, hereId(), (r) => roomIn(r, c));
   if (!next) return;
   following = true;
-  try { if (!map) arrive(next.id); else if (await wander(next.id)) map.focus(c.lat, c.lon); } catch { arrive(next.id); } finally { following = false; }
+  try { if (!map || low.on) arrive(next.id); else if (await wander(next.id)) map.focus(c.lat, c.lon); } catch { arrive(next.id); } finally { following = false; }
 }
 
 /** An area's huts and road ends, then the neighbouring areas' huts that are on its map, then the campsites. Its own come first, as some names are used twice in the country. */
@@ -988,7 +989,7 @@ function pressShared(d) {
 
 // ---- Today, and looking back -----------------------------------------------
 const today = createToday({
-  esc, plural, metres, hrs, huts, planLegs, badge, alerts: () => alerts, outNow, isBagged, gps: { get here() { return gps.here; } }, need,
+  esc, plural, metres, hrs, huts, planLegs, badge, alerts: () => alerts, outNow, isBagged, gps: { get here() { return low.on && Date.now() - gps.here?.at > 130000 ? null : gps.here; } }, need,
   hoursOf: (l) => +l.leg.hours || (l.way ? roundHours(l.way.hours * (myPace() ?? 1)) : 0),
   redraw: () => { if (ui.open?.today && document.activeElement?.id !== 'td-names') redrawHere(); },
 });
@@ -1001,7 +1002,7 @@ function openToday(p) {
   today.quietly(p).catch(() => {});
 }
 /** Keeps the page to the minute while it is being looked at. */
-function tickToday() { const p = ui.open?.today; if (!p || document.hidden || document.activeElement?.id === 'td-names') return; redrawHere(); today.quietly(p).catch(() => {}); }
+function tickToday() { const p = ui.open?.today; if (!p || document.hidden || document.activeElement?.id === 'td-names') return; redrawHere(); if (!low.on || gps.here) today.quietly(p).catch(() => {}); }
 setInterval(tickToday, 60000);
 document.addEventListener('visibilitychange', tickToday);
 
@@ -1382,7 +1383,7 @@ function garminView() {
 const garmin = createGarmin({
   esc, plural, when, hrs, isoDay, places, account, toast, state: () => state, call: callGarmin, read: readRecording, add: (recs, notes) => addRecordings(recs, notes),
 });
-const SYNC = { '': 'Signed in.', renewing: 'Back online. Your changes are saved here and will sync in a minute or so.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
+const SYNC = { '': 'Signed in.', paused: 'Low battery mode has paused syncing. Changes are saved here and will sync when you turn it off.', renewing: 'Back online. Your changes are saved here and will sync in a minute or so.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
   return `<p>Sign in on each device and your huts, plans, tramps, photos and track notes stay the same on all of them.</p>
@@ -1481,14 +1482,14 @@ function picturesKept() {
   return total - have > 5e5 ? `<p role="status">3D maps, tracks and paintings: ${megabytes(have)} of ${megabytes(total)} saved.</p>${savingFiles() ? '' : '<button class="alt" data-toposave>Carry on saving</button>'}` : '';
 }
 /** What to do while something is being saved. */
-const stayNote = () => `<p><small>${'wakeLock' in navigator ? 'Keep this page open. The screen stays on until it is done.' : 'Keep this page open and the screen on.'} If you leave, it carries on when you come back.</small></p>`;
+const stayNote = () => `<p><small>${'wakeLock' in navigator && !low.on ? 'Keep this page open. The screen stays on until it is done.' : 'Keep this page open and the screen on.'} If you leave, it carries on when you come back.</small></p>`;
 const topoSaveView = () => topoKept() + picturesKept() + (seenSize() < 5e5 ? '' : `<p style="margin-top:16px">Topo you have looked at in other areas is kept too (${megabytes(seenSize())}), so it opens again without a download. It stays until you clear it. Only if this device runs out of room do the parts you looked at longest ago go.</p><button class="link" data-toposeen>Clear it</button>`);
 function topoKept() {
   const { have, total } = packs.progress(keptMaps()), n = keptSheets().length;
   if (!n) return '<p>No areas are set to be saved on this device.</p>';
   if (!packs.wants(keptMaps())) return `<p role="status">Topo maps for ${n === 1 ? areaName(keptSheets()[0]) : `${n} areas`} are saved on this device (${megabytes(total)}). They work with no reception.</p>`;
   if (packs.saving()) return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Topo maps saved so far' : 'Saving topo maps'}: ${megabytes(have)} of ${megabytes(total)}</p><div class="bar"><i class="y" style="width:${have / total * 100}%"></i></div>${stayNote()}<button class="link" data-topopause>Pause</button>`;
-  return `<p>${saveTrouble || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
+  return `<p>${saveTrouble || (low.on && 'Low battery mode has paused this. It carries on when you turn that off, or now if you ask.') || 'Save the maps for the areas you keep on this device, so they work with no reception.'}</p><button class="alt" data-toposave>${have ? 'Carry on saving' : 'Save topo maps'} (${megabytes(total - have)})</button>`;
 }
 let drawnAt = 0, drawing = 0;
 /** Brings the figures for what is saved up to date, a few times a second at most, as files can arrive much faster than that. */
@@ -1505,7 +1506,7 @@ function drawSaving() {
 }
 let awake = null; // keeps the screen on, as a phone stops a page's downloads when it goes dark
 async function stayAwake() {
-  const want = !document.hidden && (ui.open?.settings === 'downloads' || !!ui.open?.ready) && ((packs?.saving() && !packs.waiting()) || savingFiles());
+  const want = !low.on && !document.hidden && (ui.open?.settings === 'downloads' || !!ui.open?.ready) && ((packs?.saving() && !packs.waiting()) || savingFiles());
   if (!want) { awake?.then((lock) => lock?.release()); awake = null; return; }
   awake ??= Promise.resolve(navigator.wakeLock?.request('screen')).then((lock) => { lock?.addEventListener('release', () => { awake = null; }); return lock; }, () => null); // refused when the battery is low
 }
@@ -1526,12 +1527,16 @@ const flat = () => document.body.classList.contains('topo');
 function showHere(fix, go) {
   map?.setHere(fix, gps.follow && !flat(), go && !flat());
   topo?.setHere(fix, gps.follow && flat(), go && flat());
+  drawLowBar();
 }
-const gps = createGps({ onFix: showHere, onState: gpsChanged });
+/** Whether anyone can see where they are: the map isn't under the panel or another page, or Today is telling them. */
+const mapInView = () => !document.hidden && (!!ui.open?.today || innerWidth > 760 || $('panel').offsetHeight < innerHeight * 0.8);
+const gps = createGps({ onFix: showHere, onState: gpsChanged, inView: mapInView });
 $('gps').onclick = () => gps.press();
 function gpsChanged({ on, follow, error }) {
   $('gps').setAttribute('aria-pressed', on);
   $('gps').classList.toggle('follow', follow);
+  drawLowBar();
   if (error) toast('No position', error);
 }
 let seen = []; // the areas on the topo map that are still to load
@@ -1544,6 +1549,7 @@ async function loadSeen(ids) {
   while (seen.length) { const id = seen[0]; await need(id).catch(() => {}); seen = seen.filter((x) => x !== id); }
 }
 async function setTopo(on) {
+  if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
     topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onName: pickName, onDrag: () => gps.loose(), onMove: rested, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
@@ -1554,6 +1560,7 @@ async function setTopo(on) {
     album.drawMarks(look.photos); pins.drawMarks(look.pins);
   }
   document.body.classList.toggle('topo', on);
+  map?.wake();
   $('topo').setAttribute('aria-pressed', on);
   oldButton();
   if (!on) return showHere(gps.here, gps.follow);
@@ -1595,13 +1602,13 @@ async function startTopo() {
 const onWifi = () => { const net = navigator.connection; return navigator.onLine && net?.type !== 'cellular' && !net?.saveData; };
 let paused = false; // someone pressed Pause, so nothing starts again by itself while the site is open
 function autoTopo() {
-  if (!packs || paused || !onWifi()) return;
+  if (!packs || paused || low.on || !onWifi()) return;
   if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else savePictures();
 }
 /** Downloads stop when a phone sleeps or shows another app. They carry on as soon as it is back. */
 function backAgain() {
   if (document.hidden) return;
-  packs?.nudge(); nudgeFiles();
+  if (!low.on) { packs?.nudge(); nudgeFiles(); }
   autoTopo();
   drawSaving();
 }
@@ -1693,7 +1700,7 @@ async function openWalk(d) {
 // ---- Flyby ---------------------------------------------------------------
 let flying = null;
 function startFly(t) {
-  if (!map) return;
+  if (needs3d()) return;
   setTopo(false);
   const { m, visits } = facts(t), all = look.flyshots ? along(t.points, m.km, album.onTramp(t)) : [];
   const secs = flySecs(m.km.at(-1), all.length), shots = timetable(all, secs);
@@ -1803,7 +1810,7 @@ async function setRegion(id) {
   draw();
   seeLand([id]);
   topo?.setRegion(id);
-  if (!map) return drawLines();
+  if (!map || (low.on && flat())) return drawLines();
   $('load').textContent = `Loading ${areaName(id)}…`;
   try {
     if (await map.setRegion(id)) { skybar.moved(); $('load').textContent = ''; drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
@@ -1879,6 +1886,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('offland' in d) return showOff(plan);
   if (d.settings) { go({ settings: d.settings }); if (d.settings === 'links') share.refresh(true); return; }
   if ('lookreset' in d) return startLookAgain();
+  if (d.low) { if (d.low === 'on') await turnLow(!low.on); else { setLow({ dark: !low.dark }); dress(); draw(); } return $('body').querySelector(`[data-low="${d.low}"]`)?.focus({ preventScroll: true }); }
   if (d.switch) { setLook(d.switch, !look[d.switch]); map?.setStyle(look.map, look.names); await switched(d.switch); draw(); return $('body').querySelector(`[data-switch="${d.switch}"]`)?.focus({ preventScroll: true }); }
   if (d.condition) { const v = state.visits[ui.open.hut.id]; if (v.condition === d.condition) delete v.condition; else v.condition = d.condition; keep(); draw(); return $('body').querySelector(`[data-condition="${d.condition}"]`).focus(); }
   if ('grid' in d) { ui.grid = !ui.grid; return draw(); }
@@ -2089,6 +2097,10 @@ $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
 
+$('zin').onclick = () => (flat() ? topo.zoom(1) : map?.zoom(0.6));
+$('zout').onclick = () => (flat() ? topo.zoom(-1) : map?.zoom(1.65));
+$('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(hereId()) : map?.home());
+
 // On phones the panel drags between the header alone, half the screen and nearly all of it.
 const grip = $('grip'), panel = $('panel');
 const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
@@ -2096,7 +2108,7 @@ const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHei
 const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); };
 function snap(h) {
   setHeight(`${h}px`);
-  setTimeout(() => show('resize'), calm.matches ? 0 : 320);
+  setTimeout(() => { show('resize'); gps.wake(); }, calm.matches ? 0 : 320);
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
@@ -2116,7 +2128,7 @@ const saver = createSaver({
 });
 let wasFlat = false; // the topo map was open, so go back to it afterwards
 async function playSaver(byHand = false) {
-  if (saver.on || flying || around.on || night.on || film.on) return;
+  if (low.on || saver.on || flying || around.on || night.on || film.on) return;
   wasFlat = document.body.classList.contains('topo');
   if (wasFlat) await setTopo(false);
   document.body.classList.add('saving');
@@ -2138,7 +2150,7 @@ const fileName = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, 
 const onFilm = (h) => ({ id: h.id, name: h.name, art: h.art === false ? '' : paintingOf(h) });
 const FILM_SHOTS = 8; // more would make the video too long to send
 function filmTramp(t) {
-  if (!map) return;
+  if (needs3d()) return;
   const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
   const pts = t.points.map((p, i) => [m.km[i] / end, p[2]]).filter((p, i) => p[1] !== null && i % every === 0), lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(lo + 100, ...pts.map((p) => p[1]));
   film.make({
@@ -2150,7 +2162,7 @@ function filmTramp(t) {
   });
 }
 function filmRange() {
-  if (!map) return;
+  if (needs3d()) return;
   const region = REGIONS.find((r) => r.id === ui.region), list = inRegion(), got = list.filter((h) => isBagged(h.id)), mean = (k) => list.reduce((n, h) => n + h[k], 0) / list.length;
   film.make({
     name: region.long, line: `${got.length} of ${list.length} huts bagged`, file: `${region.id}-huts`, huts: (got.length ? got : list).slice(0, 4).map(onFilm),
@@ -2168,9 +2180,82 @@ $('play-saver').onclick = () => playSaver(true);
 let touched = Date.now();
 for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
 setInterval(() => {
-  const busy = document.hidden || !document.hasFocus() || calm.matches || document.body.matches('.topo,.placing') || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select');
+  const busy = low.on || document.hidden || !document.hasFocus() || calm.matches || document.body.matches('.topo,.placing') || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select');
   if (busy) touched = Date.now(); else if (look.saver && Date.now() - touched > 180000) playSaver();
 }, 5000);
+
+// ---- Low battery mode ------------------------------------------------------
+/** Says why nothing plays, where the 3D map is what it plays on. */
+function needs3d() {
+  if (low.on) toast('Low battery mode is on', 'Turn it off to use the 3D map, flybys and videos.');
+  return low.on || !map;
+}
+let was = null; // what to go back to: { flat, topo, files, tall }
+async function turnLow(on) {
+  $('offer').hidden = true;
+  if (on === low.on) return;
+  if (on) {
+    for (const [up, away] of [COVERS.fly, COVERS.saver, COVERS.film]) if (up()) away();
+    was = { flat: flat(), topo: !!packs?.saving() && !packs.waiting(), files: savingFiles(), tall: panel.style.getPropertyValue('--ph') };
+    skybar.toggle(false); sunButton();
+  }
+  setLow({ on });
+  dress();
+  holdSync(on);
+  gps.save(on);
+  if (on) { packs?.pauseSaving(); stopFiles(); }
+  if (ui.open?.settings) draw();
+  drawLowBar();
+  drawSaving();
+  if (on) { if (packs && !flat()) await setTopo(true); toast('Low battery mode is on', packs?.wants(keptMaps()) ? 'Some of your maps are not saved yet, and saving them waits until you turn it off.' : 'Flat map only. Downloads and syncing wait.'); return; }
+  const back = was ?? { flat: false };
+  was = null;
+  toast('Low battery mode is off', 'Everything is back as it was.');
+  // What was being saved carries on, even on mobile data if it was asked for there.
+  if (back.topo && !paused) saveTopo(undefined, true); else if (back.files) savePictures(); else autoTopo();
+  ready.quietly().catch(() => {});
+  await bring3d(back.flat);
+  if (!low.on && back.tall !== undefined && innerWidth <= 760) { setHeight(back.tall); show('resize'); }
+}
+/** Opens the 3D map again where the topo map is, or leaves it ready under the topo map. */
+async function bring3d(under) {
+  const c = topo?.inSight(), stay = (go) => !low.on && go;
+  if (!map3d) { if (!under) await setTopo(false); await start3d(); } else if (map) {
+    const id = hereId();
+    if (await map.setRegion(id).catch(() => false)) { skybar.moved(); drawLines(); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
+    if (stay(!under)) await setTopo(false);
+  }
+  sunButton();
+  if (stay(!under) && c && c.wide < 60000) map?.focus(c.lat, c.lon);
+}
+const LOOKED = (at) => { const m = Math.floor((Date.now() - at) / 60000); return m < 1 ? 'You, just now' : `You, ${m} min ago`; };
+let retell = 0;
+/** The strip over the map that says the mode is on, and how old the position is. */
+function drawLowBar() {
+  const { looking } = gps;
+  clearTimeout(retell);
+  $('low').setAttribute('aria-pressed', low.on);
+  $('lowbar').hidden = !low.on;
+  const [b, say] = [$('lowbar').querySelector('[data-lownow]'), $('lowbar').querySelector('[data-lownow] b')];
+  b.hidden = !low.on || !gps.on;
+  if (b.hidden) return;
+  const text = looking ? 'Finding you…' : gps.here ? LOOKED(gps.here.at) : 'No position yet';
+  if (say.textContent !== text) say.textContent = text;
+  b.querySelector('span').hidden = looking;
+  if (!document.hidden) retell = setTimeout(drawLowBar, 20000);
+}
+$('low').onclick = () => turnLow(!low.on);
+$('lowbar').onclick = (e) => { const b = e.target.closest('button'); if (b && 'lowoff' in b.dataset) turnLow(false); else if (b) gps.now(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) gps.hide(); else { gps.wake(); drawLowBar(); } });
+/** Asks, and never turns it on by itself. Not over a page that covers the map: it asks at the next change instead. */
+function offerLow(level) {
+  if (document.hidden || Object.values(COVERS).some(([up]) => up())) return false;
+  $('offer-t').textContent = `Battery at ${Math.round(level * 100)}%`;
+  $('offer').hidden = false;
+  return true;
+}
+$('offer').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if ('offeryes' in b.dataset) turnLow(true); else { $('offer').hidden = true; toast('Not turned on', 'The battery button beside the map turns it on any time.'); } };
+gps.save(low.on); holdSync(low.on);
 
 // ---- The Back button --------------------------------------------------------
 // What covers the page: how to tell that it is up, and how to put it away.
@@ -2189,7 +2274,7 @@ const trail = createTrail({
   },
   show(view) {
     for (const [up, away] of Object.values(COVERS)) if (up()) away();
-    if (document.body.classList.contains('topo') !== view.topo) setTopo(view.topo);
+    if (flat() !== view.topo && !(low.on && flat())) setTopo(view.topo);
     if (ui.open === view.open && ui.tab === view.tab) return;
     birds.hush();
     ui.open = view.open; ui.tab = view.tab; ui.msg = ''; forecastFor = null;
@@ -2243,7 +2328,7 @@ async function start() {
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();
   startSync(hutIds, synced).then((problem) => problem && toast('Not signed in', problem), () => {});
-  startTopo().catch(() => {});
+  const topoHere = startTopo().catch(() => {});
   let after = () => { // what the first look at the map can do without
     after = () => {};
     import('./data/placenames.json').then((d) => { placeNames = d.default; if (isGap(hereId()) || ui.tab === 'tramps') draw(); }, () => {});
@@ -2255,18 +2340,32 @@ async function start() {
   trail.start();
   listen(() => synced(true));
   alerts.load().catch(() => {});
-  const freshen = () => { if (!document.hidden) ready.quietly().catch(() => {}); };
+  const freshen = () => { if (!document.hidden && !low.on) ready.quietly().catch(() => {}); };
   soon();
   setTimeout(freshen, 4000); // once the page itself has loaded
   for (const e of ['online', 'visibilitychange']) (e === 'online' ? window : document).addEventListener(e, freshen);
   for (const e of ['online', 'offline']) addEventListener(e, () => { if (ui.open?.ready) draw(); else if (!ui.open && ui.tab === 'weather') forecast.load(ui.region); });
-  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then((r) => { r.update().catch(() => {}); return Promise.all([navigator.serviceWorker.ready, mapUp]); }) // the browser can put off looking for a new version for a long time
+  if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').then((r) => { if (!low.on) r.update().catch(() => {}); return Promise.all([navigator.serviceWorker.ready, mapUp]); }) // the browser can put off looking for a new version for a long time
     .then(() => {
+    if (low.on) return;
     // The paintings and 3D maps are small beside the topo maps, so save them all unless data is short.
     const net = navigator.connection;
     if (!net?.saveData && net?.type !== 'cellular') saveFiles().catch(() => {});
     else for (const f of ['height.png', 'dawn2.webp', 'dawn.webp']) fetch(`/terrain/${ui.region}-${f}`).catch(() => {});
   }).catch(() => {});
+  watchBattery(offerLow);
+  if (low.on) {
+    drawLowBar();
+    await topoHere;
+    if (packs) { await setTopo(true).catch(() => {}); need(hereId()).catch(() => {}); after(); mapIsUp(); return; }
+  }
+  await start3d();
+  after(); mapIsUp();
+}
+let map3d = null; // the 3D map on its way, or here
+/** Fetches the 3D map and shows the area it is to open on. In low battery mode it waits until that is turned off. */
+const start3d = () => (map3d ??= open3d());
+async function open3d() {
   try {
     const { createMap } = await import('./map.js'); // a large part of the site, so the panel is drawn before it runs
     map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onName: pickName, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
@@ -2277,17 +2376,13 @@ async function start() {
   names.drawMarks();
   drawCamps(); drawGuided();
   showHere(gps.here, gps.follow);
-  $('zin').onclick = () => (flat() ? topo.zoom(1) : map.zoom(0.6));
-  $('zout').onclick = () => (flat() ? topo.zoom(-1) : map.zoom(1.65));
   $('rot').onclick = () => map.rotate();
   $('tilt').onclick = () => map.tilt();
-  $('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(hereId()) : map.home());
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;
     e.preventDefault();
   });
-  await setRegion(ui.region);
-  after(); mapIsUp();
+  await setRegion(ui.gap ?? ui.region);
 }
 start();

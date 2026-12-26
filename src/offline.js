@@ -26,17 +26,21 @@ export async function filesSaved() {
     return { have: total - bytes(await missing(await caches.open('files'), list)), total };
   } catch { return null; }
 }
+let halt = false; // someone or something asked it to stop
 let job = null, tries = 0, wake = null; // the saving under way, how often it has been round, and what ends a wait between two rounds
 export const savingFiles = () => !!job;
 /** Tries again at once if it is waiting, as when the phone wakes up. */
 export const nudgeFiles = () => { tries = 0; wake?.(); };
+/** Stops after the files on their way now. saveFiles carries on from there. */
+export const stopFiles = () => { if (job) { halt = true; wake?.(); } };
 /** Saves whatever is not here yet, a few at a time. Throws if any did not arrive; the rest are kept. */
 export function saveFiles(onProgress = () => {}) {
   watchers.add(onProgress);
+  halt = false;
   job ??= (async () => {
     // Areas can be added while it runs, so it looks again until there is nothing left. A lost connection gets a few more tries, further apart.
     tries = 0;
-    for (let failed; (failed = await saveRound());) {
+    for (let failed; (failed = await saveRound()) && !halt;) {
       if (++tries > 8) throw new Error(`${failed} files did not arrive`);
       await new Promise((ok) => { wake = ok; setTimeout(ok, Math.min(30000, 2000 * 2 ** tries)); });
       wake = null;
@@ -54,7 +58,7 @@ async function saveRound() {
     let have = total - bytes(todo), lost = false;
     if (!todo.length) return failed;
     await Promise.all([1, 2, 3, 4].map(async () => {
-      for (let f = todo.shift(); f && !lost; f = todo.shift()) {
+      for (let f = todo.shift(); f && !lost && !halt; f = todo.shift()) {
         gone.add(f[0]);
         try {
           const r = await fetch(f[0], { signal: AbortSignal.timeout(120000) }); // the service worker keeps it on the way past
@@ -67,7 +71,7 @@ async function saveRound() {
         } catch { failed++; lost = !navigator.onLine; }
       }
     }));
-    if (lost) return failed;
+    if (lost || halt) return failed;
   }
 }
 /** Takes an area's paintings, 3D map and tracks off this device. */
