@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { byDue, createResearch, standing } from '../src/research.js';
+import { existsSync } from 'node:fs';
 import notes from '../src/data/research.json' with { type: 'json' };
 import huts from '../src/data/huts.json' with { type: 'json' };
 
@@ -13,6 +14,10 @@ test('every research note is complete, dated and about a real hut', () => {
     assert.ok(n.huts.length && n.huts.every((h) => ids.has(h)), n.id);
     assert.ok(n.topic && n.points.length && n.points.every((p) => p.trim()), n.id);
     if (n.gaps) assert.ok(n.gaps.length && n.gaps.every((g) => g.trim()), n.id);
+    for (const p of n.pictures ?? []) {
+      assert.ok(p.alt && p.credit && p.width && p.height, p.src);
+      assert.ok(n.huts.some((h) => p.src.startsWith(`/art/research/${h.split('/')[0]}/`)) && existsSync(new URL(`../public${p.src}`, import.meta.url)), p.src);
+    }
     assert.ok(n.sources.length && n.sources.every((s) => s.name && s.url.startsWith('https://')), n.id);
     for (const k of ['added', 'checked', 'recheck']) assert.ok(DAY.test(n[k]) && new Date(n[k]).toISOString().startsWith(n[k]), `${n.id} ${k}`);
     assert.ok(n.added <= n.checked && n.checked < n.recheck, n.id);

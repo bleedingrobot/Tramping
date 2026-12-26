@@ -17,7 +17,9 @@ export function createResearch({ esc, plural, when, isoDay, huts, list = notes }
   const again = (n) => ({ due: `<b class="warned">Needs checking again (was due ${when(n.recheck)})</b>`, soon: `<b>Check again by ${when(n.recheck)}</b>`, fresh: `Check again by ${when(n.recheck)}` }[standing(n, today())]);
   const dates = (n) => `${n.added === n.checked ? `Added and checked ${when(n.checked)}` : `Added ${when(n.added)}. Last checked ${when(n.checked)}`}. ${again(n)}.`;
   const gaps = (n) => (n.gaps ? `<p class="gap">Still to find out</p><ul class="why">${n.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : '');
-  const note = (n, i) => `<details class="found"${i ? '' : ' open'}><summary><span><strong>${esc(n.topic)}</strong><small>${dates(n)}</small></span></summary>
+  const picture = (p) => `<figure><button data-picture="${esc(p.src)}" aria-label="Open larger: ${esc(p.alt)}"><img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy"></button>
+    <figcaption>${(p.key ?? []).map((k) => `<span class="key"><i style="background:${esc(k.color)}"></i>${esc(k.text)}</span>`).join('')}<small>${esc(p.credit)}</small></figcaption></figure>`;
+  const note = (n, i) => `<details class="found"${i ? '' : ' open'}><summary><span><strong>${esc(n.topic)}</strong><small>${dates(n)}</small></span></summary>${(n.pictures ?? []).map(picture).join('')}
     <ul class="why">${n.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${gaps(n)}
     <p class="from">From ${n.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(', ')}.</p></details>`;
 
