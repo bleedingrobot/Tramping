@@ -8,6 +8,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
+import { paintSignal } from './signal.js';
 import { MAPS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
@@ -230,17 +231,20 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     ground = null; tiles = []; height = null;
   }
 
-  // ---- Public access land ------------------------------------------------
-  let lands = [], shaded = false;
+  // ---- Public access land and phone signal -------------------------------
+  let lands = [], signals = [], shaded = false;
   /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. */
   function setLand(list) { lands = list; drawLand(); }
+  /** The same for where a phone has a signal, which goes on top. */
+  function setSignal(list) { signals = list; drawLand(); }
   function drawLand() {
     dirty = true;
     landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
-    if (!lands.length || !region) return;
+    if ((!lands.length && !signals.length) || !region) return;
     const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
     c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
-    if (!paintLand(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
+    const ctx = c.getContext('2d'), at = { x: region.x0, y: region.y0, scale }, painted = paintLand(ctx, lands, { ...at, wash: 0.42, roads: false });
+    if (!paintSignal(ctx, signals, { ...at, maybe: { wash: 0.22 }, likely: { wash: 0.45 } }) && !painted) return;
     const t = landMap.value = new THREE.CanvasTexture(c);
     t.premultiplyAlpha = true;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1137,5 +1141,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setFalls, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setNames, setFalls, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

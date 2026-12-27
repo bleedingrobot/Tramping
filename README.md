@@ -158,6 +158,12 @@ An optional layer, off until it is switched on in Settings or from the Plan tab.
 
 `scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
 
+## Phone signal
+
+An optional layer like the one for access land, off until it is switched on in Settings or from the Plan tab. Stripes show where a phone is likely to have a signal, and a tap says how far off the nearest is. Hut pages say whether to expect one, and plans say where each day's way has it, whether or not the layer is on. `src/signal.js` holds all of it.
+
+`scripts/bake_signal.py` builds `public/signal/<area>.json` for every map, the sheets included. It works out which ground has a clear line to a cell tower on OpenStreetMap: likely within 15 km, possible within 35. On farmland it adds the networks' own coverage from the Commerce Commission, which is updated about once a year and only downloads in a browser. That file marks whole parcels of land, so it calls all of a forest park uncovered, tops included: never use it on conservation land. The script's notes say how the result was checked. It is an estimate, so the wording is always "likely", "possible" and "none expected", with the advice to carry a beacon. Keep it that way.
+
 ## Offline and topo maps
 
 `src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps topo tiles, today's and MapsPast's, until someone clears them. Only a full device lets go of the longest unseen. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country.
@@ -185,6 +191,7 @@ LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the 
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data
+python scripts/bake_signal.py <file> <date>        # phone signal, after bake_land.py, from a file to download by hand; see the script
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
 python scripts/pack_old.py <area>                 # the old maps of a home area, from MapsPast's scans; add a year in src/old.js too
 python scripts/pack_old.py --rest                # and of the rest of the country, about two hours the first time
@@ -215,6 +222,7 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
+- Phone signal: worked out from cell towers, © OpenStreetMap contributors, by way of Overture Maps, which puts the files in `public/signal/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and off conservation land from the [Commerce Commission](https://www.comcom.govt.nz/regulated-industries/telecommunications/monitoring-the-telecommunications-market/telecommunications-connectivity-map)'s 4G coverage as at 30 June 2025, CC BY 4.0 (its [copyright page](https://comcom.govt.nz/using-our-website/copyright)).
 - Birds: records from [GBIF](https://www.gbif.org), CC0 and CC BY 4.0. Calls: Department of Conservation, reusable with credit, and iNaturalist observers, CC0 and CC BY 4.0. Photos: iNaturalist observers, CC0 and CC BY 4.0. Each is named on the bird's page.
 - Music for videos: made for this site with [ACE-Step v1 3.5B](https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B) (Apache 2.0). `scripts/music/README.md` has the words and seeds.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
