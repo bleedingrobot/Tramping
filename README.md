@@ -15,6 +15,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lighthouses and shipwrecks:** 64 lights and 52 wrecks on both maps, with their stories, how to get there, low tide times where they matter, photos and a tick for the ones you have been to (`src/coast.js`).
 - **Old tramways, gold diggings and mines:** on both maps, with their stories, what is left to see, the nearest track, photos and a tick for the ones you have been to (`src/relics.js`).
+- **Follow the explorers:** twelve early journeys over the ranges, flown on the 3D map with the story told place by place (`src/explorers.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
 - **Trout near huts:** 65 rivers and lakes near huts that DOC or Fish & Game say hold trout, on both maps, hut pages and plans, with the extra licences some need and a link to the current rules (`src/trout.js`).
@@ -245,6 +246,15 @@ A hut with no story is only known to be on an old map and not on today's. It may
 
 Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat, and only two of them are away from the water. `note` is for what a page should say about its place on the map.
 
+## Follow the explorers
+
+`scripts/explorers.json` is kept by hand: each journey's stops, in order, with the words for each and its sources. `via` points only steer the line. `scripts/explorers.py` finds the easiest way on foot between them on the 3D map's heights and writes `src/data/explorers.json`, so run it after changing a word or a place; a test fails if the two differ. No account drew a line, and each page says which parts are a guess.
+
+- A journey must fit on one area's map or map sheet. What happened beyond its edge is told in words.
+- Stories are in our own words. Quotes are only from writing old enough to be out of copyright, and were checked against the source.
+- Say whose way it was. Most of these followed Māori trails, often with Māori guides.
+- The flight (`flyJourney` in `src/main.js`) waits at each stop for most of its reading time.
+
 ## Day walks and place names
 
 `scripts/daywalks.py` makes `src/data/daywalks.json` and `src/data/placenames.json`. Both are part of the site's own code, loaded after the page, so they work with no reception. Walks DOC gives more than a day for are left out. A walk starts at the end of its line nearest a road, and its page says when that is over 200 m off. DOC's line is sometimes only part of a walk, or a group of tracks: `fit` in `src/walks.js` spots those by their time, leaves out the length and never marks them as walked. Otherwise a walk is walked once a recording covers 70% of it. Council tracks are not in DOC's list.
@@ -393,6 +403,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Lighthouses and shipwrecks: Topo50, LINZ, CC BY 4.0. Stories are in our own words from the sources named on each page.
 - Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
 - Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Early explorers: our own words, from the sources named on each journey's page, among them Te Ara, NZHistory, the Department of Conservation and, with its permission, the Tararua Tramping Club. Lines are worked out from the terrain.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
