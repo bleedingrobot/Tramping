@@ -14,7 +14,7 @@ import roadends from './data/roadends.json';
 import hutAccess from './data/hut-access.json';
 import { MAPS as SHEETS, REGIONS, distance, isGap, middleOf, nearestArea, nextArea, onMap, crosses, regionById, regionOf, roomIn, sheetOf } from './geo.js';
 import { oldPacks } from './old.js';
-import { HOME, allMaps, isKept, keepAreas, keepEveryOld, keepOld, keepsEveryOld, keptAreas, keptMaps, keptSheets, oldMaps, packsOf } from './areas.js';
+import { HOME, allMaps, everyMap, isKept, keepAreas, keepEveryOld, keepOld, keepsAll, keepsEveryOld, keptAreas, keptMaps, keptSheets, oldMaps, packsOf } from './areas.js';
 import { loadRange } from './range.js';
 import { areaAt, areasView } from './country.js';
 import { heightIn, loadHeights } from './heights.js';
@@ -455,11 +455,56 @@ const mapsHere = () => { const { have, total } = packs.progress(keptMaps()); ret
 function downloadsPage() {
   const count = (list) => list.filter((r) => isKept(r.id)).length, gaps = SHEETS.filter((r) => isGap(r.id)), left = leftToKeep();
   return `<p>${left ? `You are keeping ${count(REGIONS)} of ${REGIONS.length} hut areas and ${count(gaps)} of ${gaps.length} places between them.` : 'You are keeping all of New Zealand.'} Anything kept here opens with no reception.</p>
-    ${packs ? `<div id="toposave">${topoSaveView()}</div>` : ''}
-    <h3>Which areas to keep</h3>${left ? `<button class="go" data-keepall>Save all of New Zealand (${megabytes(left)})</button>` : ''}<button class="alt" data-areas>Choose areas one by one</button>
+    ${packs ? `<div id="allsave">${allSaveView()}</div>` : ''}
+    ${packs && !keepsAll() ? `<h3>The areas you keep</h3><div id="toposave">${topoSaveView()}</div>` : ''}
+    <h3>Which areas to keep</h3>${left ? `<button class="alt" data-keepall>Save all of New Zealand without the old maps (${megabytes(left)})</button>` : ''}<button class="alt" data-areas>Choose areas one by one</button>
     <p id="room" class="room"></p>
     ${packs ? `<h3>Old maps</h3><div id="oldsave">${oldSaveView()}</div>` : ''}`;
 }
+// ---- Everything --------------------------------------------------------------
+/** How much of all there is to keep is on this device: maps old and new, 3D maps, paintings, guides, calls and music, in bytes. */
+function allThere() {
+  countUp();
+  const maps = packs.progress(everyMap());
+  return Object.values(filesIn).reduce((n, f) => ({ have: n.have + f.have, total: n.total + f.total }), maps);
+}
+let photosAway = 0; // how many of the person's own photos are not here in full
+function allSaveView() {
+  const { have, total } = allThere(), left = total - have, photos = photosAway ? ` ${plural(photosAway, 'photo')} of yours still to come.` : '';
+  if (!Object.keys(filesIn).length || !packs.sizeOf('nz')) return '<p role="status">Looking at what is saved…</p>';
+  if (!keepsAll()) return `<button class="go" data-getall>Download everything (${megabytes(left)})</button><p><small>The whole country: every topo map, old map, 3D map, track, painting, guide and bird call, and your own photos. It all works with no reception, and stays until you take it off.</small></p>`;
+  if (left < 5e5 && !packs.wants(everyMap())) return `<p role="status"><b>Everything is on this device</b> (${megabytes(total)}).${photos} Anything new on the site saves by itself when you open it on Wi-Fi.</p>`;
+  const busy = packs.saving() || savingFiles();
+  return `<p role="status">${packs.waiting() ? 'Waiting for the connection. Saved so far' : busy ? 'Downloading everything' : 'Downloading everything has stopped'}: ${megabytes(have)} of ${megabytes(total)}, ${megabytes(left)} to go.${photos}</p>${bar(have, total)}${busy ? `${stayNote()}<button class="link" data-topopause>Pause</button>` : `${saveTrouble ? `<p>${saveTrouble}</p>` : ''}<button class="go" data-toposave>Carry on (${megabytes(left)})</button>`}`;
+}
+async function getEverything() {
+  if (!navigator.onLine) return toast('You are offline', 'Download everything when you have reception.');
+  const { have, total } = allThere(), left = total - have, { quota = Infinity, usage = 0 } = await navigator.storage?.estimate?.().catch(() => ({})) ?? {};
+  if (left > quota - usage) return toast('Not enough room', `Everything needs ${megabytes(left)} more, and this browser can give ${megabytes(quota - usage)}. Make some room on this device, or save the areas you need.`);
+  if (!confirm(`Download everything? It is ${megabytes(left)}, so use Wi-Fi and keep the site open. If it stops, it carries on from there.`)) return;
+  navigator.storage?.persist?.().catch(() => {});
+  keepAreas(SHEETS.map((r) => r.id), true); keepEveryOld(true); keepOld(true);
+  if (!look.old) setLook('old', true);
+  oldButton();
+  paused = false;
+  const job = saveTopo(undefined, true);
+  draw();
+  await job;
+}
+/** Fetches full copies of the person's own photos, on a device that keeps everything. They are only online once signed in. */
+let fetching = null;
+const saveMine = () => (fetching ??= (async () => {
+  if (!keepsAll()) return;
+  let away = await notHere(photoIds());
+  photosAway = away.length;
+  while (away.length && navigator.onLine && !paused && !low.on) {
+    const id = away.pop();
+    await thumbUrl(id);
+    if (!await fullPicture(id)) break; // signed out, or it has not been sent from the other device yet
+    photosAway = away.length;
+  }
+  drawSaving();
+})().catch(() => {}).finally(() => { fetching = null; }));
 // The old maps of the home areas are saved with those areas. The rest of the country's are a download of their own.
 let oldFirst = false; // someone asked for the home areas' old maps, so they go ahead of the rest
 const oldHere = () => oldPacks(keptAreas().filter((id) => HOME.includes(id)));
@@ -470,6 +515,7 @@ function oldSaveView() {
   if (!all.total) return '<p>The list of old maps has not arrived. Try again when you have reception.</p>';
   if (look.old && keepsEveryOld()) {
     const off = '<div><button class="link" data-oldoff>Take them off this device</button></div>';
+    if (keepsAll()) return `<p>The old maps of all New Zealand (${megabytes(all.total)}) are part of everything.</p>${off}`;
     if (!packs.wants(oldMaps())) return `<p role="status">Old maps of all New Zealand from 1939, 1969, 1979 and 1999 are saved (${megabytes(all.total)}). They work with no reception.</p>${off}`;
     const shown = `${megabytes(all.have)} of ${megabytes(all.total)}`;
     if (!packs.saving()) return `<p>${saveTrouble || 'Old maps of all New Zealand are not all here yet.'}</p><button class="alt" data-oldsave="all">Carry on downloading (${left})</button>${off}`;
@@ -1543,7 +1589,7 @@ function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
   tellSettings();
   if (account.email !== garminFor) { garminFor = account.email; garmin.refresh(); }
-  if (account.status === 'ok') share.refresh();
+  if (account.status === 'ok') { share.refresh(); if (onWifi()) saveMine(); }
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
@@ -1655,6 +1701,7 @@ function drawSaving() {
   if (wait > 0) { drawing = setTimeout(drawSaving, wait); return; }
   drawnAt = performance.now();
   stayAwake();
+  if ($('allsave')) $('allsave').innerHTML = allSaveView();
   if ($('toposave')) $('toposave').innerHTML = topoSaveView();
   if ($('oldsave')) $('oldsave').innerHTML = oldSaveView();
   tellSettings();
@@ -1674,7 +1721,7 @@ async function saveTopo(onProgress = () => {}, patient = false, wanted = mapsWan
   saveTrouble = '';
   const job = packs.saveAll(() => { drawSaving(); onProgress(); }, wanted, patient);
   drawSaving();
-  const [topoDone] = await Promise.allSettled([job, savePictures()]), e = topoDone.reason;
+  const [topoDone] = await Promise.allSettled([job, savePictures(), saveMine()]), e = topoDone.reason;
   saveTrouble = troubleOf(e);
   drawSaving();
 }
@@ -1759,7 +1806,7 @@ const onWifi = () => { const net = navigator.connection; return navigator.onLine
 let paused = false; // someone pressed Pause, so nothing starts again by itself while the site is open
 function autoTopo() {
   if (!packs || paused || low.on || !onWifi()) return;
-  if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else savePictures();
+  if (packs.wants(allMaps()) && !packs.saving()) saveTopo(undefined, true); else { savePictures(); saveMine(); }
 }
 /** Downloads stop when a phone sleeps or shows another app. They carry on as soon as it is back. */
 function backAgain() {
@@ -2084,6 +2131,7 @@ $('panel').addEventListener('click', async (e) => {
   if (b.id === 'nzmap') { const r = b.getBoundingClientRect(), id = e.clientX ? areaAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, huts) : null; if (!id) return; ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(id); }
   if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(d.area); }
   if (d.keep) return keepArea([d.keep], !isKept(d.keep));
+  if ('getall' in d) return getEverything();
   if ('keepall' in d) return keepArea(SHEETS.map((r) => r.id), true);
   if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock || ui.open?.signal || ui.open?.sos) && ui.open.from ? ui.open.from : null);
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
@@ -2155,7 +2203,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('toposave' in d) { paused = false; return saveTopo(undefined, true); }
   if ('oldsave' in d) { paused = false; return saveOld(d.oldsave === 'all'); }
   if ('oldoff' in d) return dropOld();
-  if ('topopause' in d) { paused = true; return packs.pauseSaving(); }
+  if ('topopause' in d) { paused = true; if (keepsAll()) stopFiles(); return packs.pauseSaving(); }
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
   if ('sync' in d) return syncNow();

@@ -35,6 +35,10 @@ export const keptMaps = () => { const ids = keptSheets(); return ids.length ? [.
 export const oldMaps = () => oldPacks(MAPS.map((r) => r.id));
 /** Every pack this device is to hold, in the order to save them: the old maps of the whole country come after all of today's. */
 export const allMaps = () => [...new Set([...keptMaps(), ...(withOld && everyOld ? oldMaps() : [])])];
+/** Every pack there is, old and new: the whole country. */
+export const everyMap = () => ['nz', 'nz-between', ...MAPS.flatMap((r) => packsOf(r.id)), ...oldMaps()];
+/** Whether this device is to hold all of it. */
+export const keepsAll = () => withOld && everyOld && MAPS.every((r) => kept.has(r.id));
 export function keepAreas(ids, on) {
   for (const id of ids) if (on) kept.add(id); else kept.delete(id);
   try { localStorage.setItem(KEY, JSON.stringify([...kept])); } catch { /* storage blocked */ }
