@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, dips: true, land: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, plants: true, histories: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, dips: true, land: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, plants: true, histories: true, reports: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -46,6 +46,7 @@ export const SWITCHES = [
   ['birds', 'Birds at each hut', 'What you are likely to meet, their calls, and the ones you have heard or seen'],
   ['plants', 'Trees and plants', 'What is likely to grow near each hut, how to tell plants apart, and the ones you have found'],
   ['histories', 'Hut histories', 'Who built each hut, what stood there before and what has happened since'],
+  ['reports', 'Trip reports', 'Links from Tararua and Aorangi huts to the Tararua Tramping Club\'s reports of trips there'],
   ['flyshots', 'Photos in flybys and videos', 'Each photo comes up where you took it'],
   ['music', 'Music in videos', 'Choose a track each time you make a video, or no music'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
