@@ -1803,7 +1803,10 @@ async function openWalk(d) {
 // ---- Te Araroa -------------------------------------------------------------
 const araroa = createAraroa({
   esc, plural, kms, ui, look, go, show, drawLines, flat, goThere: (t) => goThere(t), here: hereId, tramps: () => state.tramps, card: (t, more) => trampCard(t, more),
-  redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) { redrawHere(); if (ui.open?.araroa) drawLines(); } },
+  redraw: () => { // only where it shows: a file being chosen on the Garmin tab would be lost
+    if (ui.open ? !(ui.open.araroa || ui.open.tramp) : !['huts', 'tramps'].includes(ui.tab)) return;
+    if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) { redrawHere(); if (ui.open?.araroa) drawLines(); }
+  },
 });
 
 // ---- Flyby ---------------------------------------------------------------
