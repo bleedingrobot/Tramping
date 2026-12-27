@@ -29,7 +29,7 @@ export const ofPeak = (list, peak) => list.find((s) => sort(s.type) !== 'water' 
 
 const unpack = ([id, name, type, lat, lon, alt, story]) => ({ id: `name/${id}`, ref: id, name, type, lat, lon, alt, story });
 
-export function createNames({ esc, plural, metres, huts, areaName, ui, look, go, show, redraw }) {
+export function createNames({ esc, plural, metres, huts, areaName, ui, look, go, show, redraw, isFall = () => false }) {
   const areas = new Map(), others = new Map(), asked = new Map(); // area -> its stories, and the promise of them
   const all = () => [...new Map([...areas.values()].flat().map((s) => [s.id, s])).values()]; // neighbouring maps overlap, so some are in both
   const ofArea = (id) => areas.get(id) ?? [];
@@ -44,7 +44,7 @@ export function createNames({ esc, plural, metres, huts, areaName, ui, look, go,
     }
     return asked.get(id);
   }
-  function drawMarks() { show('setNames', look.origins ? all() : []); }
+  function drawMarks() { show('setNames', look.origins ? all().filter((s) => !isFall(s.ref)) : []); }
 
   /** The register's own word for a kind of place, but it calls every mountain a hill and every river a stream. */
   const word = (s) => (s.type === 'Hill' && s.alt >= 600 ? 'Peak' : s.type === 'Stream' && /\b(river|awa)\b/i.test(s.name) ? 'River' : s.type);
@@ -111,5 +111,7 @@ export function createNames({ esc, plural, metres, huts, areaName, ui, look, go,
     document.getElementById('namelist').innerHTML = rows();
     return true;
   }
-  return { learn, atHut, listView, view, pick, press, input, drawMarks, ofPeak: (peak) => ofPeak(all(), peak), count: () => ofArea(ui.region).length };
+  /** A waterfall's own story, for its page. The waterfall has its own sign, so this one stays off the map. */
+  const ofRef = (ref) => { const s = ref && look.origins && all().find((x) => x.ref === ref); return s ? row(s) : ''; };
+  return { learn, ofRef, atHut, listView, view, pick, press, input, drawMarks, ofPeak: (peak) => ofPeak(all(), peak), count: () => ofArea(ui.region).length };
 }
