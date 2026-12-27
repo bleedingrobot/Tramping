@@ -11,6 +11,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
+- **Swingbridges and cableways:** the footbridges, swingbridges, walkwires and cableways on tracks, with their length and what they cross, to tick off, with badges for the count (`src/bridges.js`).
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lighthouses and shipwrecks:** 64 lights and 52 wrecks on both maps, with their stories, how to get there, low tide times where they matter, photos and a tick for the ones you have been to (`src/coast.js`).
@@ -221,6 +222,16 @@ Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went 
 - The pages never say where a hidden spot is beyond the clue asked for. A plan only says how many its way goes past.
 - A spot keeps its `id` between runs because finds are stored by it. Run the script again after changing tracks or heights. A spot that moves more than 100 m is a new one, and a find of the old one no longer shows.
 
+## Swingbridges and cableways
+
+`scripts/bridges.py` makes `src/data/bridges.json`, which comes with the site like the waterfalls. They are the foot traffic bridges, walkwires and cableways of LINZ's Topo50 maps that are on a track, at zoom 12. OpenStreetMap, by way of Overture Maps, says which ones swing, names some, and adds a few that LINZ lacks. A bridge keeps its `id` between runs because crossings are stored by it, as `state.bridges`, item kind `bridge`.
+
+- LINZ's tiles leave out how a bridge is built, so most are called footbridges. `foot` means that nobody has said it swings, not that it doesn't.
+- Footbridges under 20 m are left out unless they have a name or are known to swing. So are cableways over 200 m or more than 100 m from a track: those are ski lifts, gondolas and farm or river-gauging lines.
+- `scripts/bridges.json` holds what DOC says about single ones, read on 27 December 2026, and which are shut. A cableway with no note there carries a warning not to count on it.
+- DOC's register of its structures, released in 2019, is not used: DOC said that letting it out did not approve publishing it.
+- A recorded tramp has crossed a bridge when it comes within 30 m of the middle and of both ends, and goes from one end to the other (`crossedBy`). It suggests a tick and never makes one.
+
 ## Glowworms and easy caves
 
 `scripts/caves.json` holds the places and words, chosen by reading every place page on DOC's site and a few council and visitor pages on 27 December 2026. `scripts/caves.py` turns it into `src/data/caves.json`, which comes with the site.
@@ -393,6 +404,7 @@ curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.p
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
+LINZ_KEY=... python scripts/bridges.py            # swingbridges and cableways, after the tracks and day walks
 python scripts/tides.py                          # tide tables, needed again before the end of 2028
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
@@ -408,6 +420,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
+- Footbridges, walkwires and cableways: Topo50, LINZ, CC BY 4.0. Which ones swing, some names and a few more bridges: © OpenStreetMap contributors, by way of Overture Maps, which puts `src/data/bridges.json` under the ODbL 1.0.
 - Names of rivers, lakes and the sea, and waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Glowworms and caves: Department of Conservation, CC BY 4.0, and the pages linked from each place. Places from the New Zealand Gazetteer, LINZ, CC BY 4.0, and © OpenStreetMap contributors, ODbL, from Overture Maps.

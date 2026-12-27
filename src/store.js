@@ -2,7 +2,7 @@ import { cleanLoad } from './food.js';
 import { cleanRoute } from './routes.js';
 
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], guides: [], times: {}, birds: {}, falls: {}, dips: {}, caves: {}, coast: {}, relics: {}, plants: {}, trees: {}, finds: {}, sync: null });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], guides: [], times: {}, birds: {}, falls: {}, dips: {}, caves: {}, coast: {}, relics: {}, plants: {}, trees: {}, finds: {}, bridges: {}, sync: null });
 let db = null, rev = '', channel = null; // rev: which saved copy of the record this page last read or wrote
 export let state = blank();
 
@@ -44,7 +44,7 @@ function swap(mode) {
 /** Takes every item that was changed later in another copy of the record. True if anything here changed. */
 export function takeIn(saved) {
   if (!saved?.sync || !state.sync) return false;
-  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins', guide: 'guides' }, maps = { visit: 'visits', time: 'times', bird: 'birds', fall: 'falls', dip: 'dips', cave: 'caves', coast: 'coast', relic: 'relics', plant: 'plants', tree: 'trees', find: 'finds' };
+  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins', guide: 'guides' }, maps = { visit: 'visits', time: 'times', bird: 'birds', fall: 'falls', dip: 'dips', cave: 'caves', coast: 'coast', relic: 'relics', plant: 'plants', tree: 'trees', find: 'finds', bridge: 'bridges' };
   let news = false;
   for (const [key, [mark, at]] of Object.entries(saved.sync)) {
     const mine = state.sync[key];
@@ -108,6 +108,7 @@ export function itemsOf(s) {
   for (const [k, v] of Object.entries(s.plants)) out[`plant/${k}`] = v;
   for (const [k, v] of Object.entries(s.trees)) out[`tree/${k}`] = v;
   for (const [k, v] of Object.entries(s.finds)) out[`find/${k}`] = v;
+  for (const [k, v] of Object.entries(s.bridges)) out[`bridge/${k}`] = v;
   return out;
 }
 const sorted = (k, v) => (isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v);
@@ -130,7 +131,7 @@ export function stampEdits(now = Date.now()) {
 export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   const key = `${kind}/${id}`;
   if (!(edited > (state.sync[key]?.[1] ?? -1))) return false;
-  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins, guide: state.guides }[kind], map = { visit: state.visits, time: state.times, bird: state.birds, fall: state.falls, dip: state.dips, cave: state.caves, coast: state.coast, relic: state.relics, plant: state.plants, tree: state.trees, find: state.finds }[kind];
+  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins, guide: state.guides }[kind], map = { visit: state.visits, time: state.times, bird: state.birds, fall: state.falls, dip: state.dips, cave: state.caves, coast: state.coast, relic: state.relics, plant: state.plants, tree: state.trees, find: state.finds, bridge: state.bridges }[kind];
   if (!list && !map) return false;
   const i = list?.findIndex((x) => x.id === id);
   if (deleted) {
@@ -139,7 +140,7 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
     return true;
   }
   const clean = blank(); // the same checks a backup file gets
-  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, birds: kind === 'bird' && { [id]: data }, falls: kind === 'fall' && { [id]: data }, dips: kind === 'dip' && { [id]: data }, caves: kind === 'cave' && { [id]: data }, coast: kind === 'coast' && { [id]: data }, relics: kind === 'relic' && { [id]: data }, plants: kind === 'plant' && { [id]: data }, trees: kind === 'tree' && { [id]: data }, finds: kind === 'find' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data], guides: kind === 'guide' && [data] }, hutIds);
+  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, birds: kind === 'bird' && { [id]: data }, falls: kind === 'fall' && { [id]: data }, dips: kind === 'dip' && { [id]: data }, caves: kind === 'cave' && { [id]: data }, coast: kind === 'coast' && { [id]: data }, relics: kind === 'relic' && { [id]: data }, plants: kind === 'plant' && { [id]: data }, trees: kind === 'tree' && { [id]: data }, finds: kind === 'find' && { [id]: data }, bridges: kind === 'bridge' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data], guides: kind === 'guide' && [data] }, hutIds);
   const item = itemsOf(clean)[key];
   if (item === undefined) return false;
   if (map) map[id] = item;
@@ -160,7 +161,7 @@ const str = (x, n = 5000) => (typeof x === 'string' ? x.slice(0, n) : '');
 const moment = (x) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) ? x : '');
 const day = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? x : '');
 
-const SPOT = /^\d{6}-\d{7,9}$/; // the id of a waterfall, hot spring, swimming spot or cave, made from where it is
+const SPOT = /^\d{6}-\d{7,9}$/; // the id of a waterfall, hot spring, swimming spot, bridge or cave, made from where it is
 const SLUG = /^[a-z0-9-]{3,60}$/; // the id of a lighthouse or shipwreck
 const TREE = /^[a-z0-9-]{2,40}$/; // the id of a giant tree
 const shotIds = (list) => list.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 100);
@@ -184,8 +185,7 @@ export function restore(text, hutIds) {
   return merge(state, d, hutIds);
 }
 function merge(into, d, hutIds) {
-  let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0, guides = 0, falls = 0, dips = 0, caves = 0, coast = 0, relics = 0, plants = 0, trees = 0, finds = 0;
-finds = 0;
+  let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0, guides = 0, falls = 0, dips = 0, caves = 0, coast = 0, relics = 0, plants = 0, trees = 0, finds = 0, bridges = 0;
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
@@ -220,7 +220,7 @@ finds = 0;
   for (const p of Array.isArray(d.photos) ? d.photos : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.photos.some((q) => q.id === p.id)) continue;
     const at = Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Number.isFinite(p.lon);
-    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }), ...(SPOT.test(p.fall) && { fall: p.fall }), ...(SPOT.test(p.dip) && { dip: p.dip }), ...(SLUG.test(p.coast ?? '') && { coast: p.coast }), ...(SPOT.test(p.cave) && { cave: p.cave }), ...(SPOT.test(p.relic) && { relic: p.relic }), ...(TREE.test(p.tree ?? '') && { tree: p.tree }), ...(/^[a-z0-9-]{3,40}$/.test(p.then ?? '') && { then: p.then }) }); // guess: placed going by the date alone. relic: the old tramway or mine it is of. fall, dip, cave, coast, tree: the waterfall, hot spring, swimming spot, glowworms, cave, lighthouse or shipwreck or giant tree it is of. then: the old photo it goes beside
+    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }), ...(SPOT.test(p.fall) && { fall: p.fall }), ...(SPOT.test(p.dip) && { dip: p.dip }), ...(SPOT.test(p.bridge) && { bridge: p.bridge }), ...(SLUG.test(p.coast ?? '') && { coast: p.coast }), ...(SPOT.test(p.cave) && { cave: p.cave }), ...(SPOT.test(p.relic) && { relic: p.relic }), ...(TREE.test(p.tree ?? '') && { tree: p.tree }), ...(/^[a-z0-9-]{3,40}$/.test(p.then ?? '') && { then: p.then }) }); // guess: placed going by the date alone. relic: the old tramway or mine it is of. bridge: the bridge or cableway. fall, dip, cave, coast, tree: the waterfall, hot spring, swimming spot, glowworms, cave, lighthouse or shipwreck or giant tree it is of. then: the old photo it goes beside
   }
   for (const p of Array.isArray(d.pins) ? d.pins : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.pins.some((q) => q.id === p.id)) continue;
@@ -281,5 +281,10 @@ finds = 0;
     into.finds[k] = { date: day(v.date) };
     finds++;
   }
-  return { huts, plans, tramps, pins, birds, guides, falls, dips, caves, coast, relics, plants, trees, finds };
+  for (const [k, v] of Object.entries(isObj(d.bridges) ? d.bridges : {})) {
+    if (into.bridges[k] || !isObj(v) || !SPOT.test(k)) continue;
+    into.bridges[k] = { date: day(v.date) };
+    bridges++;
+  }
+  return { huts, plans, tramps, pins, birds, guides, falls, dips, caves, coast, relics, plants, trees, finds, bridges };
 }

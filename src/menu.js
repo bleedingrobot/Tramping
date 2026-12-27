@@ -19,6 +19,7 @@ export const LAYERS = [
     ['caves', 'Glowworms, caves', '<path d="M3 20c.5-10 4-16 9-16s8.5 6 9 16M8.5 20c.2-5 1.5-8 3.5-8s3.3 3 3.5 8M3 20h18"/>'],
     ['coast', 'Lights, ships', '<path d="M9 9h6l1.5 11h-9zM9.5 4.5h5V9h-5zM6.5 5.5 3 4M6.5 8 3 9.5M17.5 5.5 21 4M17.5 8l3.5 1.5M4 20h16"/>'],
     ['relics', 'Old mines', '<path d="M4 5h16l-2.5 8h-11zM2.5 20.5h19"/><circle cx="8.5" cy="16.5" r="1.8"/><circle cx="15.5" cy="16.5" r="1.8"/>'],
+    ['bridges', 'Bridges', '<path d="M2 16h20M6.5 20V5.5M17.5 20V5.5M2 10l4.5-4.5q5.5 9 11 0L22 10"/>'],
     ['tides', 'Tides', '<path d="M12 3v8M9 8l3 3 3-3M3 16q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0M3 20.5q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
     ['lost', 'Lost huts', '<path stroke-dasharray="3 2.5" d="M12 4 3 11.5h3V20h12v-8.5h3z"/>'],
     ['trees', 'Giant trees', '<path d="M12 21V11M12 15l3-2.5M12 13.5 9.5 11.5M8 15.5c-3 0-4.5-1.7-4.5-4 0-2 1.3-3.3 3.2-3.7C7 5 9 3 12 3s5 2 5.3 4.8c1.9.4 3.2 1.7 3.2 3.7 0 2.3-1.5 4-4.5 4M8 21h8"/>'],
