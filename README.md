@@ -18,6 +18,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Old tramways, gold diggings and mines:** on both maps, with their stories, what is left to see, the nearest track, photos and a tick for the ones you have been to (`src/relics.js`).
 - **Follow the explorers:** twelve early journeys over the ranges, flown on the 3D map with the story told place by place (`src/explorers.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
+- **Glowworms and easy caves:** 36 places for a night walk or an easy look underground, with when it is dark enough, how to look without harm, and a tick for the ones you have been to (`src/caves.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
 - **Plane wrecks:** where aircraft came down in the ranges between 1934 and 1963, on both maps, with what happened, who was aboard and what is left (`src/wrecks.js`).
@@ -220,6 +221,16 @@ Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went 
 - DOC's register of its structures, released in 2019, is not used: DOC said that letting it out did not approve publishing it.
 - A recorded tramp has crossed a bridge when it comes within 30 m of the middle and of both ends, and goes from one end to the other (`crossedBy`). It suggests a tick and never makes one.
 
+## Glowworms and easy caves
+
+`scripts/caves.json` holds the places and words, chosen by reading every place page on DOC's site and a few council and visitor pages on 27 December 2026. `scripts/caves.py` turns it into `src/data/caves.json`, which comes with the site.
+
+- Never add caves in bulk from LINZ or OpenStreetMap. Most are dangerous, private or fragile, so each one here has a page that suggests visiting it.
+- Caves that flood, need ropes or experience, are closed, or are easily damaged are left out. `left out` in the same file lists the ones considered, with why, and a test keeps the best known off the map.
+- `near` marks a sign that is at the start of the walk or only close by.
+- "Dark tonight from" is when the sun is 9 degrees below the horizon, worked out on the device.
+- Visits are `state.caves`, item kind `cave`. A place keeps its `id` between runs because visits are stored by it.
+
 ## Lost huts
 
 `src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. That covers 1979 and 1999 for the whole country, and 1969 for the Tararua, Ruahine, Aorangi and Taranaki maps. A hut missing from today's map and from DOC's list can still be standing, often privately, so look each one up on Hut Bagger before adding it. Hut Bagger also lists old huts that a later one replaced, which the maps can't show. Each line has:
@@ -401,6 +412,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Footbridges, walkwires and cableways: Topo50, LINZ, CC BY 4.0. Which ones swing, some names and a few more bridges: © OpenStreetMap contributors, by way of Overture Maps, which puts `src/data/bridges.json` under the ODbL 1.0.
 - Names of rivers, lakes and the sea, and waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
+- Glowworms and caves: Department of Conservation, CC BY 4.0, and the pages linked from each place. Places from the New Zealand Gazetteer, LINZ, CC BY 4.0, and © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lighthouses and shipwrecks: Topo50, LINZ, CC BY 4.0. Stories are in our own words from the sources named on each page.
 - Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
