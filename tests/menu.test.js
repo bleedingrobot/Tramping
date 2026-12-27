@@ -25,3 +25,11 @@ test('each button is on the page once', () => {
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+test('a tap never takes the page itself for a button', async () => {
+  // dress() in src/look.js puts every switch on <html> as data-<switch>, so closest('[data-iceage]') finds something wherever the tap was.
+  const { readdirSync } = await import('node:fs'), { SWITCHES } = await import('../src/look.js'), src = new URL('../src/', import.meta.url), keys = [...SWITCHES.map(([k]) => k), 'map', 'low', 'dark'];
+  for (const f of readdirSync(src, { recursive: true }).filter((x) => x.endsWith('.js'))) for (const [, found] of readFileSync(new URL(f, src), 'utf8').matchAll(/closest\('([^']*)'\)/g)) {
+    for (const k of keys) assert.ok(!new RegExp(`(^|[\\s,(])\\[data-${k}[\\]=]`).test(found.replace(/button:is\([^)]*\)/g, '')), `${f}: ${found}`);
+  }
+});

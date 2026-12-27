@@ -1308,7 +1308,7 @@ const rocks = createRock({
   redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); },
   goTo: (id, lat, lon) => (onMap(hereId(), lat, lon) ? null : goThere({ region: id })),
 });
-for (const box of ['marks', 'topomap']) $(box).addEventListener('click', (e) => { if (e.target.closest('[data-rockmore],[data-iceage]')) { e.stopPropagation(); show('tell'); if ('iceage' in e.target.closest('[data-rockmore],[data-iceage]').dataset) go({ iceage: true }); else rocks.more(); } });
+for (const box of ['marks', 'topomap']) $(box).addEventListener('click', (e) => { if (e.target.closest('button:is([data-rockmore],[data-iceage])')) { e.stopPropagation(); show('tell'); if ('iceage' in e.target.closest('button:is([data-rockmore],[data-iceage])').dataset) go({ iceage: true }); else rocks.more(); } });
 const iceAge = createIce({
   esc, ui, look, huts, areaName, go, here: hereId, map: () => map, topo: () => topo, tell: () => show('tell'), fly: (lat, lon) => { if (innerWidth <= 760) snap(stops()[0]); show('focus', lat, lon); }, flip: async (k) => { await flip(k); redrawHere(); }, bar: $('icebar'),
   redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); },

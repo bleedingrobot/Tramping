@@ -57,7 +57,7 @@ export function createSweep({ map, height, tiles }) {
   const drop = (e) => e.tile.stop.abort();
 
   $('yearpick').innerHTML = YEARS.map(([y]) => `<button data-year="${y}">${y}</button>`).join('');
-  bar.addEventListener('click', (e) => { const y = +e.target.closest('[data-year]')?.dataset.year; if (y && y !== year) { year = y; draw(); } });
+  bar.addEventListener('click', (e) => { const y = +e.target.closest('button[data-year]')?.dataset.year; if (y && y !== year) { year = y; draw(); } });
   const slide = (x) => { const { left, width } = room(); share = Math.min(1, Math.max(0, (x - left) / width)); place(); };
   line.addEventListener('pointerdown', (e) => { line.setPointerCapture(e.pointerId); e.preventDefault(); line.focus({ preventScroll: true }); });
   line.addEventListener('pointermove', (e) => { if (line.hasPointerCapture(e.pointerId)) slide(e.clientX); });
