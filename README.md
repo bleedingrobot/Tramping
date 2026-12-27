@@ -11,6 +11,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
+- **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -29,6 +30,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
+- **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 The gear button opens Settings (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
@@ -68,6 +70,12 @@ To put things back as they were at a moment, run `select backup.restore('<user i
 
 `scripts/birds/likely.py` counts open GBIF records (CC0 and CC BY) within about 10 km of each hut since 2000. Records are thick where people go birding and thin elsewhere, so it is a guide only. To add a bird or change a photo, edit `scripts/birds/sources.json` and `src/data/birds.json`, then run `scripts/birds/media.py <bird>`. Use exact species when searching iNaturalist: its name search mixes up species. Birds with no clear, open recording have no call.
 
+## Trees and plants
+
+`src/data/plants.json` is the guide: what each plant looks like, what it is mixed up with, warnings, and the answers `fits` in `src/plants.js` matches (`form`, `leaf`, `long`, `signs`, `colours`, `where`). `care` marks the ones that poison or sting. `public/plants/` holds the photos and `huts.json`, the plants likely near each hut, all saved on every device (about 18 MB). Finds are kept in the record as `plants`, one for each plant.
+
+`scripts/plants/likely.py` counts open GBIF records (CC0 and CC BY) around each hut and favours plants that suit its height, so it is a guide only. Run it again after adding, removing or reordering plants, as `huts.json` goes by their numbers. To add a plant or change a photo, edit `scripts/plants/sources.json` and `src/data/plants.json`, then run `scripts/plants/media.py <plant>`. Photos are CC0 or CC BY from iNaturalist, from records other people have confirmed, searched by exact species number.
+
 ## Shared links
 
 `src/share.js` makes the links, and `share.html` is the small page they open. A link shows a copy that is only sent when someone presses the button, and a later change waits until it is sent too. The copies are in the table `shares`, which browsers can only read for their own account. Whoever holds a link gets its copy from the Supabase function in `supabase/functions/share/`, which needs the exact 128-bit id, never lists anything, and gives photo addresses that last an hour. The id comes after the `#`, so it does not reach web server logs. Turning a link off deletes its row. A trip's link also ends three weeks after the time to call for help.
@@ -105,6 +113,16 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 ## Waterfalls
 
 `scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls. A photo added from a waterfall's page keeps its id as `fall`, so it shows there however far off it was taken.
+
+## Hot springs and swimming spots
+
+`scripts/dips.py` makes `src/data/dips.json`, which comes with the site like the waterfalls. The hot springs are LINZ's Topo50 ones and OpenStreetMap's, with those of one place put together. The swimming spots are the campsites and places where DOC suggests a swim, plus the few that OpenStreetMap marks. `scripts/dips.json` holds the words and the choices, made by reading DOC's pages on 27 December 2026.
+
+- A hot spring is only "soak" when a source says people bathe there. The rest carry a warning, and nothing guesses.
+- Beaches and rivers DOC calls dangerous are left out. So is Whakaari / White Island. Closed or private springs stay on the map and say so.
+- LAWA's list of tested swimming spots is not used: its terms allow personal use only, and anything more needs written permission.
+- `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
+- Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
 
 ## Day walks and place names
 
@@ -151,6 +169,10 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 - This repository is public. Never put a landowner's name, number or address here.
 
 Every hut page has a button, Refresh research (or Research this hut, when there are no notes), that copies a prompt to paste to Claude. `askClaude` in `src/research.js` writes it from the hut's notes: what to check first, what is overdue and what is still to find out.
+
+## Hut histories
+
+`src/data/histories.json` holds them by hut id: `about` (optional, what is most worth knowing), `years` (each a year or decade and what happened, oldest first) and `sources` (`name`, `url`, and `club` on the Tararua Tramping Club's own pages, which adds a thank you). Where sources disagree the text says so. The club is happy for anything it has made public to be used here, as long as it is credited. Its website's robots.txt closes its magazine PDFs to automated reading, so ask for a copy rather than fetching them.
 
 ## Public access land
 
@@ -199,6 +221,7 @@ curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.p
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
+LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
@@ -208,6 +231,7 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
+- Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.

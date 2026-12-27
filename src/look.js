@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, dips: true, land: false, photos: true, pins: true, origins: true, badges: true, birds: true, plants: true, histories: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -33,6 +33,7 @@ export const SWITCHES = [
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
   ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],
   ['falls', 'Waterfalls', 'A sign at each waterfall on LINZ\'s maps, to tick off when you have been there'],
+  ['dips', 'Hot springs and swimming', 'A sign at each hot spring and known swimming spot, to tick off when you have been there'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
   ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
@@ -41,6 +42,8 @@ export const SWITCHES = [
   ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
   ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],
   ['birds', 'Birds at each hut', 'What you are likely to meet, their calls, and the ones you have heard or seen'],
+  ['plants', 'Trees and plants', 'What is likely to grow near each hut, how to tell plants apart, and the ones you have found'],
+  ['histories', 'Hut histories', 'Who built each hut, what stood there before and what has happened since'],
   ['flyshots', 'Photos in flybys and videos', 'Each photo comes up where you took it'],
   ['music', 'Music in videos', 'Choose a track each time you make a video, or no music'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
