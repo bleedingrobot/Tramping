@@ -15,6 +15,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
+- **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -175,6 +176,15 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 The NZ Tree Register has no open licence. Only single facts come from it, in our own words, with a link. Don't copy it in bulk, and don't use its photos. `place` says where a position came from; `near` means the sign is close by, not at the tree, and the page says so. `access` is `open`, `closed`, `private` or `rough` (no proper track). Before adding a tree, check that it is still standing and that people are welcome to visit.
 
 Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went within 100 m only suggests a visit. The pictures are drawn to scale from the height and girth, though the shape of the crown is only typical of its kind.
+
+## Mystery spots
+
+`scripts/mystery.py` makes `src/data/mystery.json` from what the site already holds: tracks, heights, streams, peaks, huts and access land. Nothing is downloaded, and every fact a spot tells is worked out from those. Its kinds are long views, deep valleys, places the winter sun never reaches, halfway points, unnamed passes, streams meeting, half degrees of latitude and longitude, the place furthest from a road, and the middle of an area's huts.
+
+- A spot is always on a formed track over conservation land or a reserve, never on a route, an unofficial or closed track, steep ground or above 1,900 m. Keep it that way, so that nobody is drawn off a track. The map sheets with no huts have none.
+- A recorded tramp that comes within 60 m uncovers a spot. That is worked out each time and never stored. The phone's position uncovers one too, with the site open, and those are `state.finds`, item kind `find`.
+- The pages never say where a hidden spot is beyond the clue asked for. A plan only says how many its way goes past.
+- A spot keeps its `id` between runs because finds are stored by it. Run the script again after changing tracks or heights. A spot that moves more than 100 m is a new one, and a find of the old one no longer shows.
 
 ## Lost huts
 
