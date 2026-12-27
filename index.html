@@ -15,7 +15,7 @@ function askEarly() {
   try {
     if (JSON.parse(localStorage.getItem('lowbattery'))?.on) return; // the 3D map stays shut
     const area = localStorage.getItem('region') || 'tararua', look = JSON.parse(localStorage.getItem('look') || '{}').map;
-    if (/^[a-z-]+$/.test(area)) window.early = Object.fromEntries([`/terrain/${area}-height.png`, `/terrain/${area}-${look === 'swiss' ? 'swiss' : 'dawn'}${matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `/range/${area}.json`]
+    if (/^[a-z-]+$/.test(area)) window.early = Object.fromEntries([`/terrain/${area}-height.png`, `/terrain/${area}-${{ swiss: 'swiss', treasure: 'plain' }[look] ?? 'dawn'}${look === 'treasure' || matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `/range/${area}.json`]
       .map((url) => { const file = fetch(url); file.catch(() => {}); return [url, file]; }));
   } catch { /* storage blocked */ }
 }
@@ -73,6 +73,7 @@ function askEarly() {
 <section id="skybar" aria-label="Sun and weather" hidden></section>
 <div id="foot">Not for navigation. Huts and campsites: Department of Conservation, CC BY 4.0. Tracks: LINZ and Department of Conservation, CC BY 4.0, <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Place names: LINZ, CC BY 4.0. Terrain: Mapzen, LINZ.<span class="rockcredit"> Rock: GNS Science, CC BY 4.0.</span><span class="landcredit"> Access land: Herenga ā Nuku, the Outdoor Access Commission, CC BY 4.0.</span><span class="signalcredit"> Phone signal: © OpenStreetMap contributors and the Commerce Commission, CC BY 4.0.</span></div>
 <button id="flyshot" aria-label="See this photo in full" hidden><img alt=""><span></span></button>
+<section id="tale" aria-label="The story here" aria-live="polite" hidden></section>
 <section id="hud" aria-label="Flyby">
   <div class="top">
     <div class="nm"><strong id="h-name"></strong><small id="h-when"></small></div>

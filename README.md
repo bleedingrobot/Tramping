@@ -11,9 +11,18 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
+- **Swingbridges and cableways:** the footbridges, swingbridges, walkwires and cableways on tracks, with their length and what they cross, to tick off, with badges for the count (`src/bridges.js`).
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
+- **Lighthouses and shipwrecks:** 64 lights and 52 wrecks on both maps, with their stories, how to get there, low tide times where they matter, photos and a tick for the ones you have been to (`src/coast.js`).
+- **Old tramways, gold diggings and mines:** on both maps, with their stories, what is left to see, the nearest track, photos and a tick for the ones you have been to (`src/relics.js`).
+- **Follow the explorers:** twelve early journeys over the ranges, flown on the 3D map with the story told place by place (`src/explorers.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
+- **Glowworms and easy caves:** 36 places for a night walk or an easy look underground, with when it is dark enough, how to look without harm, and a tick for the ones you have been to (`src/caves.js`).
+- **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
+- **Trout near huts:** 65 rivers and lakes near huts that DOC or Fish & Game say hold trout, on both maps, hut pages and plans, with the extra licences some need and a link to the current rules (`src/trout.js`).
+- **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
+- **Plane wrecks:** where aircraft came down in the ranges between 1934 and 1963, on both maps, with what happened, who was aboard and what is left (`src/wrecks.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -52,6 +61,15 @@ The Huts and Plan tabs start with the hut list and the plans, so put nothing lon
 Settings is under More (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
+
+## Treasure map
+
+The fourth map style, picked in Settings: the 3D map as a pen drawing on old paper. The topo map stays as LINZ prints it, because people navigate by it.
+
+- **The ground** (`src/look/ink.js`) is drawn by the shader from the `-plain` pictures, which only say what grows where, and from the slope of the land. The strokes run downhill and are redrawn finer as the view comes closer. Ripples follow the coast from a chart worked out from the country's heights.
+- **The drawings** (`src/look/glyphs.js`) are mountains, hills, bush, sheep, ships and monsters that stand up wherever the view is from. They sink into the ground between 34 and 21 km, where the real hills take over. Real peaks carry the mountains and real bush the trees; the sea creatures are for fun.
+- `python scripts/treasure.py` works out where they go, after `bake_beyond.py`. `node scripts/art/treasure/draw.mjs` draws them all in code onto `public/art/treasure.webp`. A new kind goes in both, in `KINDS` and in `SIZE`.
+- Moving sun and weather are off in this style, as they are in Bright sun.
 
 ## Low battery mode
 
@@ -167,6 +185,72 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
 - Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
 
+## Lighthouses and shipwrecks
+
+`scripts/coast.py` makes `src/data/coast.json`, which comes with the site. The places are the lighthouses and wrecks on LINZ's Topo50 maps, plus a few with a story that LINZ leaves out. `scripts/coast.json` holds the stories, written by hand from the pages each one names, read in December 2026.
+
+- LINZ marks only about 50 wrecks, and names half of them. Those with no story stay on the map and say that we don't know the ship.
+- `rough` marks a sign placed from a description, and the page says so. `shut` says why someone can't go right up to it.
+- `tide` shows the day's low tides on the page, and `cross` the low tide rule of a crossing on the way, from `src/data/crossings.json`.
+- Wreck pages ask people to leave everything where it is, as the law protects wrecks from before 1900.
+- Visits are `state.coast`, item kind `coast`. A place keeps its `id` between runs because visits are stored by it.
+
+## Old tramways and mines
+
+`scripts/relics.py` makes `src/data/relics.json`, which comes with the site like the waterfalls. `scripts/relics.json` holds the places and their stories, in our own words, from DOC's pages and Tararua Footprints, read on 27 December 2026. The script adds LINZ's named, disused underground mines that are not part of one of those, with no story.
+
+- `near` marks a place on the right track or stretch of river whose exact spot is not known. Its page says so.
+- Mines closed because the ground is poisoned are left out (Puhipuhi, the Snowy Battery), and so is Pike River. Closed tracks say so in their story.
+- Every page says to keep out of tunnels and shafts unless a sign says they are open. Don't add a tunnel to walk through without a source for it.
+- Visits are `state.relics`, item kind `relic`. A place keeps its `id` between runs because visits are stored by it.
+
+## Giant and famous trees
+
+`scripts/trees.json` is kept by hand: one tree a line, with its position, way in, story and sources. `scripts/trees.py` adds the map, altitude and nearest track, and writes `src/data/trees.json`, which comes with the site, so it works with no reception.
+
+The NZ Tree Register has no open licence. Only single facts come from it, in our own words, with a link. Don't copy it in bulk, and don't use its photos. `place` says where a position came from; `near` means the sign is close by, not at the tree, and the page says so. `access` is `open`, `closed`, `private` or `rough` (no proper track). Before adding a tree, check that it is still standing and that people are welcome to visit.
+
+Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went within 100 m only suggests a visit. The pictures are drawn to scale from the height and girth, though the shape of the crown is only typical of its kind.
+
+## Trout near huts
+
+`scripts/trout.py` makes `src/data/trout.json`, part of the site's own code, from `scripts/trout.json`, which is written by hand. Every line has the pages it rests on. The script puts the sign on the water at the spot nearest the first hut.
+
+- Fish & Game's terms don't allow copying, so what its pages say is given briefly in our own words, with a link. DOC's words are CC BY 4.0. Fish & Game's access maps are not used.
+- Season dates, bag limits and gear rules are left out on purpose: they change each year. The pages link to the rules instead.
+- `extra` marks water that needs more than a licence: `designated` and `controlled` come from the 2026/27 rules, so check them each October. The words are in `EXTRA` in `src/trout.js`.
+- `fish` is empty where the source only says trout. Don't guess.
+- Nothing is ticked off or synced.
+
+## Mystery spots
+
+`scripts/mystery.py` makes `src/data/mystery.json` from what the site already holds: tracks, heights, streams, peaks, huts and access land. Nothing is downloaded, and every fact a spot tells is worked out from those. Its kinds are long views, deep valleys, places the winter sun never reaches, halfway points, unnamed passes, streams meeting, half degrees of latitude and longitude, the place furthest from a road, and the middle of an area's huts.
+
+- A spot is always on a formed track over conservation land or a reserve, never on a route, an unofficial or closed track, steep ground or above 1,900 m. Keep it that way, so that nobody is drawn off a track. The map sheets with no huts have none.
+- A recorded tramp that comes within 60 m uncovers a spot. That is worked out each time and never stored. The phone's position uncovers one too, with the site open, and those are `state.finds`, item kind `find`.
+- The pages never say where a hidden spot is beyond the clue asked for. A plan only says how many its way goes past.
+- A spot keeps its `id` between runs because finds are stored by it. Run the script again after changing tracks or heights. A spot that moves more than 100 m is a new one, and a find of the old one no longer shows.
+
+## Swingbridges and cableways
+
+`scripts/bridges.py` makes `src/data/bridges.json`, which comes with the site like the waterfalls. They are the foot traffic bridges, walkwires and cableways of LINZ's Topo50 maps that are on a track, at zoom 12. OpenStreetMap, by way of Overture Maps, says which ones swing, names some, and adds a few that LINZ lacks. A bridge keeps its `id` between runs because crossings are stored by it, as `state.bridges`, item kind `bridge`.
+
+- LINZ's tiles leave out how a bridge is built, so most are called footbridges. `foot` means that nobody has said it swings, not that it doesn't.
+- Footbridges under 20 m are left out unless they have a name or are known to swing. So are cableways over 200 m or more than 100 m from a track: those are ski lifts, gondolas and farm or river-gauging lines.
+- `scripts/bridges.json` holds what DOC says about single ones, read on 27 December 2026, and which are shut. A cableway with no note there carries a warning not to count on it.
+- DOC's register of its structures, released in 2019, is not used: DOC said that letting it out did not approve publishing it.
+- A recorded tramp has crossed a bridge when it comes within 30 m of the middle and of both ends, and goes from one end to the other (`crossedBy`). It suggests a tick and never makes one.
+
+## Glowworms and easy caves
+
+`scripts/caves.json` holds the places and words, chosen by reading every place page on DOC's site and a few council and visitor pages on 27 December 2026. `scripts/caves.py` turns it into `src/data/caves.json`, which comes with the site.
+
+- Never add caves in bulk from LINZ or OpenStreetMap. Most are dangerous, private or fragile, so each one here has a page that suggests visiting it.
+- Caves that flood, need ropes or experience, are closed, or are easily damaged are left out. `left out` in the same file lists the ones considered, with why, and a test keeps the best known off the map.
+- `near` marks a sign that is at the start of the walk or only close by.
+- "Dark tonight from" is when the sun is 9 degrees below the horizon, worked out on the device.
+- Visits are `state.caves`, item kind `cave`. A place keeps its `id` between runs because visits are stored by it.
+
 ## Lost huts
 
 `src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. That covers 1979 and 1999 for the whole country, and 1969 for the Tararua, Ruahine, Aorangi and Taranaki maps. A hut missing from today's map and from DOC's list can still be standing, often privately, so look each one up on Hut Bagger before adding it. Hut Bagger also lists old huts that a later one replaced, which the maps can't show. Each line has:
@@ -177,6 +261,30 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - `now`: the hut that took its place, if it is one of ours. A hut that shares its name with one of today's within 3 km must have this, or a test fails.
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
+
+## Ghosts and strange tales
+
+`src/data/strange.json` is kept by hand and is part of the site's own code, so the tales can be read with no reception. `src/strange.js` draws the signs, the list and the pages, and `src/look/tales.js` the pictures. Each tale has a `kind` (`ghost`, `bird`, `beast` or `odd`), the name of its picture in `art`, `when`, a one-line teaser in `line`, the `story`, what it may really have been in `maybe`, and `sources`. `place` is `spot` (the place itself), `near`, or `rough` (somewhere about there), and the page says which. Stories are in our own words, say who claimed what, and must have a source. Māori stories are left out, as they belong with the iwi who tell them.
+
+## Plane wrecks
+
+`src/data/wrecks.json` is kept by hand and loads after the page. Many of these places are graves, so the words are plain, there is nothing to tick off and no badge, and no page tells people how to get there. Each line has:
+
+- `place`: `map` where LINZ's Topo50 marks the wreck, or `rough` where it was put from a written description. A rough one has `within`, how many metres off it may be, and the page says so.
+- `aboard`, `died`, `crew`: how many, and their names where they are published. `grave` is for the ones where someone is buried at the site.
+- `left`: what someone has published about what is still there.
+- `story`, `sources`: in our own words, always with a source.
+
+Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat, and only two of them are away from the water. `note` is for what a page should say about its place on the map.
+
+## Follow the explorers
+
+`scripts/explorers.json` is kept by hand: each journey's stops, in order, with the words for each and its sources. `via` points only steer the line. `scripts/explorers.py` finds the easiest way on foot between them on the 3D map's heights and writes `src/data/explorers.json`, so run it after changing a word or a place; a test fails if the two differ. No account drew a line, and each page says which parts are a guess.
+
+- A journey must fit on one area's map or map sheet. What happened beyond its edge is told in words.
+- Stories are in our own words. Quotes are only from writing old enough to be out of copyright, and were checked against the source.
+- Say whose way it was. Most of these followed Māori trails, often with Māori guides.
+- The flight (`flyJourney` in `src/main.js`) waits at each stop for most of its reading time.
 
 ## Māori stories of the land
 
@@ -314,9 +422,13 @@ curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.p
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
+LINZ_KEY=... python scripts/bridges.py            # swingbridges and cableways, after the tracks and day walks
 python scripts/tides.py                          # tide tables, needed again before the end of 2028
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
+LINZ_KEY=... python scripts/coast.py              # lighthouses and shipwrecks
+LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings and mines, after the day walks
+python scripts/trees.py                            # giant and famous trees, needs no key
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
@@ -326,10 +438,17 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
+- Footbridges, walkwires and cableways: Topo50, LINZ, CC BY 4.0. Which ones swing, some names and a few more bridges: © OpenStreetMap contributors, by way of Overture Maps, which puts `src/data/bridges.json` under the ODbL 1.0.
 - Names of rivers, lakes and the sea, and waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
+- Glowworms and caves: Department of Conservation, CC BY 4.0, and the pages linked from each place. Places from the New Zealand Gazetteer, LINZ, CC BY 4.0, and © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Lighthouses and shipwrecks: Topo50, LINZ, CC BY 4.0. Stories are in our own words from the sources named on each page.
+- Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
+- Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Early explorers: our own words, from the sources named on each journey's page, among them Te Ara, NZHistory, the Department of Conservation and, with its permission, the Tararua Tramping Club. Lines are worked out from the terrain.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
+- Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
