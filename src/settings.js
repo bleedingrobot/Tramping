@@ -4,7 +4,7 @@ import { low } from './low.js';
 
 /** Which page each switch is on. */
 export const GROUPS = {
-  map: ['names', 'waters', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'bridges', 'lost', 'secrets', 'land', 'signal', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
+  map: ['names', 'waters', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'bridges', 'coast', 'relics', 'lost', 'wrecks', 'trees', 'strange', 'secrets', 'land', 'signal', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
   huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories', 'footprints', 'reports', 'then'],
   extras: ['today', 'memories', 'around', 'badges', 'araroa', 'year', 'lines'],
