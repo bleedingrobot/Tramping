@@ -15,6 +15,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Old tramways, gold diggings and mines:** on both maps, with their stories, what is left to see, the nearest track, photos and a tick for the ones you have been to (`src/relics.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
+- **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
@@ -178,6 +179,14 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - Every page says to keep out of tunnels and shafts unless a sign says they are open. Don't add a tunnel to walk through without a source for it.
 - Visits are `state.relics`, item kind `relic`. A place keeps its `id` between runs because visits are stored by it.
 
+## Giant and famous trees
+
+`scripts/trees.json` is kept by hand: one tree a line, with its position, way in, story and sources. `scripts/trees.py` adds the map, altitude and nearest track, and writes `src/data/trees.json`, which comes with the site, so it works with no reception.
+
+The NZ Tree Register has no open licence. Only single facts come from it, in our own words, with a link. Don't copy it in bulk, and don't use its photos. `place` says where a position came from; `near` means the sign is close by, not at the tree, and the page says so. `access` is `open`, `closed`, `private` or `rough` (no proper track). Before adding a tree, check that it is still standing and that people are welcome to visit.
+
+Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went within 100 m only suggests a visit. The pictures are drawn to scale from the height and girth, though the shape of the crown is only typical of its kind.
+
 ## Mystery spots
 
 `scripts/mystery.py` makes `src/data/mystery.json` from what the site already holds: tracks, heights, streams, peaks, huts and access land. Nothing is downloaded, and every fact a spot tells is worked out from those. Its kinds are long views, deep valleys, places the winter sun never reaches, halfway points, unnamed passes, streams meeting, half degrees of latitude and longitude, the place furthest from a road, and the middle of an area's huts.
@@ -197,6 +206,10 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - `now`: the hut that took its place, if it is one of ours. A hut that shares its name with one of today's within 3 km must have this, or a test fails.
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
+
+## Ghosts and strange tales
+
+`src/data/strange.json` is kept by hand and is part of the site's own code, so the tales can be read with no reception. `src/strange.js` draws the signs, the list and the pages, and `src/look/tales.js` the pictures. Each tale has a `kind` (`ghost`, `bird`, `beast` or `odd`), the name of its picture in `art`, `when`, a one-line teaser in `line`, the `story`, what it may really have been in `maybe`, and `sources`. `place` is `spot` (the place itself), `near`, or `rough` (somewhere about there), and the page says which. Stories are in our own words, say who claimed what, and must have a source. Māori stories are left out, as they belong with the iwi who tell them.
 
 ## Day walks and place names
 
@@ -329,6 +342,7 @@ python scripts/tides.py                          # tide tables, needed again bef
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings and mines, after the day walks
+python scripts/trees.py                            # giant and famous trees, needs no key
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
@@ -342,6 +356,7 @@ LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings 
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
+- Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
