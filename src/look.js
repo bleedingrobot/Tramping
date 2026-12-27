@@ -7,10 +7,10 @@ export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   for (const k of Object.keys(DEFAULTS)) if (typeof saved[k] === typeof DEFAULTS[k]) look[k] = saved[k];
-  if (!['dawn', 'swiss', 'sun'].includes(look.map)) look.map = 'dawn';
+  if (!['dawn', 'swiss', 'sun', 'treasure'].includes(look.map)) look.map = 'dawn';
 } catch { /* storage blocked */ }
 
-export const MAPS = [['dawn', 'Dawn'], ['swiss', 'Swiss mist'], ['sun', 'Bright sun']];
+export const MAPS = [['dawn', 'Dawn'], ['swiss', 'Swiss mist'], ['sun', 'Bright sun'], ['treasure', 'Treasure map']];
 export const SWITCHES = [
   ['stamps', 'Hut stamps', 'A stamp for each hut, dated when you bag it'],
   ['press', 'Bagging animation', 'Press the stamp down when you bag a hut'],

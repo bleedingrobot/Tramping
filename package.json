@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/fondamento": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "astronomy-engine": "^2.1.19",
     "exifr": "^7.1.3",
