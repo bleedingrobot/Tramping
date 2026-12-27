@@ -40,7 +40,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onStrange, onSecret, onTrout, , onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
