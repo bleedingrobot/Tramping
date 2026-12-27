@@ -189,6 +189,10 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
 
+## Ghosts and strange tales
+
+`src/data/strange.json` is kept by hand and is part of the site's own code, so the tales can be read with no reception. `src/strange.js` draws the signs, the list and the pages, and `src/look/tales.js` the pictures. Each tale has a `kind` (`ghost`, `bird`, `beast` or `odd`), the name of its picture in `art`, `when`, a one-line teaser in `line`, the `story`, what it may really have been in `maybe`, and `sources`. `place` is `spot` (the place itself), `near`, or `rough` (somewhere about there), and the page says which. Stories are in our own words, say who claimed what, and must have a source. Māori stories are left out, as they belong with the iwi who tell them.
+
 ## Plane wrecks
 
 `src/data/wrecks.json` is kept by hand and loads after the page. Many of these places are graves, so the words are plain, there is nothing to tick off and no badge, and no page tells people how to get there. Each line has:
@@ -198,7 +202,7 @@ A hut with no story is only known to be on an old map and not on today's. It may
 - `left`: what someone has published about what is still there.
 - `story`, `sources`: in our own words, always with a source.
 
-Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat.
+Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat, and only two of them are away from the water. `note` is for what a page should say about its place on the map.
 
 ## Day walks and place names
 
@@ -343,7 +347,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
-- Plane wrecks: in our own words from the sources named on each page. The place of the Shingle Slip Knob wreck: LINZ, CC BY 4.0.
+- Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
