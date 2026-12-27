@@ -153,6 +153,7 @@ const str = (x, n = 5000) => (typeof x === 'string' ? x.slice(0, n) : '');
 const moment = (x) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) ? x : '');
 const day = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? x : '');
 
+const FALL = /^\d{6}-\d{7,9}$/; // a waterfall's id
 const shotIds = (list) => list.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 100);
 /** What someone chose for a tramp's story: their words, and which photos and details go in. */
 const tale = (s) => ({
@@ -209,7 +210,7 @@ function merge(into, d, hutIds) {
   for (const p of Array.isArray(d.photos) ? d.photos : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.photos.some((q) => q.id === p.id)) continue;
     const at = Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Number.isFinite(p.lon);
-    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }) }); // guess: placed going by the date alone
+    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }), ...(FALL.test(p.fall) && { fall: p.fall }) }); // guess: placed going by the date alone. fall: the waterfall it is of
   }
   for (const p of Array.isArray(d.pins) ? d.pins : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.pins.some((q) => q.id === p.id)) continue;
@@ -231,7 +232,7 @@ function merge(into, d, hutIds) {
     birds++;
   }
   for (const [k, v] of Object.entries(isObj(d.falls) ? d.falls : {})) { // a waterfall's id is made from where it is
-    if (into.falls[k] || !isObj(v) || !/^\d{6}-\d{7,9}$/.test(k)) continue;
+    if (into.falls[k] || !isObj(v) || !FALL.test(k)) continue;
     into.falls[k] = { date: day(v.date) };
     falls++;
   }
