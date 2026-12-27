@@ -22,8 +22,9 @@ import { settingsView } from './settings.js';
 import { drawSkyline } from './look/skyline.js';
 import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
 import { sunAt } from './look/sun.js';
-import { createFilm } from './look/film.js';
-import { along, flySecs, HOLD, some, timetable } from './look/shots.js';
+import { clipSecs, createFilm } from './look/film.js';
+import { choosePhotos, startWith } from './look/pick.js';
+import { along, beside, flySecs, HOLD, timetable } from './look/shots.js';
 import { createAround } from './look/around.js';
 import { createNightSky } from './look/nighthut.js';
 import { createSkyBar } from './look/skybar.js';
@@ -2148,7 +2149,23 @@ const film = createFilm({
 });
 const fileName = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tramp';
 const onFilm = (h) => ({ id: h.id, name: h.name, art: h.art === false ? '' : paintingOf(h) });
-const FILM_SHOTS = 8; // more would make the video too long to send
+/** Asks which of a tramp's photos go in its video, and remembers the answer. */
+async function filmPhotos(box, t, km) {
+  const extra = new Set(t.film); // photos from another time that were put in by hand
+  const list = () => {
+    const day = along(t.points, km, album.onTramp(t)), got = new Set(day.map((x) => x.p.id));
+    return [...day, ...beside(t.points, km, state.photos.filter((p) => extra.has(p.id) && !got.has(p.id)))].sort((a, b) => a.at - b.at);
+  };
+  const answer = await choosePhotos(box, {
+    list, on: startWith(list(), { film: t.film, cover: t.story?.cover, inStory: (p) => inStory(t, p) }), thumb: album.setThumb,
+    async add(files) { const got = await album.add(files, { stay: true }); for (const p of got) extra.add(p.id); return got; },
+    secs: (n) => clipSecs(km.at(-1), n), label: (p, i) => esc(p.note || `Photo ${i + 1}`), next: look.music ? 'Choose music' : 'Make the video',
+  });
+  if (!answer) return null;
+  if (answer.changed) { t.film = answer.ids; keep(); }
+  return list().filter((x) => answer.ids.includes(x.p.id))
+    .map(({ p, at }) => ({ at, note: p.note, load: async () => (await fullPicture(p.id)) ?? (await fetch(await thumbUrl(p.id)).then((r) => r.blob())) }));
+}
 function filmTramp(t) {
   if (needs3d()) return;
   const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
@@ -2156,8 +2173,7 @@ function filmTramp(t) {
   film.make({
     name: t.name, line: when(t.date), file: fileName(t.name), huts: visits.map((v) => onFilm(v.hut)),
     figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], ...(visits.length ? [[`${new Set(visits.map((v) => v.hut.id)).size}`, visits.length === 1 ? 'hut' : 'huts']] : [])],
-    shots: !look.flyshots ? [] : some(along(t.points, m.km, album.onTramp(t).filter((p) => inStory(t, p))), FILM_SHOTS, (x) => x.p.id === t.story?.cover)
-      .map(({ p, at }) => ({ at, note: p.note, load: async () => (await fullPicture(p.id)) ?? (await fetch(await thumbUrl(p.id)).then((r) => r.blob())) })),
+    ask: look.flyshots ? (box) => filmPhotos(box, t, m.km) : null,
     tramp: { points: t.points, m, visits, profile: pts.map(([f, a]) => [f, (a - lo) / (hi - lo)]) },
   });
 }

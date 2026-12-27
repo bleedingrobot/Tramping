@@ -13,6 +13,9 @@ export const filmType = (sound = false) => (globalThis.MediaRecorder && HTMLCanv
 /** Seconds of flying for a tramp: long ones get longer, but nobody watches a long clip. */
 export const lengthOf = (km) => Math.round(Math.min(26, Math.max(12, 9 + km * 0.35)));
 
+/** Seconds a tramp's video lasts with this many photos in it. */
+export const clipSecs = (km, photos) => lengthOf(km) + photos * SHOT + END;
+
 const ease = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
@@ -115,11 +118,13 @@ export function createFilm({ box, map, download, trouble, begin, ended, music = 
     cx.restore();
   }
 
-  /** shot: { name, line, figures, huts: [{id, name}], file, shots: [{at, note, load}], and either tramp {points, m, visits, profile} or range {region, lat, lon} } */
+  /** shot: { name, line, figures, huts: [{id, name}], file, ask(box): asks which photos go in and gives [{at, note, load}], or null to stop, and either tramp {points, m, visits, profile} or range {region, lat, lon} } */
   async function make(shot) {
     if (on || !box.hidden) return;
     if (!filmType()) return trouble('No video on this browser', 'Try Chrome, Edge or Safari, up to date.');
     box.hidden = false;
+    const picked = shot.ask ? await shot.ask(box) : [];
+    if (!picked) return close();
     const tune = music() ? await chooseMusic(box, trouble) : { id: '', player: null };
     if (!tune) return close();
     const { player } = tune, type = filmType(!!player) ?? filmType();
@@ -149,7 +154,7 @@ export function createFilm({ box, map, download, trouble, begin, ended, music = 
     try {
       const arts = await Promise.all(shot.huts.map((h) => picture(h.art)));
       await document.fonts?.load(`700 90px ${FACE}`);
-      shots = (await Promise.all((shot.shots ?? []).map(shrunk))).filter(Boolean);
+      shots = (await Promise.all(picked.map(shrunk))).filter(Boolean);
       if (over) return;
       map().film({ W, H, after(gl, dt, spots, dot) {
         if (over) return;

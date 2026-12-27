@@ -113,22 +113,24 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     el.click();
   }
   const tidy = (n) => (n === null ? null : +n.toFixed(6));
-  const have = (t, file) => t && file && state.photos.some((p) => p.t === t && p.file === file);
+  const have = (t, file) => t && file && state.photos.find((p) => p.t === t && p.file === file);
   async function store(blob, { t, lat, lon, file, note = '', guess = false }) {
     const id = newId();
     await keepPhoto(id, blob);
     state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }) });
     return state.photos.at(-1);
   }
-  async function add(files, { hut = null, snapped = false } = {}) {
-    const from = { photo: 0, tramp: 0, here: 0, hut: 0, none: 0 }, added = [];
-    let failed = 0, twice = 0;
+  /** stay: leave the page where it is. Gives the photos, with any that were here before. */
+  async function add(files, { hut = null, snapped = false, stay = false } = {}) {
+    const from = { photo: 0, tramp: 0, here: 0, hut: 0, none: 0 }, added = [], here = [];
+    let failed = 0;
     for (const [i, f] of files.entries()) {
       if (files.length > 1) toast('Adding photos', `${i + 1} of ${files.length}`);
       try {
         const x = await readTaken(f);
         if (snapped && !x.t) x.t = Math.round(Date.now() / 1000);
-        if (have(x.t, f.name)) { twice++; continue; }
+        const had = have(x.t, f.name);
+        if (had) { here.push(had); continue; }
         let how = 'photo', at = x.lat === null ? null : x;
         if (!at) { how = 'tramp'; at = placeAt(state.tramps, x.t); }
         if (!at && (snapped || (x.t && Math.abs(Date.now() / 1000 - x.t) < 900))) { how = 'here'; at = await (nowAt ??= position()); }
@@ -143,9 +145,10 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     const bits = [
       from.photo && `${from.photo} placed from the photo itself`, from.tramp && `${from.tramp} placed from your recorded tramp`,
       from.here && `${from.here} placed where you are`, from.hut && `${from.hut} placed at ${hut?.name}`,
-      from.none && `${from.none} with no place, ready for you to set`, twice && `${twice} already here`, failed && `${failed} could not be read`,
+      from.none && `${from.none} with no place, ready for you to set`, here.length && `${here.length} already here`, failed && `${failed} could not be read`,
     ].filter(Boolean);
     toast(added.length ? `${plural(added.length, 'photo')} added` : 'No photos added', bits.join('. '));
+    if (stay) { if (added.length) draw(); return [...added, ...here]; }
     if (!added.length) return;
     const { hut: openHut, pin } = ui.open ?? {};
     if (from.none || !(openHut ? atHut(openHut) : pin ? atPin(pin) : []).length) go({ photos: true }); else draw();
