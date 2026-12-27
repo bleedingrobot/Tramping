@@ -145,6 +145,8 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 - Set `recheck` by how fast the facts change: a month for closures, permission and slips; six months for road and season rules; a year for routes, times and huts. Use the known date when there is one.
 - This repository is public. Never put a landowner's name, number or address here.
 
+Every hut page has a button, Refresh research (or Research this hut, when there are no notes), that copies a prompt to paste to Claude. `askClaude` in `src/research.js` writes it from the hut's notes: what to check first, what is overdue and what is still to find out.
+
 ## Public access land
 
 An optional layer, off until it is switched on in Settings or from the Plan tab. It shades land with a recorded right of public access on both maps, and a tap says what kind of land it is. Plans say how far their tracks leave that land, whether or not the layer is on. `src/land.js` holds all of it.

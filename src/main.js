@@ -822,6 +822,14 @@ async function shareSheet(p) {
     else { await navigator.clipboard.writeText(text); toast('Copied', 'Paste it into an email or message.'); }
   } catch (e) { if (e.name !== 'AbortError') toast('Not sent', 'Use Print or save PDF instead.'); }
 }
+async function copyAsk(h) {
+  const text = research.prompt(h);
+  try { await navigator.clipboard.writeText(text); toast('Prompt copied', 'Paste it into your chat with Claude.'); }
+  catch { // the browser would not let us copy, so show it to be copied by hand
+    $('askhint').innerHTML = `<label for="asktext">Copy this and paste it to Claude</label><textarea id="asktext" readonly>${esc(text)}</textarea>`;
+    $('asktext').select();
+  }
+}
 function printSheet(p) {
   $('print').innerHTML = paper(p);
   const title = document.title;
@@ -1065,7 +1073,7 @@ function planLegs(p) {
 const metOn = (p) => (state.pins.length ? pinsAlong(state.pins, planLegs(p).filter((l) => l.from && l.to)) : []);
 const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 /** Shows what has come in, unless someone is typing or has an alert open to read. */
-const research = createResearch({ esc, plural, when, isoDay, huts });
+const research = createResearch({ esc, plural, when, isoDay, huts, areaName: (id) => REGIONS.find((r) => r.id === id).long });
 const alerts = createAlerts({ esc, plural, huts, camps, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
 /** Everything a plan says about its way: guided routes, alerts, land and track notes. */
 const alongPlan = (p) => guided.onPlan(planLegs(p), p.days.length) + alertsOn(p) + landOn(p) + pinsOn(p);
@@ -1882,6 +1890,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
   if (d.picture) return openPicture(b.querySelector('img'));
+  if ('askclaude' in d) return copyAsk(ui.open.hut);
   if ('research' in d) return go({ research: true }, 'plan');
   if ('offland' in d) return showOff(plan);
   if (d.settings) { go({ settings: d.settings }); if (d.settings === 'links') share.refresh(true); return; }
