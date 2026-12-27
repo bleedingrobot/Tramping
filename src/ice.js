@@ -194,7 +194,7 @@ export function createIce({ esc, ui, look, huts, areaName, here, go, map, topo, 
   }
   const say = () => { bar.querySelector('output').textContent = amount > 0.99 ? '20,000 years ago' : amount < 0.01 ? 'Today' : 'Melting the ice'; };
   bar.addEventListener('input', (e) => { amount = +e.target.value; e.target.setAttribute('aria-valuetext', amount > 0.99 ? 'Ice Age' : amount < 0.01 ? 'Today' : `${Math.round(amount * 100)} percent of the ice`); say(); map()?.iceTo(amount); });
-  bar.addEventListener('click', (e) => { if (e.target.closest('[data-shutice]')) flip('iceage'); else if (e.target.closest('[data-iceage]')) go({ iceage: true }); });
+  bar.addEventListener('click', (e) => { if (e.target.closest('[data-shutice]')) flip('iceage'); else if (e.target.closest('button[data-iceage]')) go({ iceage: true }); });
   function changed() { drawBar(); draw(); map()?.setIceAge(look.iceage); if (look.iceage) need(here()); else tell(); }
 
   // ---- Pages
