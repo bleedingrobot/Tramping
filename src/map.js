@@ -17,6 +17,7 @@ import { pixelsTo } from './tap.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
 import { fallSign } from './falls.js';
+import { dipSign, title as dipTitle } from './dips.js';
 import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
@@ -32,7 +33,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onFall, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onFall, onDip, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -232,15 +233,16 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
 
   // ---- Public access land ------------------------------------------------
   let lands = [], shaded = false;
-  /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. */
-  function setLand(list) { lands = list; drawLand(); }
+  let paint = paintLand;
+  /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. The rock comes this way too, with a painter of its own. */
+  function setLand(list, painter = paintLand) { lands = list; paint = painter; drawLand(); }
   function drawLand() {
     dirty = true;
     landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
     if (!lands.length || !region) return;
     const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
     c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
-    if (!paintLand(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
+    if (!paint(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
     const t = landMap.value = new THREE.CanvasTexture(c);
     t.premultiplyAlpha = true;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -525,23 +527,28 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     }));
     dirty = true;
   }
-  // Place names with a story behind them, and waterfalls. There are thousands, so each gets its sign the first time it is to be seen.
+  // Place names with a story behind them, waterfalls, hot springs and swimming spots. There are thousands, so each gets its sign the first time it is to be seen.
   let tales = [];
-  function setNames(list) { putTales(list, false); }
-  function setFalls(list) { putTales(list, true); }
-  function putTales(list, fall) {
-    tales = tales.filter((p) => { if (!!p.h.fall === fall) p.el?.remove(); return !!p.h.fall !== fall; }).concat(list.map((h) => ({ h, el: null, end: true, tale: true, wide: (h.name || 'Waterfall').length * 7 + 30, sign: fresh(), name: fresh() })));
+  const TALES = { // what each sort is called, its sign, and what a tap on it does
+    name: { label: (h) => h.name, told: (h) => `${h.name}, the story of its name`, sign: nameSign, tap: (h) => onName(h) },
+    fall: { label: (h) => h.name || 'Waterfall', told: (h) => `${h.name || 'Unnamed'}, waterfall`, sign: fallSign, tap: (h) => onFall(h) },
+    dip: { label: dipTitle, told: (h) => `${dipTitle(h)}, ${h.hot ? 'hot spring' : 'swimming spot'}`, sign: dipSign, tap: (h) => onDip(h) },
+  };
+  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip');
+  function putTales(list, sort) {
+    tales = tales.filter((p) => { if (p.sort === sort) p.el?.remove(); return p.sort !== sort; }).concat(list.map((h) => ({ h, sort, el: null, end: true, tale: true, wide: TALES[sort].label(h).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
   }
   function makeTale(p) {
+    const its = TALES[p.sort];
     p.el = document.createElement('button');
     p.el.className = 'm end name';
-    p.el.innerHTML = p.h.fall ? fallSign(p.h) : nameSign(p.h);
+    p.el.innerHTML = its.sign(p.h);
     const label = document.createElement('span');
-    label.textContent = p.h.name || 'Waterfall';
+    label.textContent = its.label(p.h);
     p.el.append(label);
-    p.el.setAttribute('aria-label', p.h.fall ? `${p.h.name || 'Unnamed'}, waterfall` : `${p.h.name}, the story of its name`);
-    p.el.addEventListener('click', () => (p.h.fall ? onFall : onName)(p.h));
+    p.el.setAttribute('aria-label', its.told(p.h));
+    p.el.addEventListener('click', () => its.tap(p.h));
     marks.append(p.el);
   }
   /** The names worth showing: near ones only, so that the signs come in as the view goes down to the ground. */
@@ -1137,5 +1144,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setFalls, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setFalls, setDips, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
