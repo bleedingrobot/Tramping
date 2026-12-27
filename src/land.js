@@ -13,16 +13,16 @@ export const KINDS = {
 };
 const TELL = ['e', 'p', 'c', 'r', 'o', 'f']; // the most particular first
 
-const project = (lat, lon) => {
+export const project = (lat, lon) => {
   const s = Math.sin(lat * Math.PI / 180);
   return [(lon + 180) / 360 * WORLD, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * WORLD];
 };
-/** An encoded ring as x, y, x, y… */
-function shape(text) {
+/** An encoded ring as x, y, x, y… `fine` is how many steps its numbers have to a degree. */
+export function shape(text, fine = 1e5) {
   const out = [];
   let i = 0, lat = 0, lon = 0;
   const next = () => { let n = 0, shift = 0, c; do { c = text.charCodeAt(i++) - 63; n |= (c & 31) << shift; shift += 5; } while (c >= 32); return n & 1 ? ~(n >> 1) : n >> 1; };
-  while (i < text.length) { lat += next(); lon += next(); out.push(...project(lat / 1e5, lon / 1e5)); }
+  while (i < text.length) { lat += next(); lon += next(); out.push(...project(lat / fine, lon / fine)); }
   return Float64Array.from(out);
 }
 /** Unpacks an area's file: { id, date, mpp, edge, lots: [{ kind, what, name, who, rings, box }] }. */
@@ -30,7 +30,7 @@ export function readLand(id, { date, words, land }) {
   const { x0, y0, w, h, mpp } = regionById(id), lots = [];
   for (const [kind, what, name, who, polygons] of land) {
     for (const p of polygons) {
-      const rings = p.map(shape), box = [Infinity, Infinity, -Infinity, -Infinity], a = rings[0];
+      const rings = p.map((r) => shape(r)), box = [Infinity, Infinity, -Infinity, -Infinity], a = rings[0];
       for (let i = 0; i < a.length; i += 2) { box[0] = Math.min(box[0], a[i]); box[1] = Math.min(box[1], a[i + 1]); box[2] = Math.max(box[2], a[i]); box[3] = Math.max(box[3], a[i + 1]); }
       lots.push({ kind, what: words[what], name: words[name], who: words[who], rings, box });
     }
@@ -48,7 +48,7 @@ export function loadLand(id) {
   return got.get(id);
 }
 
-function within({ rings }, x, y) {
+export function within({ rings }, x, y) {
   let inside = false;
   for (const r of rings) {
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
