@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tripReports } from '../src/trip-reports.js';
 import reports from '../src/data/trip-reports.json' with { type: 'json' };
+import wtmc from '../src/data/wtmc.json' with { type: 'json' };
 import huts from '../src/data/huts.json' with { type: 'json' };
 
 const ids = new Set(huts.map((h) => h.id));
@@ -24,5 +25,18 @@ test('a hut shows its newest reports first and tucks the rest away', () => {
   assert.equal(field.split('<details')[0].match(/<li>/g).length, 4);
   assert.match(field, /3 older/);
   assert.match(page('tararua/waiopehu-hut'), /<b>2018<\/b>/);
-  assert.equal(page('ruahine/forks-hut'), '');
+  assert.equal(page('northland/no-such-hut'), '');
+});
+
+test('the Wellington club has one page for each hut listed, and a count', () => {
+  const all = Object.entries(wtmc.huts);
+  for (const [id, [place, count]] of all) {
+    assert.ok(ids.has(id), id);
+    assert.match(place, /^[a-z0-9-]+$/, id);
+    assert.ok(Number.isInteger(count) && count > 0, id);
+  }
+  assert.equal(new Set(all.map(([, [place]]) => place)).size, all.length);
+  const forks = tripReports({ id: 'ruahine/forks-hut' }, String);
+  assert.match(forks, /places\/forks-hut"/);
+  assert.doesNotMatch(forks, /Tararua Tramping Club/);
 });
