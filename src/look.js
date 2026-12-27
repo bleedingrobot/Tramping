@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, korero: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -39,6 +39,7 @@ export const SWITCHES = [
   ['secrets', 'Mystery spots', 'Places beside tracks that show on the maps only once you have walked past them'],
   ['strange', 'Strange tales', 'A sign where each ghost story, lost bird and strange beast is said to have been, to read about in a hut at night'],
   ['wrecks', 'Plane wrecks', 'A sign where an aircraft came down in the ranges, with its story and the people aboard'],
+  ['korero', 'Māori stories', 'A sign at each mountain, river and lake with a story its own iwi have published'],
   ['dips', 'Hot springs and swimming', 'A sign at each hot spring and known swimming spot, to tick off when you have been there'],
   ['caves', 'Glowworms and caves', 'A sign at each good place to see glowworms, easy cave and guided cave, to tick off when you have been there'],
   ['coast', 'Lighthouses and shipwrecks', 'A sign at each lighthouse and known wreck, with its story, to tick off when you have been there'],

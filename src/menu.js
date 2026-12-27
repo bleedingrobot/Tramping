@@ -27,6 +27,7 @@ export const LAYERS = [
     ['strange', 'Strange tales', '<path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21l-2.2-2-2.1 2-2.2-2-2.2 2-2.1-2zM9.7 10v1M14.3 10v1"/>'],
     ['wrecks', 'Plane wrecks', '<path d="M12 3c1 0 1.4 1 1.4 2.2V9l7 4v2l-7-2v4l2.2 1.7V20L12 19l-3.6 1v-1.3L10.6 17v-4l-7 2v-2l7-4V5.2C10.6 4 11 3 12 3z"/>'],
     ['origins', 'Name stories', '<path d="M12 6C9 4 6 4 3 4.5V19c3-.5 6-.5 9 1.5 3-2 6-2 9-1.5V4.5C18 4 15 4 12 6zM12 6v14.5"/>'],
+    ['korero', 'Māori stories', '<path d="M3 4.5h18v12h-9.5L7 20.5v-4H3zM6.5 13l4-5 2.5 3 1.5-1.8 3 3.8"/>'],
     ['photos', 'Photos', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
     ['pins', 'Track notes', '<path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/>'],
   ]],
