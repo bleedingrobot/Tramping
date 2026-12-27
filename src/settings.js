@@ -6,7 +6,7 @@ import { low } from './low.js';
 export const GROUPS = {
   map: ['names', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'land', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
-  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories'],
+  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories', 'reports'],
   extras: ['today', 'memories', 'around', 'badges', 'year', 'lines'],
   play: ['flyshots', 'music', 'stats', 'saver'],
   downloads: ['old'],

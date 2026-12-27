@@ -32,6 +32,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
+- **Trip reports:** links from hut pages to the Tararua Tramping Club's reports of trips there (`src/trip-reports.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 The gear button opens Settings (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
@@ -190,6 +191,10 @@ Every hut page has a button, Refresh research (or Research this hut, when there 
 ## Hut histories
 
 `src/data/histories.json` holds them by hut id: `about` (optional, what is most worth knowing), `years` (each a year or decade and what happened, oldest first) and `sources` (`name`, `url`, and `club` on the Tararua Tramping Club's own pages, which adds a thank you). Where sources disagree the text says so. The club is happy for anything it has made public to be used here, as long as it is credited. Its website's robots.txt closes its magazine PDFs to automated reading, so ask for a copy rather than fetching them.
+
+## Trip reports
+
+`src/data/trip-reports.json` lists the club's reports, newest first: `date` (year, or year and month), `page` (the end of its address, copied exactly from the club's [list of Tararua trips](https://ttc.org.nz/Category/Tararuas), never guessed), `about` (our own few words) and `huts`. A report is only listed under a hut that its title or the club's summary names. The reports are closed to automated reading, so the site links to them and does not copy them.
 
 ## Public access land
 

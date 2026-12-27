@@ -1,5 +1,6 @@
 // The birds likely at each hut, their calls, and the ones someone has heard or seen. Kept as state.birds, one entry for
 // each bird at each hut: { 'hut id|bird id': { heard, seen, date } }.
+import { createAsk } from './ask.js';
 import list from './data/birds.json';
 import { nearestHut } from './near.js';
 import { state } from './store.js';
@@ -42,8 +43,8 @@ export function fits(birds, { size = 0, colours = [], where = '' }) {
 
 export function createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toast, look, here, areaName }) {
   const $ = (id) => document.getElementById(id), byId = new Map(huts.map((h) => [h.id, h]));
-  let table = null, asked = null, trouble = false;
-  const get = () => (asked ??= fetch('/birds/huts.json').then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); }).then((t) => { table = t; trouble = false; }, () => { asked = null; trouble = true; }));
+  let table = null;
+  const atHuts = createAsk('/birds/huts.json', (t) => { table = t; });
   const callsAt = (b, h) => { const isle = h && isleOf(h); return [...b.calls].sort((x, y) => (y.isle === isle) - (x.isle === isle)); };
   const native = (b) => b.kind !== 'introduced';
   const both = (b) => `${esc(b.name)}${b.maori ? ` <i lang="mi">${esc(b.maori)}</i>` : ''}`;
@@ -56,7 +57,7 @@ export function createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toa
   const credit = `<p><small>Play calls quietly, as a loud one can draw a bird off its nest. Calls: ${DOC}, and people on iNaturalist, who also took the photos. Each is named on the bird’s own page.</small></p>`;
   const credits = (b) => `<p><small>${b.calls.length ? 'Play calls quietly, as a loud one can draw a bird off its nest. ' : ''}Photos, cropped: ${b.photos.map(by).join('; ')}.${b.calls.length ? ` ${b.calls.length > 1 ? 'Calls' : 'Call'}, shortened: ${b.calls[0].by ? by(b.calls[0]) : DOC}.` : ''}</small></p>`;
   const basis = '<p><small>From birds people have recorded within about 10 km since 2000, by way of <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF</a>. It is a guide: a bird on the list may not be there, and one that is not may turn up.</small></p>';
-  const waiting = () => `<p>${trouble ? 'The bird list is not on this device yet. Open this page again when you are online.' : 'Fetching the bird list…'}</p>`;
+  const waiting = () => `<p>${atHuts.failed ? 'The bird list is not on this device yet. Open this page again when you are online.' : 'Fetching the bird list…'}</p>`;
 
   // ---- Playing a call
   let playing = null, audio = null, turn = 0, link = '';
@@ -85,7 +86,7 @@ export function createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toa
   function atHut(h) {
     if (!look.birds) return '';
     const all = table && likely(table, h.id);
-    if (!table) { get().then(() => { if (ui.open?.hut === h && $('birds')) $('birds').outerHTML = atHut(h); }); return `<section id="birds"><h3>Birds here</h3>${waiting()}</section>`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.hut === h && $('birds')) $('birds').outerHTML = atHut(h); }); return `<section id="birds"><h3>Birds here</h3>${waiting()}</section>`; }
     if (!all) return `<section id="birds"><h3>Birds here</h3><p>Too few birds have been recorded near here to say what is likely.</p><button class="alt" data-birdsat="${h.id}">Tick off a bird</button></section>`;
     const here = Object.keys(state.birds).filter((k) => k.startsWith(`${h.id}|`)).length;
     return `<section id="birds"><h3>Birds here</h3>${here ? `<p>You have met ${plural(here, 'bird')} here.</p>` : ''}<ul>${all.filter((x) => native(x.bird)).slice(0, 5).map((x) => row(x, h)).join('')}</ul><button class="alt" data-birdsat="${h.id}">All ${all.length} likely birds</button></section>`;
@@ -93,7 +94,7 @@ export function createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toa
   /** Every likely bird at a hut, the rest of the list below. */
   function hutBirds(id) {
     const h = byId.get(id);
-    if (!table) { get().then(() => { if (ui.open?.birdsAt === id) $('body').innerHTML = hutBirds(id); }); return `<button class="back" data-hut="${id}">${esc(h.name)}</button><h2>Birds at ${esc(h.name)}</h2>${waiting()}`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.birdsAt === id) $('body').innerHTML = hutBirds(id); }); return `<button class="back" data-hut="${id}">${esc(h.name)}</button><h2>Birds at ${esc(h.name)}</h2>${waiting()}`; }
     const all = likely(table, id) ?? [], got = new Set(all.map((x) => x.bird.id)), group = (title, l, open = true) => (l.length ? (open ? `<h3>${title}</h3><ul>${l.map((x) => row(x, h)).join('')}</ul>` : `<details><summary>${title}</summary><ul>${l.map((x) => row(x, h)).join('')}</ul></details>`) : '');
     const rest = list.filter((b) => !got.has(b.id)).map((bird) => ({ bird, often: 0 })), isMet = (x) => state.birds[keyOf(id, x.bird.id)];
     return `<button class="back" data-hut="${id}">${esc(h.name)}</button><h2>Birds at ${esc(h.name)}</h2>
@@ -153,7 +154,7 @@ export function createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toa
   }
   function spotView() {
     const top = '<button class="back" data-back>Done</button><h2>What bird is that?</h2>';
-    if (!table) { get().then(() => { if (ui.open?.spot) redraw(); }); return `${top}${waiting()}`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.spot) redraw(); }); return `${top}${waiting()}`; }
     const close = around().map((x) => x.bird), rest = list.filter((b) => !close.includes(b)), near = fits(close, spot), far = fits(rest, spot), asked = spot.size || spot.colours.length || spot.where;
     const grid = (l) => `<ul class="flock">${l.map((b) => `<li><button data-bird="${b.id}" data-from="spot"${spot.near ? ` data-near="${spot.near.id}"` : ''}><img src="/birds/${b.id}.webp" alt="" width="168" height="168" loading="lazy">${esc(b.name)}</button></li>`).join('')}</ul>`;
     return `${top}<p>${spot.near ? `Birds ${spot.sure ? 'near you, around' : 'around'} ${esc(spot.near.name)}` : `Birds in ${esc(areaName(ui.region))}`}, the most likely first. Say what you saw to narrow it down.</p>
