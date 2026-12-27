@@ -186,7 +186,6 @@ export function restore(text, hutIds) {
 }
 function merge(into, d, hutIds) {
   let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0, guides = 0, falls = 0, dips = 0, caves = 0, coast = 0, relics = 0, plants = 0, trees = 0, finds = 0, bridges = 0;
-finds = 0, bridges = 0;
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
