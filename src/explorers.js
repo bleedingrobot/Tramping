@@ -4,7 +4,7 @@
 import { distance, regionById } from './geo.js';
 import { decode } from './network.js';
 
-const INK = '#7a1f6b'; // the line's colour, unlike any track or plan
+const INK = '#1d1a16'; // the line's colour, unlike any track or plan
 const GAP = 60; // metres: a line is filled in to this, so that it lies on the ground
 /** A journey with its line as points and the distance along it at each, in km. */
 export function unpack(j) {
