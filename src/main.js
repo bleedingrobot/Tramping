@@ -47,6 +47,7 @@ import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum } from './album.js';
 import { createBack } from './back.js';
 import { createToday } from './today.js';
+import { CLOSE, daysOf, join, split, trips } from './join.js';
 import { sameTrip, visitsTo } from './visits.js';
 import { badges, closest, earned, FAMILIES, fresh } from './badges.js';
 import { patchSvg } from './look/patches.js';
@@ -1335,6 +1336,50 @@ function facts(t) {
   return cache.get(t);
 }
 const visitsOf = (t) => facts(t).visits;
+const dateOf = (s) => (s ? isoDay(new Date(s * 1000)) : '');
+/** Where each day of a tramp starts. */
+const daysIn = (t) => (facts(t).days ??= daysOf(t.points, dateOf));
+/** The date of a tramp, or the first and last of several. */
+function spanOf(t) {
+  const a = t.date, b = daysIn(t).at(-1)?.date;
+  if (!a || !b || a >= b) return when(a);
+  const short = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { day: 'numeric', ...(a.slice(0, 7) !== b.slice(0, 7) && { month: 'short' }), ...(a.slice(0, 4) !== b.slice(0, 4) && { year: 'numeric' }) });
+  return `${short(a)} to ${when(b)}`;
+}
+const sleeps = [...huts, ...camps];
+let runs = { key: '', list: [] };
+/** Tramps that look like days of one trip and have not been joined or told apart. */
+function runsNow() {
+  const key = state.tramps.map((t) => t.id + (t.apart ? '!' : '')).join();
+  if (runs.key !== key || runs.list.flat().some((t) => !state.tramps.includes(t))) runs = { key, list: trips(state.tramps, sleeps) };
+  return runs.list;
+}
+function runCard(run) {
+  const names = [...new Set(run.map((t) => t.name))].slice(0, 4).join(', '), a = when(run[0].date), b = spanOf(run.at(-1));
+  return `<div class="msg" role="group" aria-label="Recordings to join"><p><b>${run.length} recordings that follow on from each other</b></p><p>${esc(names)}. ${a} to ${b.replace(/^.* to /, '')}.</p><p>Join them and the video, the flight and the story cover the whole tramp.</p>
+    <div class="pick"><button class="go" data-join="${run[0].id}">Join them</button><button class="alt" data-unjoin="${run[0].id}">They are separate</button></div></div>`;
+}
+/** Puts one tramp in the place of its days. */
+function joinTramps(run) {
+  const t = join(run, newId());
+  t.region = sheetOf(t.points) ?? t.region;
+  for (const x of run) share.drop('story', x.id);
+  state.tramps.splice(0, state.tramps.length, ...state.tramps.filter((x) => !run.includes(x)), t);
+  return t;
+}
+async function joinRun(run) {
+  if (run.some((t) => share.find('story', t.id)) && !confirm('Join these days? The link to a story you have shared from one of them stops working. The story itself is kept, and you can share the joined one.')) return;
+  const t = joinTramps(run);
+  keep();
+  await openTramp(t);
+  toast('Joined into one tramp', `${kms(facts(t).m.km.at(-1))} km over ${plural(daysIn(t).length, 'day')}. You can separate them again at the bottom of this page.`);
+}
+function splitTramp(t) {
+  if (!confirm(`Separate this into its ${t.parts.length} recordings again?${share.find('story', t.id) ? ' The link to its story stops working.' : ''}`)) return;
+  share.drop('story', t.id);
+  state.tramps.splice(state.tramps.indexOf(t), 1, ...split(t, { newId, dayOf: dateOf, regionOf: sheetOf }));
+  keep(); go(null);
+}
 function profile(points, km, w = 340, h = 64) {
   const step = Math.max(1, Math.floor(points.length / 300));
   const pts = points.map((p, i) => [km[i], p[2]]).filter((p, i) => p[1] !== null && i % step === 0);
@@ -1345,7 +1390,7 @@ function profile(points, km, w = 340, h = 64) {
 }
 function trampCard(t, area = '') {
   const { m } = facts(t), d = profile(t.points, m.km).d;
-  return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([area, when(t.date), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
+  return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([area, spanOf(t), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
     ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" class="fillp"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
 }
 function trampList() {
@@ -1353,14 +1398,15 @@ function trampList() {
   // Walks on the sheets between the hut areas are listed whichever area is open, as there is no hut list to find them from.
   const away = latest(state.tramps.filter((t) => isGap(t.region))).sort((a, b) => (b.region === ui.gap) - (a.region === ui.gap));
   const others = away.length ? `<h3>Away from the hut areas</h3>${away.map((t) => trampCard(t, nameOfTramp(t) || areaName(t.region))).join('')}` : '';
-  return walks.button() + walkedButton() + yearButton() + (ui.gap ? others : '') + (ui.gap && others && mine.length ? `<h3>${esc(areaName(ui.region))}</h3>` : '') + (mine.map((t) => trampCard(t)).join('') || (ui.gap && others ? '' : '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>')) + (ui.gap ? '' : others);
+  return runsNow().slice(0, 3).map(runCard).join('') + walks.button() + walkedButton() + yearButton() + (ui.gap ? others : '') + (ui.gap && others && mine.length ? `<h3>${esc(areaName(ui.region))}</h3>` : '') + (mine.map((t) => trampCard(t)).join('') || (ui.gap && others ? '' : '<p>No tramps recorded in this area yet. Add a Garmin file and it will show here, ready to replay.</p><button class="go" data-tab="garmin">Add from Garmin</button>')) + (ui.gap ? '' : others);
 }
 function trampView(t) {
   const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
   const max = Math.max(0.1, ...legs.map((l) => Math.max(l.hours, state.times[legKey(l.from, l.to)] || 0)));
-  return `<button class="back" data-back>${ui.open.from ? 'Tramps along here' : 'All tramps'}</button><h2>${esc(t.name)}</h2><small>${esc([when(t.date), walkOf(t).day && 'Day walk', isGap(t.region) && nameOfTramp(t)].filter(Boolean).join(' · '))}</small>
+  return `<button class="back" data-back>${ui.open.from ? 'Tramps along here' : 'All tramps'}</button><h2>${esc(t.name)}</h2><small>${esc([spanOf(t), daysIn(t).length > 1 && plural(daysIn(t).length, 'day'), walkOf(t).day && 'Day walk', isGap(t.region) && nameOfTramp(t)].filter(Boolean).join(' · '))}</small>
     <div class="figs"><div><b>${m.km.at(-1).toFixed(1)} km</b><span>walked</span></div><div><b>${timed ? hrs(m.moving.at(-1) / 3600) : 'No times'}</b><span>moving</span></div><div><b>${metres(m.climb.at(-1))}</b><span>climbed</span></div></div>
     ${newTrack(t)}
+    ${runsNow().filter((r) => r.includes(t)).map(runCard).join('')}
     <div class="pick"><button class="go" data-fly>Fly this tramp</button><button class="alt" data-film>Make a video</button></div>
     <button class="alt" data-story>${t.story ? 'The story of this tramp' : 'Tell the story of this tramp'}${share.find('story', t.id) ? ': link is on' : ''}</button>
     ${album.trampPhotos(t)}
@@ -1372,7 +1418,7 @@ function trampView(t) {
         <label class="guide"><input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-guide="${i}" value="${g ?? ''}"> guide hours</label></div>`;
     }).join('')}
     <label for="t-name">Name</label><input id="t-name" value="${esc(t.name)}">
-    <button class="link danger" data-deltramp>Delete this tramp</button>`;
+    ${t.parts ? `<button class="link" data-split>Separate into ${t.parts.length} recordings</button><br>` : ''}<button class="link danger" data-deltramp>Delete this tramp</button>`;
 }
 const paceNote = (mine, guide) => {
   const d = mine - guide;
@@ -1385,7 +1431,7 @@ function garminView() {
     <h3>Straight from Garmin</h3>${garmin.view()}
     <h3>From a file</h3>
     <input type="file" id="file" multiple accept=".fit,.gpx,.zip,.json"><label id="drop" for="file"><b>Choose Garmin files</b>or drop them here: FIT, GPX or zip</label>
-    <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, choose all the days at once and they are joined up.</li></ol>
+    <h3>Getting a file from Garmin</h3><ol><li>Open Garmin Connect on the web and pick the activity.</li><li>Open the gear menu and choose Export Original or Export to GPX.</li><li>Add the file here. For a tramp recorded day by day, each day is joined to the one before it.</li></ol>
     ${account.email ? '' : `<h3>Phone and computer</h3><div id="account">${accountView()}</div>`}
     <button class="link" data-settings="first">Sign-in, backup and other settings</button>`;
 }
@@ -1432,7 +1478,7 @@ async function addFiles(files) {
 /** Adds recordings as tramps and bags the huts they passed. notes are things to tell the person. */
 async function addRecordings(recs, notes, restored = null) {
   let added = null;
-  const bagged = [], before = state.tramps.length, had = medals();
+  const bagged = [], news = [], had = medals();
   const fresh = recs.filter((r) => { const had = state.tramps.some((t) => isIn(t, r)); if (had) notes.push(`${r.name}: already added.`); return !had; });
   for (const r of joinDays(fresh)) {
     const region = sheetOf(r.points);
@@ -1445,7 +1491,14 @@ async function addRecordings(recs, notes, restored = null) {
     }
     const points = thin(r.points);
     added = { id: newId(), name: r.name, region, date: start ? isoDay(new Date(start * 1000)) : '', points };
-    state.tramps.push(added);
+    state.tramps.push(added); news.push(added);
+  }
+  // A day that carries on from a tramp already here is joined to it, as it would be if they came in together.
+  for (const run of trips(state.tramps, sleeps, CLOSE)) {
+    if (!run.some((t) => news.includes(t)) || run.some((t) => share.find('story', t.id))) continue;
+    const t = joinTramps(run);
+    if (run.includes(added)) added = t;
+    if (run.some((x) => !news.includes(x))) toast('Joined to the days before', `${t.name}, ${spanOf(t)}`);
   }
   if (added || restored) keep();
   if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}${restored.guides ? `. Also ${plural(restored.guides, 'guided route')}` : ''}.`);
@@ -1454,7 +1507,7 @@ async function addRecordings(recs, notes, restored = null) {
     go({ tramp: added }, 'tramps');
     show('frame', added.points);
   } else {
-    if (added) notes.unshift(`Added ${plural(state.tramps.length - before, 'tramp')}.`);
+    if (added) notes.unshift(`Added ${plural(news.length, 'tramp')}.`);
     const stay = ui.open?.settings === 'backup';
     go(stay ? ui.open : null, stay ? ui.tab : 'garmin');
     ui.msg = `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>`;
@@ -1708,16 +1761,17 @@ async function openWalk(d) {
 
 // ---- Flyby ---------------------------------------------------------------
 let flying = null;
+/** Where each day of a tramp starts, with the words to show during it. */
+const dayLines = (t) => daysIn(t).map(({ i, date }, k, all) => ({ i, line: all.length > 1 ? `Day ${k + 1} of ${all.length}, ${when(date)}` : when(date) }));
 function startFly(t) {
   if (needs3d()) return;
   setTopo(false);
   const { m, visits } = facts(t), all = look.flyshots ? along(t.points, m.km, album.onTramp(t)) : [];
   const secs = flySecs(m.km.at(-1), all.length), shots = timetable(all, secs);
-  const pr = profile(t.points, m.km, 1000, 96);
+  const pr = profile(t.points, m.km, 1000, 96), days = dayLines(t);
   flying = { t, last: -1, shot: null, urls: new Map(), made: [] };
   document.body.classList.add('fly');
   $('h-name').textContent = t.name;
-  $('h-when').textContent = when(t.date);
   $('h-hrbox').hidden = !t.points.some((p) => p[4]);
   $('speed').textContent = '1×';
   $('psvg').setAttribute('viewBox', '0 0 1000 96');
@@ -1732,6 +1786,7 @@ function startFly(t) {
     $('h-t').textContent = hrs(m.moving[i] / 3600);
     $('h-hr').textContent = a[4] ?? '–';
     flying.playing = playing;
+    $('h-when').textContent = days.findLast((d) => d.i <= i)?.line ?? when(t.date);
     $('scrub').value = at * 1000;
     $('pnow').setAttribute('d', `M${at * 1000} 0V96`);
     $('play').innerHTML = playing ? PAUSE : PLAY;
@@ -1936,6 +1991,9 @@ $('panel').addEventListener('click', async (e) => {
   if (d.tramp) return openTramp(byId(state.tramps, d.tramp));
   if ('solid' in d) { b.disabled = true; await saveSolid(); b.disabled = false; return; }
   if ('film' in d) return ui.open.tramp ? filmTramp(ui.open.tramp) : filmRange();
+  if (d.join) return joinRun(runsNow().find((r) => r[0].id === d.join));
+  if (d.unjoin) { for (const t of runsNow().find((r) => r[0].id === d.unjoin).slice(1)) t.apart = true; keep(); return draw(); }
+  if ('split' in d) return splitTramp(ui.open.tramp);
   if ('fly' in d) return startFly(ui.open.tramp);
   if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan }, from: ui.open?.settings ? ui.open : null }); }
   if ('getready' in d) return ready.go();
@@ -2168,7 +2226,7 @@ async function filmPhotos(box, t, km) {
   const answer = await choosePhotos(box, {
     list, on: startWith(list(), { film: t.film, cover: t.story?.cover, inStory: (p) => inStory(t, p) }), thumb: album.setThumb,
     async add(files) { const got = await album.add(files, { stay: true }); for (const p of got) extra.add(p.id); return got; },
-    secs: (n) => clipSecs(km.at(-1), n), label: (p, i) => esc(p.note || `Photo ${i + 1}`), next: look.music ? 'Choose music' : 'Make the video',
+    secs: (n) => clipSecs(km.at(-1), n, daysIn(t).length), label: (p, i) => esc(p.note || `Photo ${i + 1}`), next: look.music ? 'Choose music' : 'Make the video',
   });
   if (!answer) return null;
   if (answer.changed) { t.film = answer.ids; keep(); }
@@ -2180,10 +2238,10 @@ function filmTramp(t) {
   const { m, visits } = facts(t), every = Math.max(1, Math.floor(t.points.length / 240)), end = m.km.at(-1) || 1;
   const pts = t.points.map((p, i) => [m.km[i] / end, p[2]]).filter((p, i) => p[1] !== null && i % every === 0), lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(lo + 100, ...pts.map((p) => p[1]));
   film.make({
-    name: t.name, line: when(t.date), file: fileName(t.name), huts: visits.map((v) => onFilm(v.hut)),
-    figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], ...(visits.length ? [[`${new Set(visits.map((v) => v.hut.id)).size}`, visits.length === 1 ? 'hut' : 'huts']] : [])],
+    name: t.name, line: spanOf(t), file: fileName(t.name), huts: visits.map((v) => onFilm(v.hut)),
+    figures: [[`${end.toFixed(1)} km`, 'walked'], [metres(m.climb.at(-1)), 'climbed'], ...(visits.length ? [[`${new Set(visits.map((v) => v.hut.id)).size}`, new Set(visits.map((v) => v.hut.id)).size === 1 ? 'hut' : 'huts']] : [])],
     ask: look.flyshots ? (box) => filmPhotos(box, t, m.km) : null,
-    tramp: { points: t.points, m, visits, profile: pts.map(([f, a]) => [f, (a - lo) / (hi - lo)]) },
+    tramp: { points: t.points, m, visits, profile: pts.map(([f, a]) => [f, (a - lo) / (hi - lo)]), days: dayLines(t) },
   });
 }
 function filmRange() {

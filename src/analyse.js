@@ -10,7 +10,9 @@ export function measure(points) {
     const a = points[i - 1], b = points[i];
     const d = distance(a[0], a[1], b[0], b[1]);
     const dt = a[3] != null && b[3] != null ? b[3] - a[3] : 0;
-    km.push(km[i - 1] + d / 1000);
+    const jump = d > 1000 && dt >= 14400; // overnight, it was not walked or not recorded
+    km.push(km[i - 1] + (jump ? 0 : d / 1000));
+    if (jump) base = b[2];
     // A rest shows up as a long gap or a crawl. Neither counts as moving.
     moving.push(moving[i - 1] + (dt > 0 && dt < 1800 && d / dt > 0.12 ? dt : 0));
     let up = 0;
