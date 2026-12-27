@@ -14,6 +14,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lighthouses and shipwrecks:** 64 lights and 52 wrecks on both maps, with their stories, how to get there, low tide times where they matter, photos and a tick for the ones you have been to (`src/coast.js`).
+- **Old tramways, gold diggings and mines:** on both maps, with their stories, what is left to see, the nearest track, photos and a tick for the ones you have been to (`src/relics.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
@@ -180,6 +181,15 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - `tide` shows the day's low tides on the page, and `cross` the low tide rule of a crossing on the way, from `src/data/crossings.json`.
 - Wreck pages ask people to leave everything where it is, as the law protects wrecks from before 1900.
 - Visits are `state.coast`, item kind `coast`. A place keeps its `id` between runs because visits are stored by it.
+
+## Old tramways and mines
+
+`scripts/relics.py` makes `src/data/relics.json`, which comes with the site like the waterfalls. `scripts/relics.json` holds the places and their stories, in our own words, from DOC's pages and Tararua Footprints, read on 27 December 2026. The script adds LINZ's named, disused underground mines that are not part of one of those, with no story.
+
+- `near` marks a place on the right track or stretch of river whose exact spot is not known. Its page says so.
+- Mines closed because the ground is poisoned are left out (Puhipuhi, the Snowy Battery), and so is Pike River. Closed tracks say so in their story.
+- Every page says to keep out of tunnels and shafts unless a sign says they are open. Don't add a tunnel to walk through without a source for it.
+- Visits are `state.relics`, item kind `relic`. A place keeps its `id` between runs because visits are stored by it.
 
 ## Giant and famous trees
 
@@ -355,6 +365,7 @@ python scripts/tides.py                          # tide tables, needed again bef
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 LINZ_KEY=... python scripts/coast.py              # lighthouses and shipwrecks
+LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings and mines, after the day walks
 python scripts/trees.py                            # giant and famous trees, needs no key
 ```
 
@@ -369,6 +380,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lighthouses and shipwrecks: Topo50, LINZ, CC BY 4.0. Stories are in our own words from the sources named on each page.
+- Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
 - Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.

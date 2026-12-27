@@ -18,6 +18,7 @@ import { lostSign, title as lostTitle } from './lost.js';
 import { wreckSign } from './wrecks.js';
 import { strangeSign, told as strangeTold } from './strange.js';
 import { dipSign, title as dipTitle } from './dips.js';
+import { KINDS as RELICS, relicSign } from './relics.js';
 import { treeSign } from './trees.js';
 import { spotSign, title as spotTitle } from './mystery.js';
 import { coastSign, title as coastTitle, what as coastWhat } from './coast.js';
@@ -77,7 +78,7 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onCoast, onLost, onWreck, onTree, onStrange, onSecret, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onCoast, onRelic, onLost, onWreck, onTree, onStrange, onSecret, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -155,14 +156,14 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     }
   }
   // ---- Place names with a story, waterfalls, hot springs and swimming spots
-  let tales = [], falls = [], dips = [], coast = [], losts = [], wrecks = [], trees = [], stranges = [], secrets = [], openName = null;
+  let tales = [], falls = [], dips = [], coast = [], relics = [], losts = [], wrecks = [], trees = [], stranges = [], secrets = [], openName = null;
   const told = new Map(), telling = L.layerGroup().addTo(map);
   function drawNames() {
     const near = map.getBounds().pad(0.3), zoom = map.getZoom();
-    for (const s of [...tales, ...falls, ...dips, ...coast, ...losts, ...wrecks, ...trees, ...stranges, ...secrets]) {
-      const here = (zoom >= (s.tree ? 9 : s.strange ? 9 : (s.fall || s.dip || s.coast || s.wreck) && s.name ? 11 : 12) || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
+    for (const s of [...tales, ...falls, ...dips, ...coast, ...relics, ...losts, ...wrecks, ...trees, ...stranges, ...secrets]) {
+      const here = (zoom >= (s.tree ? 9 : s.strange ? 9 : (s.fall || s.dip || s.coast || s.relic || s.wreck) && s.name ? 11 : 12) || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
       if (m && !here) { m.remove(); told.delete(s.id); }
-      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.wreck ? s.name : s.strange ? s.name : s.secret ? spotTitle(s) : s.coast ? coastTitle(s) : s.lost ? lostTitle(s) : s.dip ? dipTitle(s) : s.name || 'Waterfall', alt: s.wreck ? `${s.name}, plane wreck` : s.tree ? `${s.name}, giant or famous tree` : s.strange ? strangeTold(s) : s.secret ? `${spotTitle(s)}, mystery spot you have found` : s.coast ? `${s.name || 'Unnamed'}, ${coastWhat(s).toLowerCase()}` : s.lost ? `${s.name || 'Unnamed'}, lost hut` : s.dip ? `${dipTitle(s)}, ${s.hot ? 'hot spring' : 'swimming spot'}` : s.fall ? `${s.name || 'Unnamed'}, waterfall` : `${s.name}, the story of its name`, zIndexOffset: s.strange ? -150 : s.fall || s.dip || s.coast || s.lost || s.wreck || s.secret || s.tree ? -250 : -200, icon: L.divIcon({ className: 'namepin', html: s.wreck ? wreckSign() : s.tree ? treeSign(s) : s.strange ? strangeSign(s) : s.secret ? spotSign(s) : s.coast ? coastSign(s) : s.lost ? lostSign(s) : s.dip ? dipSign(s) : s.fall ? fallSign(s) : nameSign(s), iconSize: [26, 26], ...(s.strange && s.place === 'spot' && { iconAnchor: [-10, 36] }) }) }).on('click', () => (s.wreck ? onWreck : s.strange ? onStrange : s.tree ? onTree : s.secret ? onSecret : s.coast ? onCoast : s.lost ? onLost : s.dip ? onDip : s.fall ? onFall : onName)(s)).addTo(telling));
+      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.wreck ? s.name : s.strange ? s.name : s.secret ? spotTitle(s) : s.coast ? coastTitle(s) : s.lost ? lostTitle(s) : s.dip ? dipTitle(s) : s.name || 'Waterfall', alt: s.wreck ? `${s.name}, plane wreck` : s.tree ? `${s.name}, giant or famous tree` : s.strange ? strangeTold(s) : s.secret ? `${spotTitle(s)}, mystery spot you have found` : s.coast ? `${s.name || 'Unnamed'}, ${coastWhat(s).toLowerCase()}` : s.lost ? `${s.name || 'Unnamed'}, lost hut` : s.dip ? `${dipTitle(s)}, ${s.hot ? 'hot spring' : 'swimming spot'}` : s.relic ? `${s.name}, ${RELICS[s.kind].one.toLowerCase()}` : s.fall ? `${s.name || 'Unnamed'}, waterfall` : `${s.name}, the story of its name`, zIndexOffset: s.strange ? -150 : s.fall || s.dip || s.coast || s.relic || s.lost || s.wreck || s.secret || s.tree ? -250 : -200, icon: L.divIcon({ className: 'namepin', html: s.wreck ? wreckSign() : s.tree ? treeSign(s) : s.strange ? strangeSign(s) : s.secret ? spotSign(s) : s.coast ? coastSign(s) : s.lost ? lostSign(s) : s.dip ? dipSign(s) : s.relic ? relicSign(s) : s.fall ? fallSign(s) : nameSign(s), iconSize: [26, 26], ...(s.strange && s.place === 'spot' && { iconAnchor: [-10, 36] }) }) }).on('click', () => (s.wreck ? onWreck : s.strange ? onStrange : s.tree ? onTree : s.secret ? onSecret : s.coast ? onCoast : s.lost ? onLost : s.dip ? onDip : s.relic ? onRelic : s.fall ? onFall : onName)(s)).addTo(telling));
       told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
     }
   }
@@ -274,6 +275,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     setSecrets(list) { telling.clearLayers(); told.clear(); secrets = list; drawNames(); },
     setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },
     setCoast(list) { telling.clearLayers(); told.clear(); coast = list; drawNames(); },
+    setRelics(list) { telling.clearLayers(); told.clear(); relics = list; drawNames(); },
     /** The place whose page is open: its sign is larger, and stays when the others go. */
     setOpenEnd(id) { openName = id; drawNames(); },
     setTides(list) {
