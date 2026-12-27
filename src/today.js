@@ -72,7 +72,7 @@ export function bookLines({ names, arrived, from, staying, leaving, ahead, due }
   ].filter(([k, v]) => v || k === 'Who');
 }
 
-export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf, badge, alerts, outNow, isBagged, gps, need, redraw }) {
+export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf, tidesOn, badge, alerts, outNow, isBagged, gps, need, redraw }) {
   const kmh = (n) => `${Math.round(n / 5) * 5} km/h`, deg = (n) => `${Math.round(n) || 0}°`, mm = (n) => `${n > 0 && n < 1 ? '<1' : Math.round(n)} mm`;
   const clock = (ms) => new Date(ms).toLocaleTimeString('en-NZ', { timeZone: 'Pacific/Auckland', hour: 'numeric', minute: '2-digit' });
   const named = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(`${d}T12:00`).toLocaleDateString('en-NZ', o);
@@ -185,6 +185,14 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
       <path d="M0 ${base}l28-7 26 5 34-9 30 8 40-6 36 7 44-9 38 8 30-5 34 8V${H}H0z" fill="#14281f"/>${live && now > from && now < sunset ? `<circle cx="${x(now).toFixed(1)}" cy="${Math.min(base, y(now)).toFixed(1)}" r="8" fill="#fff0bd" stroke="#f3c54b" stroke-width="3"/>` : ''}${marks}
       <g fill="#f3e6c4" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="14"><text x="${x(sunrise).toFixed(1)}" y="98" text-anchor="middle">${clock(sunrise)}</text><text x="${x(sunset).toFixed(1)}" y="98" text-anchor="middle">${clock(sunset)}</text></g></svg><small>Under trees and behind ridges it gets dark sooner.</small>`;
   }
+  /** The tide places still ahead today, with when each should be reached. */
+  function tideHtml({ live, date, legs, mine, due }) {
+    const reach = ({ index, done }) => {
+      if (live && (index < mine.done || (index === mine.done && done !== null && done < 1 - mine.left))) return undefined; // behind
+      return done === null || !due[index] ? null : due[index] - (1 - done) * legs[index].hours * HOUR;
+    };
+    return tidesOn(date, legs, reach);
+  }
   function hero(p, { live, day, date, legs, mine, due, now }) {
     const next = legs[mine.done], at = mine.done ? legs[mine.done - 1].to : legs[0]?.from, place = next?.to ?? at, hut = place && huts.find((h) => h.id === place.id), region = regionById(p.region);
     const pic = hut && hut.art !== false ? [paintingOf(hut), `${ART}huts/${hut.id}.webp`] : region?.poster !== false ? [`${ART}posters/${p.region}.webp`] : [];
@@ -236,7 +244,7 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
       ${hut ? `<button class="go" data-bag="${hut.id}">Bag ${esc(hut.name)}</button>` : ''}
       ${live ? outNow(p) : ''}
       ${stops(d)}${closed.length ? `<h3>${plural(closed.length, 'DOC alert')} today</h3><ul class="why">${closed.map((a) => `<li>${esc(alerts().words(a))}</li>`).join('')}</ul>` : ''}
-      ${light(d)}${weatherHtml(d)}${book(p, d)}
+      ${tideHtml(d)}${light(d)}${weatherHtml(d)}${book(p, d)}
       ${others.length ? `<h3>Also today</h3>${others.map((o) => `<button class="alt" data-today="${esc(o.id)}">${esc(o.name || 'Untitled plan')}</button>`).join('')}` : ''}
       <p><small>Worked out from the map and your plan, so use it beside a paper map, not in place of one.</small></p>`;
   }

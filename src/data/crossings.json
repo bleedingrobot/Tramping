@@ -1,0 +1,527 @@
+[
+ {
+  "id": "awaroa-inlet",
+  "name": "Awaroa Inlet",
+  "lat": -40.862,
+  "lon": 173.014,
+  "near": 150,
+  "at": "low",
+  "before": 90,
+  "after": 120,
+  "walks": [
+   "b7a56d94b9f14f18b99d23b512a544aa"
+  ],
+  "notes": [
+   "There is no other way round, so the whole trip has to fit this tide.",
+   "Allow 25 minutes to cross, and only cross in daylight.",
+   "Venture Creek, by the inlet, has the same times.",
+   "After heavy rain it may be impassable."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/tide-tables/",
+  "checked": "2026-12-27",
+  "port": "kaiteriteri"
+ },
+ {
+  "id": "torrent-bay",
+  "name": "Torrent Bay estuary",
+  "lat": -40.95,
+  "lon": 173.0467,
+  "near": 170,
+  "at": "low",
+  "before": 120,
+  "after": 120,
+  "around": "An all-tide track goes round the estuary.",
+  "notes": [
+   "Anchorage Hut to Bark Bay Hut is about 3 hours across the estuary, or about 4 by the all-tide track."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/tide-tables/",
+  "checked": "2026-12-27",
+  "port": "kaiteriteri"
+ },
+ {
+  "id": "bark-bay",
+  "name": "Bark Bay estuary",
+  "lat": -40.9138,
+  "lon": 173.0482,
+  "near": 120,
+  "at": "low",
+  "before": 120,
+  "after": 120,
+  "around": "An all-tide track goes round the edge in about 10 minutes.",
+  "notes": [],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/",
+  "checked": "2026-12-27",
+  "port": "kaiteriteri"
+ },
+ {
+  "id": "goat-bay",
+  "name": "Goat Bay beach",
+  "lat": -40.838,
+  "lon": 173.0115,
+  "near": 150,
+  "at": "high",
+  "walks": [
+   "b7a56d94b9f14f18b99d23b512a544aa",
+   "f96d886ac6a4478bbccb1254daebb217"
+  ],
+  "notes": [
+   "The way on to the beach is cut off at large tides. Wait for the tide to go out before you carry on."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/abel-tasman-national-park/things-to-do/tracks/abel-tasman-coast-track/tide-tables/",
+  "checked": "2026-12-27",
+  "port": "kaiteriteri"
+ },
+ {
+  "id": "anaweka-river",
+  "name": "Anaweka River mouth",
+  "lat": -40.7495,
+  "lon": 172.279,
+  "near": 250,
+  "at": "low",
+  "only": [
+   "kahurangi/kahurangi-keepers-house"
+  ],
+  "notes": [
+   "Cross at or close to low water. Never cross it in flood.",
+   "It has to be crossed at the beach. There is no way round the estuary inland."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/kahurangi-national-park/things-to-do/tracks/kahurangi-point-route/",
+  "checked": "2026-12-27",
+  "port": "nelson",
+  "shift": 60
+ },
+ {
+  "id": "big-river-kahurangi",
+  "name": "Big River, Kahurangi coast",
+  "lat": -40.766,
+  "lon": 172.249,
+  "near": 250,
+  "at": "low",
+  "only": [
+   "kahurangi/kahurangi-keepers-house"
+  ],
+  "notes": [
+   "DOC says to get here at dead low tide or soon after. It is safest around new and full moon, when low tide is lowest.",
+   "Never cross it in flood.",
+   "LINZ has no times for here. Its nearest places, either side, have low tide about 25 to 30 minutes before the time DOC's advice gives, so be here early."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/kahurangi-national-park/things-to-do/tracks/kahurangi-point-route/",
+  "checked": "2026-12-27",
+  "port": "nelson",
+  "shift": 60
+ },
+ {
+  "id": "heaphy-coast",
+  "name": "Heaphy Track coast, Heaphy Hut to Kōhaihai",
+  "lat": -41.05,
+  "lon": 172.101,
+  "near": 700,
+  "at": "high",
+  "walks": [
+   "3cc01b197bfd46e99c4c30723a6a9bac"
+  ],
+  "notes": [
+   "Large waves can wash over parts of the track when the tide is high and the sea is rough. Be ready to wait up to 2 hours for the tide to go out.",
+   "There is no other track. Crayfish Point now has a high track, so it no longer needs low tide."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/kahurangi-national-park/things-to-do/tracks/heaphy-track/",
+  "checked": "2026-12-27",
+  "port": "westport",
+  "shift": -30
+ },
+ {
+  "id": "mason-bay-north",
+  "name": "North end of Mason Bay",
+  "lat": -46.886,
+  "lon": 167.765,
+  "near": 200,
+  "at": "low",
+  "around": "A marked high tide route passes the rock through the dunes. It adds about 1 h 30 min, but does not help with getting on to the beach.",
+  "notes": [
+   "You may only be able to get on to the beach at low tide, and not even then in a storm surge. Big Hellfire Hut is 6 hours back.",
+   "About 1 km along the beach is a large rock you can only pass at low tide. DOC says not to use the low track within about 2 hours of high tide.",
+   "DOC asks people to check tide times with its staff, as they differ from those at Oban."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/southland/places/stewart-island-rakiura/rakiura-national-park/things-to-do/north-west-circuit-stewart-island-rakiura/",
+  "checked": "2026-12-27",
+  "port": "ernest-islands"
+ },
+ {
+  "id": "west-ruggedy",
+  "name": "West Ruggedy Beach",
+  "lat": -46.7375,
+  "lon": 167.7215,
+  "near": 150,
+  "at": "high",
+  "around": "A detour goes up and over a steep rocky outcrop.",
+  "notes": [
+   "Extreme high tides can block the way halfway down the beach."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/southland/places/stewart-island-rakiura/rakiura-national-park/things-to-do/north-west-circuit-stewart-island-rakiura/",
+  "checked": "2026-12-27",
+  "port": "ernest-islands"
+ },
+ {
+  "id": "long-reef",
+  "name": "Long Reef coast, Martins Bay to Big Bay",
+  "lat": -44.325,
+  "lon": 168.02,
+  "near": 300,
+  "at": "low",
+  "before": 120,
+  "after": 120,
+  "notes": [
+   "Go round the coast, and only when the sea is calm. The inland track is overgrown and has a slip on it.",
+   "Keep clear of seals."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/pyke-big-bay-route/",
+  "checked": "2026-12-27",
+  "port": "jackson-bay"
+ },
+ {
+  "id": "awarua-river",
+  "name": "Awarua River mouth, Big Bay",
+  "lat": -44.293,
+  "lon": 168.1205,
+  "near": 220,
+  "at": "low",
+  "around": "A swing bridge is about 15 minutes upstream.",
+  "notes": [
+   "In normal conditions it can be crossed at low tide."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/things-to-do/tracks/pyke-big-bay-route/",
+  "checked": "2026-12-27",
+  "port": "jackson-bay"
+ },
+ {
+  "id": "gorge-river",
+  "name": "Gorge River mouth",
+  "lat": -44.1845,
+  "lon": 168.1955,
+  "near": 250,
+  "at": "low",
+  "by": "tramping.net.nz",
+  "notes": [
+   "One tramper's guide says it can be crossed near the mouth at full low tide if the river is low. The channel can be deeper than it looks, and floods move it.",
+   "DOC gives no tide times for this crossing."
+  ],
+  "src": "https://tramping.net.nz/routes/cascade-river-to-martins-bay-coast-route-south-westland",
+  "checked": "2026-12-27",
+  "port": "jackson-bay"
+ },
+ {
+  "id": "stafford-bay",
+  "name": "Coast from Smoothwater Bay to Stafford Bay",
+  "lat": -43.985,
+  "lon": 168.585,
+  "near": 1500,
+  "at": "low",
+  "before": 120,
+  "after": 120,
+  "marks": [
+   [
+    "Leave Smoothwater Bay",
+    -120
+   ]
+  ],
+  "walks": [
+   "aea2205e431542ceb0325740f3b7e44c"
+  ],
+  "notes": [
+   "Only in calm seas, and never in rain or when the rivers are high.",
+   "Never try it from Stafford Bay to Smoothwater Bay. You could be stranded.",
+   "Mostly unmarked, and only for people with a lot of backcountry experience."
+  ],
+  "src": "https://www.doc.govt.nz/link/aea2205e431542ceb0325740f3b7e44c.aspx",
+  "checked": "2026-12-27",
+  "port": "jackson-bay"
+ },
+ {
+  "id": "corner-creek",
+  "name": "Slip near Corner Creek, Wild Coast Track",
+  "lat": -41.3755,
+  "lon": 175.035,
+  "near": 500,
+  "at": "low",
+  "notes": [
+   "An active slip has cut the track. The way round it is along the beach, which high tides and rough seas can block.",
+   "Pass it at low tide, in calm seas and dry weather. Rain brings rockfall, floods and more slips."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/turakirae-head-scientific-reserve/things-to-do/wild-coast-track/",
+  "checked": "2026-12-27",
+  "port": "cape-palliser"
+ },
+ {
+  "id": "cape-kidnappers",
+  "name": "Cape Kidnappers beach",
+  "lat": -39.644,
+  "lon": 177.0576,
+  "near": 700,
+  "at": "low",
+  "marks": [
+   [
+    "Leave Clifton by",
+    -150
+   ],
+   [
+    "Leave the Cape by",
+    90
+   ]
+  ],
+  "walks": [
+   "07e4911d8bbe4b63bfc910886dd6c3fb"
+  ],
+  "notes": [
+   "High tides and big seas block the beach. It lies under cliffs that drop rocks and slips, and DOC says the risk is real and significant.",
+   "The track up to the plateau gannets is closed from July to the week before Labour Weekend."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/cape-kidnappers-gannet-reserve/cape-kidnappers-walking-track/",
+  "checked": "2026-12-27",
+  "port": "cape-kidnappers"
+ },
+ {
+  "id": "white-cliffs",
+  "name": "White Cliffs beach, Wai Pingao Stream to Pukearuhe",
+  "lat": -38.886,
+  "lon": 174.511,
+  "near": 350,
+  "at": "low",
+  "walks": [
+   "e13d00dd6c674327a62ac3cbfacaf8c2"
+  ],
+  "notes": [
+   "Only start if you will reach Pukearuhe while the tide is still going out.",
+   "The sand moves, so it may not be passable even at low tide. Be ready to turn back."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/white-cliffs-and-mount-messenger-conservation-area/things-to-do/whitecliffs-walkway/",
+  "checked": "2026-12-27",
+  "port": "port-taranaki"
+ },
+ {
+  "id": "te-paki",
+  "name": "Te Paki Coastal Track streams and beaches",
+  "lat": -34.462,
+  "lon": 172.665,
+  "near": 1500,
+  "at": "high",
+  "notes": [
+   "Waves can wash over some sections at high tide and in rough seas.",
+   "You may not be able to cross some streams around high tide, and may have to wait."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/te-paki-recreation-reserve/things-to-do/tracks/te-paki-coastal-track/",
+  "checked": "2026-12-27",
+  "port": "cape-maria"
+ },
+ {
+  "id": "oke-bay",
+  "name": "Oke Bay, start of the Cape Brett Track",
+  "lat": -35.2282,
+  "lon": 174.264,
+  "near": 250,
+  "at": "high",
+  "before": 60,
+  "after": 60,
+  "notes": [
+   "Within an hour of high tide expect to get wet, and take care with a pack.",
+   "A northerly wind or swell makes big waves here, which can be dangerous."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/things-to-do/cape-brett-track/",
+  "checked": "2026-12-27",
+  "port": "opua"
+ },
+ {
+  "id": "whangamumu",
+  "name": "Beach to the Whangamumu whaling station",
+  "lat": -35.2475,
+  "lon": 174.297,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "4d6925ca50204a0f8191120e6ea6e4c4"
+  ],
+  "notes": [
+   "DOC's page disagrees with itself. A picture on it says low tide only, but its words say 1 to 2 hours either side of high tide. Low tide is shown here, so look before you start across."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/things-to-do/whangamumu-track/",
+  "checked": "2026-12-27",
+  "port": "whangamumu"
+ },
+ {
+  "id": "motukiore",
+  "name": "Sandspit to Motukiore Island",
+  "lat": -35.7912,
+  "lon": 174.453,
+  "near": 300,
+  "at": "low",
+  "before": 120,
+  "after": 120,
+  "walks": [
+   "1377f39277cb4d71877ea1166ed194e1"
+  ],
+  "notes": [
+   "Be back over the sandspit before the time is up."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/whangarei-heads-area/things-to-do/motukiore-island-walk/",
+  "checked": "2026-12-27",
+  "port": "marsden-point"
+ },
+ {
+  "id": "waimamaku",
+  "name": "Waimamaku Coastal Track",
+  "lat": -35.5795,
+  "lon": 173.394,
+  "near": 400,
+  "at": "high",
+  "walks": [
+   "9e1b518a094f4be7ba96d4dcc4416ace"
+  ],
+  "notes": [
+   "At high tide the river can be over 1 m deep where the track follows its bank, near Waimamaku Beach Road.",
+   "Stay on the wet sand, as some of the land above it is private."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/hokianga-heads-area/tracks/waimamaku-coastal-track/",
+  "checked": "2026-12-27",
+  "port": "omapere"
+ },
+ {
+  "id": "okarito-beach",
+  "name": "Beach from Three Mile Lagoon to Ōkārito",
+  "lat": -43.2315,
+  "lon": 170.132,
+  "near": 200,
+  "at": "low",
+  "before": 60,
+  "after": 60,
+  "around": "The Three Mile Pack Track goes through the forest instead.",
+  "walks": [
+   "4ab2cf2c03cd4898b928d9525e6c9716"
+  ],
+  "notes": [
+   "The beach takes about 1 h 20 min to walk."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/okarito-area/things-to-do/tracks/three-mile-pack-track/",
+  "checked": "2026-12-27",
+  "port": "okarito"
+ },
+ {
+  "id": "harihari-beach",
+  "name": "Harihari Coastal Walkway beach",
+  "lat": -43.056,
+  "lon": 170.4,
+  "near": 300,
+  "at": "low",
+  "before": 240,
+  "after": 240,
+  "walks": [
+   "f28e072b6d9741b2a607be47fb65804a"
+  ],
+  "notes": [
+   "Never try to cross the river mouths."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/harihari-area/things-to-do/tracks/harihari-coastal-walkway/",
+  "checked": "2026-12-27",
+  "port": "okarito"
+ },
+ {
+  "id": "surat-bay",
+  "name": "Surat Bay beach",
+  "lat": -46.4765,
+  "lon": 169.7192,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "72d38d7cdb664cd4ad92b2706b0b1787"
+  ],
+  "notes": [
+   "The only bridge is on private land and closed, so the walk can only be reached at low tide."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/catlins-coastal-area/things-to-do/surat-bay-beach-walk/",
+  "checked": "2026-12-27",
+  "port": "nugget-point"
+ },
+ {
+  "id": "homunga-bay",
+  "name": "Homunga Bay Track",
+  "lat": -37.361,
+  "lon": 175.9392,
+  "near": 300,
+  "at": "high",
+  "walks": [
+   "d5fd0870d00d4ac0a0097f6055bccc31"
+  ],
+  "notes": [
+   "The track may be cut off at high tide."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/orokawa-scenic-reserve/things-to-do/homunga-bay-track/",
+  "checked": "2026-12-27",
+  "port": "moturiki"
+ },
+ {
+  "id": "cathedral-cove",
+  "name": "Mautohe Cathedral Cove beach",
+  "lat": -36.8285,
+  "lon": 175.7905,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "6ab975ca78f041b3bdc436db75aeace8"
+  ],
+  "notes": [
+   "High tide can cut the beach off from the track. Never go into the rock archway when it is under water."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/hahei-area/tracks/mautohe-cathedral-cove-walk/",
+  "checked": "2026-12-27",
+  "port": "whitianga"
+ },
+ {
+  "id": "truman-track",
+  "name": "Truman Track beach",
+  "lat": -42.0918,
+  "lon": 171.3383,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "2042f491c0de49e6a2519b50c33a7603"
+  ],
+  "notes": [
+   "The beach is unsafe at high tide and in rough seas, and the far cove gets cut off."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/west-coast/places/paparoa-national-park/things-to-do/tracks/truman-track/",
+  "checked": "2026-12-27",
+  "port": "greymouth"
+ },
+ {
+  "id": "tunnel-beach",
+  "name": "Tunnel Beach",
+  "lat": -45.921,
+  "lon": 170.4587,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "1cb0d5d418fe4ec893d92fe2c3a3bad7"
+  ],
+  "notes": [
+   "The beach is unsafe at high tide and in rough seas. Large waves can come at any time."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/dunedin-area/things-to-do/tunnel-beach-walk/",
+  "checked": "2026-12-27",
+  "port": "green-island"
+ },
+ {
+  "id": "wharariki-beach",
+  "name": "Wharariki Beach",
+  "lat": -40.5025,
+  "lon": 172.676,
+  "near": 0,
+  "at": "low",
+  "walks": [
+   "a2bf2ca915fb4265bc2660e46054246d"
+  ],
+  "notes": [
+   "At low tide you can walk along the beach and come back by the Green Hills Track."
+  ],
+  "src": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/nelson-tasman/places/farewell-spit-and-puponga-farm-park/things-to-do/tracks/wharariki-beach-track/",
+  "checked": "2026-12-27",
+  "port": "cape-farewell"
+ }
+]
