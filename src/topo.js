@@ -13,6 +13,7 @@ import { paintSignal } from './signal.js';
 import { TENT } from './camps.js';
 import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
+import { choose, reach, slant, upright, write } from './waters.js';
 import { lostSign, title as lostTitle } from './lost.js';
 import { dipSign, title as dipTitle } from './dips.js';
 import { arrows } from './routes.js';
@@ -160,7 +161,30 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
     }
   }
-  map.on('moveend', () => { drawHuts(); drawNames(); onMove(inView()); });
+  // ---- The names of rivers, lakes and the sea ------------------------------
+  // The map has them printed, but too small to read until it is close.
+  const PRINTED = 11.5;
+  Object.assign(map.createPane('waters').style, { zIndex: 460, pointerEvents: 'none' });
+  let waters = [];
+  const written = L.layerGroup().addTo(map);
+  function drawWaters() {
+    written.clearLayers();
+    const zoom = map.getZoom();
+    if (zoom >= PRINTED || !waters.length) return;
+    const size = map.getSize(), near = map.getBounds(), far = 156543 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** zoom * 700; // about how far off the 3D map would be
+    const seen = waters.filter((w) => far < reach(w) && near.contains([w.lat, w.lon])).map((w) => {
+      const p = map.latLngToContainerPoint([w.lat, w.lon]), deg = w.turn === null ? 0 : upright(w.turn - 90);
+      return { w, deg, p, x: p.x, y: p.y, d: far, state: { on: false, off: -Infinity } };
+    });
+    const boxes = [...marks.keys()].map((id) => { const p = map.latLngToContainerPoint(marks.get(id).getLatLng()); return [p.x - 13, p.y - 13, p.x + 13, p.y + 13, null]; });
+    for (const b of document.querySelectorAll('#tools button, #lowbar')) { const r = b.getBoundingClientRect(); if (r.width) boxes.push([r.left, r.top, r.right, r.bottom, null]); }
+    for (const { w, deg, p, x, y } of choose(seen, boxes, { inside: [0, 0, size.x, size.y], most: innerWidth <= 760 ? 22 : 45, now: 0 })) {
+      const el = write(w);
+      slant(el, deg);
+      L.marker([w.lat, w.lon], { pane: 'waters', interactive: false, keyboard: false, icon: L.divIcon({ className: 'waterpin', html: el, iconSize: [0, 0], iconAnchor: [p.x - x, p.y - y] }) }).addTo(written);
+    }
+  }
+  map.on('moveend', () => { drawHuts(); drawNames(); drawWaters(); onMove(inView()); });
   const n = 2 ** 20, at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
   const boxOf = (r) => L.latLngBounds(at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h));
   /** The areas on the screen, the nearest to its middle first. Far out there are too many to load, so only the one in the middle. */
@@ -236,6 +260,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       drawStands();
     },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
+    setWaters(list) { waters = list; drawWaters(); },
     setFalls(list) { telling.clearLayers(); told.clear(); falls = list; drawNames(); },
     setLost(list) { telling.clearLayers(); told.clear(); losts = list; drawNames(); },
     setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },

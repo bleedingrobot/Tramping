@@ -10,6 +10,7 @@ export const LAYERS = [
   ]],
   ['Places', [
     ['names', 'Hut names', '<path d="M12 4 4 10.5h2.5V16h11v-5.5H20zM5 20h14"/>'],
+    ['waters', 'Water names', '<path d="M4 5l2.5 8L9 6l2.5 7L14 5M16.5 13l2-6 2 6M17.2 11h2.6M3 18.5q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
     ['ends', 'Road ends', '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M10 13.5v-7h2.6a2 2 0 0 1 0 4H10M12 17v4"/>'],
     ['camps', 'Campsites', '<path d="M12 5 3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 13l-4 7M12 13l4 7"/>'],
     ['falls', 'Waterfalls', '<path d="M4 4h5v11M14 4v11M9 4h6q3 0 5 2M4 20q2-2 4 0t4 0 4 0 4 0"/>'],
