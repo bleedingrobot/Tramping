@@ -62,6 +62,7 @@ import { middleOfTrack, placeAt, placeWords } from './whereabouts.js';
 import { createPlacer } from './placer.js';
 import { createTrail } from './trail.js';
 import { createGuided } from './guided.js';
+import { createRock } from './rock.js';
 import { createLand, landAt, loadLand, stretches } from './land.js';
 import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
@@ -242,7 +243,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.settings ? settingsPage(open.settings) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.settings ? settingsPage(open.settings) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -527,7 +528,8 @@ function tellSettings() {
 }
 /** Shows a change to a switch on the maps. */
 async function switched(k) {
-  if (k === 'land') { drawLand(); seeLand([ui.region]); }
+  if (k === 'land' || k === 'rockmap') { if (look.land && look.rockmap) setLook(k === 'land' ? 'rockmap' : 'land', false); drawLand(); seeLand([hereId()]); }
+  if (k === 'rock' && !look.rock) show('tell');
   if (k === 'tracks' || k === 'walked') { drawRoutes(); drawLines(); }
   if (k === 'ends') drawEnds();
   if (k === 'old') await switchOld();
@@ -552,7 +554,7 @@ function hutList() {
   return `${today.button(state.plans)}${back.card()}<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${look.lines ? `<button class="lines" data-print><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 8h9l5-5 4 4 5-6 6 7h17M1 15h6l6-6 5 5 6-8 7 7 4-2 3 4h9M1 22h9l5-5 5 4 7-9 6 8 4-3 3 5h7"/></svg>See this area in lines</button>` : ''}
-    ${walkedButton()}${namesButton()}${falls.button()}${yearButton()}${badgeButton()}${birds.button()}
+    ${walkedButton()}${namesButton()}${falls.button()}${rocks.button()}${yearButton()}${badgeButton()}${birds.button()}
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
 /** DOC's list of what a hut has, as a sentence. */
@@ -581,7 +583,7 @@ function hutView(h) {
     ${alerts.atHut(h)}${pins.atHut(h)}
     ${research.atHut(h)}
     ${ends.hutSection(h)}${guided.atHut(h)}
-    ${names.atHut(h)}${falls.atHut(h)}
+    ${names.atHut(h)}${falls.atHut(h)}${rocks.atHut(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${birds.atHut(h)}${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
     ${album.hutPhotos(h)}
@@ -1099,18 +1101,30 @@ async function needLand(id) {
 }
 function drawLand() {
   const on = look.land ? [...lands.values()].filter(Boolean) : [];
-  if (!look.land) show('tell');
-  show('setLand', on);
+  if (!look.land && !look.rock) show('tell');
+  if (look.rockmap) rocks.draw(); else show('setLand', on);
 }
-/** The land in view, when the layer is on. */
-function seeLand(ids) { if (look.land) for (const id of ids) if (!isGap(id)) needLand(id); }
+/** The land or rock in view, when its layer is on. */
+function seeLand(ids) { if (look.rockmap) for (const id of ids) rocks.need(id); if (look.land) for (const id of ids) if (!isGap(id)) needLand(id); }
 /** A tap on the ground of either map. reach is how many metres wide of it a finger may be, and gap gives the pixels from it to a line. */
-function tapGround(tap) {
+async function tapGround(tap) {
+  const mine = ++taps;
   if (pickTramp(tap)) return;
   const { lat, lon, reach } = tap;
-  if (!look.land || placer.isPlacing()) return;
-  (flat() ? topo : map).tell(lat, lon, access.spot(landAt([...lands.values()].filter(Boolean), lat, lon, reach), lat, lon));
+  if (!(look.land || look.rock) || placer.isPlacing()) return;
+  const which = flat() ? topo : map, lot = look.land ? access.spot(landAt([...lands.values()].filter(Boolean), lat, lon, reach), lat, lon) : '';
+  if (lot) which.tell(lat, lon, lot);
+  const rock = look.rock ? await rocks.spot(lat, lon) : ''; // the first tap in an area has its file to wait for
+  if (mine === taps && !placer.isPlacing() && look.rock && rock) which.tell(lat, lon, lot + rock); else if (mine === taps && !lot) which.tell();
 }
+let taps = 0;
+// ---- Rock ------------------------------------------------------------------
+const rocks = createRock({
+  esc, ui, look, huts, areaName, go, show, here: hereId,
+  redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); },
+  goTo: (id, lat, lon) => (onMap(hereId(), lat, lon) ? null : goThere({ region: id })),
+});
+for (const box of ['marks', 'topomap']) $(box).addEventListener('click', (e) => { if (e.target.closest('[data-rockmore]')) { e.stopPropagation(); show('tell'); rocks.more(); } });
 /** Turns the layer on and goes to where a plan leaves public land. */
 function showOff(p) {
   if (!look.land) { setLook('land', true); drawLand(); }
@@ -1950,7 +1964,7 @@ $('panel').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
   if (share.press(d) || pressShared(d)) return;
-  if (album.press(b) || pins.press(b) || birds.press(b) || names.press(b) || falls.press(b)) return;
+  if (album.press(b) || pins.press(b) || birds.press(b) || names.press(b) || falls.press(b) || rocks.press(b)) return;
   if (d.walk) return openWalk(d);
   if (walks.press(d)) return;
   if (back.press(d, album.look)) return;
@@ -1980,7 +1994,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(d.area); }
   if (d.keep) return keepArea([d.keep], !isKept(d.keep));
   if ('keepall' in d) return keepArea(SHEETS.map((r) => r.id), true);
-  if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready) && ui.open.from ? ui.open.from : null);
+  if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock) && ui.open.from ? ui.open.from : null);
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }

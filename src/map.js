@@ -232,15 +232,16 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
 
   // ---- Public access land ------------------------------------------------
   let lands = [], shaded = false;
-  /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. */
-  function setLand(list) { lands = list; drawLand(); }
+  let paint = paintLand;
+  /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. The rock comes this way too, with a painter of its own. */
+  function setLand(list, painter = paintLand) { lands = list; paint = painter; drawLand(); }
   function drawLand() {
     dirty = true;
     landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
     if (!lands.length || !region) return;
     const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
     c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
-    if (!paintLand(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
+    if (!paint(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
     const t = landMap.value = new THREE.CanvasTexture(c);
     t.premultiplyAlpha = true;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());

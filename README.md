@@ -158,6 +158,12 @@ An optional layer, off until it is switched on in Settings or from the Plan tab.
 
 `scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
 
+## What rock is this?
+
+A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs and tramps still come first.
+
+`scripts/bake_rock.py` builds `public/rock/<area>.json` for every map, between the hut areas too, from GNS Science's Geological Map of New Zealand 1:250 000 (4th edition, 2023, CC BY 4.0). Lines between rocks are eased by up to 40 m, together, so that no gaps open. The ages, names and notes are GNS's. The plain names and the words on how each kind formed are this site's own: `kindOf` picks one from the main rock and how loose ground got there, and a test fails if a rock has none. Sandstone and mudstone in the country's basement are called greywacke and argillite, except in the Murihiku Terrane. Lakes and glaciers have no rock on the map. Edges can be a few hundred metres out, and the pages say so.
+
 ## Offline and topo maps
 
 `src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps topo tiles, today's and MapsPast's, until someone clears them. Only a full device lets go of the longest unseen. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country.
@@ -211,6 +217,7 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
+- Rock: GNS Science. Heron, D.W. (custodian) 2023, Geological Map of New Zealand 1:250 000 (4th ed.), https://doi.org/10.21420/5XTJ-5718, CC BY 4.0, simplified.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).

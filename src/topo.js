@@ -48,12 +48,12 @@ async function find(z, x, y, signal, year) {
   return null;
 }
 
-/** Public access land, painted between the map and the tracks. */
+/** Public access land or rock, painted between the map and the tracks. */
 const LandLayer = L.GridLayer.extend({
   createTile({ x, y, z }) {
     const c = document.createElement('canvas'), dot = Math.min(devicePixelRatio, 2), wide = 256 * 2 ** (12 - z);
     c.width = c.height = 256 * dot;
-    paintLand(c.getContext('2d'), this.lands ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
+    (this.paint ?? paintLand)(c.getContext('2d'), this.lands ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
     return c;
   },
 });
@@ -276,8 +276,8 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       }
       drawArrows();
     },
-    /** The access land to shade, or none. */
-    setLand(lands) { land.lands = lands; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
+    /** The access land to shade, or none. The rock comes this way too, with a painter of its own. */
+    setLand(lands, paint) { land.lands = lands; land.paint = paint; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
     /** Shows some words at a place, or puts them away. */
     tell(lat, lon, html) { if (html) L.popup({ className: 'landtip', maxWidth: 290, autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).setLatLng([lat, lon]).setContent(html).openOn(map); else map.closePopup(); },
     setPhotos(list) { photos = list; drawPhotos(); },
