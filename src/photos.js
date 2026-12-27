@@ -54,8 +54,9 @@ export async function shrink(blob, size, quality) {
   return out;
 }
 
-export async function keepPhoto(id, blob) {
-  const full = await shrink(blob, 1920, 0.8);
+/** takeout: it came from Google Takeout, where they come in their hundreds, so it is saved at about half the file size. */
+export async function keepPhoto(id, blob, { takeout = false } = {}) {
+  const full = await (takeout ? shrink(blob, 1600, 0.6) : shrink(blob, 1920, 0.8));
   await put({ id, full, thumb: await shrink(full, 360, 0.75), sent: '' });
 }
 /** Leaves a note behind so the online copy is removed at the next sync. */

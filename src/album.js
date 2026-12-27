@@ -141,10 +141,10 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
   }
   const tidy = (n) => (n === null ? null : +n.toFixed(6));
   const have = (t, file) => t && file && state.photos.find((p) => p.t === t && p.file === file);
-  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null, bridge = null, cave = null, coast = null, relic = null, tree = null }) {
+  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null, bridge = null, cave = null, coast = null, relic = null, tree = null, takeout = false }) {
     const id = newId();
-    await keepPhoto(id, blob);
-    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }), ...(bridge && { bridge: bridge.key }), ...(cave && { cave: cave.key }), ...(coast && { coast: coast.key }), ...(relic && { relic: relic.key }), ...(tree && { tree: tree.key }) });
+    await keepPhoto(id, blob, { takeout });
+    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(takeout && { takeout }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }), ...(bridge && { bridge: bridge.key }), ...(cave && { cave: cave.key }), ...(coast && { coast: coast.key }), ...(relic && { relic: relic.key }), ...(tree && { tree: tree.key }) });
     return state.photos.at(-1);
   }
   /** bridge: the bridge or cableway they are of. relic: the old tramway or mine they are of. fall, dip, cave, coast, tree: the waterfall, hot spring, swimming spot, cave, lighthouse or shipwreck or giant tree they are of. stay: leave the page where it is. Gives the photos, with any that were here before. */
@@ -236,7 +236,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     if (b.dataset.step) return step(+b.dataset.step);
     box.close();
     if ('vplace' in b.dataset) place([p.id]);
-    if ('vdrop' in b.dataset && confirm('Delete this photo from the site? The original on your phone is not touched.')) {
+    if ('vdrop' in b.dataset && confirm(`Delete this photo from the site? ${p.takeout ? 'No second copy is kept here, but the original in Google Photos' : 'The original on your phone'} is not touched.`)) {
       state.photos.splice(state.photos.indexOf(p), 1);
       forgetPhoto(p.id).catch(() => {}).then(() => { keep(); draw(); });
     }
@@ -357,7 +357,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     for (const f of list) {
       found.text = `<p>Adding ${++n} of ${list.length}…</p>`;
       if ($('t-say')) $('t-say').innerHTML = found.text;
-      try { const r = photoRegion(await store(await f.load(), { ...f, file: f.name })); if (r) added.set(r, (added.get(r) ?? 0) + 1); } catch { failed++; }
+      try { const r = photoRegion(await store(await f.load(), { ...f, file: f.name, takeout: true })); if (r) added.set(r, (added.get(r) ?? 0) + 1); } catch { failed++; }
       if (n % 10 === 0) keep();
     }
     keep();

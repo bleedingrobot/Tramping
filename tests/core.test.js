@@ -365,6 +365,8 @@ test('photos and the fuller hut log sync, and bad ones are refused', () => {
   assert.equal(store.state.photos[0].guess, true);
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: p, edited: 52e11 }, ids));
   assert.deepEqual(store.state.photos[0], p); // placed for sure on another device
+  assert.ok(store.applyItem({ kind: 'photo', id: p.id, data: { ...p, takeout: true }, edited: 53e11 }, ids));
+  assert.deepEqual(store.itemsOf(store.state)[`photo/${p.id}`], { ...p, takeout: true }); // the nightly backup goes by this
   assert.ok(!store.applyItem({ kind: 'photo', id: '../x', data: { ...p, id: '../x' }, edited: 5e12 }, ids));
   assert.ok(!('photos' in JSON.parse(store.backup())));
   assert.ok(store.applyItem({ kind: 'photo', id: p.id, deleted: true, edited: 6e12 }, ids));
