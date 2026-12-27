@@ -238,6 +238,7 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
       ${stops(d)}${closed.length ? `<h3>${plural(closed.length, 'DOC alert')} today</h3><ul class="why">${closed.map((a) => `<li>${esc(alerts().words(a))}</li>`).join('')}</ul>` : ''}
       ${light(d)}${weatherHtml(d)}${book(p, d)}
       ${others.length ? `<h3>Also today</h3>${others.map((o) => `<button class="alt" data-today="${esc(o.id)}">${esc(o.name || 'Untitled plan')}</button>`).join('')}` : ''}
+      <button class="alt" data-sos="first">Emergency guide</button>
       <p><small>Worked out from the map and your plan, so use it beside a paper map, not in place of one.</small></p>`;
   }
   const shapes = new Map();

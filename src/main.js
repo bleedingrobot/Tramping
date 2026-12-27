@@ -54,6 +54,7 @@ import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
 import { createResearch } from './research.js';
 import { hutHistory } from './histories.js';
+import { tripReports } from './trip-reports.js';
 import { createBirds } from './birds.js';
 import { createPlants } from './plants.js';
 import { createPins, pinsAlong } from './pins.js';
@@ -72,6 +73,7 @@ import { badge, createCheck } from './check.js';
 import { DAYS_AHEAD } from './weather.js';
 import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
+import { createSos } from './sos.js';
 import { nearestHut } from './near.js';
 import { trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
@@ -247,7 +249,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'garmin']) $(`t-${t}`).setAttribute('aria-selected', ui.tab === t);
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.settings ? settingsPage(open.settings) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.dip ? dips.dipView(open.dip) : open?.dips ? dips.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.dip ? dips.dipView(open.dip) : open?.dips ? dips.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -258,6 +260,7 @@ function draw() {
   drawExtras(open);
   if (open?.settings === 'downloads') tellRoom();
   if (open?.today) today.shown(open.today);
+  sos.shown();
   album.fill($('body'));
   back.fill($('body')).catch(() => {});
   album.drawMarks(look.photos);
@@ -589,7 +592,7 @@ function hutView(h) {
     ${alerts.atHut(h)}${pins.atHut(h)}
     ${research.atHut(h)}
     ${ends.hutSection(h)}${guided.atHut(h)}
-    ${look.histories ? hutHistory(h, esc) : ''}
+    ${look.histories ? hutHistory(h, esc) : ''}${look.reports ? tripReports(h, esc) : ''}
     ${names.atHut(h)}${falls.atHut(h)}${rocks.atHut(h)}${dips.atHut(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${birds.atHut(h)}${plants.atHut(h)}${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
@@ -752,7 +755,7 @@ const forecast = createForecast({
   esc, metres, huts, badge, links: check.links,
   redraw: () => { if (!ui.open && ui.tab === 'weather') { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } },
 });
-const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); }; // so the tab can have its own icon on a home screen
+const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); if (location.hash === '#emergency') openSos(); }; // so the tab can have its own icon on a home screen
 
 // ---- Getting ready to go ---------------------------------------------------
 const soon = () => { // plans with a day still to come that the forecast reaches
@@ -774,6 +777,16 @@ const ready = createReady({
   redraw: () => { if (ui.open?.ready) draw(); },
 });
 const readyView = () => ready.view(ui.open.ready.plan ? '<button class="back" data-toplan>Back to the plan</button>' : '<button class="back" data-back>Done</button>');
+
+// ---- Emergency guide -------------------------------------------------------
+const sos = createSos({ esc, huts, toast, isOpen: () => !!ui.open?.sos, last: () => gps.here, saving: () => low.on });
+function openSos(page = 'first') {
+  const from = ui.open?.sos ? ui.open.from : ui.open;
+  go({ sos: page, from });
+  if (innerWidth <= 760) snap(stops()[2]);
+}
+setInterval(sos.tick, 30000);
+document.addEventListener('visibilitychange', sos.shown);
 
 // ---- Gear list and trip sheet ---------------------------------------------
 const food = createFood({
@@ -1673,7 +1686,7 @@ async function setTopo(on) {
   $('topo').setAttribute('aria-pressed', on);
   oldButton();
   if (!on) return showHere(gps.here, gps.follow);
-  if (innerWidth <= 760) snap(stops()[0]);
+  if (innerWidth <= 760 && !(low.on && ui.open?.sos)) snap(stops()[0]); // low battery mode brings this map up by itself, and must not put the emergency guide away
   topo.resize();
   const following = gps.follow && gps.here;
   const spot = isGap(hereId()) && map?.middle();
@@ -2021,11 +2034,13 @@ $('panel').addEventListener('click', async (e) => {
   if (d.area) { ui.open = null; ui.tab = 'huts'; ui.find = ''; $('body').scrollTop = 0; if (innerWidth <= 760) snap(stops()[1]); return setRegion(d.area); }
   if (d.keep) return keepArea([d.keep], !isKept(d.keep));
   if ('keepall' in d) return keepArea(SHEETS.map((r) => r.id), true);
-  if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock) && ui.open.from ? ui.open.from : null);
+  if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock || ui.open?.sos) && ui.open.from ? ui.open.from : null);
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
+  if (d.sos) return openSos(d.sos);
+  if (sos.press(d)) return;
   if (d.picture) return openPicture(b.querySelector('img'));
   if ('askclaude' in d) return copyAsk(ui.open.hut);
   if ('research' in d) return go({ research: true }, 'plan');
@@ -2248,6 +2263,7 @@ function sunButton() {
 }
 $('sun').onclick = () => { skybar.toggle(); if (skybar.open && innerWidth <= 760) snap(stops()[0]); sunButton(); };
 $('settings').onclick = () => go({ settings: 'first' });
+$('sos').onclick = () => openSos();
 $('photos').onclick = () => go({ photos: true });
 $('speed').onclick = () => { const s = { '1×': 2, '2×': 4, '4×': 1 }[$('speed').textContent]; $('speed').textContent = `${s}×`; map.fly.speed(s); };
 $('scrub').oninput = (e) => map.fly.seek(e.target.value / 1000);
@@ -2284,7 +2300,7 @@ const saver = createSaver({
 });
 let wasFlat = false; // the topo map was open, so go back to it afterwards
 async function playSaver(byHand = false) {
-  if (low.on || saver.on || flying || around.on || night.on || film.on) return;
+  if (low.on || saver.on || flying || around.on || night.on || film.on || (ui.open?.sos && !byHand)) return;
   wasFlat = document.body.classList.contains('topo');
   if (wasFlat) await setTopo(false);
   document.body.classList.add('saving');
