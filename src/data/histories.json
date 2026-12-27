@@ -1308,5 +1308,89 @@
     "url": "https://hutbagger.co.nz/huts/tauanui-hut"
    }
   ]
+ },
+ "ruahine/triplex-hut": {
+  "about": "The story told on the hut's wall is that it is named after a shirt, marked XXX, found after an aeroplane crashed in the range in 1935. The pilot, Hamish Armstrong, was never found.",
+  "years": [
+   [
+    "1935",
+    "Armstrong left Akitio on 21 July. Trampers from Napier found his plane two weeks later, partly buried in snow, on what is now Armstrong Saddle."
+   ],
+   [
+    "1973",
+    "The hut was built."
+   ],
+   [
+    "2026",
+    "It had new decking by the winter."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Sunrise and Top Maropea huts, July 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-07-19_sunrise-hut-top-maropea-hut-ruahine-forest"
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Winter wander beyond Sunrise Hut, 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-08-00_winter-wander-beyond-sunrise-hut-2"
+   },
+   {
+    "name": "Hawke's Bay Today: the search for Hamish Armstrong",
+    "url": "https://www.nzherald.co.nz/hawkes-bay-today/news/80-year-old-aviation-mystery-pilots-body-still-missing/RWKEBB3NMAJA6QYYQ2IDUBNNTU"
+   }
+  ]
+ },
+ "ruahine/rangiwahia-hut": {
+  "about": "It stands on an old ski field. The Rangiwahia Ski Club had its hut here, and a rope tow to pull skiers up the slope.",
+  "years": [
+   [
+    "1935",
+    "The Manawatu Standard reported material going up the track for a new and larger hut, to be built the next summer."
+   ],
+   [
+    "1938",
+    "DOC gives this as the year the ski club formed. The club made a shepherd's hut bigger to use as its base."
+   ],
+   [
+    "1979",
+    "The ski club had folded. Wellington trampers met three old members at the hut, back for old times’ sake."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: history of Ruahine Forest Park",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/history-and-culture/"
+   },
+   {
+    "name": "DOC: Rangiwahia Hut",
+    "url": "https://www.doc.govt.nz/link/340ac88a3c2049d7b5746ff488fae490.aspx"
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Hollis in the Ruahines, November 1979",
+    "url": "https://reports.wtmc.org.nz/reports/1979-11-00_hollis-in-the-ruahines"
+   },
+   {
+    "name": "Papers Past: Manawatu Standard, 24 September 1935",
+    "url": "https://paperspast.natlib.govt.nz/newspapers/MS19350924.2.38"
+   }
+  ]
+ },
+ "ruahine/alice-nash-memorial-heritage-lodge": {
+  "years": [
+   [
+    "2005",
+    "The first lodge burnt down."
+   ],
+   [
+    "2007",
+    "The Deerstalkers' Association built this one in its place."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Alice Nash Memorial Heritage Lodge, June 2018",
+    "url": "https://reports.wtmc.org.nz/reports/2018-06-30_alice-nash-memorial-heritage-lodge-ruahine-range"
+   }
+  ]
  }
 }

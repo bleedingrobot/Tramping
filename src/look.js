@@ -52,7 +52,7 @@ export const SWITCHES = [
   ['plants', 'Trees and plants', 'What is likely to grow near each hut, how to tell plants apart, and the ones you have found'],
   ['histories', 'Hut histories', 'Who built each hut, what stood there before and what has happened since'],
   ['footprints', 'Tararua Footprints', 'The Tararua Tramping Club\'s route descriptions, on hut pages and the Plan tab'],
-  ['reports', 'Trip reports', 'Links from Tararua and Aorangi huts to the Tararua Tramping Club\'s reports of trips there'],
+  ['reports', 'Trip reports', 'Links from huts to the Tararua and Wellington tramping clubs\' reports of trips there'],
   ['then', 'Then and now', 'Old photos of huts from the Tararua Tramping Club, with yours beside them'],
   ['flyshots', 'Photos in flybys and videos', 'Each photo comes up where you took it'],
   ['music', 'Music in videos', 'Choose a track each time you make a video, or no music'],

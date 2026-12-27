@@ -33,8 +33,8 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. Bird, under More beside the map, looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
-- **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
-- **Trip reports:** links from hut pages to the Tararua Tramping Club's reports of trips there (`src/trip-reports.js`).
+- **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts and a few in the Ruahines (`src/histories.js`).
+- **Trip reports:** links from hut pages to the Tararua and Wellington tramping clubs' reports of trips there (`src/trip-reports.js`).
 - **Then and now:** the Tararua Tramping Club's old photos of a hut with your own beside them, a slider between the two, and a camera that shows the old photo so you can take the same view (`src/then.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
@@ -241,6 +241,8 @@ Every hut page has a button, Refresh research (or Research this hut, when there 
 ## Trip reports
 
 `src/data/trip-reports.json` lists the club's reports, newest first: `date` (year, or year and month), `page` (the end of its address, copied exactly from the club's [list of Tararua trips](https://ttc.org.nz/Category/Tararuas), never guessed), `about` (our own few words) and `huts`. A report is only listed under a hut that its title or the club's summary names. The reports are closed to automated reading, so the site links to them and does not copy them.
+
+`src/data/wtmc.json` gives each hut's page in the Wellington Tramping and Mountaineering Club's [trip report database](https://reports.wtmc.org.nz/places) and how many reports that page listed in the month under `counted`. The count includes trips that only passed by. Huts were matched by name and range, so check the range when two huts share a name. The site links to the club's reports and copies none of their words, photos or names; its photos need the club's permission first.
 
 ## Public access land
 
