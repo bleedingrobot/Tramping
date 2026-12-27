@@ -54,6 +54,7 @@ import { patchSvg } from './look/patches.js';
 import { createAlerts } from './alerts.js';
 import { createResearch } from './research.js';
 import { hutHistory } from './histories.js';
+import { tripReports } from './trip-reports.js';
 import { createBirds } from './birds.js';
 import { createPlants } from './plants.js';
 import { createPins, pinsAlong } from './pins.js';
@@ -585,7 +586,7 @@ function hutView(h) {
     ${alerts.atHut(h)}${pins.atHut(h)}
     ${research.atHut(h)}
     ${ends.hutSection(h)}${guided.atHut(h)}
-    ${look.histories ? hutHistory(h, esc) : ''}
+    ${look.histories ? hutHistory(h, esc) : ''}${look.reports ? tripReports(h, esc) : ''}
     ${names.atHut(h)}${falls.atHut(h)}${dips.atHut(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${birds.atHut(h)}${plants.atHut(h)}${sky}${stand}${night.section(h)}<button class="alt" data-wxhere="${h.id}">Weather here</button>
