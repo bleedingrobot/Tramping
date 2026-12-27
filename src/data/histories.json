@@ -117,6 +117,10 @@
     "It was officially opened in March."
    ],
    [
+    "1961",
+    "A writer in the club's magazine said they would always rather walk a couple of hours further to sleep here than stay at the bigger Tauherenikau Hut down the valley."
+   ],
+   [
     "1989",
     "It had fallen into disrepair, so the club, with help from DOC, rebuilt it in the same way with the same materials."
    ],
@@ -142,6 +146,11 @@
    {
     "name": "Tararua Footprints: Tauwharenīkau Valley",
     "url": "https://www.ttc.org.nz/TararuaFootprints/Tauwharen%c4%abkauValley",
+    "club": true
+   },
+   {
+    "name": "Tararua 1961: Building in the Hills and Mountains, by John Gates",
+    "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v15%201961.pdf",
     "club": true
    }
   ]
