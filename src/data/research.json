@@ -6653,5 +6653,1276 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-crossing-choice",
+  "huts": [
+   "aorangi/washpool-hut",
+   "aorangi/pararaki-hut",
+   "aorangi/kawakawa-hut",
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All four huts are on the Aorangi Crossing, 30 km from Pūtangirua Pinnacles to the road by Mangatoetoe Stream. It takes 2 to 3 days one way, with a car left at the far end.",
+   "DOC's times: Pinnacles to Washpool 4 to 5 h, Washpool to Pararaki 2 h 30 to 3 h 30, Pararaki to Kawakawa 2 to 3 h, Kawakawa to Mangatoetoe 2 h 30 to 3 h 30, and 1 h 30 out to the road.",
+   "A Wellington party went that way in two days in November 2024: about 4 h, 3 h, 2 h 15, 2 h 30 and 1 h.",
+   "The club's other party walked it south to north the same weekend, an evening and two days. Pararaki to the Pinnacles took them 9 h 30 with breaks.",
+   "Allow much longer in the wet. In heavy rain in September 2022, Kawakawa to Mangatoetoe took 6 h 30.",
+   "For two huts without the whole crossing, go in and out by Mangatoetoe Stream to Mangatoetoe and Kawakawa."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aorangi Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/aorangi-crossing/"
+   },
+   {
+    "name": "Wellington club report, November 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-11-22_a-tale-of-two-aorangi-crossings-aorangi"
+   },
+   {
+    "name": "Wellington club report, September 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-09-00_aorangi-crossing-a-trampers-tramp"
+   },
+   {
+    "name": "Wellington club report, November 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-11-15_not-the-aorangi-crossing-but-a-sweet"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-crossing-road",
+  "huts": [
+   "aorangi/washpool-hut",
+   "aorangi/pararaki-hut",
+   "aorangi/kawakawa-hut",
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "Getting there",
+  "points": [
+   "Both ends are on Cape Palliser Road, which the sea and storms keep damaging. The council closed it from 6.30 am to 6 pm for repairs from 2 July 2026, from 3 km before the Hurupi bridge to the end.",
+   "In September 2026 the council said emergency work was still under way. Check its road page before you drive."
+  ],
+  "gaps": [
+   "A notice that the July 2026 daytime closure has ended."
+  ],
+  "sources": [
+   {
+    "name": "South Wairarapa council: road closure, July 2026",
+    "url": "https://swdc.govt.nz/news/cape-palliser-road-closure-2/"
+   },
+   {
+    "name": "South Wairarapa council: road funding, September 2026",
+    "url": "https://swdc.govt.nz/news/cape-palliser-road-funding-secured-for-three-more-years/"
+   },
+   {
+    "name": "DOC: Aorangi Forest Park",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ao-crossing-permission",
+  "huts": [
+   "aorangi/washpool-hut",
+   "aorangi/pararaki-hut",
+   "aorangi/kawakawa-hut",
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The crossing itself needs no permission, by DOC's page.",
+   "Going to Washpool up Washpool Stream (3 h 30, 9 km) needs the forestry owner's permission. To Pararaki up Pararaki Stream (3 to 4 h, 12 km) needs the landowner's. DOC's hut pages have both contacts.",
+   "There is no way to Kawakawa Hut from Cape Palliser Road up Kawakawa Stream. DOC says that land is closed to the public."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Washpool Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/washpool-hut/"
+   },
+   {
+    "name": "DOC: Pararaki Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/pararaki-hut/"
+   },
+   {
+    "name": "DOC: Kawakawa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/kawakawa-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ao-crossing-way",
+  "huts": [
+   "aorangi/washpool-hut",
+   "aorangi/pararaki-hut",
+   "aorangi/kawakawa-hut",
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "Hut to hut",
+  "points": [
+   "Pinnacles to Washpool: up the Pinnacles Ridge Track, along an old bulldozed track to the bush, then the ridge towards Mt Surf and a steep drop to the hut. Turn sharply right for the Mt Surf ridge.",
+   "Washpool to Pararaki: the track starts 100 m upstream on the other bank. It climbs about 500 m and drops steeply. Loose underfoot.",
+   "Pararaki to Kawakawa: the track starts 100 m downstream on the other bank. Over a low saddle, then down Murphys Creek.",
+   "Kawakawa to Mangatoetoe: up the true left fork in the stream bed for about an hour, steeply over a saddle, then down to the hut.",
+   "Mangatoetoe to the road: unmarked, down the true left of the stream. A pest line on the right of the stream, marked with orange ribbons, was used in August 2025. The stream has to be crossed at the end."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aorangi Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/aorangi-crossing/"
+   },
+   {
+    "name": "Wellington club report, November 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-11-22_a-tale-of-two-aorangi-crossings-aorangi"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-16_mangatoetoe-hut-aorangi-forest-park"
+   },
+   {
+    "name": "Napier club report, September 2019",
+    "url": "https://www.napiertrampingclub.org.nz/?p=10747"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-crossing-hazards",
+  "huts": [
+   "aorangi/washpool-hut",
+   "aorangi/pararaki-hut",
+   "aorangi/kawakawa-hut",
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Tree nettle (ongaonga) is thick along much of the crossing, worst in the lower Kawakawa (Otakaha) valley and just before Mangatoetoe. Wear long sleeves, leggings and gloves. Stings can last for days.",
+   "There are many stream crossings and no bridges. They were waist deep in September 2022 after heavy rain.",
+   "The climbs are very steep and crumbly. A tramper tore a hamstring on a stream crossing in June 2022 and was flown out.",
+   "Markers are thin in places. Clubs lost the track near Mangatoetoe in 2019 and in gorse near point 475 in 2024. Carry a map or GPS.",
+   "The lower track at the Pinnacles was closed for rockfall in August 2025. The crossing uses the ridge track, where parts are moved around slips."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, November 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-11-22_a-tale-of-two-aorangi-crossings-aorangi"
+   },
+   {
+    "name": "Wellington club report, September 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-09-00_aorangi-crossing-a-trampers-tramp"
+   },
+   {
+    "name": "Tararua Tramping Club report, June 2022",
+    "url": "https://www.ttc.org.nz/TripReports/2022-06-01-Aorangi"
+   },
+   {
+    "name": "Wellington club report, November 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-11-15_not-the-aorangi-crossing-but-a-sweet"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-16_mangatoetoe-hut-aorangi-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Washpool Hut",
+    "url": "https://www.hutbagger.co.nz/huts/washpool-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-washpool-hut-state",
+  "huts": [
+   "aorangi/washpool-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and a wood burner. Volunteers cleaned and painted it in early 2022.",
+   "No tank. Water is from the stream, down a steep, slippery bank. A visitor in February 2026 found a 15 litre container in the hut for carrying it.",
+   "Damp in July 2025, with one wet wall by the door, and dry wood was hard to find."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/washpool-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Washpool Hut",
+    "credit": "Photo: Andrej Ricnik, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Washpool Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/washpool-hut/"
+   },
+   {
+    "name": "Wellington club report, July 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-07-12_washpool-hut-aorangi-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Washpool Hut",
+    "url": "https://www.hutbagger.co.nz/huts/washpool-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-pararaki-hut-state",
+  "huts": [
+   "aorangi/pararaki-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, an open fire and water from the stream. Good camping close by.",
+   "The mattresses were mouldy in November 2024 and January 2025. Visitors in January and June 2026 found the hut clean and tidy.",
+   "Volunteers repaired the fireplace and chimney and repainted it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/pararaki-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Pararaki Hut",
+    "credit": "Photo: Sharon Hart, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pararaki Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/pararaki-hut/"
+   },
+   {
+    "name": "Wellington club report, November 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-11-22_a-tale-of-two-aorangi-crossings-aorangi"
+   },
+   {
+    "name": "Hut Bagger: Pararaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/pararaki-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-kawakawa-hut-state",
+  "huts": [
+   "aorangi/kawakawa-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, a wood burner, a water tank and good tent sites. The walls are lined with corrugated cardboard.",
+   "Very tidy in January 2026, and praised again that June."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/kawakawa-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kawakawa Hut",
+    "credit": "Photo: Joe Hansen, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kawakawa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/kawakawa-hut/"
+   },
+   {
+    "name": "Hut Bagger: Kawakawa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kawakawa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-mangatoetoe-hut-state",
+  "huts": [
+   "aorangi/mangatoetoe-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, roomy, with an open fire that smokes. Visitors keep a window open.",
+   "Bring or treat your water. In January 2026 a visitor reported something dead in the tank, and cattle in the river below.",
+   "Volunteers have since listed the tank as cleaned and fixed, with no date. They plan to swap the open fire for a firebox.",
+   "Hunters use it, as it is only 1 to 2 h from the road."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/mangatoetoe-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mangatoetoe Hut",
+    "credit": "Photo: Amanda Rogers, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangatoetoe Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/mangatoetoe-hut/"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-16_mangatoetoe-hut-aorangi-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Mangatoetoe Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangatoetoe-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-tauanui-choice",
+  "huts": [
+   "aorangi/tauanui-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the Whakatomotomo Road side, up the Tauanui River. An easy half day in low water, and the only way in we found described.",
+   "Turn left off Lake Ferry Road onto Whakatomotomo Road, then left after about 5 km onto an unsigned forestry road. DOC says to park before the gate about 3 km along, even if it is open, and walk from there.",
+   "Recent visitors drove on 6 to 7 km to where the road starts to climb, and walked from there: 1 h 5 in and 55 min out, about 3.5 km (August 2025), or an hour each way (February 2026). From DOC's gate allow about an hour more each way (our estimate).",
+   "From the road, take a 4WD track down to the river and follow it upstream. It is not marked. A visitor in July 2024 said it is the third fork, not the first or second.",
+   "Te Maunga (979 m) is a hard off-track climb from the hut: 3 h 5 up and 3 h 30 back in August 2025, and that party got lost coming down."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/tauanui.webp",
+    "width": 1400,
+    "height": 747,
+    "alt": "Map of the forestry road from Whakatomotomo Road and the way up the Tauanui River to Tauanui Hut",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Forestry road"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel, no marked track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tauanui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/tauanui-hut/"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-30_tauanui-hut-and-te-maunga-summit-aorangi"
+   },
+   {
+    "name": "Hut Bagger: Tauanui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tauanui-hut"
+   },
+   {
+    "name": "Trippy Tramping blog, September 2016",
+    "url": "https://trippytramping.blogspot.com/2016/09/tauanui-hut-aorangi-forest-park.html"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-tauanui-permission",
+  "huts": [
+   "aorangi/tauanui-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "No permission is needed if you keep to DOC's directions: park before the forestry gate and walk from there.",
+   "Visitors have driven past that point. DOC's page allows walking only beyond the gate, so don't count on being able to drive.",
+   "Bulls were on the forestry road in August 2025. Leave stock and gates alone."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tauanui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/tauanui-hut/"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-30_tauanui-hut-and-te-maunga-summit-aorangi"
+   },
+   {
+    "name": "Hut Bagger: Tauanui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tauanui-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ao-tauanui-hazards",
+  "huts": [
+   "aorangi/tauanui-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Tauanui River is crossed 10 to 20 times. It was ankle to knee deep in dry spells. Don't start if it is up, and don't get caught at the hut if rain is coming.",
+   "Many trees were down on the way in after the February 2026 storm.",
+   "The forestry road is potholed and steep near the river. A high car is better than a low one."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-30_tauanui-hut-and-te-maunga-summit-aorangi"
+   },
+   {
+    "name": "Hut Bagger: Tauanui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tauanui-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-tauanui-hut-state",
+  "huts": [
+   "aorangi/tauanui-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Go soon if you want this one. In May 2026 a visitor said the hut \"will not last much longer\". There was a waterline about a foot up the walls, and gravel in the river now sends high water at the hut. Silt has to be shovelled out.",
+   "6 bunks, an open fire and water from the river. Cold in winter.",
+   "Built in 1966. Volunteers mended the floor in 2021 and painted it in 2022. The floor was damp in February 2026.",
+   "Wood nearby is mostly rotten, and hunters use the hut a lot."
+  ],
+  "gaps": [
+   "Any plan by DOC or the Porirua deerstalkers, who look after the hut, to move or repair it."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tauanui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/tauanui-hut/"
+   },
+   {
+    "name": "Hut Bagger: Tauanui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tauanui-hut"
+   },
+   {
+    "name": "Wellington club report, August 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-08-30_tauanui-hut-and-te-maunga-summit-aorangi"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ao-sutherlands-choice",
+  "huts": [
+   "aorangi/sutherlands-hut",
+   "aorangi/waikuku-lodge"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Both are reached from Haurangi Road. Waikuku Lodge is beside it, and Sutherlands Hut is 3 to 4 km on, down an old 4WD track with 10 easy river crossings.",
+   "DOC says 4WD only. A visitor in February 2026 found the road past the lodge too rough for a small car and walked it. The car park is about 15 minutes' walk above the lodge.",
+   "From Te Kopi, on Cape Palliser Road, the Sutherlands Track is 26 km right through to Waikuku. It is open to walkers and bikes, and to vehicles only a few times a year.",
+   "A good day loop from Haurangi Road, about 8 h (February 2016): over Turanganui, down to the river, Sutherlands Hut, up the west branch to the old mill and out on the mill road.",
+   "Mt Ross (981 m) and Turanganui as a loop took a Tararua club party 8 to 9 h in September 2021, 16.9 km."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Sutherlands Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-hut/"
+   },
+   {
+    "name": "DOC: Sutherlands Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-track/"
+   },
+   {
+    "name": "DOC: Waikuku Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/waikuku-lodge/"
+   },
+   {
+    "name": "Hut Bagger: Sutherlands Hut",
+    "url": "https://www.hutbagger.co.nz/huts/sutherlands-hut"
+   },
+   {
+    "name": "Wellington club report, July 2015",
+    "url": "https://reports.wtmc.org.nz/reports/2015-07-25_sutherlands-hut"
+   },
+   {
+    "name": "Tararua Tramping Club report, February 2016",
+    "url": "https://ttc.org.nz/TripReports/2016-02-17-Haurangis"
+   },
+   {
+    "name": "Tararua Tramping Club report, September 2021",
+    "url": "https://www.ttc.org.nz/TripReports/2021-09-29-Aorangi"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-sutherlands-road",
+  "huts": [
+   "aorangi/sutherlands-hut",
+   "aorangi/waikuku-lodge"
+  ],
+  "topic": "Getting there",
+  "points": [
+   "From Martinborough take the White Rock road, then Ruakōkoputuna Road, which becomes Haurangi Road. It gets narrow after 2 km and rough after 6 km, with washouts, slips and drop-offs.",
+   "There is a gate across the public road about 3 km before the lodge. Leave it as you find it. Little or no phone signal."
+  ],
+  "gaps": [
+   "How the road and the Sutherlands Track came through the February 2026 storms."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Sutherlands Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-track/"
+   },
+   {
+    "name": "DOC: Waikuku Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/waikuku-lodge/"
+   },
+   {
+    "name": "DOC: Sutherlands Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-sutherlands-hazards",
+  "huts": [
+   "aorangi/sutherlands-hut",
+   "aorangi/waikuku-lodge"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The river was knee deep on a tall man in July 2015. It has no bridges.",
+   "Between Turanganui and the open tops there is shoulder-high gorse with no clear track (2021). A crumbling rock face at the foot of the way down to the stream is awkward.",
+   "Hunters are often about, and you may meet 4WDs and motorbikes on the track."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, July 2015",
+    "url": "https://reports.wtmc.org.nz/reports/2015-07-25_sutherlands-hut"
+   },
+   {
+    "name": "Tararua Tramping Club report, September 2021",
+    "url": "https://www.ttc.org.nz/TripReports/2021-09-29-Aorangi"
+   },
+   {
+    "name": "Tararua Tramping Club report, February 2016",
+    "url": "https://ttc.org.nz/TripReports/2016-02-17-Haurangis"
+   },
+   {
+    "name": "DOC: Sutherlands Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-track/"
+   },
+   {
+    "name": "Hut Bagger: Sutherlands Hut",
+    "url": "https://www.hutbagger.co.nz/huts/sutherlands-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ao-sutherlands-hut-state",
+  "huts": [
+   "aorangi/sutherlands-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "7 bunks. Volunteers put in a log burner and rebuilt the bunks in September 2024. DOC's page still says open fire.",
+   "Rats in the roof, by two visitors (November 2025 and February 2026). Hang your food.",
+   "The tank had worms and mosquito larvae in February 2026. Boil the water, or take it from the creek.",
+   "Built in 1949 for the Sutherland brothers' farm."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/sutherlands-hut.webp",
+    "width": 595,
+    "height": 388,
+    "alt": "Sutherlands Hut",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Sutherlands Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/sutherlands-hut/"
+   },
+   {
+    "name": "Hut Bagger: Sutherlands Hut",
+    "url": "https://www.hutbagger.co.nz/huts/sutherlands-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ao-waikuku-lodge-state",
+  "huts": [
+   "aorangi/waikuku-lodge"
+  ],
+  "topic": "What the lodge is like",
+  "points": [
+   "Must be booked. 24 beds in three bunkrooms, with hot showers, gas stove, fridge, solar power and two fires. Bring bedding.",
+   "$90 to $136 a night for a bunkroom, or $180 to $272 for the whole lodge, by season and day. Bookings are open to 30 June 2027. No dogs.",
+   "You can walk past to bag it without staying. Visitors in 2025 found it tidy and warm."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/aorangi/waikuku-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Waikuku Lodge",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waikuku Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wairarapa/places/aorangi-forest-park/things-to-do/waikuku-lodge/"
+   },
+   {
+    "name": "Hut Bagger: Waikuku Lodge",
+    "url": "https://www.hutbagger.co.nz/huts/waikuku-lodge"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-pouakai-choice",
+  "huts": [
+   "taranaki/holly-hut",
+   "taranaki/pouakai-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Pouākai Circuit joins both huts: 25 km from North Egmont, 2 to 3 days. DOC gives 3 to 4 h to Holly, 2 to 3 h on to Pouākai and 5 to 7 h back.",
+   "In one day, the Pouākai Crossing passes Holly and runs close by Pouākai, 19 km from North Egmont to Mangorei Road, 7 h 30 to 9 h 30. You need a shuttle or a second car.",
+   "Pouākai alone is easiest by the Mangorei Track, 5 km and 2 to 2 h 30 up, mostly on steps and boardwalk.",
+   "A Wellington party left North Egmont at 8.15 am in June 2026, took the Kaiauai Track and reached Pouākai at 3 pm. They walked out to Mangorei Road next day in under 2 h.",
+   "The Kokowai Track is the lower way to Holly when the high track is icy. A Wanganui party used it in February 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pouākai Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/pouakai-circuit/"
+   },
+   {
+    "name": "DOC: Pouākai Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/pouakai-crossing/"
+   },
+   {
+    "name": "DOC: Pouākai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/pouakai-hut/"
+   },
+   {
+    "name": "DOC: Mangorei Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/mangorei-track/"
+   },
+   {
+    "name": "Wellington club report, June 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-07-00_its-fun-to-tramp-with-the-wtmc-2"
+   },
+   {
+    "name": "Wanganui Tramping Club reports, 2026",
+    "url": "https://wtc.squarespace.com/trip-reports-2024"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-pouakai-hazards",
+  "huts": [
+   "taranaki/holly-hut",
+   "taranaki/pouakai-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The high track from North Egmont to Holly crosses Boomerang Slip and other rockfall areas. Cross one at a time and don't stop.",
+   "In snow or ice it needs an ice axe, crampons and the skill to use them. Nowhere in Taranaki hires them.",
+   "Minarapa Stream, just before Holly, has no bridge and can be impassable after heavy rain. So can streams below Henry Peak.",
+   "The boardwalk and steps are slippery when wet."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pouākai Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/pouakai-circuit/"
+   },
+   {
+    "name": "DOC: Holly Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/holly-hut-track/"
+   },
+   {
+    "name": "Wellington club report, June 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-07-00_its-fun-to-tramp-with-the-wtmc-2"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-north-egmont",
+  "huts": [
+   "taranaki/holly-hut",
+   "taranaki/pouakai-hut",
+   "taranaki/maketawa-hut"
+  ],
+  "topic": "Parking",
+  "points": [
+   "Parking at North Egmont is tight until December 2026, by DOC, while the visitor centre is rebuilt. Trucks use the road. Share a car, take a shuttle or start somewhere else.",
+   "No camping in cars at North Egmont. It is allowed at Mangorei Road and Stratford Plateau."
+  ],
+  "gaps": [
+   "Whether the new visitor centre and the full car park are open yet."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pouākai Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/pouakai-circuit/"
+   },
+   {
+    "name": "DOC: Maketawa Hut Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/maketawa-hut-circuit/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-pouakai-hut-state",
+  "huts": [
+   "taranaki/pouakai-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "A new hut, opened in August 2025, on the site of the old one. If you bagged the 16 bunk hut before late 2024, this is a different building.",
+   "34 bunks in four rooms, with a wood burner, wood and tank water. Warm in June 2026. Bring toilet paper.",
+   "Must be booked all year. No camping at the hut or the tarns: Holly Hut is the nearest place.",
+   "The tarns, 10 to 15 minutes on, are busy with day walkers."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pouākai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/pouakai-hut/"
+   },
+   {
+    "name": "DOC: Mangorei Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/mangorei-track/"
+   },
+   {
+    "name": "Wellington club report, June 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-07-00_its-fun-to-tramp-with-the-wtmc-2"
+   },
+   {
+    "name": "Hut Bagger: Pouākai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/pouakai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-holly-hut-state",
+  "huts": [
+   "taranaki/holly-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "32 bunks, solar lights, a fire with wood, and tank water. Must be booked. Room for about 3 tents.",
+   "Often full: a club party had to camp in March 2025. A visitor in July 2026 thought it was ageing poorly.",
+   "Te Rere-o-Tahurangi (Bells Falls) is 30 minutes away and worth it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/taranaki/holly-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Holly Hut",
+    "credit": "Photo: Tamsen Walker, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Holly Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/holly-hut/"
+   },
+   {
+    "name": "Wellington club report, March 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-03-28_papakura-o-taranaki-pou-kai-circuit-egmont"
+   },
+   {
+    "name": "Hut Bagger: Holly Hut",
+    "url": "https://www.hutbagger.co.nz/huts/holly-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-west-choice",
+  "huts": [
+   "taranaki/kahui-hut",
+   "taranaki/waiaua-gorge-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Kahui makes a good day: up the Kahui Track and out by the Puniho Track, just under 6 h for a Wanganui party in May 2026 with a van moved between the two roads. DOC gives 6 h return by either one.",
+   "The Kahui Track is 2 h 30 up by DOC, and ends with 2 km of steep, giant steps. The Puniho Track is 7 km and 3 h, and more gradual.",
+   "Waiaua Gorge is 5.9 km from Ihaia Road, 2 h 30 to 3 h 30, plus up to an hour for the detour round the washout.",
+   "Both together: a fit Wellington party walked Waiaua Gorge to Kahui in April 2023 by the Kahui Track, listed at 3 h 15. DOC's whole circuit is 52 km, 4 to 5 days."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kahui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/kahui-hut/"
+   },
+   {
+    "name": "DOC: Puniho Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/puniho-track-to-kahui-hut/"
+   },
+   {
+    "name": "DOC: Waiaua Gorge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waiaua-gorge-hut/"
+   },
+   {
+    "name": "DOC: Around the Mountain Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/around-the-mountain-circuit/"
+   },
+   {
+    "name": "Wanganui Tramping Club reports, 2026",
+    "url": "https://wtc.squarespace.com/trip-reports-2024"
+   },
+   {
+    "name": "Wellington club report, April 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-04-01_around-the-mountain-circuit-egmont-national-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-west-track",
+  "huts": [
+   "taranaki/kahui-hut",
+   "taranaki/waiaua-gorge-hut"
+  ],
+  "topic": "Track changes",
+  "points": [
+   "The marked track to Waiaua Gorge Hut is washed out. About 500 m before the Oaonui Track junction, a short track drops into the Waiaua River. Walk up the riverbed to a small spur that leads to the hut.",
+   "A visitor in November 2025 found the new way muddy and overgrown in parts.",
+   "On the circuit, the low Kopoaiaia Track is muddy, eroded and overgrown. The 2023 party called it no longer maintained and went over by Kahui Hut instead.",
+   "The Stony (Hangatahua) River can no longer be reached from the Puniho Track because of erosion."
+  ],
+  "gaps": [
+   "A map or marked line for the detour up the Waiaua River."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiaua Gorge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waiaua-gorge-hut/"
+   },
+   {
+    "name": "DOC: Around the Mountain Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/around-the-mountain-circuit/"
+   },
+   {
+    "name": "DOC: Puniho Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/puniho-track-to-kahui-hut/"
+   },
+   {
+    "name": "Wellington club report, April 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-04-01_around-the-mountain-circuit-egmont-national-park"
+   },
+   {
+    "name": "Hut Bagger: Waiaua Gorge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiaua-gorge-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-west-hazards",
+  "huts": [
+   "taranaki/kahui-hut",
+   "taranaki/waiaua-gorge-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Waiaua riverbed has loose debris and can't be used in flood. Without it there is no way to the hut from Ihaia Road.",
+   "Most streams on the west side have no bridge.",
+   "This side gets the worst weather, with slips and fallen trees. There was a very large tree across the Kahui Track in May 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiaua Gorge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waiaua-gorge-hut/"
+   },
+   {
+    "name": "DOC: Around the Mountain Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/around-the-mountain-circuit/"
+   },
+   {
+    "name": "Wanganui Tramping Club reports, 2026",
+    "url": "https://wtc.squarespace.com/trip-reports-2024"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-kahui-hut-state",
+  "huts": [
+   "taranaki/kahui-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and no heating, so it is cold. No booking needed.",
+   "A volunteer team gave it a new roof, end walls, piles and paint over Anzac weekend 2026, and made it watertight.",
+   "Carry water. DOC lists a rainwater tank, but Hut Bagger says a new one was still to be put in this summer."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/taranaki/kahui-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kahui Hut",
+    "credit": "Photo: Tamsen Walker, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kahui Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/kahui-hut/"
+   },
+   {
+    "name": "Hut Bagger: Kahui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kahui-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-waiaua-hut-state",
+  "huts": [
+   "taranaki/waiaua-gorge-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks in two rooms, a wood burner with wood, and tank water. Must be booked.",
+   "A new roof in March 2022. Visitors in 2025 and 2026 found it roomy, with a good view of the mountain.",
+   "Few people stay. One visitor in 2024 had it to themselves."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiaua Gorge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waiaua-gorge-hut/"
+   },
+   {
+    "name": "Hut Bagger: Waiaua Gorge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiaua-gorge-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-east-choice",
+  "huts": [
+   "taranaki/maketawa-hut",
+   "taranaki/waingongoro-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Maketawa is 1 h 15 from North Egmont by the Translator Road (3.4 km), or 1 h 30 by the rougher Maketawa Track (3.1 km). The two make a 3 h loop.",
+   "Waingongoro is about 1 h 20 from Dawson Falls (2.3 to 2.5 km), or 1 h 30 to 1 h 40 from Stratford Mountain House on Pembroke Road.",
+   "The Curtis Falls Track joins them. DOC gives 3 h 35 from Maketawa to Pembroke Road. A Wellington party walked Maketawa to Dawson Falls that way in May 2021, about 5 h, with Waingongoro as a side trip.",
+   "They came up the day before over the high track, by Manganui skifield and Tahurangi Lodge, about 3 h from Dawson Falls."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Maketawa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/maketawa-hut/"
+   },
+   {
+    "name": "DOC: Maketawa Hut Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/maketawa-hut-circuit/"
+   },
+   {
+    "name": "DOC: Waingongoro Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waingongoro-hut/"
+   },
+   {
+    "name": "DOC: Waingongoro Hut tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/waingongoro-hut-tracks/"
+   },
+   {
+    "name": "DOC: Curtis Falls Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/curtis-falls-track/"
+   },
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/undated-322_maketawa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-east-hazards",
+  "huts": [
+   "taranaki/maketawa-hut",
+   "taranaki/waingongoro-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Curtis Falls Track has steep steps, a steel ladder and several streams with no bridges. It can be overgrown.",
+   "Waingongoro Hut stands by a cliff with no barrier. Take care at night and with children. Keep off the helipad.",
+   "From Dawson Falls, if Kapuni Stream is up, use the bridge on the Kapuni Loop Track, 50 m down Manaia Road.",
+   "All these tracks can have snow in winter. The high track needs an ice axe and crampons then."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Curtis Falls Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/curtis-falls-track/"
+   },
+   {
+    "name": "DOC: Waingongoro Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waingongoro-hut/"
+   },
+   {
+    "name": "DOC: Waingongoro Hut tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/waingongoro-hut-tracks/"
+   },
+   {
+    "name": "DOC: Maketawa Hut Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/maketawa-hut-circuit/"
+   },
+   {
+    "name": "DOC: Around the Mountain Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/around-the-mountain-circuit/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-maketawa-hut-state",
+  "huts": [
+   "taranaki/maketawa-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks in two rooms, a fire with wood, and tank water. Must be booked.",
+   "Well kept, with a deck that looks to sunrise over the central plateau (November 2026).",
+   "Close to the road, so it fills on weekends and holidays."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/taranaki/maketawa-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Maketawa Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Maketawa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/maketawa-hut/"
+   },
+   {
+    "name": "Hut Bagger: Maketawa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/maketawa-hut"
+   },
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/undated-322_maketawa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-waingongoro-hut-state",
+  "huts": [
+   "taranaki/waingongoro-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks, a fire with wood, and tank water. Must be booked, and busy in school holidays.",
+   "A swing bridge 24 m above the river is 5 minutes away, and Wilkies Pools are on the way in from Dawson Falls."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/taranaki/waingongoro-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Waingongoro Hut",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waingongoro Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/waingongoro-hut/"
+   },
+   {
+    "name": "Hut Bagger: Waingongoro Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waingongoro-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-syme-choice",
+  "huts": [
+   "taranaki/syme-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Dawson Falls by the Panitahi (Fanthams Peak) track, 5 to 6 h return by DOC. Steps through the bush to about 1,600 m, then poles up steep, loose scoria.",
+   "Go between December and April. From May to November it is a mountaineering trip.",
+   "A Wellington party took 6 h 34 return with breaks on 30 October 2026, 9.9 km and 1,110 m of climbing. Snow lay on the top part, and five of the eight got there.",
+   "A student party with packs took about 4 h up in October 2023.",
+   "Carry 2 to 3 litres of water. There is none on the track."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Panitahi and Syme Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/panitahi-and-syme-hut-track/"
+   },
+   {
+    "name": "DOC: Syme Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/syme-hut/"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-30_taranaki-maunga-konini-lodge-and-syme-hut"
+   },
+   {
+    "name": "Victoria University club report, October 2023",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2294"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-syme-hazards",
+  "huts": [
+   "taranaki/syme-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Ice is the main killer on this mountain. In October 2026 the way to the hut crossed a narrow strip of icy snow with drops on both sides.",
+   "People have been stuck in the hut by weather or ice. Check the forecast for both days.",
+   "There are no poles above Rangitoto Flat, just past the hut. The summit from here is a climb, not a track.",
+   "Wind can be extreme, and thick cloud makes it easy to lose the way."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Panitahi and Syme Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/panitahi-and-syme-hut-track/"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-30_taranaki-maunga-konini-lodge-and-syme-hut"
+   },
+   {
+    "name": "Victoria University club report, October 2023",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2294"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-syme-hut-state",
+  "huts": [
+   "taranaki/syme-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks at 1,940 m, with no heating and no booking.",
+   "It overflows on fine days. About 24 people were there by 2 pm on a Thursday in January 2025, about 25 in March 2026, and about 15 were turned back in May 2026. Start early and take a tent.",
+   "In good order in December 2025, with one window boarded up. The tank water tasted of plastic in September 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/taranaki/syme-hut.webp",
+    "width": 565,
+    "height": 362,
+    "alt": "Syme Hut with the peak of Taranaki Maunga behind",
+    "credit": "Photo: Tim Weston, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Syme Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/huts/syme-hut/"
+   },
+   {
+    "name": "DOC: Panitahi and Syme Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/te-papa-kura-o-taranaki/things-to-do/tracks/panitahi-and-syme-hut-track/"
+   },
+   {
+    "name": "Hut Bagger: Syme Hut",
+    "url": "https://www.hutbagger.co.nz/huts/syme-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
