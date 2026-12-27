@@ -1,0 +1,1076 @@
+[
+ {
+  "id": "northern-crossing",
+  "name": "Levin to Masterton over the tops",
+  "who": "Leslie Adkin and Ernest Lancaster",
+  "year": 1909,
+  "when": "February 1909",
+  "region": "tararua",
+  "about": "The first recorded crossing of the northern Tararua. Lancaster had tried in 1900 and been fooled by a ridge. Nine years later he went back with Leslie Adkin, a young farmer from Levin.",
+  "line": "The newspaper report names the main places. Between them, and down the Waingawa above all, the line is a guess.",
+  "stops": [
+   {
+    "name": "Up the Ōhau River",
+    "at": [
+     -40.6672,
+     175.344
+    ],
+    "when": "Saturday 13 February",
+    "text": "They rode up the Ōhau valley from Levin by cart until the road gave out, then carried on along the river."
+   },
+   {
+    "name": "Deception Spur",
+    "at": [
+     -40.7052,
+     175.397
+    ],
+    "text": "Heavy rain stopped them halfway up the spur, so they camped under a giant rātā. The spur got its name from Lancaster's 1900 trip. He took it for the side of Mt Dundas, then found the whole Mangahao valley still in the way."
+   },
+   {
+    "name": "Mangahao River",
+    "at": [
+     -40.715,
+     175.4215
+    ],
+    "when": "Sunday 14 February",
+    "text": "They camped in a clearing left by a landslide. They had agreed to signal Levin at three that afternoon. Levin answered with a white sheet, and after dark with a fire."
+   },
+   {
+    "name": "Mt Dundas",
+    "at": [
+     -40.7252,
+     175.4477
+    ],
+    "when": "Monday 15 February",
+    "text": "Seven and a half hours up a bush spur from the river. They slept on the summit on a bed of tussock, with the street lamps of Levin, Foxton and Feilding below them. At dawn they picked out Ruapehu, Taranaki and the Kaikōura ranges.",
+    "quote": [
+     "such as a man sees but once in his life, and ever after remembers",
+     "Wairarapa Times, 2 March 1909, on the sunrise"
+    ]
+   },
+   {
+    "name": "Along the main range",
+    "at": [
+     -40.7464,
+     175.4339
+    ],
+    "text": "They followed the crest south past Arete, and stopped for a swim in one of the small tarns."
+   },
+   {
+    "name": "Waiohine Pinnacles",
+    "at": [
+     -40.7644,
+     175.4317
+    ],
+    "when": "Tuesday 16 February",
+    "text": "They were heading for Mitre, the highest peak in the range. Wind and fog turned them away, and they dropped off the main range to the east instead.",
+    "quote": [
+     "a heavy nor'-wester raging and a thick driving fog",
+     "Wairarapa Times, 2 March 1909"
+    ]
+   },
+   {
+    "name": "Down the Waingawa",
+    "at": [
+     -40.8291,
+     175.4798
+    ],
+    "text": "They camped in a sheltered gorge, then came out on the river flats among waterfalls and herds of wild cattle.",
+    "quote": [
+     "which seemed surprised to see them",
+     "Wairarapa Times, 2 March 1909, on the cattle"
+    ],
+    "via": [
+     [
+      -40.77,
+      175.457
+     ]
+    ]
+   },
+   {
+    "name": "Out to Masterton",
+    "at": [
+     -40.9,
+     175.548
+    ],
+    "when": "By 19 February",
+    "text": "At the bush edge they met two brothers building a sheep yard. A farmer drove them into Masterton in his dog cart. Three peaks near their way are now called Adkin, Lancaster and Thompson. Harry Thompson joined them for a second crossing in 1911."
+   }
+  ],
+  "sources": [
+   [
+    "Wairarapa Times, 2 March 1909, on Kete Horowhenua",
+    "https://horowhenua.kete.net.nz/item/7d3134cc-8120-4182-8ca2-554c34324373"
+   ],
+   [
+    "Tararua Tramping Club trip report on the 1900 attempt, on Kete Horowhenua",
+    "https://horowhenua.kete.net.nz/item/0698cd16-1214-46fc-a1f4-fe65b7c9745f"
+   ],
+   [
+    "Wikipedia, Northern Crossing",
+    "https://en.wikipedia.org/wiki/Northern_Crossing_(Tararua_Range)"
+   ]
+  ]
+ },
+ {
+  "id": "southern-crossing",
+  "name": "Ōtaki to the Wairarapa over Mt Hector",
+  "who": "Willie Field and three friends",
+  "year": 1912,
+  "when": "March 1912",
+  "region": "tararua",
+  "about": "People crossed the southern Tararua on foot long before there was a cut track. The Tararua Tramping Club says a Māori trail ran from Ōtaki Forks over Mt Hector. By 1912 a new track was cut, and Willie Field, the MP who had pushed for it, set out to show how quickly it could be done.",
+  "line": "The line joins the places named in Frank Penn's 1920 guide to the track, so it should be close.",
+  "stops": [
+   {
+    "name": "Ōtaki Gorge",
+    "at": [
+     -40.8683,
+     175.222
+    ],
+    "text": "Field set out with Bernard Aston, a botanist, E. Atkinson, and Frank Penn, who ran the Ōtaki newspaper. They were heading for Greytown."
+   },
+   {
+    "name": "Table Top",
+    "at": [
+     -40.9114,
+     175.2624
+    ],
+    "text": "In 1896 a party of three, Murray, Hobman and Johansen, had come the other way from Greytown. It took them ten days. Near here they met Herbert Walkley and A. A. Clark of Ōtaki, who went back over with them, the first from the Ōtaki side.",
+    "via": [
+     [
+      -40.885,
+      175.233
+     ],
+     [
+      -40.9078,
+      175.2562
+     ]
+    ]
+   },
+   {
+    "name": "Dennan",
+    "at": [
+     -40.9248,
+     175.2641
+    ],
+    "text": "The guide to the track called the scrub between Table Top and here very difficult."
+   },
+   {
+    "name": "Mt Hector",
+    "at": [
+     -40.9517,
+     175.2815
+    ],
+    "text": "The top of the crossing. The club gives its Māori name as Pukemoumou. Field had come up in 1909 with James Cowan of the tourist department, and money for a track followed the next year.",
+    "via": [
+     [
+      -40.9455,
+      175.2739
+     ]
+    ]
+   },
+   {
+    "name": "Dress Circle",
+    "at": [
+     -40.9671,
+     175.2623
+    ],
+    "text": "The open ridge past the Beehives. In 1922 a storm caught a tramper called Esmond Kime on these tops, and he died. Kime Hut is named after him.",
+    "via": [
+     [
+      -40.9569,
+      175.2807
+     ]
+    ]
+   },
+   {
+    "name": "Alpha",
+    "at": [
+     -40.9861,
+     175.2702
+    ],
+    "text": "There was no hut here yet. The first Alpha Hut was finished by 1915."
+   },
+   {
+    "name": "Hells Gate",
+    "at": [
+     -40.9855,
+     175.3013
+    ],
+    "text": "The ridge squeezes down to a narrow gap between two valleys, the Tauherenikau and the Eastern Hutt."
+   },
+   {
+    "name": "Tauherenikau River",
+    "at": [
+     -40.983,
+     175.339
+    ],
+    "text": "Down over Omega and Bull Mound to the river, with one more ridge to climb.",
+    "via": [
+     [
+      -40.991,
+      175.3049
+     ],
+     [
+      -40.9811,
+      175.317
+     ]
+    ]
+   },
+   {
+    "name": "Reeves",
+    "at": [
+     -41.0166,
+     175.3509
+    ],
+    "text": "The last climb, to a bare ridge with the Wairarapa plain spread out below."
+   },
+   {
+    "name": "Bush edge near Woodside",
+    "at": [
+     -41.05,
+     175.375
+    ],
+    "text": "Two days from start to finish, with 21 hours 20 minutes of walking. It is still one of the great tramps of the range."
+   }
+  ],
+  "sources": [
+   [
+    "Frank Penn, Across the Tararuas and Beautiful Otaki, 1920, on Kete Horowhenua",
+    "https://horowhenua.kete.net.nz/item/d068f5a1-99d1-4830-9e01-b3ec0b1791e0"
+   ],
+   [
+    "Windy Tops, A Crossing to Remember",
+    "https://windy.gen.nz/?p=614"
+   ],
+   [
+    "Tararua Tramping Club, Established in 1919",
+    "https://ttc.org.nz/TararuaHistory/EstablishedIn1919"
+   ]
+  ]
+ },
+ {
+  "id": "colenso",
+  "name": "Colenso over the Ruahine",
+  "who": "William Colenso and his Māori guides",
+  "year": 1847,
+  "when": "February 1847",
+  "region": "ruahine",
+  "about": "William Colenso was a missionary and a keen botanist. Māori had crossed the Ruahine by this way long before him, and guides showed him the route. In 1845 he tried from the east with a guide and five bearers, ran short of food and turned back. Two years later he came the other way.",
+  "line": "The line follows the way he usually took, as later writers describe it. His exact steps down the spurs are a guess.",
+  "stops": [
+   {
+    "name": "Te Awarua",
+    "at": [
+     -39.678,
+     176.025
+    ],
+    "text": "Colenso had walked from Ahuriri to Lake Taupō and south across the desert to Matuku, a fortified village in inland Pātea. He was ill and weak by then. Two days later he set out over the range. Te Awarua, on this side of it, had large potato gardens."
+   },
+   {
+    "name": "Mokai Patea",
+    "at": [
+     -39.706,
+     176.07
+    ],
+    "text": "Up through the bush to the open tops on the western side."
+   },
+   {
+    "name": "Puketaramea",
+    "at": [
+     -39.7167,
+     176.126
+    ],
+    "text": "Along the northern part of the Mokai Patea Range, with the main range ahead."
+   },
+   {
+    "name": "Te Atua Mahuru",
+    "at": [
+     -39.7111,
+     176.1799
+    ],
+    "text": "The top of the crossing, 1,534 m. He never got over the alpine plants here. He filled whatever he had with specimens, and many went to Kew Gardens in London.",
+    "quote": [
+     "the open dell-like land just before we gained the summit",
+     "William Colenso, on his climb in 1845"
+    ],
+    "via": [
+     [
+      -39.7298,
+      176.1385
+     ]
+    ]
+   },
+   {
+    "name": "Colenso Spur",
+    "at": [
+     -39.7198,
+     176.2068
+    ],
+    "text": "The steep way down to the east. The spur carries his name, and a stone cairn stands on it."
+   },
+   {
+    "name": "Mākaroro River",
+    "at": [
+     -39.7512,
+     176.223
+    ],
+    "text": "Down the riverbed, crossing back and forth, and out of the hills."
+   },
+   {
+    "name": "Out to the plains",
+    "at": [
+     -39.805,
+     176.3
+    ],
+    "text": "The range had beaten him in 1845. He crossed it several more times over the next few years to visit the people of inland Pātea."
+   }
+  ],
+  "sources": [
+   [
+    "Dictionary of New Zealand Biography, William Colenso",
+    "https://teara.govt.nz/en/biographies/1c23/colenso-william"
+   ],
+   [
+    "Department of Conservation, Colenso Spur Track",
+    "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/ruahine-forest-park/things-to-do/tracks/colenso-spur-track/"
+   ],
+   [
+    "A. Cunningham, A century of change in Ruahine Range forests",
+    "https://newzealandecology.org/nzje/1444/pdf"
+   ],
+   [
+    "Wilderness, Colenso came this way",
+    "https://www.wildernessmag.co.nz/colenso-came-this-way/"
+   ]
+  ]
+ },
+ {
+  "id": "dieffenbach",
+  "name": "To the top of Taranaki Maunga",
+  "who": "Ernst Dieffenbach and James Heberley",
+  "year": 1839,
+  "when": "December 1839",
+  "region": "taranaki",
+  "about": "A climb, not a crossing. Dieffenbach was a German naturalist aged 28, and Heberley was a whaler. It is usually called the first climb by Europeans. The mountain is a tupuna, an ancestor, to the iwi of Taranaki, who hold the summit sacred. Today people are asked not to stand on the very top.",
+  "line": "The accounts give few places. The line below the high camp is a guess.",
+  "stops": [
+   {
+    "name": "From the coast",
+    "at": [
+     -39.09,
+     174.09
+    ],
+    "when": "3 December",
+    "text": "They began at the Sugar Loaf Islands, just off this map. The first try, with a guide called Tangutu, went on for twelve days in wet bush before the food ran low. They turned back on 15 December."
+   },
+   {
+    "name": "Into the bush again",
+    "at": [
+     -39.2,
+     174.095
+    ],
+    "when": "About 19 December",
+    "text": "A few days later Dieffenbach set out by a different way with Heberley, a guide called E Kake and two others. In four days they were as far as they had got before."
+   },
+   {
+    "name": "High camp",
+    "at": [
+     -39.279,
+     174.075
+    ],
+    "text": "They camped high on the mountain, somewhere between today's North Egmont and Bells Falls."
+   },
+   {
+    "name": "The edge of the snow",
+    "at": [
+     -39.2895,
+     174.0668
+    ],
+    "when": "23 December",
+    "text": "The Māori men stopped here and prayed. They would go no further on the sacred mountain. Dieffenbach and Heberley cut steps in the frozen snow and went on alone."
+   },
+   {
+    "name": "The summit",
+    "at": [
+     -39.2955,
+     174.064
+    ],
+    "text": "Cloud closed in while they were on top. Dieffenbach boiled water to work out the height and came out more than 400 m too high. They found the skeleton of a rat, which he thought a hawk had dropped. Heberley wrote later that he had been first to the top, by 20 minutes. Some accounts give the day as Christmas Day."
+   }
+  ],
+  "sources": [
+   [
+    "Puke Ariki, Ernst Dieffenbach",
+    "https://terangiaoaonunui.pukeariki.com/story-collections/taranaki-stories/ernst-dieffenbach-the-first-european-to-climb-mount-taranaki"
+   ],
+   [
+    "Dictionary of New Zealand Biography, Ernst Dieffenbach",
+    "https://teara.govt.nz/en/biographies/1d13/dieffenbach-johann-karl-ernst"
+   ]
+  ]
+ },
+ {
+  "id": "stokes",
+  "name": "Over the Remutaka to the Wairarapa",
+  "who": "Robert Stokes and his Māori guides",
+  "year": 1841,
+  "when": "November 1841",
+  "region": "near-wairarapa",
+  "about": "The settlers at Wellington had heard of a wide valley behind the hills. Robert Stokes, a surveyor, went to look for a way there. He took Māori guides who already knew one.",
+  "line": "The account names the rivers but not the hills. Where the line goes over the range is a guess.",
+  "stops": [
+   {
+    "name": "Up the Hutt River",
+    "at": [
+     -41.11,
+     175.095
+    ],
+    "when": "25 November",
+    "text": "They followed the Hutt River up from the harbour, then left its banks."
+   },
+   {
+    "name": "Pakuratahi flats",
+    "at": [
+     -41.075,
+     175.195
+    ],
+    "text": "The guides led the party across the flats to the Pākuratahi River, and they camped beside it.",
+    "via": [
+     [
+      -41.085,
+      175.16
+     ]
+    ]
+   },
+   {
+    "name": "Over the hills",
+    "at": [
+     -41.113,
+     175.231
+    ],
+    "text": "The next day the guides took them up and over the range."
+   },
+   {
+    "name": "Into the Wairarapa",
+    "at": [
+     -41.12,
+     175.31
+    ],
+    "text": "Six months later Charles Kettle, another surveyor, came back the other way after walking right round the Tararua through the Manawatū Gorge. He and his guides waded the Pākuratahi eleven times in one day."
+   }
+  ],
+  "sources": [
+   [
+    "Greater Wellington, Akatarawa and Pakuratahi Forests History",
+    "https://www.gw.govt.nz/assets/Documents/2013/07/Akatarawa_and_Pakuratahi_Forests_History.PDF"
+   ],
+   [
+    "Te Ara, European exploration",
+    "https://teara.govt.nz/en/european-exploration"
+   ]
+  ]
+ },
+ {
+  "id": "harper",
+  "name": "The greenstone trail to the West Coast",
+  "who": "Leonard Harper, Mr Locke and their Ngāi Tahu guides",
+  "year": 1857,
+  "when": "November 1857",
+  "region": "arthurs-pass",
+  "about": "Ngāi Tahu had carried pounamu over this pass for generations. Leonard Harper was 20 when he asked to be shown the way. Tainui, a leader at Kaiapoi, sent his son Ihaia and other men with him.",
+  "line": "The way follows two rivers and a pass, so it should be close.",
+  "stops": [
+   {
+    "name": "Waitohi River",
+    "at": [
+     -42.8585,
+     172.45
+    ],
+    "when": "4 November",
+    "text": "They set out from Mr Mason's sheep station."
+   },
+   {
+    "name": "Lake Sumner",
+    "at": [
+     -42.714,
+     172.255
+    ],
+    "text": "Up the Hurunui River to the lake, on a trail that people had used for generations.",
+    "via": [
+     [
+      -42.79,
+      172.33
+     ]
+    ]
+   },
+   {
+    "name": "Up the Hurunui",
+    "at": [
+     -42.698,
+     172.06
+    ],
+    "text": "Edward Dobson had come this way in September with a survey party. Four days of bad weather turned him back.",
+    "via": [
+     [
+      -42.683,
+      172.23
+     ],
+     [
+      -42.683,
+      172.165
+     ]
+    ]
+   },
+   {
+    "name": "Harper Pass",
+    "at": [
+     -42.7284,
+     171.8821
+    ],
+    "text": "Only 962 m, and an easy saddle by the standards of the Alps. It was the main road for pounamu long before it was called after Harper."
+   },
+   {
+    "name": "Down the Taramakau",
+    "at": [
+     -42.756,
+     171.7
+    ],
+    "text": "The river was in flood. The guides built a raft out of dry flax stalks, and the party floated on."
+   },
+   {
+    "name": "The West Coast",
+    "at": [
+     -42.7,
+     171.245
+    ],
+    "text": "They reached the sea 23 days after setting out, just past the edge of this map. Tarapuhi, a chief on the Coast and Tainui's brother, welcomed them. He told Harper of another pass, at the head of the Ōtira. Seven years later that became Arthur's Pass.",
+    "via": [
+     [
+      -42.765,
+      171.59
+     ]
+    ]
+   }
+  ],
+  "sources": [
+   [
+    "Wikipedia, Harper Pass",
+    "https://en.wikipedia.org/wiki/Harper_Pass"
+   ],
+   [
+    "Wikipedia, Leonard Harper",
+    "https://en.wikipedia.org/wiki/Leonard_Harper_(politician)"
+   ],
+   [
+    "Te Ao Hou, September 1955",
+    "https://paperspast.natlib.govt.nz/periodicals/TAH195509.2.20.1"
+   ],
+   [
+    "New Zealand Geographic, Harper Pass",
+    "https://www.nzgeo.com/stories/harper-pass/"
+   ]
+  ]
+ },
+ {
+  "id": "haast",
+  "name": "Tioripatea, the way to the far south coast",
+  "who": "Julius Haast and his party",
+  "year": 1863,
+  "when": "January and February 1863",
+  "region": "westland",
+  "about": "Tioripatea is the old name for this pass. Ngāi Tahu used it to reach the West Coast from the southern lakes. Julius Haast, the Canterbury geologist, took a small party over it and named both the pass and the river after himself.",
+  "line": "The way follows the rivers, so it should be close.",
+  "stops": [
+   {
+    "name": "The upper Makarora",
+    "at": [
+     -44.1579,
+     169.3011
+    ],
+    "when": "January 1863",
+    "text": "Haast's party had come up from Lake Wānaka. A gold prospector, Charles Cameron, was on the same trail and said he had crossed first. People have argued about it ever since, and nobody is sure how far he got."
+   },
+   {
+    "name": "Tioripatea, Haast Pass",
+    "at": [
+     -44.1072,
+     169.3548
+    ],
+    "when": "23 January",
+    "text": "At about 560 m it is the lowest road over the Alps today. In 1836 the northern chief Te Pūoho led a war party through here on his way south."
+   },
+   {
+    "name": "Gates of Haast",
+    "at": [
+     -44.036,
+     169.377
+    ],
+    "text": "The river drops into a gorge choked with huge boulders."
+   },
+   {
+    "name": "Landsborough junction",
+    "at": [
+     -43.96,
+     169.43
+    ],
+    "text": "A second big river comes in and the valley opens out."
+   },
+   {
+    "name": "The coast",
+    "at": [
+     -43.85,
+     169.045
+    ],
+    "when": "20 February",
+    "text": "It had taken four weeks from the pass. They got back to Lake Wānaka after six weeks away. The road through here was not finished until 1965.",
+    "quote": [
+     "nearly shoeless",
+     "how Haast's party came back to Lake Wānaka"
+    ],
+    "via": [
+     [
+      -43.95,
+      169.3
+     ]
+    ]
+   }
+  ],
+  "sources": [
+   [
+    "NZHistory, Haast begins West Coast expedition",
+    "https://nzhistory.govt.nz/julius-haast-begins-exploratory-expedition-of-the-west-coast"
+   ],
+   [
+    "Wikipedia, Haast Pass",
+    "https://en.wikipedia.org/wiki/Haast_Pass"
+   ],
+   [
+    "Department of Conservation, Walks along the Haast Highway",
+    "https://www.doc.govt.nz/globalassets/documents/parks-and-recreation/tracks-and-walks/otago/walks-along-haast-highway-brochure.pdf"
+   ]
+  ]
+ },
+ {
+  "id": "caples",
+  "name": "Alone over Harris Saddle",
+  "who": "Patrick Caples",
+  "year": 1863,
+  "when": "January 1863",
+  "region": "aspiring",
+  "about": "Patrick Caples was a gold prospector who went alone, with no map. He was the first European to see the Hollyford valley, and he named it.",
+  "line": "His account names the streams and saddles. Where he dropped into the Hollyford is a guess.",
+  "stops": [
+   {
+    "name": "Up the Route Burn",
+    "at": [
+     -44.729,
+     168.3
+    ],
+    "text": "He left the diggings on the Dart, at the head of Lake Wakatipu, and followed the Route Burn into the hills."
+   },
+   {
+    "name": "Harris Saddle",
+    "at": [
+     -44.7266,
+     168.1724
+    ],
+    "text": "He had to cut steps in snow and ice to get up here, in the middle of summer. The saddle is also Tarahaka Whakatipu."
+   },
+   {
+    "name": "Hollyford River",
+    "at": [
+     -44.715,
+     168.133
+    ],
+    "text": "A big river nobody on the diggings knew about, running north to the sea. He followed it down."
+   },
+   {
+    "name": "Hidden Falls Creek",
+    "at": [
+     -44.633,
+     168.125
+    ],
+    "text": "He turned up this side stream to find another way home."
+   },
+   {
+    "name": "Back over the tops",
+    "at": [
+     -44.6432,
+     168.1856
+    ],
+    "text": "A second saddle took him into the north branch of the Route Burn.",
+    "via": [
+     [
+      -44.625,
+      168.17
+     ]
+    ]
+   },
+   {
+    "name": "Down the north branch",
+    "at": [
+     -44.718,
+     168.215
+    ],
+    "text": "He was back within weeks, and on 9 March he walked out at Martins Bay, on the west coast. He hid from the people living there, camped without a fire, and ate rats on the way back."
+   }
+  ],
+  "sources": [
+   [
+    "Dictionary of New Zealand Biography, Patrick Caples",
+    "https://teara.govt.nz/en/biographies/2c6/caples-patrick-quirk"
+   ],
+   [
+    "Te Ara, European exploration",
+    "https://teara.govt.nz/en/european-exploration"
+   ]
+  ]
+ },
+ {
+  "id": "whitcombe",
+  "name": "Whitcombe and Lauper's terrible trip",
+  "who": "Henry Whitcombe and Jakob Lauper",
+  "year": 1863,
+  "when": "April and May 1863",
+  "region": "hokitika",
+  "about": "Henry Whitcombe, an engineer, was sent to find a way through to the West Coast. He took Jakob Lauper, a Swiss guide, and two weeks of biscuits. Only Lauper came home. He wrote it all down, and the quotes are from his account, put into English in 1863.",
+  "line": "They followed the rivers. The places of their camps, and where they struck through the bush near the coast, are guesses.",
+  "stops": [
+   {
+    "name": "Head of the Rakaia",
+    "at": [
+     -43.298,
+     170.93
+    ],
+    "when": "22 April",
+    "text": "They walked up to look at the glacier first, and found they had gone too far. The pass was back down the valley. They left their tent behind to save weight.",
+    "quote": [
+     "the blue water rushes out with violence from a vaulted cave under the ice",
+     "Jakob Lauper, at the glacier"
+    ]
+   },
+   {
+    "name": "Whitcombe Pass",
+    "at": [
+     -43.222,
+     170.9717
+    ],
+    "text": "They were on top at one in the afternoon, in heavy snow. The third man turned back here with the spare load. The two of them went on down the far side.",
+    "via": [
+     [
+      -43.2798,
+      170.9642
+     ]
+    ]
+   },
+   {
+    "name": "First night",
+    "at": [
+     -43.19,
+     170.98
+    ],
+    "text": "No firewood, no tent. They sat on a rock beside the river until morning.",
+    "quote": [
+     "It snowed without ceasing the whole night.",
+     "Jakob Lauper"
+    ]
+   },
+   {
+    "name": "The whirlpool",
+    "at": [
+     -43.1106,
+     171.006
+    ],
+    "text": "Going back was hopeless with the snow behind them. The river closed in, and they had to cross beside a whirlpool with a rope. By now the biscuits were turning to dough.",
+    "quote": [
+     "The water boiled, and hissed, and foamed like a witch's cauldron.",
+     "Jakob Lauper"
+    ],
+    "via": [
+     [
+      -43.1571,
+      170.9893
+     ]
+    ]
+   },
+   {
+    "name": "The gorge",
+    "at": [
+     -43.04,
+     171.04
+    ],
+    "text": "On one day they made about 200 metres. They got to a drop they could not climb down and had to go back.",
+    "quote": [
+     "we had not one dry thread on our bodies",
+     "Jakob Lauper"
+    ]
+   },
+   {
+    "name": "Gold in the gravel",
+    "at": [
+     -42.9705,
+     171.002
+    ],
+    "text": "Out of the gorge at last, Lauper washed a dish of river gravel and found two grains of gold. They had no food left to stay for more.",
+    "quote": [
+     "That is enough, Jacob, we shall claim the reward",
+     "Henry Whitcombe"
+    ]
+   },
+   {
+    "name": "The sea",
+    "at": [
+     -42.74,
+     170.975
+    ],
+    "text": "Days of swamp and rain, and then the beach. They turned north, starving, and found the villages empty. At the Taramakau, off this map, Whitcombe tried to cross on two old canoes tied together. They sank, and he drowned swimming for the shore. Lauper was swept out through the surf and washed up alive. He buried his friend on the beach. Māori families fed him and took him over the river, and he walked back to Canterbury.",
+    "via": [
+     [
+      -42.85,
+      170.99
+     ]
+    ]
+   }
+  ],
+  "sources": [
+   [
+    "Jakob Lauper's narrative, Canterbury Provincial Gazette, 29 June 1863",
+    "https://gazette.howison.co.nz/canterbury/1863/issue/10/page/65"
+   ]
+  ]
+ },
+ {
+  "id": "arthurs-pass",
+  "name": "The Dobsons find Arthur's Pass",
+  "who": "Arthur Dobson and his brother Edward",
+  "year": 1864,
+  "when": "March 1864",
+  "region": "arthurs-pass",
+  "about": "Tarapuhi, a chief on the West Coast, had told Leonard Harper of a pass that nobody living had used. In 1864 the surveyor Arthur Dobson, aged 22, went to look for it from the other side.",
+  "line": "The line joins the places the accounts name, along the valleys. It should be close.",
+  "stops": [
+   {
+    "name": "Craigieburn",
+    "at": [
+     -43.1014,
+     171.845
+    ],
+    "text": "Arthur rode in with his brother George, who was marking out roads. Their brother Edward joined them here."
+   },
+   {
+    "name": "Waimakariri River",
+    "at": [
+     -43.01,
+     171.7
+    ],
+    "text": "Up the wide shingle bed of the river.",
+    "via": [
+     [
+      -43.037,
+      171.7555
+     ]
+    ]
+   },
+   {
+    "name": "Bealey valley",
+    "at": [
+     -42.963,
+     171.583
+    ],
+    "text": "They turned up a side valley, into thick bush.",
+    "via": [
+     [
+      -43.009,
+      171.59
+     ]
+    ]
+   },
+   {
+    "name": "Arthur's Pass",
+    "at": [
+     -42.9073,
+     171.5596
+    ],
+    "when": "13 March",
+    "text": "Arthur and Edward stood on the pass and found it dropped away steeply on the far side, just as Tarapuhi had said."
+   },
+   {
+    "name": "Ōtira Gorge",
+    "at": [
+     -42.879,
+     171.557
+    ],
+    "text": "They climbed down into the gorge to see where it led. Arthur drew a sketch of the pass for his report, and thought at first that the river might be the Arahura."
+   },
+   {
+    "name": "Rolleston River",
+    "at": [
+     -42.864,
+     171.557
+    ],
+    "text": "No good country for sheep, so they turned round here. Then came the gold rush on the Coast. In 1865 the Dobsons checked every other pass, and \"Arthur's pass\" was judged the best. Coaches were using the road over it by 1866."
+   }
+  ],
+  "sources": [
+   [
+    "NZHistory, Arthur's Pass 'discovered'",
+    "https://nzhistory.govt.nz/node/2771"
+   ],
+   [
+    "Wikipedia, Arthur's Pass",
+    "https://en.wikipedia.org/wiki/Arthur%27s_Pass_(mountain_pass)"
+   ]
+  ]
+ },
+ {
+  "id": "mckinnon",
+  "name": "The way through to Milford",
+  "who": "Quintin McKinnon and Ernest Mitchell",
+  "year": 1888,
+  "when": "October 1888",
+  "region": "fiordland",
+  "about": "Donald Sutherland had cut a track from Milford Sound to the big falls that carry his name. The government wanted to join it to Lake Te Anau, and paid McKinnon and Mitchell to find the way.",
+  "line": "The Milford Track goes the same way today, so the line should be close.",
+  "stops": [
+   {
+    "name": "Head of Lake Te Anau",
+    "at": [
+     -44.93,
+     167.93
+    ],
+    "text": "They spent about a month here cutting a track up the Clinton valley, through forest and heavy rain."
+   },
+   {
+    "name": "Clinton valley",
+    "at": [
+     -44.853,
+     167.8195
+    ],
+    "text": "The walls close in on both sides. In the end they left the track cutting and went ahead with light packs."
+   },
+   {
+    "name": "Ōmanui, McKinnon Pass",
+    "at": [
+     -44.8025,
+     167.7662
+    ],
+    "when": "About 17 October",
+    "text": "About 1,150 m, between Mt Balloon and Mt Hart. Its Māori name, Ōmanui, is said to mean the great escape.",
+    "via": [
+     [
+      -44.8084,
+      167.7815
+     ]
+    ]
+   },
+   {
+    "name": "Sutherland's track",
+    "at": [
+     -44.805,
+     167.733
+    ],
+    "text": "On the other side they came out on Sutherland's track, and Te Anau and Milford were joined. McKinnon guided walkers over the pass until 1892, when his boat was found wrecked on the lake. He was never found. It is the Milford Track now.",
+    "via": [
+     [
+      -44.796,
+      167.754
+     ]
+    ]
+   }
+  ],
+  "sources": [
+   [
+    "Department of Conservation, Omanui/McKinnon Pass Memorial",
+    "https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/heritage-sites/history-of-omanuimckinnon-pass-memorial"
+   ],
+   [
+    "Wikipedia, McKinnon Pass",
+    "https://en.wikipedia.org/wiki/McKinnon_Pass"
+   ]
+  ]
+ },
+ {
+  "id": "fitzgerald",
+  "name": "Over the Alps with one day's food",
+  "who": "Edward FitzGerald and Matthias Zurbriggen",
+  "year": 1895,
+  "when": "February 1895",
+  "region": "aoraki",
+  "about": "People had looked for years for a way from the Hermitage at Aoraki straight over to the West Coast. FitzGerald, a climber, and Zurbriggen, his guide, found one in six hours. Getting out the other side took three more days.",
+  "line": "The pass and the valley are certain. Where they pushed through the scrub is a guess.",
+  "stops": [
+   {
+    "name": "The Hermitage",
+    "at": [
+     -43.719,
+     170.093
+    ],
+    "when": "24 February",
+    "text": "They set out with a little food for the day. They took no tent and no blankets."
+   },
+   {
+    "name": "Hooker valley",
+    "at": [
+     -43.67,
+     170.11
+    ],
+    "text": "FitzGerald had come up the glacier five days before to pick the way.",
+    "via": [
+     [
+      -43.69,
+      170.108
+     ]
+    ]
+   },
+   {
+    "name": "Fitzgerald Pass",
+    "at": [
+     -43.6584,
+     170.0918
+    ],
+    "text": "On top after about six hours, with only 25 minutes on snow. It is just along the ridge from Copland Pass."
+   },
+   {
+    "name": "Down the Copland",
+    "at": [
+     -43.6402,
+     169.9747
+    ],
+    "text": "No track, no shelter, and rain for a night and part of a day. Today there is a hut here beside hot pools.",
+    "quote": [
+     "amidst almost impassable scrub",
+     "Edward FitzGerald, 1895"
+    ]
+   },
+   {
+    "name": "Karangarua River",
+    "at": [
+     -43.59,
+     169.815
+    ],
+    "text": "They had trouble getting across the river.",
+    "quote": [
+     "we suffered a good deal from want of food",
+     "Edward FitzGerald, 1895"
+    ]
+   },
+   {
+    "name": "Scott's house",
+    "at": [
+     -43.545,
+     169.795
+    ],
+    "when": "27 February",
+    "text": "The first house, near the mouth of the river. Arthur Harper, a government explorer, met them there, and they went back over the Alps by the Fox and Franz Josef glaciers."
+   }
+  ],
+  "sources": [
+   [
+    "E. A. FitzGerald, Alpine Journal, August 1895",
+    "https://www.alpinejournal.org.uk/Contents/Contents_1895_files/AJ%201895%20Vol%2017%20469-475%20Fitzgerald%20New%20Zealand.pdf"
+   ]
+  ]
+ }
+]

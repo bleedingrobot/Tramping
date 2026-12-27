@@ -13,6 +13,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
+- **Follow the explorers:** twelve early journeys over the ranges, flown on the 3D map with the story told place by place (`src/explorers.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
@@ -178,6 +179,15 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
 
+## Follow the explorers
+
+`scripts/explorers.json` is kept by hand: each journey's stops, in order, with the words for each and its sources. `via` points only steer the line. `scripts/explorers.py` finds the easiest way on foot between them on the 3D map's heights and writes `src/data/explorers.json`, so run it after changing a word or a place; a test fails if the two differ. No account drew a line, and each page says which parts are a guess.
+
+- A journey must fit on one area's map or map sheet. What happened beyond its edge is told in words.
+- Stories are in our own words. Quotes are only from writing old enough to be out of copyright, and were checked against the source.
+- Say whose way it was. Most of these followed Māori trails, often with Māori guides.
+- The flight (`flyJourney` in `src/main.js`) waits at each stop for most of its reading time.
+
 ## Day walks and place names
 
 `scripts/daywalks.py` makes `src/data/daywalks.json` and `src/data/placenames.json`. Both are part of the site's own code, loaded after the page, so they work with no reception. Walks DOC gives more than a day for are left out. A walk starts at the end of its line nearest a road, and its page says when that is over 200 m off. DOC's line is sometimes only part of a walk, or a group of tracks: `fit` in `src/walks.js` spots those by their time, leaves out the length and never marks them as walked. Otherwise a walk is walked once a recording covers 70% of it. Council tracks are not in DOC's list.
@@ -320,6 +330,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Names of rivers, lakes and the sea, and waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Early explorers: our own words, from the sources named on each journey's page, among them Te Ara, NZHistory, the Department of Conservation and, with its permission, the Tararua Tramping Club. Lines are worked out from the terrain.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
