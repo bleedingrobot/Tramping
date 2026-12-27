@@ -51,7 +51,7 @@ export const unpack = (w) => ({ ...w, fit: fit(w), coded: w.lines, get lines() {
 export const WALKER = '<svg class="sign stroll" viewBox="0 0 24 24" aria-hidden="true"><path class="post" d="M10.5 18h3v6h-3z"/><rect class="board" x="3" y="1" width="18" height="18" rx="2"/><circle class="p" cx="12.8" cy="4.9" r="1.7"/><path class="l" d="M12.2 7.9 11 12l2.6 2.2.6 3.2M11 12l-.9 2.8-2.3 2.4M8.3 11.2l.9-2.3 3-1 1.7 2.3 2.2.7"/></svg>';
 const FAR = 60000; // metres: beyond this a walk is not near
 
-export function createWalks({ esc, plural, kms, ui, go, redraw, alerts, tramps, factsOf, card, origin, nameAt }) {
+export function createWalks({ esc, plural, kms, ui, go, redraw, alerts, tides, tramps, factsOf, card, origin, nameAt }) {
   let list = null, asked = null;
   const load = () => (asked ??= import('./data/daywalks.json').then((d) => { list = d.default.map(unpack); }, () => { asked = null; }));
   const find = (link) => list?.find((w) => w.link === link);
@@ -110,7 +110,7 @@ export function createWalks({ esc, plural, kms, ui, go, redraw, alerts, tramps, 
       ${w.about ? `<p>${esc(w.about)}</p>` : ''}
       ${/Expert/.test(w.grade ?? '') ? '<p class="access"><b>Expert.</b> DOC grades this for people with backcountry navigation and survival skills. It may be unmarked.</p>' : ''}
       ${w.fit === 'part' ? '<p>The line on the map is only part of this walk. DOC has not mapped the rest of it here.</p>' : w.fit === 'more' ? '<p>The line on the map takes in other tracks nearby as well.</p>' : ''}
-      ${alerts.onWalk(w)}
+      ${alerts.onWalk(w)}${tides().onWalk(w)}
       ${road}
       ${w.road === null ? '' : `<a class="go drive" href="${driveTo(w)}" target="_blank" rel="noopener">Drive there with Google Maps</a>`}
       ${been.length ? `<h3>You have walked this</h3>${been.map(card).join('')}` : ''}

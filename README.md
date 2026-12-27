@@ -11,6 +11,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
+- **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
@@ -116,6 +117,23 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 ## Waterfalls
 
 `scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls. A photo added from a waterfall's page keeps its id as `fall`, so it shows there however far off it was taken.
+
+## Tides
+
+`src/data/crossings.json` is written by hand. Each place has the rule from its DOC page (`src`, read on `checked`), in one of three forms:
+
+- `at: "low"` with `before` and `after`: minutes either side of low tide in which it can be crossed.
+- `at: "high"` with `before` and `after`: minutes either side of high tide to keep clear of.
+- `at` alone: the page says low or high tide but gives no hours, so the site shows the time of that tide and does not judge the plan.
+
+`around` says how to get past at any tide. A plan never warns about a place that has one. `near` is how close, in metres, a leg has to come for the place to be on it. `only` lists huts for a place where our network has no track. `port` is the tide table it uses and `shift` the minutes DOC says to add.
+
+`src/data/tides.json` has the high and low tides of LINZ's 46 daily ports, and 11 places LINZ works out from one of those by a fixed difference. It is part of the site's own code, so it works with no reception. It runs to the end of 2028. To carry it on, change the years at the top of `scripts/tides.py` and run it: LINZ publishes about three years ahead. Between a high and a low, the chart draws the height as a cosine, a common approximation.
+
+A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without stops. Only the part of a crossing time in daylight counts, and a day is only suggested with 30 minutes to spare. The Today page uses the time you really left instead. Not included: estuaries with no DOC rule, such as those on Te Araroa, because we found no hours for them that a plan could rely on.
+
+`scripts/joins.json` holds short pieces of road that our track sources leave out, such as the one through Tōtaranui campground, and `scripts/join_tracks.py` adds them to the networks. Without that one, the Abel Tasman Coast Track is cut in two.
+
 
 ## Te Araroa
 
@@ -243,6 +261,7 @@ These are generated. Rebuild them after changing `src/data/regions.json` or hut 
 pip install numpy scipy pillow mapbox-vector-tile pyarrow shapely
 python scripts/bake_terrain.py                   # or name ranges to bake just those
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
+python scripts/join_tracks.py                    # short missing pieces, always after bake_tracks.py
 LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the sheets in gaps.json, after bake_terrain.py
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
@@ -262,6 +281,7 @@ curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.p
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
+python scripts/tides.py                          # tide tables, needed again before the end of 2028
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 ```
 
@@ -273,6 +293,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
 - Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
+- Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.

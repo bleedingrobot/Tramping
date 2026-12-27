@@ -11,6 +11,7 @@ import { SIGN } from './roadends.js';
 import { paintLand } from './land.js';
 import { paintSignal } from './signal.js';
 import { TENT } from './camps.js';
+import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
 import { dipSign, title as dipTitle } from './dips.js';
@@ -70,7 +71,7 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onName, onFall, onDip, onLost, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -169,7 +170,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   }
   // ---- Photos ------------------------------------------------------------
   let photos = [];
-  const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map);
+  const signs = L.layerGroup().addTo(map), tents = L.layerGroup().addTo(map), shores = L.layerGroup().addTo(map);
   const prints = L.layerGroup().addTo(map);
   // ---- Campsites -----------------------------------------------------------
   let pitched = [], ended = [], posts = []; // the campsites' markers, the road ends, and their markers
@@ -240,6 +241,10 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },
     /** The place whose page is open: its sign is larger, and stays when the others go. */
     setOpenEnd(id) { openName = id; drawNames(); },
+    setTides(list) {
+      shores.clearLayers();
+      for (const c of list) L.marker([c.lat, c.lon], { title: c.name, alt: `${c.name}, tide times`, zIndexOffset: -150, icon: L.divIcon({ className: 'namepin tidepin', html: tideSign(c), iconSize: [26, 26] }) }).on('click', () => onTide(c)).addTo(shores);
+    },
     setCamps(camps) {
       tents.clearLayers();
       pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)) }));

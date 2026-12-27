@@ -17,6 +17,7 @@ import { gather } from './near.js';
 import { pixelsTo } from './tap.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
+import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
 import { dipSign, title as dipTitle } from './dips.js';
@@ -35,7 +36,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -516,11 +517,13 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   function setEnds(list) { putSigns(list, false, SIGN, 'road end', onEnd); }
   /** Campsites show anywhere in the country, as huts do. */
   function setCamps(list) { putSigns(list, true, TENT, 'campsite', onCamp); }
+  /** Places that depend on the tide show as campsites do. */
+  function setTides(list) { putSigns(list, 'tide', tideSign, 'tide times', onTide); }
   function putSigns(list, camp, art, what, pick) {
     signs = signs.filter((p) => { if (p.camp === camp) p.el.remove(); return p.camp !== camp; }).concat(list.map((h) => {
       const el = document.createElement('button');
       el.className = `m end${camp ? ' tent' : ''}`;
-      el.innerHTML = art;
+      el.innerHTML = typeof art === 'function' ? art(h) : art;
       const label = document.createElement('span');
       label.textContent = h.name;
       el.append(label);
@@ -1150,5 +1153,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
