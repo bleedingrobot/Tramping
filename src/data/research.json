@@ -11886,5 +11886,1185 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-pinnacles-choice",
+  "huts": [
+   "coromandel/pinnacles-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Kauaeranga Valley Road, 22 km from Thames: 6 km and 2 h 30 to 3 h by the Webb Creek Track.",
+   "For a loop, come back by the Billygoat Track. The loop is 7 h to 8 h 30 in all.",
+   "The Pinnacles summit is 40 minutes past the hut, with ladders and steep drops. DOC says most injuries happen on the way down.",
+   "From the east, the Rangihau Track is 10 km and 6 h, with an unbridged river."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pinnacles Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/kauaeranga-kauri-trail/"
+   },
+   {
+    "name": "DOC: Rangihau Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/rangihau-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-pinnacles-rules",
+  "huts": [
+   "coromandel/pinnacles-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book online. No dogs.",
+   "The kitchen and bunkrooms are shut from 9 am to 2 pm. Check out by 9 am."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pinnacles Hut",
+    "url": "https://www.doc.govt.nz/link/57eaa8e0a7bf418cabcd237bf943816e.aspx"
+   },
+   {
+    "name": "DOC: Pinnacles Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/kauaeranga-kauri-trail/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-pinnacles-hazards",
+  "huts": [
+   "coromandel/pinnacles-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "In heavy rain the road and the track both flood. The Billygoat Track ends with a river crossing and no bridge, so use Webb Creek if it has been wet.",
+   "The track is very slippery in places. Wear shoes with grip.",
+   "Cars are broken into at the road end. The visitor centre can store bags."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pinnacles Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/kauaeranga-kauri-trail/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-pinnacles-state",
+  "huts": [
+   "coromandel/pinnacles-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "80 bunks, gas cookers, solar lights, a burner, a cold shower and a warden. Water can run short.",
+   "It closed for a time after the storm of January 2026. DOC now takes bookings."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/pinnacles-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Pinnacles Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pinnacles Hut",
+    "url": "https://www.doc.govt.nz/link/57eaa8e0a7bf418cabcd237bf943816e.aspx"
+   },
+   {
+    "name": "DOC news, 22 January 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/caution-urged-as-doc-assesses-weather-damage/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-crosbies-choice",
+  "huts": [
+   "coromandel/crosbies-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The easiest climb is from the top of the Tapu-Coroglen Road: 9.2 km, 4 h, no streams. DOC says not to leave a car there overnight, so get dropped off.",
+   "From Thames, the Waiotahi Track is well formed and good in most weather: 13 km, 5 h.",
+   "From the Kauaeranga Valley, start at Booms Flat Campsite: 9 km, steep in places. The old way from Whangaiterenga Campsite still shows on maps, but the track has been moved.",
+   "Te Puru and Waiomu are about 5 h each and cross streams. Karaka is rough and overgrown."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tapu Summit to Crosbies Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/tapu-summit-to-crosbies-hut-track/"
+   },
+   {
+    "name": "DOC: Waiotahi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/waiotahi-track/"
+   },
+   {
+    "name": "DOC: Booms Tramping Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/booms-tramping-track/"
+   },
+   {
+    "name": "DOC: Te Puru Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/te-puru-track/"
+   },
+   {
+    "name": "DOC: Karaka Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/karaka-track/"
+   },
+   {
+    "name": "DOC: Crosbies Hut",
+    "url": "https://www.doc.govt.nz/link/1e30356c4bb446feb46ff2f548ca0543.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-crosbies-hazards",
+  "huts": [
+   "coromandel/crosbies-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "All the tracks get very muddy. Don't cross Karaka or Te Puru streams after heavy rain.",
+   "Tank water can run out in a dry spell. Carry some."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Karaka Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/karaka-track/"
+   },
+   {
+    "name": "DOC: Te Puru Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/te-puru-track/"
+   },
+   {
+    "name": "DOC: Tapu Summit to Crosbies Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/coromandel/places/coromandel-forest-park/things-to-do/tapu-summit-to-crosbies-hut-track/"
+   },
+   {
+    "name": "DOC: Crosbies Hut",
+    "url": "https://www.doc.govt.nz/link/1e30356c4bb446feb46ff2f548ca0543.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-crosbies-state",
+  "huts": [
+   "coromandel/crosbies-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks and a burner, built in 2010, with a view right across the range. Book online, tent sites too.",
+   "Well kept in 2026. Firewood can run out by spring, and mice get into food."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/crosbies-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Crosbies Hut",
+    "credit": "Photo: Malcolm O'Neill, Hiking New Zealand, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Crosbies Hut",
+    "url": "https://www.doc.govt.nz/link/1e30356c4bb446feb46ff2f548ca0543.aspx"
+   },
+   {
+    "name": "Hut Bagger: Crosbies Hut",
+    "url": "https://www.hutbagger.co.nz/huts/crosbies-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-waitawheta-choice",
+  "huts": [
+   "coromandel/waitawheta-hut",
+   "coromandel/dalys-clearing-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Both start from the end of Franklin Road, about 11 km from Waihi.",
+   "Waitawheta: 9.5 km, 3 to 4 h along a flat old tramway through a gorge. Good for families.",
+   "Daly's Clearing: up the Waitawheta Tramway, then west on the Daly's Clearing Loop Track. The whole loop is 7.5 km and 4 h.",
+   "The North-South Track links them, and carries on from Waitawheta to Te Rereatukahia Hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitawheta Tramway",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/waitawheta-tramway/"
+   },
+   {
+    "name": "DOC: Daly's Clearing Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/dalys-clearing-loop-track/"
+   },
+   {
+    "name": "DOC: North-South Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/the-north-south-track"
+   },
+   {
+    "name": "DOC: Daly's Clearing Hut",
+    "url": "https://www.doc.govt.nz/link/0f9bb88f7c9547ad9286273b369d3e2f.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-waitawheta-rules",
+  "huts": [
+   "coromandel/waitawheta-hut",
+   "coromandel/dalys-clearing-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Waitawheta must be booked online, and so must its tent sites. No dogs.",
+   "The road end and the first part of the track are on private land. Keep to the track."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitawheta Hut",
+    "url": "https://www.doc.govt.nz/link/14d229c2f4194f24afa5797b77115491.aspx"
+   },
+   {
+    "name": "DOC: Waitawheta Tramway",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/waitawheta-tramway/"
+   },
+   {
+    "name": "DOC: Daly's Clearing Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/dalys-clearing-loop-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-waitawheta-hazards",
+  "huts": [
+   "coromandel/waitawheta-hut",
+   "coromandel/dalys-clearing-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The main tramway has one river crossing. A bypass track avoids it, but crosses small streams that can flood in extreme rain."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitawheta Tramway",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/waitawheta-tramway/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-waitawheta-state",
+  "huts": [
+   "coromandel/waitawheta-hut",
+   "coromandel/dalys-clearing-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Waitawheta: 26 bunks in two rooms, a burner and a big deck. Bring your own cooker. A warden is there on most summer weekends.",
+   "Daly's Clearing: 16 bunks and a separate living room. No fire is listed. Good for children, but basic, with a rough toilet. There is lots of room for tents.",
+   "Daly's Clearing is due to be taken down and replaced from late 2026, Hut Bagger says. Visitors were still staying in December 2026. Ask DOC's Tauranga office before you count on a bunk, and take a tent."
+  ],
+  "gaps": [
+   "DOC's dates for the new hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitawheta Hut",
+    "url": "https://www.doc.govt.nz/link/14d229c2f4194f24afa5797b77115491.aspx"
+   },
+   {
+    "name": "DOC: Daly's Clearing Hut",
+    "url": "https://www.doc.govt.nz/link/0f9bb88f7c9547ad9286273b369d3e2f.aspx"
+   },
+   {
+    "name": "Hut Bagger: Daly's Clearing Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dalys-clearing-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "co-rereatukahia-choice",
+  "huts": [
+   "coromandel/te-rereatukahia-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Wharawhara Road, south of Katikati: 8.5 km and about 3 h, up an old tramway and then a steady climb.",
+   "The North-South Track also passes the hut, from Waitawheta Hut or from the Tuahu Track."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Rereatukahia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/te-rereatukahia-hut-track"
+   },
+   {
+    "name": "DOC: North-South Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/the-north-south-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-rereatukahia-state",
+  "huts": [
+   "coromandel/te-rereatukahia-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "12 bunks and a burner. Book online: the fees go to the Kaimai Ridgeway Trust, who look after it.",
+   "Firewood is supplied only from April to October. No dogs."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/te-rereatukahia-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Te Rereatukahia Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Rereatukahia Hut",
+    "url": "https://www.doc.govt.nz/link/c6a7cac44ba248f8bcf5e04302b0050d.aspx"
+   },
+   {
+    "name": "DOC: Te Rereatukahia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/te-rereatukahia-hut-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-kaimai-mid-choice",
+  "huts": [
+   "coromandel/motutapere-hut",
+   "coromandel/kauritatahi-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Motutapere: climb the Tuahu Track from Hot Springs Road, near Katikati, to the saddle, then about 2 h south on the North-South Track. A signposted side track leads to the hut.",
+   "Kauritatahi: from the North-South Track, 1.2 km south of Thompsons Saddle, a rough 2 km side track takes 1 h 30. Look for the sign pointing left off the ridge. The hut is 100 m down.",
+   "It is too far between Kauritatahi and Mangamuka Huts for one day, so carry a tent."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Motutapere Hut",
+    "url": "https://www.doc.govt.nz/link/605de58f046143f2ab740b47ebd8172f.aspx"
+   },
+   {
+    "name": "DOC: Kauritatahi Hut",
+    "url": "https://www.doc.govt.nz/link/77247267cce445f9bac84bfa6e7dfd4d.aspx"
+   },
+   {
+    "name": "DOC: Kauritatahi Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/kauritatahi-hut-track/"
+   },
+   {
+    "name": "DOC: North-South Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/the-north-south-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-kaimai-mid-hazards",
+  "huts": [
+   "coromandel/motutapere-hut",
+   "coromandel/kauritatahi-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track to Kauritatahi crosses old slips and has a rock scramble with a rope. For experienced trampers only.",
+   "A visitor in November 2025 said the Kauritatahi track was marked closed. DOC's page describes it as open now."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kauritatahi Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/kauritatahi-hut-track/"
+   },
+   {
+    "name": "Hut Bagger: Kauritatahi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kauritatahi-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "co-kaimai-mid-state",
+  "huts": [
+   "coromandel/motutapere-hut",
+   "coromandel/kauritatahi-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Kauritatahi: rebuilt inside by volunteers in February 2026, with a new roof, sink and fourth bunk. No fire. Tank water and a view over Katikati.",
+   "Motutapere: 4 bunks, an open fire that smokes, and tank water. Watch for a hole in the deck by the door (October 2026)."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/motutapere-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Motutapere Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Kauritatahi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kauritatahi-hut"
+   },
+   {
+    "name": "Hut Bagger: Motutapere Hut",
+    "url": "https://www.hutbagger.co.nz/huts/motutapere-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-kaimai-south-choice",
+  "huts": [
+   "coromandel/te-whare-okioki",
+   "coromandel/hurunui-hut",
+   "coromandel/mangamuka-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Te Whare Okioki: shortest from Te Tuhi Road, 3 h. From Whakamarama Road it is 4 h, and from the Kaimai Summit 6 h.",
+   "Hurunui: about 2 h 30 north from the Kaimai Summit on State Highway 29, then a short signposted side track.",
+   "Mangamuka: also from Te Tuhi Road. A walker took about 6 h return, 13.5 km. The first 30 to 40 minutes cross farmland on a marked way.",
+   "The three can be linked over a weekend. That is our idea, not from a trip report."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Whare Okioki",
+    "url": "https://www.doc.govt.nz/link/7167b8df2365466cbaf3847c1e72f6d6.aspx"
+   },
+   {
+    "name": "DOC: Hurunui Hut",
+    "url": "https://www.doc.govt.nz/link/c31aa36fcd0e4dd6817bd8fb223a055e.aspx"
+   },
+   {
+    "name": "Five Foot Ronna: Mangamuka Hut",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2022/05/08/mangamuka-hut"
+   },
+   {
+    "name": "DOC: Ngamarama and Te Tuhi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/bay-of-plenty/places/kaimai-mamaku-conservation-park/things-to-do/tracks/ngamarama-te-tuhi-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-kaimai-south-hazards",
+  "huts": [
+   "coromandel/te-whare-okioki",
+   "coromandel/hurunui-hut",
+   "coromandel/mangamuka-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Mangamuka is not on a marked track. About 15 minutes before the hut, the orange markers go on uphill to the right after a stream. Turn left there and follow the old white metal strips.",
+   "The streams rise fast in heavy rain and may stop you."
+  ],
+  "sources": [
+   {
+    "name": "Five Foot Ronna: Mangamuka Hut",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2022/05/08/mangamuka-hut"
+   },
+   {
+    "name": "DOC: Mangamuka Hut",
+    "url": "https://www.doc.govt.nz/link/fbbd623cc3234c42b3d3ac973376d79a.aspx"
+   },
+   {
+    "name": "DOC: Te Whare Okioki",
+    "url": "https://www.doc.govt.nz/link/7167b8df2365466cbaf3847c1e72f6d6.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-kaimai-south-state",
+  "huts": [
+   "coromandel/te-whare-okioki",
+   "coromandel/hurunui-hut",
+   "coromandel/mangamuka-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Te Whare Okioki: 12 bunks, built in 2019. Book online: hut passes don't count. Firewood only from April to October.",
+   "Hurunui: 4 bunks and an open fire (DOC still says 3), with water nearby and room for tents. Visitors have met rats and rubbish.",
+   "Mangamuka: 4 bunks, basic, with an open fire. Water is from a stream 30 m north."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/mangamuka-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mangamuka Hut",
+    "credit": "Photo: Lance Knauf, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Whare Okioki",
+    "url": "https://www.doc.govt.nz/link/7167b8df2365466cbaf3847c1e72f6d6.aspx"
+   },
+   {
+    "name": "DOC: Hurunui Hut",
+    "url": "https://www.doc.govt.nz/link/c31aa36fcd0e4dd6817bd8fb223a055e.aspx"
+   },
+   {
+    "name": "Five Foot Ronna: Mangamuka Hut",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2022/05/08/mangamuka-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangamuka Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangamuka-hut"
+   },
+   {
+    "name": "Hut Bagger: Hurunui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/hurunui-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-aotea-choice",
+  "huts": [
+   "coromandel/kaiaraara-hut",
+   "coromandel/mt-heale-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Both are on Aotea / Great Barrier Island. Get there by ferry or plane.",
+   "Mt Heale: 3 h to 3 h 30 by Windy Canyon and Palmer's Track, the easiest way, or 4 h from Whangaparapara Road past the hot springs.",
+   "Kaiaraara: a short walk from the end of Kaiaraara Bay Road, near Port FitzRoy, under an hour.",
+   "The Aotea Track joins them: Mt Heale to Kaiaraara 4 h, then 5 h out to Whangaparapara Road. Three days in all."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aotea Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/aotea-track"
+   },
+   {
+    "name": "DOC: Windy Canyon and Palmer's Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/windy-canyon-and-palmers-track/"
+   },
+   {
+    "name": "DOC: Kaiaraara Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/kaiaraara-track-and-kauri-dams"
+   },
+   {
+    "name": "DOC: Kaiaraara Hut",
+    "url": "https://www.doc.govt.nz/link/9fe87fadf3cc4794a8b0a5cac6285e1e.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-aotea-rules",
+  "huts": [
+   "coromandel/kaiaraara-hut",
+   "coromandel/mt-heale-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book both online. No dogs.",
+   "Clean your gear before you travel, and keep to the tracks: black petrels nest near the summit. Take all rubbish off the island."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aotea Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/aotea-track"
+   },
+   {
+    "name": "DOC: Kaiaraara Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/kaiaraara-track-and-kauri-dams"
+   },
+   {
+    "name": "DOC: Mt Heale Hut",
+    "url": "https://www.doc.govt.nz/link/5dfeee0cf1e8411eace45337fe7920a9.aspx"
+   },
+   {
+    "name": "DOC: Kaiaraara Hut",
+    "url": "https://www.doc.govt.nz/link/9fe87fadf3cc4794a8b0a5cac6285e1e.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "co-aotea-hazards",
+  "huts": [
+   "coromandel/kaiaraara-hut",
+   "coromandel/mt-heale-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The South Fork Track to Mt Heale crosses streams that are dangerous after heavy rain.",
+   "There is no water on the tracks. Carry 2 to 3 litres each."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aotea Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/aotea-track"
+   },
+   {
+    "name": "DOC: Windy Canyon and Palmer's Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/auckland/places/great-barrier-island-aotea/things-to-do/tracks/windy-canyon-and-palmers-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "co-aotea-state",
+  "huts": [
+   "coromandel/kaiaraara-hut",
+   "coromandel/mt-heale-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Kaiaraara: 28 bunks in two rooms, a burner and gas cookers.",
+   "Mt Heale: 20 bunks in two rooms, gas cookers and two decks with a wide view of the gulf."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/coromandel/kaiaraara-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kaiaraara Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kaiaraara Hut",
+    "url": "https://www.doc.govt.nz/link/9fe87fadf3cc4794a8b0a5cac6285e1e.aspx"
+   },
+   {
+    "name": "DOC: Mt Heale Hut",
+    "url": "https://www.doc.govt.nz/link/5dfeee0cf1e8411eace45337fe7920a9.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-capebrett-choice",
+  "huts": [
+   "northland/cape-brett-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Cape Brett Track from Oke Bay, Rawhiti: 16 km and about 8 h.",
+   "Or take a water taxi to Deep Water Cove and walk the last 2 h 30. That part is the most exposed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cape Brett Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/things-to-do/cape-brett-track/"
+   },
+   {
+    "name": "DOC: Cape Brett Hut",
+    "url": "https://www.doc.govt.nz/link/8f047c469bd64185a73cbdeef023a2c2.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-capebrett-permission",
+  "huts": [
+   "northland/cape-brett-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The first 10 km cross private land. Everyone must pay the walkway fee online first. There is none from Deep Water Cove on.",
+   "Book the hut online. It is locked, and the booking tells you how to get the code."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cape Brett Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/things-to-do/cape-brett-track/"
+   },
+   {
+    "name": "DOC: Cape Brett Hut",
+    "url": "https://www.doc.govt.nz/link/8f047c469bd64185a73cbdeef023a2c2.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-capebrett-hazards",
+  "huts": [
+   "northland/cape-brett-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The way on to the track at Oke Bay is cut off at high tide or in a northerly swell. The steps are eroded.",
+   "There are long drops to the sea past Deep Water Cove.",
+   "Carry plenty of water, and treat the hut water."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cape Brett Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/things-to-do/cape-brett-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-capebrett-state",
+  "huts": [
+   "northland/cape-brett-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "The old lighthouse keeper's house, with 23 bunks and gas cookers. Visitors in 2026 loved the setting.",
+   "The tank water can be salty or run out, Hut Bagger says."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cape Brett Hut",
+    "url": "https://www.doc.govt.nz/link/8f047c469bd64185a73cbdeef023a2c2.aspx"
+   },
+   {
+    "name": "Hut Bagger: Cape Brett Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cape-brett-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-lanecove-choice",
+  "huts": [
+   "northland/lane-cove-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Wairakau Stream Track from the end of Campbell Road, Totara North: 5.6 km, 2 h.",
+   "Or come by boat or water taxi from Totara North or Whangaroa. At high tide you can land almost at the door.",
+   "From the hut the track goes on up Duke's Nose."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wairakau Stream Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/whangaroa-area/things-to-do/wairakau-stream-track"
+   },
+   {
+    "name": "DOC: Lane Cove Hut",
+    "url": "https://www.doc.govt.nz/link/08cd5aa2d643478db1fe37a89a5c4bac.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-lanecove-hazards",
+  "huts": [
+   "northland/lane-cove-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The first climb is steep clay and slippery when wet. The stream crossings can flood in heavy rain."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wairakau Stream Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/whangaroa-area/things-to-do/wairakau-stream-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-lanecove-state",
+  "huts": [
+   "northland/lane-cove-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks by the water. Book online. Bring a cooker. No tents and no dogs."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/northland/lane-cove-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Lane Cove Hut",
+    "credit": "Photo: Tasha Oxford, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lane Cove Hut",
+    "url": "https://www.doc.govt.nz/link/08cd5aa2d643478db1fe37a89a5c4bac.aspx"
+   },
+   {
+    "name": "DOC: Wairakau Stream Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/whangaroa-area/things-to-do/wairakau-stream-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-motukawanui-choice",
+  "huts": [
+   "northland/motukawanui-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "By boat only. The hut is in Wai-iti Bay on Motukawanui, the largest of the Cavalli Islands. The bay is sheltered, with a beach that suits kayaks and dinghies.",
+   "The channel can turn rough fast. Check the marine forecast."
+  ],
+  "gaps": [
+   "A named water taxi, or a dated kayak trip."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Motukawanui Hut",
+    "url": "https://www.doc.govt.nz/link/bcac0ca072ea4f98a18aa9c98ef04b02.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-motukawanui-state",
+  "huts": [
+   "northland/motukawanui-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "12 bunks, tank water and candles for light. Book online. No camping on the island."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/northland/motukawanui-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Motukawanui Hut",
+    "credit": "Photo: Brian Gunn, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Motukawanui Hut",
+    "url": "https://www.doc.govt.nz/link/bcac0ca072ea4f98a18aa9c98ef04b02.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-peachcove-choice",
+  "huts": [
+   "northland/peach-cove-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Peach Cove Track from Ocean Beach Road at Whangārei Heads: about 1 h, over the ridge and down many steep steps.",
+   "Longer: 3 h from Ocean Beach or Urquharts Bay by the Te Whara Track."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Peach Cove Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/whangarei-heads-area/things-to-do/peach-cove-track/"
+   },
+   {
+    "name": "DOC: Peach Cove Hut",
+    "url": "https://www.doc.govt.nz/link/9a059aeadb084bba9eab4cd4fd0bd178.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-peachcove-state",
+  "huts": [
+   "northland/peach-cove-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks above a small beach. Book online: the hut is locked and you get a PIN when you pay.",
+   "No heating, no cookers and no fires, not even on the beach. The tank can run dry, so carry water."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/northland/peach-cove-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Peach Cove Hut",
+    "credit": "Photo: Tom Clarke, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Peach Cove Hut",
+    "url": "https://www.doc.govt.nz/link/9a059aeadb084bba9eab4cd4fd0bd178.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-puketi-choice",
+  "huts": [
+   "northland/puketi-forest-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "You can drive to it. Turn off State Highway 10 north of Waipapa on to Pungaere Road, go about 15 km, then left at the T-junction for 2 km. Part of it is gravel."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Puketī Forest Hut",
+    "url": "https://www.doc.govt.nz/link/de31f23db252446cad29c2e6de41e3ef.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-puketi-state",
+  "huts": [
+   "northland/puketi-forest-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "18 bunks, a gas hob, a small fridge, a fireplace and a cold shower. Bring pots, plates and bedding.",
+   "Book online, and lock it when you leave. No pets."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Puketī Forest Hut",
+    "url": "https://www.doc.govt.nz/link/de31f23db252446cad29c2e6de41e3ef.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-framptons-choice",
+  "huts": [
+   "northland/framptons-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Six Foot Track from the end of Mountain Road, near Ōpononi: 3.7 km and 1 h 30 on a wide, gentle track.",
+   "A walker in August 2024 said to park before the last bit of road.",
+   "The hard way is over Hauturu: 5.7 km and 4 h up the Highpoint Track, then along the main range."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Six Foot Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/waima-and-mataraua-forests/things-to-do/six-foot-track"
+   },
+   {
+    "name": "DOC: Hauturu Highpoint Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/waima-and-mataraua-forests/things-to-do/hauturu-highpoint-track/"
+   },
+   {
+    "name": "Hut Bagger: Frampton's Hut",
+    "url": "https://www.hutbagger.co.nz/huts/framptons-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-framptons-state",
+  "huts": [
+   "northland/framptons-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, a burner and tank water. Clean and tidy in 2025, with a bath outside. Bring dry kindling.",
+   "It is an easy walk, so local groups use it too."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/northland/framptons-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Frampton's Hut",
+    "credit": "Photo: Tasha Oxford, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Frampton's Hut",
+    "url": "https://www.hutbagger.co.nz/huts/framptons-hut"
+   },
+   {
+    "name": "DOC: Six Foot Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/waima-and-mataraua-forests/things-to-do/six-foot-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "no-tangihua-choice",
+  "huts": [
+   "northland/tangihua-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The short way is from the end of Tangihua Road in the north: 1 h to 1 h 30. You must ask the farmer first.",
+   "The public way is from Omana Road, over the range by the Te Haua Uru and Northern Tangihua Tracks: 8 to 9 h.",
+   "A September 2025 visitor found the ridge end overgrown, with fallen trees and missing markers."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tangihua Hut",
+    "url": "https://www.doc.govt.nz/link/8b6862c14e1645e39e823d016d7e2357.aspx"
+   },
+   {
+    "name": "DOC: Northern Tangihua Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/tangihua-forest/things-to-do/northern-tangihua-track/"
+   },
+   {
+    "name": "Hut Bagger: Tangihua Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tangihua-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-tangihua-permission",
+  "huts": [
+   "northland/tangihua-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The land between Tangihua Road and the forest is private. Call 0800 ASK DOC for the farmer's details before you go. No dogs or guns on it."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tangihua Hut",
+    "url": "https://www.doc.govt.nz/link/8b6862c14e1645e39e823d016d7e2357.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "no-tangihua-hazards",
+  "huts": [
+   "northland/tangihua-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "From Omana Road there are steep drops, unbridged streams and no water on the ridge. You need good route-finding."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Northern Tangihua Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/tangihua-forest/things-to-do/northern-tangihua-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "no-tangihua-state",
+  "huts": [
+   "northland/tangihua-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks with lots of floor space, tank water and no fire. Tidy in December 2026. Rats about in October.",
+   "No booking needed, a visitor said."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Tangihua Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tangihua-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
