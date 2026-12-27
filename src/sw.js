@@ -30,6 +30,16 @@ async function part(request) {
     ?? await caches.match(request, { ignoreVary: true }) // the version before this one
     ?? fetch(request);
 }
+let stale = null;
+/** The files kept from before their last change, as { address: [requests] }. It is looked up once, as searching a full cache for every file made saving everything very slow. */
+async function outdated(cache) {
+  const old = new Map();
+  for (const r of await cache.keys()) {
+    const { pathname, search } = new URL(r.url);
+    if (search !== `?${FILES[pathname]}`) old.set(pathname, [...old.get(pathname) ?? [], r]);
+  }
+  return old;
+}
 async function kept(request, path) {
   const cache = await caches.open('files'), key = `${path}?${FILES[path]}`, any = { ignoreSearch: true, ignoreVary: true };
   const saved = await cache.match(key, { ignoreVary: true });
@@ -38,9 +48,9 @@ async function kept(request, path) {
   try { live = await fetch(request); } catch { /* no reception */ }
   if (live?.ok) {
     try {
-      const old = await cache.keys(path, any);
       await cache.put(key, live.clone());
-      for (const r of old) if (!r.url.endsWith(key)) await cache.delete(r);
+      const old = (await (stale ??= outdated(cache))).get(path) ?? [];
+      for (const r of old) await cache.delete(r);
     } catch { /* a full disk should not stop it showing */ }
     return live;
   }
