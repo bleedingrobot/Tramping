@@ -44,7 +44,7 @@ import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
 import { TENT, camps, campsOn, createCamps } from './camps.js';
-import { createAlbum } from './album.js';
+import { createAlbum, photoDay } from './album.js';
 import { createBack } from './back.js';
 import { createToday } from './today.js';
 import { CLOSE, daysOf, inOrder, join, joinable, split, trips } from './join.js';
@@ -66,6 +66,7 @@ import { createTides } from './tides.js';
 import { createAraroa } from './araroa.js';
 import { createLost } from './lost.js';
 import { createDips } from './dips.js';
+import { createThen } from './then.js';
 import { createWalks, kindOfWalk } from './walks.js';
 import { middleOfTrack, placeAt, placeWords } from './whereabouts.js';
 import { createPlacer } from './placer.js';
@@ -269,6 +270,7 @@ function draw() {
   if (open?.today) today.shown(open.today);
   sos.shown();
   album.fill($('body'));
+  thenNow.fill($('body'));
   back.fill($('body')).catch(() => {});
   album.drawMarks(look.photos);
   pins.drawMarks(look.pins);
@@ -668,7 +670,7 @@ function hutView(h) {
     ${research.atHut(h)}
     ${ends.hutSection(h)}${guided.atHut(h)}${footprints.atHut(h)}
     ${signalAtHut(h)}
-    ${look.histories ? hutHistory(h, esc) : ''}${look.reports ? tripReports(h, esc) : ''}
+    ${look.histories ? hutHistory(h, esc) : ''}${thenNow.section(h)}${look.reports ? tripReports(h, esc) : ''}
     ${tides.atHut(h)}${names.atHut(h)}${falls.atHut(h)}${rocks.atHut(h)}${dips.atHut(h)}${lost.atHut(h)}
     ${h.has || h.link ? `<h3>At the hut</h3>${h.has ? `<p>${esc(whatIsThere(h.has))}</p>` : ''}${h.link ? `<p><a href="https://www.doc.govt.nz/link/${h.link}.aspx" target="_blank" rel="noopener">DOC's page for this hut</a> has bookings, fees and alerts.</p>` : ''}` : ''}
     ${birds.atHut(h)}${plants.atHut(h)}${sky}${stand}${night.section(h)}
@@ -1967,6 +1969,7 @@ const tides = createTides({
 const pickTide = (c) => { if (!placer.isPlacing()) tides.pick(c); };
 
 // ---- Hot springs and swimming spots ----------------------------------------
+const thenNow = createThen({ esc, look, photos: () => state.photos, atHut: album.atHut, add: album.add, day: photoDay, keep, redraw: draw, toast, fullPicture, box: $('same') });
 const dips = createDips({
   esc, plural, metres, when, huts, ui, look, keep, go, show, toast, redrawHere, areaName, here: hereId, tramps: () => state.tramps, card: (t) => trampCard(t), photos: album.dipPhotos,
   redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); },
@@ -2172,7 +2175,7 @@ $('panel').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
   if (share.press(d) || pressShared(d)) return;
-  if (album.press(b) || pins.press(b) || birds.press(b) || plants.press(b) || names.press(b) || falls.press(b) || dips.press(b) || lost.press(b) || rocks.press(b) || tides.press(b)) return;
+  if (thenNow.press(b, ui.open?.hut) || album.press(b) || pins.press(b) || birds.press(b) || plants.press(b) || names.press(b) || falls.press(b) || dips.press(b) || lost.press(b) || rocks.press(b) || tides.press(b)) return;
   if (footprints.press(b)) return;
   if ('footshow' in d) { if (innerWidth <= 760) snap(stops()[0]); show('frame', footPoints(ui.open.footprint)); return; }
   if (d.walk) return openWalk(d);
@@ -2345,6 +2348,7 @@ $('panel').addEventListener('input', (e) => {
   else if (el.id === 'f-find') return void falls.input(el);
   else if (el.id === 'd-find') return void dips.input(el);
   else if (lost.input(el)) return;
+  else if (thenNow.input(el)) return;
   else if (pins.input(el) || birds.input(el) || falls.input(el) || dips.input(el)) { /* kept below */ }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'v-company') { if (el.value) state.visits[hut.id].company = el.value; else delete state.visits[hut.id].company; }
@@ -2649,7 +2653,7 @@ gps.save(low.on); holdSync(low.on);
 const COVERS = {
   viewer: [() => $('viewer').open, () => $('viewer').close()], reader: [() => reader.open, () => reader.close()],
   around: [() => !$('around').hidden, () => $('around').querySelector('.shut').click()], night: [() => !$('night').hidden, () => $('night').querySelector('.shut').click()],
-  film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
+  same: [() => !$('same').hidden, () => thenNow.shut()], film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
   saver: [() => document.body.classList.contains('saving'), () => saver.stop()], menu: [() => menu.isOpen(), () => menu.close()], placing: [() => placer.isPlacing(), () => placer.choose(null)],
 };
 let wasTopo = false;
@@ -2677,7 +2681,7 @@ $('body').addEventListener('scroll', () => trail.scrolled($('body').scrollTop), 
 let settling;
 const watchCovers = new MutationObserver(() => { clearTimeout(settling); settling = setTimeout(trail.note, 60); }); // once all of a change is in
 watchCovers.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-for (const id of ['viewer', 'reader', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
+for (const id of ['viewer', 'reader', 'same', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
 
 let drag = null;
 grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });

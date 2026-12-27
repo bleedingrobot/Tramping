@@ -35,6 +35,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
 - **Trip reports:** links from hut pages to the Tararua Tramping Club's reports of trips there (`src/trip-reports.js`).
+- **Then and now:** the Tararua Tramping Club's old photos of a hut with your own beside them, a slider between the two, and a camera that shows the old photo so you can take the same view (`src/then.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 ## Finding things
@@ -232,6 +233,10 @@ Every hut page has a button, Refresh research (or Research this hut, when there 
 ## Hut histories
 
 `src/data/histories.json` holds them by hut id: `about` (optional, what is most worth knowing), `years` (each a year or decade and what happened, oldest first) and `sources` (`name`, `url`, and `club` on the Tararua Tramping Club's own pages, which adds a thank you). Where sources disagree the text says so. The club is happy for anything it has made public to be used here, as long as it is credited. Its website's robots.txt closes its magazine PDFs to automated reading, so ask for a copy rather than fetching them.
+
+## Then and now
+
+`src/data/then.json` lists the old photos: `key`, `hut`, `year`, `width`, `height`, `about`, `by` (the photographer), `page` (where the club shows it) and `retake` for a view worth taking again. The pictures are in `public/art/then/<area>/<key>.jpg`, so they are saved with their area. The club marks them CC BY-NC-ND, so never crop or change one, and always name the photographer. Which of someone's photos goes beside an old one is kept on that photo as `then`, and syncs with it.
 
 ## Trip reports
 
