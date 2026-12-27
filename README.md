@@ -14,6 +14,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
+- **Trout near huts:** 65 rivers and lakes near huts that DOC or Fish & Game say hold trout, on both maps, hut pages and plans, with the extra licences some need and a link to the current rules (`src/trout.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
@@ -167,6 +168,16 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - LAWA's list of tested swimming spots is not used: its terms allow personal use only, and anything more needs written permission.
 - `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
 - Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
+
+## Trout near huts
+
+`scripts/trout.py` makes `src/data/trout.json`, part of the site's own code, from `scripts/trout.json`, which is written by hand. Every line has the pages it rests on. The script puts the sign on the water at the spot nearest the first hut.
+
+- Fish & Game's terms don't allow copying, so what its pages say is given briefly in our own words, with a link. DOC's words are CC BY 4.0. Fish & Game's access maps are not used.
+- Season dates, bag limits and gear rules are left out on purpose: they change each year. The pages link to the rules instead.
+- `extra` marks water that needs more than a licence: `designated` and `controlled` come from the 2026/27 rules, so check them each October. The words are in `EXTRA` in `src/trout.js`.
+- `fish` is empty where the source only says trout. Don't guess.
+- Nothing is ticked off or synced.
 
 ## Mystery spots
 
