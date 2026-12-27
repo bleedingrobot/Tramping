@@ -9,6 +9,7 @@ import { nameSign } from './names.js';
 import { gather } from './near.js';
 import { SIGN } from './roadends.js';
 import { paintLand } from './land.js';
+import { paintSignal } from './signal.js';
 import { TENT } from './camps.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
@@ -59,6 +60,15 @@ const LandLayer = L.GridLayer.extend({
     return c;
   },
 });
+/** Where a phone is likely to have a signal, over that. */
+const SignalLayer = L.GridLayer.extend({
+  createTile({ x, y, z }) {
+    const c = document.createElement('canvas'), dot = Math.min(Math.ceil(devicePixelRatio), 2), wide = 256 * 2 ** (12 - z);
+    c.width = c.height = 256 * dot;
+    paintSignal(c.getContext('2d'), this.areas ?? [], { x: x * wide, y: y * wide, scale: 256 * dot / wide, dot });
+    return c;
+  },
+});
 
 export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onName, onFall, onDip, onLost, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
@@ -67,6 +77,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
   const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
+  const signal = new SignalLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 3 });
   const tapped = ({ latlng: { lat, lng: lon } }) => { const m = 156543 * Math.cos(lat * Math.PI / 180) / 2 ** map.getZoom(); return { lat, lon, reach: 10 * m, gap: (points) => against(points, lat, lon).m / m }; };
   map.on('click', (e) => onTap(tapped(e)));
   /** A tap on a track is for the tramp that went along it. Where there is none, it says what the track is. */
@@ -282,6 +293,8 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     },
     /** The access land to shade, or none. The rock comes this way too, with a painter of its own. */
     setLand(lands, paint) { land.lands = lands; land.paint = paint; if (!lands.length) land.remove(); else if (map.hasLayer(land)) land.redraw(); else land.addTo(map); },
+    /** Where a phone has a signal, or none to hide it. */
+    setSignal(areas) { signal.areas = areas; if (!areas.length) signal.remove(); else if (map.hasLayer(signal)) signal.redraw(); else signal.addTo(map); },
     /** Shows some words at a place, or puts them away. */
     tell(lat, lon, html) { if (html) L.popup({ className: 'landtip', maxWidth: 290, autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).setLatLng([lat, lon]).setContent(html).openOn(map); else map.closePopup(); },
     setPhotos(list) { photos = list; drawPhotos(); },
