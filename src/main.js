@@ -1108,7 +1108,7 @@ const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 const research = createResearch({ esc, plural, when, isoDay, huts, areaName: (id) => REGIONS.find((r) => r.id === id).long });
 const alerts = createAlerts({ esc, plural, huts, camps, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
 /** Everything a plan says about its way: guided routes, alerts, land and track notes. */
-const alongPlan = (p) => guided.onPlan(planLegs(p), p.days.length) + footprints.onPlan(p) + alertsOn(p) + landOn(p) + pinsOn(p);
+const alongPlan = (p) => guided.onPlan(planLegs(p), p.days.length) + alertsOn(p) + landOn(p) + pinsOn(p) + footprints.onPlan(p);
 const alertsOn = (p) => alerts.planSection(planLegs(p));
 // ---- Public access land ----------------------------------------------------
 const access = createLand({ esc, when, look }), lands = new Map(); // area -> its land, or null if it did not load
