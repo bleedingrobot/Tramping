@@ -370,7 +370,13 @@ html:not([data-land=on]) .landcredit{display:none}
 .won+.go{margin:14px 0 10px}
 .flock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}.flock button{width:100%;padding:0;border:0;background:none;font:600 16px/1.15 var(--h);text-align:left;cursor:pointer}.flock img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;margin-bottom:5px;background:var(--bush2)}.flock button:hover{text-decoration:underline}
 details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font:600 19px var(--h);margin-top:18px;text-decoration:underline;text-underline-offset:3px}
-[data-birds=off] #spot{display:none}
+[data-birds=off] #spot,[data-plants=off] #leaf{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:none;font:600 16px var(--h);cursor:pointer}.chips [aria-pressed=true],.leaves [aria-pressed=true]{background:var(--tus);border-color:var(--tus);color:var(--bush)}
+.leaves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.leaves button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:78px;padding:8px 2px 6px;border:1px solid var(--line);border-radius:4px;background:none;font:600 15px/1.1 var(--h);cursor:pointer}.leaves svg{width:54px;height:36px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.alt+.flock{margin-top:12px}.dabs.four{grid-template-columns:repeat(4,1fr)}
+.care{display:block;font:600 14px var(--h);color:var(--link)}.beware{padding:10px 12px;border-left:4px solid var(--tus);background:var(--bush2);border-radius:0 4px 4px 0}.beware.bad{border-color:var(--hut)}
+.told figure{flex:0 0 min(88%,420px);margin:0;scroll-snap-align:start}.told img{display:block;width:100%}.told figcaption{margin-top:4px;font-size:14px;color:var(--dim)}
+.mix li{padding:6px 0;border-bottom:1px solid var(--rule)}.mix small{line-height:1.4}
 /* A short window, such as a phone held sideways, needs more than one column of map buttons. */
 @media(min-width:761px) and (max-height:760px){#tools #zin,#tools #zout{margin:0;border-top:0;border-radius:4px}#skybar{width:min(430px,calc(100vw - var(--sheet) - 200px))}.credit{max-width:calc(100% - var(--sheet) - 180px)}#foot{right:180px;font-size:11px}}
 .nearest{margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--hut);font-size:15px}
