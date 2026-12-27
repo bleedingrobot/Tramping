@@ -188,6 +188,42 @@ def pixel(r, lat, lon):
     return (lon + 180) / 360 * WORLD - r['x0'], (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * WORLD - r['y0']
 
 
+def ground():
+    """A function that gives the hut area or map sheet a place is on, and its altitude. Both are None off all the maps."""
+    areas, sheets, huts, grids = load('src/data/regions.json'), load('src/data/gaps.json'), load('src/data/huts.json'), {}
+
+    def on(r, at):
+        x, y = pixel(r, *at)
+        return 0 <= x <= r['w'] and 0 <= y <= r['h']
+
+    def where(at):
+        held = [r for r in areas if on(r, at)]
+        if held:
+            ids = {r['id'] for r in held}
+            home = min((h for h in huts if h['region'] in ids), key=lambda h: apart(at, (h['lat'], h['lon'])))['region']
+            region = next(r for r in held if r['id'] == home)
+        else:
+            region = next((r for r in sheets if on(r, at)), None)
+        if not region:
+            return None, None
+        if region['id'] not in grids:
+            im = np.asarray(Image.open(ROOT / f"public/terrain/{region['id']}-height.png").convert('RGB')).astype(int)
+            grids[region['id']] = im[..., 0] * 256 + im[..., 1]
+        grid, (px, py) = grids[region['id']], pixel(region, *at)
+        return region['id'], int(grid[round(py / region['h'] * (grid.shape[0] - 1)), round(px / region['w'] * (grid.shape[1] - 1))])
+    return where
+
+
+def id_for(at, name, was, taken):
+    """The id something had in the last file, or a new one made from where it is. taken: the ids given out so far."""
+    old = min((w for w in was if w[0] not in taken and (not w[1] or not name or w[1] == name)), key=lambda w: apart(at, w[2:4]), default=None)
+    out = old[0] if old and apart(at, old[2:4]) < 100 else f'{round(-at[0] * 1e4)}-{round(at[1] * 1e4)}'
+    while out in taken:
+        out += '0'
+    taken.add(out)
+    return out
+
+
 def main():
     os.environ.setdefault('LINZ_PER_MINUTE', '660')
     keys = land()
@@ -197,35 +233,13 @@ def main():
     falls = gathered(drops)
     name_them(falls, register(sys.argv[1]))
 
-    areas, sheets, huts, grids = load('src/data/regions.json'), load('src/data/gaps.json'), load('src/data/huts.json'), {}
-    found = tracks()
+    where, found = ground(), tracks()
     was, taken, out = load('src/data/falls.json') if OUT.exists() else [], set(), []
-
-    def on(r, at):
-        x, y = pixel(r, *at)
-        return 0 <= x <= r['w'] and 0 <= y <= r['h']
     for f in sorted(falls, key=lambda f: f['at']):
         at = f['at']
-        held = [r for r in areas if on(r, at)]
-        if held:
-            ids = {r['id'] for r in held}
-            home = min((h for h in huts if h['region'] in ids), key=lambda h: apart(at, (h['lat'], h['lon'])))['region']
-            region = next(r for r in held if r['id'] == home)
-        else:
-            region = next((r for r in sheets if on(r, at)), None)
-        if region and region['id'] not in grids:
-            im = np.asarray(Image.open(ROOT / f"public/terrain/{region['id']}-height.png").convert('RGB')).astype(int)
-            grids[region['id']] = im[..., 0] * 256 + im[..., 1]
-        alt = None
-        if region:
-            grid, (px, py) = grids[region['id']], pixel(region, *at)
-            alt = int(grid[round(py / region['h'] * (grid.shape[0] - 1)), round(px / region['w'] * (grid.shape[1] - 1))])
-        old = min((w for w in was if w[0] not in taken and (not w[1] or not f['name'] or w[1] == f['name'])), key=lambda w: apart(at, w[2:4]), default=None)
-        fid = old[0] if old and apart(at, old[2:4]) < 100 else f'{round(-at[0] * 1e4)}-{round(at[1] * 1e4)}'
-        while fid in taken:
-            fid += '0'
-        taken.add(fid)
-        out.append([fid, f['name'], round(at[0], 5), round(at[1], 5), sorted(f['drops'], reverse=True), alt, region and region['id'], nearest(at, *found), f['ref']])
+        region, alt = where(at)
+        fid = id_for(at, f['name'], was, taken)
+        out.append([fid, f['name'], round(at[0], 5), round(at[1], 5), sorted(f['drops'], reverse=True), alt, region, nearest(at, *found), f['ref']])
     OUT.write_text('[\n' + ',\n'.join(json.dumps(f, ensure_ascii=False, separators=(',', ':')) for f in out) + '\n]\n')
     print(len(out), 'waterfalls,', sum(1 for f in out if f[1]), 'named,', sum(1 for f in out if f[4]), 'with a height,', sum(1 for f in out if f[7] and f[7][0] <= 200), 'within 200 m of a track')
     print(collections.Counter(f[6] or 'none' for f in out).most_common())

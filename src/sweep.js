@@ -11,7 +11,8 @@ const BUTTONS = 62; // px the map buttons take up on the right
 export function createSweep({ map, height, tiles }) {
   const pane = map.createPane('old'), line = $('sweep'), bar = $('years');
   pane.style.zIndex = 250; // over today's map, under tracks and huts
-  const paper = pane.appendChild(L.DomUtil.create('div', 'paper')); // so today's map never shows through while old tiles load
+  const paper = pane.appendChild(L.DomUtil.create('div', 'oldpaper')); // so today's map never shows through while old tiles load
+  paper.hidden = true; // until an old map is on
   let on = false, year = 1969, layer = null, share = 0.5;
 
   const phone = () => innerWidth <= 760;
@@ -71,5 +72,5 @@ export function createSweep({ map, height, tiles }) {
   map.on('moveend', note);
   new ResizeObserver(place).observe($('panel'));
 
-  return { toggle(to = !on) { if (to !== on) { on = to; draw(); } return on; }, isOn: () => on };
+  return { toggle(to = !on) { if (to !== on) { on = to; draw(); } return on; }, isOn: () => on, pick(to, part = share) { year = to; share = part; draw(); } };
 }
