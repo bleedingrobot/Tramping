@@ -29,6 +29,15 @@ export function trips(tramps, sleeps, reach) {
   return out.filter((x) => x.length > 1).reverse();
 }
 
+const from = (t) => first(t)[3] ?? Date.parse(t.date || 0) / 1000, to = (t) => last(t)[3] ?? from(t);
+/** Any tramps in the order they were walked. */
+export const inOrder = (list) => [...list].sort((a, b) => from(a) - from(b));
+/** The tramps that could be joined to this one by hand, the closest in time first. Two recordings of the same hours can't be. */
+export function joinable(t, tramps) {
+  const wait = (x) => Math.max(from(x) - to(t), from(t) - to(x));
+  return tramps.filter((x) => x !== t && wait(x) >= 0).sort((a, b) => wait(a) - wait(b));
+}
+
 /** One name for several days: the words they all start with, without "day 1" and the like, or the first day's name. */
 export function nameFor(names) {
   const words = names.map((n) => n.trim().split(/\s+/)), same = [];

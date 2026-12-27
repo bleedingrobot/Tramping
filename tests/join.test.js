@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysOf, join, nameFor, split, trips } from '../src/join.js';
+import { daysOf, inOrder, join, joinable, nameFor, split, trips } from '../src/join.js';
 import { measure } from '../src/analyse.js';
 import { clipSecs } from '../src/look/film.js';
 
@@ -23,6 +23,11 @@ test('walks from home on two days are not a trip, but day trips from a hut are',
   const round = (id, start) => { const w = walk(id, -38.8, -38.75, start); w.points.at(-1)[0] = -38.8; return w; }, two = [round('a', T), round('b', T + DAY)];
   assert.deepEqual(trips(two, []), []);
   assert.deepEqual(ids(trips(two, [{ lat: -38.801, lon: 177 }])), [['a', 'b']]);
+});
+test('any tramp can be joined by hand, the closest in time first, unless it was recorded at the same time', () => {
+  const [a, b, c] = three(), later = walk('later', -39, -38.9, T + 30 * DAY), twin = walk('twin', -38.8, -38.7, T + DAY + H);
+  assert.deepEqual(joinable(b, [later, a, twin, c, b]).map((t) => t.id), ['a', 'c', 'later']);
+  assert.deepEqual(inOrder([later, c, a]).map((t) => t.id), ['a', 'c', 'later']);
 });
 test('names are put together', () => {
   assert.equal(nameFor(['Lake Waikaremoana Day 1', 'Lake Waikaremoana Day 2']), 'Lake Waikaremoana');
