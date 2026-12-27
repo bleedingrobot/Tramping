@@ -32,6 +32,7 @@ const ICONS = {
   ready: '<path d="M8 8V5.5a4 4 0 0 1 8 0V8M5 21V11a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10zM9 21v-6h6v6M9 11.5h6"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
   backup: '<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>',
+  sos: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.3"/>',
   links: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 const GO = '<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -51,6 +52,7 @@ function first(notes) {
     <h3>Map style</h3><div class="styles">${MAPS.map(([k, t]) => `<button data-map="${k}" aria-pressed="${look.map === k}"><img src="/art/style-${k}.webp" width="480" height="300" alt="">${t}</button>`).join('')}</div>
     <p><small>Bright sun is easiest to read outdoors.</small></p>
     <h3>Maps and going offline</h3><ul class="setlist">${page('downloads')}${row('data-ready', 'ready', 'Get ready to go', 'Fetch the newest of everything before you leave')}</ul>
+    <h3>If things go wrong</h3><ul class="setlist">${row('data-sos="first"', 'sos', 'Emergency guide', 'Your grid reference to read out, and what to do')}</ul>
     <h3>Show and hide</h3><ul class="setlist">${['map', 'light', 'huts', 'extras', 'play'].map(page).join('')}</ul>
     <h3>You and your record</h3><ul class="setlist">${['account', 'links', 'backup'].map(page).join('')}</ul>
     <button class="link" data-lookreset>Put the map style and switches back to how they started</button>`;
