@@ -23,13 +23,13 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     const { hut, m } = nearestHut(huts, p.lat, p.lon);
     return m <= AT_HUT ? hut.name : m < 30000 ? `${m < 1000 ? `${Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(1)} km`} from ${hut.name}` : `${Math.round(m / 1000)} km from ${hut.name}`;
   }
-  const told = (p) => [(p.fall && fallName(p.fall)) || (p.dip && dipName(p.dip)) || where(p), p.t && `${when(photoDay(p))}, ${clock(p)}`].filter(Boolean).join('. ');
+  const told = (p) => [(p.fall && fallName(p.fall)) || (p.dip && dipName(p.dip)) || (p.tree && treeName(p.tree)) || where(p), p.t && `${when(photoDay(p))}, ${clock(p)}`].filter(Boolean).join('. ');
   const byTime = (list) => [...list].sort((a, b) => a.t - b.t);
   const placed = () => state.photos.filter((p) => p.lat !== null);
   const lost = () => byTime(state.photos.filter((p) => p.lat === null));
   const atHut = (hut) => byTime(state.photos.filter((p) => hutOf(p) === hut));
   const atPin = (pin) => byTime(state.photos.filter((p) => p.lat !== null && distance(p.lat, p.lon, pin.lat, pin.lon) < AT_PIN));
-  /** The ones taken of a waterfall, hot spring or swimming spot from its page, and any others from right beside it. as: 'fall' or 'dip'. */
+  /** The ones taken of a waterfall, hot spring, swimming spot or giant tree from its page, and any others from right beside it. as: 'fall', 'dip' or 'tree'. */
   const ofSpot = (s, as) => byTime(state.photos.filter((p) => (p[as] ? p[as] === s.key : p.lat !== null && distance(p.lat, p.lon, s.lat, s.lon) < AT_SPOT)));
   function onTramp(t) {
     const from = t.points[0][3], to = t.points.at(-1)[3];
@@ -70,6 +70,10 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
   function dipPhotos(d) {
     const list = ofSpot(d, 'dip');
     return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true, 'Take a photo of this place')}`;
+  }
+  function treePhotos(t) {
+    const list = ofSpot(t, 'tree');
+    return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true, 'Take a photo of this tree')}`;
   }
   function trampPhotos(t) {
     const list = onTramp(t);
@@ -118,20 +122,20 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     el.type = 'file';
     if (kind === 'snap') { el.accept = 'image/*'; el.capture = 'environment'; nowAt = position(); }
     else { el.multiple = true; if (kind === 'photos') el.accept = 'image/*'; }
-    const fall = ui.open?.fall ?? null, dip = ui.open?.dip ?? null, hut = ui.open?.hut ?? (fall ? { ...fall, name: fallName(fall.key) } : dip ? { ...dip, name: dipName(dip.key) } : ui.open?.pin ? { ...ui.open.pin, name: 'this track note' } : null);
-    el.onchange = () => { if (el.files.length) add([...el.files], { hut, fall, dip, snapped: kind === 'snap' }); };
+    const fall = ui.open?.fall ?? null, dip = ui.open?.dip ?? null, tree = ui.open?.tree ?? null, hut = ui.open?.hut ?? (fall ? { ...fall, name: fallName(fall.key) } : dip ? { ...dip, name: dipName(dip.key) } : tree ? tree : ui.open?.pin ? { ...ui.open.pin, name: 'this track note' } : null);
+    el.onchange = () => { if (el.files.length) add([...el.files], { hut, fall, dip, tree, snapped: kind === 'snap' }); };
     el.click();
   }
   const tidy = (n) => (n === null ? null : +n.toFixed(6));
   const have = (t, file) => t && file && state.photos.find((p) => p.t === t && p.file === file);
-  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null }) {
+  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null, tree = null }) {
     const id = newId();
     await keepPhoto(id, blob);
-    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }) });
+    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }), ...(tree && { tree: tree.key }) });
     return state.photos.at(-1);
   }
-  /** fall, dip: the waterfall, hot spring or swimming spot they are of. stay: leave the page where it is. Gives the photos, with any that were here before. */
-  async function add(files, { hut = null, fall = null, dip = null, snapped = false, stay = false } = {}) {
+  /** fall, dip, tree: the waterfall, hot spring, swimming spot or giant tree they are of. stay: leave the page where it is. Gives the photos, with any that were here before. */
+  async function add(files, { hut = null, fall = null, dip = null, tree = null, snapped = false, stay = false } = {}) {
     const from = { photo: 0, tramp: 0, here: 0, hut: 0, none: 0 }, added = [], here = [];
     let failed = 0, linked = 0;
     for (const [i, f] of files.entries()) {
@@ -140,13 +144,13 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
         const x = await readTaken(f);
         if (snapped && !x.t) x.t = Math.round(Date.now() / 1000);
         const had = have(x.t, f.name);
-        if (had) { here.push(had); for (const [as, s] of [['fall', fall], ['dip', dip]]) if (s && had[as] !== s.key) { had[as] = s.key; linked++; } continue; }
+        if (had) { here.push(had); for (const [as, s] of [['fall', fall], ['dip', dip], ['tree', tree]]) if (s && had[as] !== s.key) { had[as] = s.key; linked++; } continue; }
         let how = 'photo', at = x.lat === null ? null : x;
         if (!at) { how = 'tramp'; at = placeAt(state.tramps, x.t); }
         if (!at && (snapped || (x.t && Math.abs(Date.now() / 1000 - x.t) < 900))) { how = 'here'; at = await (nowAt ??= position()); }
         if (!at && hut) { how = 'hut'; at = hut; }
         if (!at) how = 'none';
-        added.push(await store(f, { t: x.t, lat: at?.lat ?? null, lon: at?.lon ?? null, file: f.name, fall, dip }));
+        added.push(await store(f, { t: x.t, lat: at?.lat ?? null, lon: at?.lon ?? null, file: f.name, fall, dip, tree }));
         from[how]++;
       } catch (e) { console.warn('Photo not added', e); failed++; }
     }
@@ -159,7 +163,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     ].filter(Boolean);
     toast(added.length ? `${plural(added.length, 'photo')} added` : 'No photos added', bits.join('. '));
     if (stay) { if (added.length) draw(); return [...added, ...here]; }
-    if ((fall && ui.open?.fall === fall) || (dip && ui.open?.dip === dip)) return added.length || linked ? draw() : undefined; // they are on this page wherever they were taken from
+    if ((fall && ui.open?.fall === fall) || (dip && ui.open?.dip === dip) || (tree && ui.open?.tree === tree)) return added.length || linked ? draw() : undefined; // they are on this page wherever they were taken from
     if (!added.length) return;
     const { hut: openHut, pin } = ui.open ?? {};
     if (from.none || !(openHut ? atHut(openHut) : pin ? atPin(pin) : []).length) go({ photos: true }); else draw();
@@ -371,5 +375,5 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     else return false;
     return true;
   }
-  return { atHut, onTramp, view, takeoutView, hutPhotos, pinPhotos, fallPhotos, dipPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb };
+  return { atHut, onTramp, view, takeoutView, hutPhotos, pinPhotos, fallPhotos, dipPhotos, treePhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb };
 }
