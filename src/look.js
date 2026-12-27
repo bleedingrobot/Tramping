@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, dips: true, lost: true, land: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, plants: true, histories: true, reports: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, falls: true, dips: true, lost: true, land: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, reports: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -42,6 +42,7 @@ export const SWITCHES = [
   ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
   ['origins', 'Place name stories', 'A sign on each peak, river and place whose name has a recorded origin'],
   ['badges', 'Badges', 'Challenges to work on, and a patch when you finish one'],
+  ['araroa', 'Te Araroa', 'How much of the trail from Cape Reinga to Bluff your recorded tramps have covered'],
   ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
   ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],
   ['birds', 'Birds at each hut', 'What you are likely to meet, their calls, and the ones you have heard or seen'],

@@ -25,6 +25,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
+- **Te Araroa:** how much of the national trail the recorded tramps have covered, section by section, on both maps (`src/araroa.js`).
 - **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
@@ -115,6 +116,10 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 ## Waterfalls
 
 `scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls. A photo added from a waterfall's page keeps its id as `fall`, so it shows there however far off it was taken.
+
+## Te Araroa
+
+`scripts/araroa.py` makes `src/data/araroa.json` from the section routes that Te Araroa Trust shares at https://www.teararoa.org.nz/trail-maps. It is part of the site's own code and loads after the page, so it works with no reception. The Trust refreshes its files through the year, so run the script again with the newest and change `SEASON`; it warns if a name or a bypass no longer fits. The ferries are left out, and bypasses are kept but not counted in the total. The total is measured along the section lines, and is about 20 km more than the Trust's kilometre markers give. `src/walked.js` does the counting, with a network for each section because it measures a whole network at the scale of one latitude. Against James2's recordings the Trust's line was mostly within 10 m and at most 41 m off, so the 60 m limit fits.
 
 ## Hot springs and swimming spots
 
@@ -253,6 +258,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
+- Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
 - Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
