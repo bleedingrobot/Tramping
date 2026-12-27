@@ -2,6 +2,7 @@
 // The list is src/data/lost.json, kept by hand; scripts/lost.py finds more on the old maps. It comes with the site, so it works with no reception.
 import { distance, onMap } from './geo.js';
 import { plain } from './names.js';
+import { lostPictures } from './then.js';
 
 const FIRST = 60; // how many the list shows before Show all
 
@@ -53,6 +54,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
     return `<button class="back" data-losts>All lost huts</button><h2>${esc(title(h))}</h2>
       <p class="warned">${after ? `This is the old hut, which is gone. Today's is ${esc(after.name)}.` : `This hut is ${ending(h) ? '' : 'probably '}gone. Don't count on any shelter here.`}</p>
       ${facts.length ? `<dl class="lostfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${look.then ? lostPictures(h.key, esc) : ''}
       ${h.story.map((p) => `<p>${esc(p)}</p>`).join('') || `<p>We have no story for this one. It is on the old map${h.years.length > 1 ? 's' : ''}, but not on today's map or in today's hut list. It may have been pulled down, renamed or moved, or still stand as a private hut.</p>`}
       ${after ? `<h3>What stands there now</h3><div class="mine"><button data-hut="${after.id}">${esc(after.name)}</button></div>` : ''}
       ${h.years.length ? `<button class="go" data-lostold>See it on the ${h.years.at(-1)} map</button>` : ''}
@@ -61,6 +63,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
       ${next.length ? `<h3>Other lost huts near here</h3><ul>${next.map(({ x, m }) => row(x, `${far(m)} away`)).join('')}</ul>` : ''}
       ${h.sources.length ? `<p class="from">From ${h.sources.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join(', ')}.</p>` : ''}
       ${h.sources.some(([name]) => /^Tararua Tramping Club/.test(name)) ? '<p class="fine">With thanks to the Tararua Tramping Club, who let us draw on what they have published.</p>' : ''}
+      ${h.sources.some(([name]) => /^Wellington Tramping/.test(name)) ? '<p class="fine">With thanks to the Wellington Tramping and Mountaineering Club for the use of its archive.</p>' : ''}
       <p><small>${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}. ${PLACE[h.place]} ${h.years.length ? CREDIT : ''}</small></p>`;
   }
   /** For a hut's page: the ones it took over from, then the closest. */

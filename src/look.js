@@ -66,7 +66,7 @@ export const SWITCHES = [
   ['histories', 'Hut histories', 'Who built each hut, what stood there before and what has happened since'],
   ['footprints', 'Tararua Footprints', 'The Tararua Tramping Club\'s route descriptions, on hut pages and the Plan tab'],
   ['reports', 'Trip reports', 'Links from huts to the Tararua and Wellington tramping clubs\' reports of trips there'],
-  ['then', 'Then and now', 'Old photos of huts from the Tararua Tramping Club, with yours beside them'],
+  ['then', 'Then and now', 'Old photos of huts from the Tararua and Wellington tramping clubs, with yours beside them'],
   ['flyshots', 'Photos in flybys and videos', 'Each photo comes up where you took it'],
   ['music', 'Music in videos', 'Choose a track each time you make a video, or no music'],
   ['stats', 'Flyby numbers', 'Altitude, distance, time and heart rate'],
