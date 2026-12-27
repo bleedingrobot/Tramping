@@ -20,6 +20,7 @@ import { TENT } from './camps.js';
 import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
+import { koreroSign } from './korero.js';
 import { dipSign, title as dipTitle } from './dips.js';
 import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
@@ -37,7 +38,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onKorero, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -543,8 +544,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     fall: { label: (h) => h.name || 'Waterfall', told: (h) => `${h.name || 'Unnamed'}, waterfall`, sign: fallSign, tap: (h) => onFall(h) },
     dip: { label: dipTitle, told: (h) => `${dipTitle(h)}, ${h.hot ? 'hot spring' : 'swimming spot'}`, sign: dipSign, tap: (h) => onDip(h) },
     lost: { label: lostTitle, told: (h) => `${h.name || 'Unnamed'}, lost hut`, sign: lostSign, tap: (h) => onLost(h) },
+    korero: { label: (h) => h.name, told: (h) => `${h.name}, a Māori story`, sign: koreroSign, tap: (h) => onKorero(h) },
   };
-  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost');
+  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost'), setKorero = (list) => putTales(list, 'korero');
   function putTales(list, sort) {
     tales = tales.filter((p) => { if (p.sort === sort) p.el?.remove(); return p.sort !== sort; }).concat(list.map((h) => ({ h, sort, el: null, end: true, tale: true, wide: TALES[sort].label(h).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
@@ -1216,5 +1218,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setKorero, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

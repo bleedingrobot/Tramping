@@ -178,6 +178,15 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
 
+## Māori stories of the land
+
+`src/data/korero.json` is kept by hand and is part of the site's own code, so it works with no reception. Rules for adding to it:
+
+- Only what an iwi has published itself: its statements in a Treaty settlement deed, or its own website. Not Te Ara, Wikipedia or a collector's book. `source` links to it, and `page` is the page of the PDF file, which is not always the number printed on it.
+- `brief` is a short summary in our words. The iwi's own words are not copied: Te Tari Whakatau licenses its site CC BY 4.0 but leaves out what belongs to others, and iwi wrote these statements. To show the full words, ask the iwi.
+- Two iwi who tell of the same place each get their own entry in `tellings`, and neither is corrected by the other.
+- Leave out places where the statement is about burials, or says that people should keep away.
+
 ## Day walks and place names
 
 `scripts/daywalks.py` makes `src/data/daywalks.json` and `src/data/placenames.json`. Both are part of the site's own code, loaded after the page, so they work with no reception. Walks DOC gives more than a day for are left out. A walk starts at the end of its line nearest a road, and its page says when that is over 200 m off. DOC's line is sometimes only part of a walk, or a group of tracks: `fit` in `src/walks.js` spots those by their time, leaves out the length and never marks them as walked. Otherwise a walk is walked once a recording covers 70% of it. Council tracks are not in DOC's list.
