@@ -20,6 +20,7 @@ import { TENT } from './camps.js';
 import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
+import { strangeSign, told as strangeTold } from './strange.js';
 import { dipSign, title as dipTitle } from './dips.js';
 import { treeSign } from './trees.js';
 import { spotSign, title as spotTitle } from './mystery.js';
@@ -39,7 +40,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onTree, onSecret, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onTree, onStrange, onSecret, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -544,11 +545,12 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     name: { label: (h) => h.name, told: (h) => `${h.name}, the story of its name`, sign: nameSign, tap: (h) => onName(h) },
     fall: { label: (h) => h.name || 'Waterfall', told: (h) => `${h.name || 'Unnamed'}, waterfall`, sign: fallSign, tap: (h) => onFall(h) },
     dip: { label: dipTitle, told: (h) => `${dipTitle(h)}, ${h.hot ? 'hot spring' : 'swimming spot'}`, sign: dipSign, tap: (h) => onDip(h) },
+    strange: { label: (h) => h.name, told: strangeTold, sign: strangeSign, tap: (h) => onStrange(h) },
     lost: { label: lostTitle, told: (h) => `${h.name || 'Unnamed'}, lost hut`, sign: lostSign, tap: (h) => onLost(h) },
     tree: { label: (h) => h.name, told: (h) => `${h.name}, giant or famous tree`, sign: treeSign, tap: (h) => onTree(h) },
     secret: { label: spotTitle, told: (h) => `${spotTitle(h)}, mystery spot you have found`, sign: spotSign, tap: (h) => onSecret(h) },
   };
-  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost'), setTrees = (list) => putTales(list, 'tree'), setSecrets = (list) => putTales(list, 'secret');
+  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost'), setTrees = (list) => putTales(list, 'tree'), setStrange = (list) => putTales(list, 'strange'), setSecrets = (list) => putTales(list, 'secret');
   function putTales(list, sort) {
     tales = tales.filter((p) => { if (p.sort === sort) p.el?.remove(); return p.sort !== sort; }).concat(list.map((h) => ({ h, sort, el: null, end: true, tale: true, wide: TALES[sort].label(h).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
@@ -1220,5 +1222,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setTrees, setSecrets, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setTrees, setStrange, setSecrets, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
