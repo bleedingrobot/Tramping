@@ -257,6 +257,16 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 
 Not for navigation.
 
+## Emergency guide
+
+The red SOS button beside the map, a row in Settings and a button on the Today page open it. `/#emergency` does too, and Android offers that when the site's home screen icon is held down. `src/sos.js` is the page, `src/look/rescue.js` its pictures and `src/data/emergency.json` the advice.
+
+- It must open with nothing but the site's own code: no fetches, no files from `public/`, no 3D map.
+- Every part names its sources in `from`, and a test checks that. The advice is shortened from New Zealand rescue, outdoor and first aid organisations (iPhone's satellite steps are Apple's, and satellite texting is One NZ's). Don't add advice without a source, and change `checked` only after reading them all again. Check the phone numbers first.
+- `src/gridref.js` turns a position into a Topo50 grid reference, rounded to the nearest 100 m. It was checked against the map server of the Department of Conservation (1,429 huts, all within a millimetre) and the sheet names against LINZ's calculator. The Chathams have a grid of their own, so only latitude and longitude show there.
+- The page looks for the position itself while it is open, without moving the map. In low battery mode it stops once it is within 25 m, and has a Check again button.
+- Nothing is sent or dialled by itself. Call 111 and Text it to someone open the phone's own apps.
+
 ## The Back button
 
 `src/trail.js` gives each page, the topo map and anything that covers the screen a step in the browser's history, so Back on a phone closes one at a time. A new thing that covers the whole screen needs a line in `COVERS` in `src/main.js`.
