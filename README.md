@@ -13,6 +13,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
+- **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -25,6 +26,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
+- **Te Araroa:** how much of the national trail the recorded tramps have covered, section by section, on both maps (`src/araroa.js`).
 - **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`).
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
@@ -132,6 +134,11 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 `scripts/joins.json` holds short pieces of road that our track sources leave out, such as the one through Tōtaranui campground, and `scripts/join_tracks.py` adds them to the networks. Without that one, the Abel Tasman Coast Track is cut in two.
 
+
+## Te Araroa
+
+`scripts/araroa.py` makes `src/data/araroa.json` from the section routes that Te Araroa Trust shares at https://www.teararoa.org.nz/trail-maps. It is part of the site's own code and loads after the page, so it works with no reception. The Trust refreshes its files through the year, so run the script again with the newest and change `SEASON`; it warns if a name or a bypass no longer fits. The ferries are left out, and bypasses are kept but not counted in the total. The total is measured along the section lines, and is about 20 km more than the Trust's kilometre markers give. `src/walked.js` does the counting, with a network for each section because it measures a whole network at the scale of one latitude. Against James2's recordings the Trust's line was mostly within 10 m and at most 41 m off, so the 60 m limit fits.
+
 ## Hot springs and swimming spots
 
 `scripts/dips.py` makes `src/data/dips.json`, which comes with the site like the waterfalls. The hot springs are LINZ's Topo50 ones and OpenStreetMap's, with those of one place put together. The swimming spots are the campsites and places where DOC suggests a swim, plus the few that OpenStreetMap marks. `scripts/dips.json` holds the words and the choices, made by reading DOC's pages on 27 December 2026.
@@ -141,6 +148,17 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 - LAWA's list of tested swimming spots is not used: its terms allow personal use only, and anything more needs written permission.
 - `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
 - Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
+
+## Lost huts
+
+`src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. So far that covers 1999 for the whole country, and 1969 and 1979 for the Tararua, Ruahine, Aorangi and Taranaki maps. Each line has:
+
+- `place`: how the hut was placed. `listed` is a published position (for Te Urewera, today's Topo50, which still shows huts that were burnt in 2022), `mark` the hut's own square on an old map, `map` its label on an old map, and `rough` a description, or today's hut on about the same site.
+- `years`: the old maps that show it. The last one is what "See it on the old map" opens.
+- `built`, `gone`, `why`, `story`, `sources`: only where someone has published them. A story is in our own words and must have a source.
+- `now`: the hut that took its place, if it is one of ours. A hut that shares its name with one of today's within 3 km must have this, or a test fails.
+
+A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
 
 ## Day walks and place names
 
@@ -169,6 +187,12 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 `src/routes.js` holds the rules. A GPX file has its points in order but does not say which way the guide's words go, or whether the other way is safe. So `way` is `one`, `better`, `either` or empty for "not said", and is only ever set by a person: never guess it. Pasting the guide's words turns the route round if their "From A to B" goes the other way from the file. `joinRoutes` in `src/network.js` puts routes on the network for plans. Going against a one way route costs a plan so much that it is only used when nothing else joins the stops, and plans and trip sheets warn whenever they go against the arrows. Trip ideas don't use guided routes.
 
 Routes people add are kept in their record and synced as `guide` items. `src/data/guided.json` holds the ones that come with the site, for everyone. A file whose creator is routeguides.co.nz is never taken as a tramp, so it bags no huts.
+
+## Tararua Footprints
+
+The Tararua Tramping Club's route guide, on Tararua hut pages, on plans that follow its routes, and on a page of its own from the Plan tab (`src/footprints.js`). The words are the club's, unchanged, in `public/footprints/tararua.json`: never shorten or reword them there. The club said yes to using what it has made public, with credit, so every route credits the club and Merv Rodgers, who gave it the text.
+
+To bring in a newer copy, save the guide's pages as `scripts/footprints.py` describes, five seconds apart, run that, and then `node scripts/footprints_lines.mjs`. The first leaves out menus, quotations, the hut details and alerts the club's site takes from DOC, and people's names and phone numbers, which stay off this public repository. The second works out which huts each route goes to, and a line on the mapped tracks for the ones listed in `scripts/footprints_ways.json`. Those lines are ours, not the club's, and the page says so. Compare the hours it prints with the guide's: where a track is closed or missing, the way found is a long detour, and the route should have no line. Run it again when the track network is baked again.
 
 ## Road ends
 
@@ -202,6 +226,12 @@ An optional layer, off until it is switched on in Settings or from the Plan tab.
 
 `scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
 
+## Phone signal
+
+An optional layer like the one for access land, off until it is switched on in Settings or from the Plan tab. Stripes show where a phone is likely to have a signal, and a tap says how far off the nearest is. Hut pages say whether to expect one, and plans say where each day's way has it, whether or not the layer is on. `src/signal.js` holds all of it.
+
+`scripts/bake_signal.py` builds `public/signal/<area>.json` for every map, the sheets included. It works out which ground has a clear line to a cell tower on OpenStreetMap: likely within 15 km, possible within 35. On farmland it adds the networks' own coverage from the Commerce Commission, which is updated about once a year and only downloads in a browser. That file marks whole parcels of land, so it calls all of a forest park uncovered, tops included: never use it on conservation land. The script's notes say how the result was checked. It is an estimate, so the wording is always "likely", "possible" and "none expected", with the advice to carry a beacon. Keep it that way.
+
 ## What rock is this?
 
 A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs and tramps still come first.
@@ -210,7 +240,7 @@ A tap on bare ground, on either map, says what it is made of, how old it is and 
 
 ## Offline and topo maps
 
-`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps topo tiles, today's and MapsPast's, until someone clears them. Only a full device lets go of the longest unseen. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country.
+`src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps topo tiles, today's and MapsPast's, until someone clears them. Only a full device lets go of the longest unseen. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country, and its **Download everything** button adds the old maps and full copies of the person's own photos. After that, whatever is new on the site saves by itself on Wi-Fi.
 
 `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes. The home ranges go to zoom 15; the others stop at 14, near huts and tracks, and are enlarged from there. Under and between the areas lies a map of the whole country to zoom 12, which every device saves along with its areas.
 
@@ -236,6 +266,7 @@ LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the 
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data
+python scripts/bake_signal.py <file> <date>        # phone signal, after bake_land.py, from a file to download by hand; see the script
 LINZ_KEY=... python scripts/pack_topo.py <area>  # only the areas named, after bake_tracks.py
 python scripts/pack_old.py <area>                 # the old maps of a home area, from MapsPast's scans; add a year in src/old.js too
 python scripts/pack_old.py --rest                # and of the rest of the country, about two hours the first time
@@ -260,17 +291,21 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
+- Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
 - Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
+- Tararua Footprints: text by Merv Rodgers, given to the Tararua Tramping Club, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), used with the club's permission, so not for commercial use.
 - Rock: GNS Science. Heron, D.W. (custodian) 2023, Geological Map of New Zealand 1:250 000 (4th ed.), https://doi.org/10.21420/5XTJ-5718, CC BY 4.0, simplified.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
 - Public access land: Herenga ā Nuku Aotearoa, the Outdoor Access Commission, CC BY 4.0 (its [copyright page](https://www.herengaanuku.govt.nz/copyright-and-attribution/), which the data service points to), from LINZ, DOC and council records. Parcels of the same sort are joined and outlines eased by a few metres.
+- Phone signal: worked out from cell towers, © OpenStreetMap contributors, by way of Overture Maps, which puts the files in `public/signal/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and off conservation land from the [Commerce Commission](https://www.comcom.govt.nz/regulated-industries/telecommunications/monitoring-the-telecommunications-market/telecommunications-connectivity-map)'s 4G coverage as at 30 June 2025, CC BY 4.0 (its [copyright page](https://comcom.govt.nz/using-our-website/copyright)).
 - Birds: records from [GBIF](https://www.gbif.org), CC0 and CC BY 4.0. Calls: Department of Conservation, reusable with credit, and iNaturalist observers, CC0 and CC BY 4.0. Photos: iNaturalist observers, CC0 and CC BY 4.0. Each is named on the bird's page.
 - Music for videos: made for this site with [ACE-Step v1 3.5B](https://huggingface.co/ACE-Step/ACE-Step-v1-3.5B) (Apache 2.0). `scripts/music/README.md` has the words and seeds.
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
@@ -304,6 +339,7 @@ A phone stops a page's downloads when it sleeps or shows another app. `backAgain
 
 - `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
 - `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one. A download that breaks off waits for the connection and carries on, in the middle of a file if need be. Saved files and tile lists are only opened when a tile is asked for, so keep it that way: reading them all as the site opened took seconds on a phone with the whole country saved.
+- Everything the site ships must be reachable by Download everything: `tests/everything.test.js` fails if a topo pack is left out, or if a folder in `public/` is missing from the list in `vite.config.js`.
 - `src/ahead.js` keeps a ten-day forecast for places spread over the kept areas, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.
 - `src/ready.js` is the Get ready to go page, which fetches all of this and shows what is saved and how old it is.
 - After days away the sign-in has to be renewed. Until then the person stays signed in on the page and changes wait on the device.

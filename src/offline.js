@@ -80,16 +80,16 @@ export async function dropFiles(id) {
   for (const r of await cache.keys()) if (areaOf(new URL(r.url).pathname) === id) await cache.delete(r);
   if (areas[id]) areas[id].have = 0;
 }
-/** Each area's files, as { id: { have, total } } in bytes. It is kept up to date as they are saved. */
-const areas = {};
-const count = ([path, f], way) => { const id = areaOf(path); if (areas[id]) areas[id].have += way * f[1]; };
+/** Each area's files, as { id: { have, total } } in bytes, with what is for the whole site under "site". It is kept up to date as they are saved. */
+const areas = {}, shelf = (path) => areaOf(path) ?? 'site';
+const count = ([path, f], way) => { const id = shelf(path); if (areas[id]) areas[id].have += way * f[1]; };
 export async function countFiles() {
   const r = await fetch('/files.json'), small = smallScreen();
   if (!r.ok) return areas;
-  const list = Object.entries(await r.json()).filter(([path]) => areaOf(path) && !(small && LARGE.test(path)));
+  const list = Object.entries(await r.json()).filter(([path]) => !(small && LARGE.test(path)));
   const left = new Set(await caches.open('files').then((c) => missing(c, list)).catch(() => list));
   for (const id of Object.keys(areas)) delete areas[id];
-  for (const f of list) { const a = areas[areaOf(f[0])] ??= { have: 0, total: 0 }; a.total += f[1][1]; if (!left.has(f)) a.have += f[1][1]; }
+  for (const f of list) { const a = areas[shelf(f[0])] ??= { have: 0, total: 0 }; a.total += f[1][1]; if (!left.has(f)) a.have += f[1][1]; }
   return areas;
 }
 /** Brings in a newer version of the site itself, if there is one. */

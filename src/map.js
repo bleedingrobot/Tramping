@@ -8,6 +8,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
+import { paintSignal } from './signal.js';
 import { MAPS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
@@ -18,6 +19,7 @@ import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
 import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
+import { lostSign, title as lostTitle } from './lost.js';
 import { dipSign, title as dipTitle } from './dips.js';
 import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
@@ -34,7 +36,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -232,18 +234,21 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     ground = null; tiles = []; height = null;
   }
 
-  // ---- Public access land ------------------------------------------------
-  let lands = [], shaded = false;
+  // ---- Public access land, rock and phone signal -------------------------
+  let lands = [], signals = [], shaded = false;
   let paint = paintLand;
   /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. The rock comes this way too, with a painter of its own. */
   function setLand(list, painter = paintLand) { lands = list; paint = painter; drawLand(); }
+  /** The same for where a phone has a signal, which goes on top. */
+  function setSignal(list) { signals = list; drawLand(); }
   function drawLand() {
     dirty = true;
     landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
-    if (!lands.length || !region) return;
+    if ((!lands.length && !signals.length) || !region) return;
     const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
     c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
-    if (!paint(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
+    const ctx = c.getContext('2d'), at = { x: region.x0, y: region.y0, scale }, painted = lands.length > 0 && paint(ctx, lands, { ...at, wash: 0.42, roads: false });
+    if (!paintSignal(ctx, signals, { ...at, maybe: { wash: 0.22 }, likely: { wash: 0.45 } }) && !painted) return;
     const t = landMap.value = new THREE.CanvasTexture(c);
     t.premultiplyAlpha = true;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -536,8 +541,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     name: { label: (h) => h.name, told: (h) => `${h.name}, the story of its name`, sign: nameSign, tap: (h) => onName(h) },
     fall: { label: (h) => h.name || 'Waterfall', told: (h) => `${h.name || 'Unnamed'}, waterfall`, sign: fallSign, tap: (h) => onFall(h) },
     dip: { label: dipTitle, told: (h) => `${dipTitle(h)}, ${h.hot ? 'hot spring' : 'swimming spot'}`, sign: dipSign, tap: (h) => onDip(h) },
+    lost: { label: lostTitle, told: (h) => `${h.name || 'Unnamed'}, lost hut`, sign: lostSign, tap: (h) => onLost(h) },
   };
-  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip');
+  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost');
   function putTales(list, sort) {
     tales = tales.filter((p) => { if (p.sort === sort) p.el?.remove(); return p.sort !== sort; }).concat(list.map((h) => ({ h, sort, el: null, end: true, tale: true, wide: TALES[sort].label(h).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
@@ -1147,5 +1153,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setTides, setNames, setFalls, setDips, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

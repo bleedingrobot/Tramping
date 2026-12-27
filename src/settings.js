@@ -4,17 +4,17 @@ import { low } from './low.js';
 
 /** Which page each switch is on. */
 export const GROUPS = {
-  map: ['names', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'land', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
+  map: ['names', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'lost', 'land', 'signal', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
-  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories', 'reports'],
-  extras: ['today', 'memories', 'around', 'badges', 'year', 'lines'],
+  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories', 'footprints', 'reports'],
+  extras: ['today', 'memories', 'around', 'badges', 'araroa', 'year', 'lines'],
   play: ['flyshots', 'music', 'stats', 'saver'],
   downloads: ['old'],
 };
 const TITLES = {
   map: ['What the map shows', 'Names, tracks, road ends, photos and more'],
   light: ['Light and weather on the 3D map', 'Moving sun, clouds and rivers'],
-  huts: ['Huts and stamps', 'Stamps, views, night sky, birds and histories'],
+  huts: ['Huts and stamps', 'Stamps, views, night sky, birds, histories and routes'],
   extras: ['Tramping extras', 'Today, looking back, badges and your year'],
   play: ['Flybys, videos and screen saver', 'Photos, music and numbers'],
   downloads: ['Maps on this device', ''],
