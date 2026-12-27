@@ -1,5 +1,6 @@
 // The trees and plants likely near each hut, how to tell them apart, and the ones someone has found. Finds are kept as
 // state.plants, { plant id: { date, hut } }, where hut is the nearest one, or '' if none was close.
+import { createAsk } from './ask.js';
 import list from './data/plants.json';
 import { nearestHut } from './near.js';
 import { state } from './store.js';
@@ -42,9 +43,9 @@ export function find(id, hut, today, plants = state.plants) {
 
 export function createPlants({ esc, plural, when, isoDay, huts, ui, keep, go, toast, look, here, areaName }) {
   const $ = (id) => document.getElementById(id), byId = new Map(huts.map((h) => [h.id, h]));
-  let table = null, asked = null, trouble = false;
-  const get = () => (asked ??= fetch('/plants/huts.json').then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); }).then((t) => { table = t; trouble = false; }, () => { asked = null; trouble = true; }));
-  const waiting = () => `<p>${trouble ? 'The plant list is not on this device yet. Open this page again when you are online.' : 'Fetching the plant list…'}</p>`;
+  let table = null;
+  const atHuts = createAsk('/plants/huts.json', (t) => { table = t; });
+  const waiting = () => `<p>${atHuts.failed ? 'The plant list is not on this device yet. Open this page again when you are online.' : 'Fetching the plant list…'}</p>`;
   const both = (p) => `${esc(p.name)}${p.maori ? ` <i lang="mi">${esc(p.maori)}</i>` : ''}`;
   const care = (p) => (p.care ? '<b class="care">Take care</b>' : '');
   const by = (x) => `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(x.by)}</a>, ${esc(x.lic)}`;
@@ -55,7 +56,7 @@ export function createPlants({ esc, plural, when, isoDay, huts, ui, keep, go, to
   /** The short list on a hut's page. */
   function atHut(h) {
     if (!look.plants) return '';
-    if (!table) { get().then(() => { if (ui.open?.hut === h && $('plants')) $('plants').outerHTML = atHut(h); }); return `<section id="plants"><h3>Trees and plants here</h3>${waiting()}</section>`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.hut === h && $('plants')) $('plants').outerHTML = atHut(h); }); return `<section id="plants"><h3>Trees and plants here</h3>${waiting()}</section>`; }
     const all = likely(table, h.id);
     if (!all) return `<section id="plants"><h3>Trees and plants here</h3><p>Too few plants have been recorded near here to say what is likely.</p><button class="alt" data-leaf="new">What plant is that?</button></section>`;
     return `<section id="plants"><h3>Trees and plants here</h3>${grid(all.slice(0, 6).map((x) => x.plant), h)}<button class="alt" data-plantsat="${h.id}">All ${all.length} likely plants</button></section>`;
@@ -63,7 +64,7 @@ export function createPlants({ esc, plural, when, isoDay, huts, ui, keep, go, to
   /** Every likely plant near a hut, by kind. */
   function hutPlants(id) {
     const h = byId.get(id), top = `<button class="back" data-hut="${id}">${esc(h.name)}</button><h2>Trees and plants near ${esc(h.name)}</h2>`;
-    if (!table) { get().then(() => { if (ui.open?.plantsAt === id) $('body').innerHTML = hutPlants(id); }); return `${top}${waiting()}`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.plantsAt === id) $('body').innerHTML = hutPlants(id); }); return `${top}${waiting()}`; }
     const all = (likely(table, id) ?? []).map((x) => x.plant);
     return `${top}<button class="go" data-leaf="new">What plant is that?</button><p>The most likely first in each list.</p>
       ${FORMS.map(([k, , title]) => { const l = all.filter((p) => p.form === k); return l.length ? `<h3>${title}</h3>${grid(l, h)}` : ''; }).join('')}${basis}${caution}`;
@@ -119,7 +120,7 @@ export function createPlants({ esc, plural, when, isoDay, huts, ui, keep, go, to
   }
   function leafView() {
     const top = '<button class="back" data-back>Done</button><h2>What plant is that?</h2>';
-    if (!table) { get().then(() => { if (ui.open?.leaf) redraw(); }); return `${top}${waiting()}`; }
+    if (!table) { atHuts.ask(() => { if (ui.open?.leaf) redraw(); }); return `${top}${waiting()}`; }
     const close = around(), near = fits(close, seen), far = fits(list.filter((p) => !close.includes(p)), seen), told = seen.form || seen.leaf || seen.long || seen.where || seen.signs.length || seen.colours.length;
     const one = (key, l) => l.map(([k, t]) => `<button data-sawplant="${key}" data-is="${k}" aria-pressed="${seen[key] === k}">${t}</button>`).join('');
     const many = (key, l, inner) => l.map((x) => `<button data-sawplant="${key}" data-is="${x[0]}" aria-pressed="${seen[key].includes(x[0])}"${key === 'colours' ? ` aria-label="${x[2]}"` : ''}>${inner(x)}</button>`).join('');
