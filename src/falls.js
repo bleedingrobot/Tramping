@@ -31,7 +31,7 @@ export function past(f, tramps, boxes = new WeakMap()) {
   }).map((t) => ({ t, m: against(t.points, f.lat, f.lon).m })).filter((x) => x.m <= PAST).sort((a, b) => (a.t.date || '').localeCompare(b.t.date || ''));
 }
 
-export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps, here, areaName, storyOf, keep, go, goTo, redraw, redrawHere, show, card, toast }) {
+export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps, here, areaName, storyOf, keep, go, goTo, redraw, redrawHere, show, card, toast, photos }) {
   let list = null, asked = null;
   const load = () => (asked ??= import('./data/falls.json').then((d) => { list = d.default.map(unpack); drawMarks(); if (ui.open?.falls || ui.open?.hut) redraw(); }, () => { asked = null; }));
   function drawMarks() { show('setFalls', look.falls && list ? list : []); }
@@ -85,6 +85,7 @@ export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps,
       <div class="figs">${f.drops.length ? `<div><b>${metres(f.drops[0])}</b><span>${f.drops.length > 1 ? 'tallest drop' : 'high'}</span></div>` : ''}${f.alt === null ? '' : `<div><b>${metres(f.alt)}</b><span>altitude</span></div>`}${f.track ? `<div><b>${far(f.track.m)}</b><span>to a track</span></div>` : ''}</div>
       ${f.drops.length > 1 ? `<p>LINZ maps ${f.drops.length} drops here: ${f.drops.map((d) => metres(d)).join(', ')}.</p>` : f.drops.length ? '' : '<p>LINZ gives no height for this one.</p>'}
       ${v ? `<label for="f-date">When you were here</label><input type="date" id="f-date" value="${esc(v.date)}"><button class="alt" data-fallbeen="${f.key}">Not been here after all</button>` : `<button class="go" data-fallbeen="${f.key}">I have been here</button>`}
+      ${photos(f)}
       <h3>Getting there</h3>${f.track ? `<p>The nearest track is ${f.track.name ? `<strong>${esc(f.track.name)}</strong>` : 'one with no name on the maps'}, ${far(f.track.m)} away in a straight line.${isUnofficial(f.track.kind) ? ' It is an unofficial route, and may be unmarked or overgrown.' : f.track.kind === 'route' ? ' It is a route, so it may be unmarked.' : ''}</p>` : '<p>No track on this site goes within 2 km.</p>'}
       <p><small>This doesn't say whether you can see the waterfall from the track, or get to it. Look at the topo map before you leave a track.</small></p>
       <button class="alt" data-fallat>Show it on the map</button>
@@ -118,6 +119,8 @@ export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps,
     if (ui.open?.fall === f) show('focus', f.lat, f.lon);
   }
   const find = (key) => list?.find((f) => f.key === key);
+  /** What to call one, or '' until the list has loaded. */
+  const nameOf = (key) => { const f = find(key); return f ? title(f) : ''; };
   /** Deals with a press on one of this file's buttons. False if it was not one. */
   function press(b) {
     const d = b.dataset;
@@ -138,5 +141,5 @@ export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps,
     document.getElementById('falllist').innerHTML = rows();
     return null;
   }
-  return { load, button, view, fallView, atHut, matching, pick, press, input, drawMarks, has: (ref) => !!look.falls && !!list?.some((f) => f.ref === ref) };
+  return { load, nameOf, button, view, fallView, atHut, matching, pick, press, input, drawMarks, has: (ref) => !!look.falls && !!list?.some((f) => f.ref === ref) };
 }

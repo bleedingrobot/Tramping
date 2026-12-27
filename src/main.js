@@ -1753,7 +1753,7 @@ const placer = createPlacer({
   },
 });
 
-const album = createAlbum({ esc, plural, when, huts, guides: guided.list, ui, keep, draw, go, toast, show, placer, setRegion });
+const album = createAlbum({ esc, plural, when, huts, guides: guided.list, ui, keep, draw, go, toast, show, placer, setRegion, fallName: (key) => falls.nameOf(key) });
 
 const birds = createBirds({ esc, plural, when, isoDay, huts, ui, keep, go, toast, look, areaName, here: () => gps.here });
 $('spot').onclick = () => birds.openSpot();
@@ -1772,7 +1772,7 @@ const pickName = (s) => { if (!placer.isPlacing()) names.pick(s); };
 
 // ---- Waterfalls ------------------------------------------------------------
 const falls = createFalls({
-  esc, plural, metres, when, huts, ui, look, keep, go, show, toast, redrawHere, areaName, here: hereId, tramps: () => state.tramps, card: (t) => trampCard(t), storyOf: (f) => names.ofRef(f.ref),
+  esc, plural, metres, when, huts, ui, look, keep, go, show, toast, redrawHere, areaName, here: hereId, tramps: () => state.tramps, card: (t) => trampCard(t), photos: album.fallPhotos, storyOf: (f) => names.ofRef(f.ref),
   redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); },
   goTo: (f) => (f.region && !onMap(hereId(), f.lat, f.lon) ? goThere({ region: f.region }) : null),
 });
@@ -2176,7 +2176,7 @@ addEventListener('drop', (e) => {
   if (!e.dataTransfer?.files.length) return;
   e.preventDefault();
   const files = [...e.dataTransfer.files], shots = files.filter((f) => f.type.startsWith('image/')), rest = files.filter((f) => !shots.includes(f));
-  if (shots.length) album.add(shots, { hut: ui.open?.hut ?? null });
+  if (shots.length) album.add(shots, { hut: ui.open?.hut ?? ui.open?.fall ?? null, fall: ui.open?.fall ?? null });
   if (rest.length) addFiles(rest);
 });
 

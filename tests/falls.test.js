@@ -49,3 +49,12 @@ test('visits are backed up, restored and synced, and show on the sign', () => {
   assert.equal(store.applyItem({ kind: 'fall', id: key, data: { date: '' }, edited: 10 }, new Set()), true);
   assert.deepEqual(store.state.falls, { [key]: { date: '' } });
 });
+test('a photo keeps the waterfall it is of when it syncs, and nothing that is not one', () => {
+  const photo = (fall) => ({ kind: 'photo', id: 'photo01', data: { id: 'photo01', t: 5, lat: -41, lon: 175, note: '', file: 'a.jpg', fall }, edited: 20 });
+  store.state.sync = {}; store.state.photos = [];
+  store.applyItem(photo(falls[0].key), new Set());
+  assert.equal(store.state.photos[0].fall, falls[0].key);
+  store.state.sync = {}; store.state.photos = [];
+  store.applyItem(photo('<b>'), new Set());
+  assert.equal('fall' in store.state.photos[0], false);
+});
