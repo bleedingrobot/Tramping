@@ -17,6 +17,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
+- **Plane wrecks:** where aircraft came down in the ranges between 1934 and 1963, on both maps, with what happened, who was aboard and what is left (`src/wrecks.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -202,6 +203,17 @@ A hut with no story is only known to be on an old map and not on today's. It may
 
 `src/data/strange.json` is kept by hand and is part of the site's own code, so the tales can be read with no reception. `src/strange.js` draws the signs, the list and the pages, and `src/look/tales.js` the pictures. Each tale has a `kind` (`ghost`, `bird`, `beast` or `odd`), the name of its picture in `art`, `when`, a one-line teaser in `line`, the `story`, what it may really have been in `maybe`, and `sources`. `place` is `spot` (the place itself), `near`, or `rough` (somewhere about there), and the page says which. Stories are in our own words, say who claimed what, and must have a source. Māori stories are left out, as they belong with the iwi who tell them.
 
+## Plane wrecks
+
+`src/data/wrecks.json` is kept by hand and loads after the page. Many of these places are graves, so the words are plain, there is nothing to tick off and no badge, and no page tells people how to get there. Each line has:
+
+- `place`: `map` where LINZ's Topo50 marks the wreck, or `rough` where it was put from a written description. A rough one has `within`, how many metres off it may be, and the page says so.
+- `aboard`, `died`, `crew`: how many, and their names where they are published. `grave` is for the ones where someone is buried at the site.
+- `left`: what someone has published about what is still there.
+- `story`, `sources`: in our own words, always with a source.
+
+Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat, and only two of them are away from the water. `note` is for what a page should say about its place on the map.
+
 ## Follow the explorers
 
 `scripts/explorers.json` is kept by hand: each journey's stops, in order, with the words for each and its sources. `via` points only steer the line. `scripts/explorers.py` finds the easiest way on foot between them on the 3D map's heights and writes `src/data/explorers.json`, so run it after changing a word or a place; a test fails if the two differ. No account drew a line, and each page says which parts are a guess.
@@ -357,6 +369,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Early explorers: our own words, from the sources named on each journey's page, among them Te Ara, NZHistory, the Department of Conservation and, with its permission, the Tararua Tramping Club. Lines are worked out from the terrain.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
+- Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
