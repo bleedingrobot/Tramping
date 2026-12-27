@@ -30,6 +30,7 @@ test('crashes from the last 50 years are left out', () => {
 });
 test('the words and order', () => {
   assert.equal(toll({ aboard: 1, died: 1 }), 'The pilot died');
+  assert.equal(toll({ aboard: 2, died: 2 }), 'Both aboard died');
   assert.equal(toll({ aboard: 4, died: 4 }), 'All 4 aboard died');
   assert.equal(toll({ aboard: 4, died: 2 }), '2 of the 4 aboard died');
   assert.equal(toll({ aboard: 2, died: 0 }), 'Everyone survived');

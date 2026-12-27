@@ -10,10 +10,10 @@ const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-NZ', { day:
 /** Oldest first. */
 export const inOrder = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 /** How many died, in a few words. */
-export const toll = (w) => (w.died === 0 ? 'Everyone survived' : w.died === w.aboard ? (w.died === 1 ? 'The pilot died' : `All ${w.died} aboard died`) : `${w.died} of the ${w.aboard} aboard died`);
+export const toll = (w) => (w.died === 0 ? 'Everyone survived' : w.died === w.aboard ? (w.died === 1 ? 'The pilot died' : w.died === 2 ? 'Both aboard died' : `All ${w.died} aboard died`) : `${w.died} of the ${w.aboard} aboard died`);
 /** How sure its place on the map is. */
 export function placed(w) {
-  if (w.place === 'map') return 'Placed where LINZ\'s Topo50 map marks an aircraft wreck.';
+  if (w.place === 'map') return `Placed where LINZ's Topo50 map marks a wreck.${w.note ? ` ${w.note}` : ''}`;
   const far = w.within < 1000 ? `${w.within} m` : `${w.within / 1000} km`;
   return `Placed from written descriptions, so the site may be up to about ${far} from the sign.`;
 }
@@ -51,7 +51,7 @@ export function createWrecks({ esc, plural, huts, ui, look, here, areaName, go, 
       ${near.length ? `<h3>Huts nearby</h3><div class="mine">${near.map(({ x }) => `<button data-hut="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       ${next.length ? `<h3>Other plane wrecks near here</h3><ul>${next.map(({ x, m }) => row(x, `${far(m)} away`)).join('')}</ul>` : ''}
       <p class="from">From ${w.sources.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join(', ')}.</p>
-      <p><small>${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}. ${placed(w)}${w.place === 'map' ? ' Map: LINZ, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.' : ''}</small></p>`;
+      <p><small>${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}. ${esc(placed(w))}${w.place === 'map' ? ' Map: LINZ, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.' : ''}</small></p>`;
   }
   /** For a hut's page: the ones within a few kilometres. */
   function atHut(x) {
