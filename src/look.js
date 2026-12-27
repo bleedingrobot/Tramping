@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, lost: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, lost: true, strange: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -36,6 +36,7 @@ export const SWITCHES = [
   ['tides', 'Tide signs on the map', 'A sign at each crossing and beach where the tide decides when you can pass'],
   ['falls', 'Waterfalls', 'A sign at each waterfall on LINZ\'s maps, to tick off when you have been there'],
   ['lost', 'Lost huts', 'A faint sign where a hut used to stand, with its story where there is one'],
+  ['strange', 'Strange tales', 'A sign where each ghost story, lost bird and strange beast is said to have been, to read about in a hut at night'],
   ['dips', 'Hot springs and swimming', 'A sign at each hot spring and known swimming spot, to tick off when you have been there'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal, on both maps. Tap a spot to see how far off the nearest is.'],

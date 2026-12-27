@@ -17,6 +17,7 @@ export const LAYERS = [
     ['dips', 'Hot springs', '<path d="M8 3q-2 2 0 4.5t0 4.5M15 3q-2 2 0 4.5t0 4.5M3 18q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
     ['tides', 'Tides', '<path d="M12 3v8M9 8l3 3 3-3M3 16q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0M3 20.5q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
     ['lost', 'Lost huts', '<path stroke-dasharray="3 2.5" d="M12 4 3 11.5h3V20h12v-8.5h3z"/>'],
+    ['strange', 'Strange tales', '<path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21l-2.2-2-2.1 2-2.2-2-2.2 2-2.1-2zM9.7 10v1M14.3 10v1"/>'],
     ['origins', 'Name stories', '<path d="M12 6C9 4 6 4 3 4.5V19c3-.5 6-.5 9 1.5 3-2 6-2 9-1.5V4.5C18 4 15 4 12 6zM12 6v14.5"/>'],
     ['photos', 'Photos', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
     ['pins', 'Track notes', '<path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/>'],
