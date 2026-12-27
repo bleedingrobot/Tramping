@@ -71,5 +71,5 @@ export function createSweep({ map, height, tiles }) {
   map.on('moveend', note);
   new ResizeObserver(place).observe($('panel'));
 
-  return { toggle(to = !on) { if (to !== on) { on = to; draw(); } return on; }, isOn: () => on };
+  return { toggle(to = !on) { if (to !== on) { on = to; draw(); } return on; }, isOn: () => on, pick(to) { if (to !== year) { year = to; draw(); } } };
 }

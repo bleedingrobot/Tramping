@@ -17,6 +17,7 @@ import { pixelsTo } from './tap.js';
 import { SIGN } from './roadends.js';
 import { TENT } from './camps.js';
 import { fallSign } from './falls.js';
+import { lostSign } from './lost.js';
 import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
@@ -32,7 +33,7 @@ const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onFall, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, onFall, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -525,23 +526,25 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
     }));
     dirty = true;
   }
-  // Place names with a story behind them, and waterfalls. There are thousands, so each gets its sign the first time it is to be seen.
+  // Place names with a story behind them, waterfalls and lost huts. There are thousands, so each gets its sign the first time it is to be seen.
   let tales = [];
-  function setNames(list) { putTales(list, false); }
-  function setFalls(list) { putTales(list, true); }
-  function putTales(list, fall) {
-    tales = tales.filter((p) => { if (!!p.h.fall === fall) p.el?.remove(); return !!p.h.fall !== fall; }).concat(list.map((h) => ({ h, el: null, end: true, tale: true, wide: (h.name || 'Waterfall').length * 7 + 30, sign: fresh(), name: fresh() })));
+  const NAMELESS = { fall: 'Waterfall', lost: 'Lost hut' }, sortOf = (h) => (h.fall ? 'fall' : h.lost ? 'lost' : 'name');
+  function setNames(list) { putTales(list, 'name'); }
+  function setFalls(list) { putTales(list, 'fall'); }
+  function setLost(list) { putTales(list, 'lost'); }
+  function putTales(list, sort) {
+    tales = tales.filter((p) => { if (sortOf(p.h) !== sort) return true; p.el?.remove(); return false; }).concat(list.map((h) => ({ h, el: null, end: true, tale: true, wide: (h.name || NAMELESS[sort]).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
   }
   function makeTale(p) {
     p.el = document.createElement('button');
     p.el.className = 'm end name';
-    p.el.innerHTML = p.h.fall ? fallSign(p.h) : nameSign(p.h);
+    p.el.innerHTML = p.h.fall ? fallSign(p.h) : p.h.lost ? lostSign(p.h) : nameSign(p.h);
     const label = document.createElement('span');
-    label.textContent = p.h.name || 'Waterfall';
+    label.textContent = p.h.name || NAMELESS[sortOf(p.h)];
     p.el.append(label);
-    p.el.setAttribute('aria-label', p.h.fall ? `${p.h.name || 'Unnamed'}, waterfall` : `${p.h.name}, the story of its name`);
-    p.el.addEventListener('click', () => (p.h.fall ? onFall : onName)(p.h));
+    p.el.setAttribute('aria-label', p.h.fall ? `${p.h.name || 'Unnamed'}, waterfall` : p.h.lost ? `${p.h.name || 'Unnamed'}, lost hut` : `${p.h.name}, the story of its name`);
+    p.el.addEventListener('click', () => (p.h.fall ? onFall : p.h.lost ? onLost : onName)(p.h));
     marks.append(p.el);
   }
   /** The names worth showing: near ones only, so that the signs come in as the view goes down to the ground. */
@@ -1137,5 +1140,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onName, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setFalls, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, tell, setHere, setEnds, setCamps, setNames, setFalls, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
