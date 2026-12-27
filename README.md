@@ -14,6 +14,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tide times:** 29 beaches, estuaries and river mouths on coastal walks where the tide decides when you can pass, with the hours to cross on any day. They are marked on both maps, and a plan that reaches one at the wrong time says so, says when to set off instead and offers first days that fit (`src/tides.js`).
 - **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
+- **Plane wrecks:** where aircraft came down in the ranges between 1934 and 1963, on both maps, with what happened, who was aboard and what is left (`src/wrecks.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -178,6 +179,17 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 A hut with no story is only known to be on an old map and not on today's. It may have been renamed or moved, and the page says so. Lost huts can't be bagged or put in a plan. The marks came out within about 90 m for four in five of the huts we could check.
 
+## Plane wrecks
+
+`src/data/wrecks.json` is kept by hand and loads after the page. Many of these places are graves, so the words are plain, there is nothing to tick off and no badge, and no page tells people how to get there. Each line has:
+
+- `place`: `map` where LINZ's Topo50 marks the wreck, or `rough` where it was put from a written description. A rough one has `within`, how many metres off it may be, and the page says so.
+- `aboard`, `died`, `crew`: how many, and their names where they are published. `grave` is for the ones where someone is buried at the site.
+- `left`: what someone has published about what is still there.
+- `story`, `sources`: in our own words, always with a source.
+
+Crashes from the last 50 years are left out, and a test checks it. LINZ marks inland wrecks as `historic=wreck` in the `pois` layer of its zoom 12 vector tiles. It does not say whether each is an aircraft or a boat.
+
 ## Day walks and place names
 
 `scripts/daywalks.py` makes `src/data/daywalks.json` and `src/data/placenames.json`. Both are part of the site's own code, loaded after the page, so they work with no reception. Walks DOC gives more than a day for are left out. A walk starts at the end of its line nearest a road, and its page says when that is over 200 m off. DOC's line is sometimes only part of a walk, or a group of tracks: `fit` in `src/walks.js` spots those by their time, leaves out the length and never marks them as walked. Otherwise a walk is walked once a recording covers 70% of it. Council tracks are not in DOC's list.
@@ -321,6 +333,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
+- Plane wrecks: in our own words from the sources named on each page. The place of the Shingle Slip Knob wreck: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
