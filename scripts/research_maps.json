@@ -3882,5 +3882,42 @@
     "down": 40
    }
   ]
+ },
+ "omarukokere": {
+  "region": "kaweka",
+  "zoom": 14,
+  "box": [
+   -39.236,
+   176.262,
+   -39.286,
+   176.335
+  ],
+  "lines": [],
+  "places": [
+   {
+    "name": "Omarukokere Bivvy",
+    "at": [
+     -39.24943,
+     176.2919
+    ],
+    "side": "left"
+   },
+   {
+    "name": "Venison Tops Hut",
+    "at": [
+     -39.24679,
+     176.32076
+    ],
+    "side": "left",
+    "down": -34
+   },
+   {
+    "name": "Rocks Ahead Hut",
+    "at": [
+     -39.27543,
+     176.29661
+    ]
+   }
+  ]
  }
 }
