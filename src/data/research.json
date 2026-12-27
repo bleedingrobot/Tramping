@@ -7924,5 +7924,1298 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-saddle-choice",
+  "huts": [
+   "kaweka/makahu-saddle-hut",
+   "kaweka/dominie-hut",
+   "kaweka/kaweka-flats-bivvy",
+   "kaweka/iron-whare",
+   "kaweka/middle-hill-hut",
+   "kaweka/black-birch-bivouac"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All but Black Birch start from Makahu Saddle, at the end of Kaweka Road. Makahu Saddle Hut is 5 minutes from the car park and Dominie Hut 80 minutes up Makahu Spur.",
+   "Going north, DOC gives 1 h to Kaweka Flats Bivvy and 3 h to Middle Hill Hut. A Napier party of nine needed nearly 90 minutes to the bivvy, and 5 h 30 to Middle Hill with lunch (September 2026). They were out at the Middle Hill car park 8 h after starting.",
+   "Iron Whare is 30 to 40 minutes off that track, past Kaweka Flats. It can be done with the bivvy and Middle Hill in one long day if someone moves the car.",
+   "Black Birch Bivouac is 1 h 30 from Little's Clearing, 4 km before Makahu Saddle, or 1 h to 1 h 30 from Lotkow Road by a steep climb."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Makahu Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/makahu-saddle-hut/"
+   },
+   {
+    "name": "DOC: Dominie Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/dominie-hut/"
+   },
+   {
+    "name": "DOC: Kaweka Flats Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kaweka-flats-bivvy/"
+   },
+   {
+    "name": "DOC: Iron Whare",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/iron-whare/"
+   },
+   {
+    "name": "DOC: Middle Hill Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/middle-hill-hut/"
+   },
+   {
+    "name": "DOC: Black Birch Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/black-birch-bivouac/"
+   },
+   {
+    "name": "Napier club report, September 2026",
+    "url": "https://www.napiertrampingclub.org.nz/09/a-big-but-beautiful-day-along-the-kawekas-with-some-not-so-flat-flats/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-saddle-hazards",
+  "huts": [
+   "kaweka/makahu-saddle-hut",
+   "kaweka/dominie-hut",
+   "kaweka/kaweka-flats-bivvy",
+   "kaweka/iron-whare",
+   "kaweka/middle-hill-hut",
+   "kaweka/black-birch-bivouac"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Many trees are down between Makahu Saddle and Middle Hill, from the February 2026 storm and winds since. Orange markers went with them in places, and some stream beds have changed (September and October 2026).",
+   "There is a scree slope and a gorge with a climb of about 300 m before Middle Hill.",
+   "The track to Iron Whare is poorly marked. DOC keeps it for people who can navigate well.",
+   "Makahu Spur above Dominie is open to very strong wind. DOC says gusts over 180 km/h are not rare on the tops."
+  ],
+  "sources": [
+   {
+    "name": "Napier club report, September 2026",
+    "url": "https://www.napiertrampingclub.org.nz/09/a-big-but-beautiful-day-along-the-kawekas-with-some-not-so-flat-flats/"
+   },
+   {
+    "name": "Napier club report, October 2026",
+    "url": "https://www.napiertrampingclub.org.nz/10/kaweka-js-ruled-out-so-we-go-for-alternative-history/"
+   },
+   {
+    "name": "DOC: Iron Whare",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/iron-whare/"
+   },
+   {
+    "name": "DOC: Dominie Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/dominie-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-saddle-state",
+  "huts": [
+   "kaweka/makahu-saddle-hut",
+   "kaweka/dominie-hut",
+   "kaweka/kaweka-flats-bivvy",
+   "kaweka/iron-whare",
+   "kaweka/middle-hill-hut",
+   "kaweka/black-birch-bivouac"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Makahu Saddle: 4 bunks and an open fire. Visitors found it cold and dirty in 2025. Close to the road, so it gets hard use.",
+   "Dominie: 2 bunks at 1,480 m, a water tank and no fire. Repainted and tied down again in February 2024. Cramped, with a great view.",
+   "Kaweka Flats: 2 bunks in a clearing with room for tents.",
+   "Iron Whare: a musterers' hut, probably from the 1870s. DOC says not to sleep in it now. The stream may be dry in summer.",
+   "Middle Hill: 6 bunks, a big deck and tank water. Volunteers replaced the roof, burner and woodshed in March 2025.",
+   "Black Birch: 2 bunks and a toilet at 1,060 m."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/dominie-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Dominie Hut",
+    "credit": "Photo: Evan Greensides, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Makahu Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/makahu-saddle-hut/"
+   },
+   {
+    "name": "DOC: Dominie Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/dominie-hut/"
+   },
+   {
+    "name": "DOC: Kaweka Flats Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kaweka-flats-bivvy/"
+   },
+   {
+    "name": "DOC: Iron Whare",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/iron-whare/"
+   },
+   {
+    "name": "DOC: Middle Hill Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/middle-hill-hut/"
+   },
+   {
+    "name": "DOC: Black Birch Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/black-birch-bivouac/"
+   },
+   {
+    "name": "Hut Bagger: Makahu Saddle Hut",
+    "url": "https://www.hutbagger.co.nz/huts/makahu-saddle-hut"
+   },
+   {
+    "name": "Hut Bagger: Dominie Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dominie-hut"
+   },
+   {
+    "name": "Hut Bagger: Middle Hill Hut",
+    "url": "https://www.hutbagger.co.nz/huts/middle-hill-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-roads",
+  "huts": [
+   "kaweka/back-ridge-bivouac",
+   "kaweka/back-ridge-hut",
+   "kaweka/ballard-hut",
+   "kaweka/black-birch-bivouac",
+   "kaweka/cameron-hut",
+   "kaweka/dominie-hut",
+   "kaweka/harkness-hut",
+   "kaweka/history-of-manson-hut",
+   "kaweka/iron-whare",
+   "kaweka/kaweka-flats-bivvy",
+   "kaweka/kiwi-mouth-hut",
+   "kaweka/kiwi-saddle-hut",
+   "kaweka/mackintosh-hut",
+   "kaweka/makahu-saddle-hut",
+   "kaweka/makino-hut",
+   "kaweka/mangatainoka-hut",
+   "kaweka/mangaturutu-hut",
+   "kaweka/manson-bivvy",
+   "kaweka/manson-hut",
+   "kaweka/middle-hill-hut",
+   "kaweka/ngaawapurua-hut",
+   "kaweka/omarukokere-bivvy",
+   "kaweka/otutu-hut",
+   "kaweka/rocks-ahead-bivouac",
+   "kaweka/rocks-ahead-hut",
+   "kaweka/studholme-saddle-hut",
+   "kaweka/te-puia-hut-lodge",
+   "kaweka/te-pukeohikarua-te-puke-hut",
+   "kaweka/tussock-hut",
+   "kaweka/venison-tops-hut-tira-lodge"
+  ],
+  "topic": "Getting there",
+  "points": [
+   "DOC recommends a 4WD on the park roads.",
+   "Lakes car park is reached by Kuripapango Road. Castle Rock Road is closed for logging.",
+   "Mackintosh car park is closed for logging, by DOC. Park by the closed gate at the end of Kuripapango Road, which adds 500 m. A Napier party found the forestry track open again in November 2026.",
+   "The last 600 m to Lawrence car park is too steep for a 2WD, and its swing bridge is gone. DOC's Mackintosh Hut page still describes crossing it.",
+   "Lotkow Road has two fords, and Makahu Road has one 7.5 km from its end. Heavy rain can close both. Snow can close Whittle and Kaweka roads."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kaweka Forest Park",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/"
+   },
+   {
+    "name": "Napier club report, November 2026",
+    "url": "https://www.napiertrampingclub.org.nz/11/echoes-of-the-blitz-from-a-bomb-site-through-booms-and-bush-and-back-again/"
+   },
+   {
+    "name": "DOC: Lotkow Road to Little's Clearing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/tracks/lotkow-road-to-littles-clearing/"
+   },
+   {
+    "name": "DOC: Te Puia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/tracks/te-puia-hut-track-and-mangatainoka-hot-springs/"
+   },
+   {
+    "name": "DOC: Mackintosh Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/mackintosh-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "kw-makahu-road-choice",
+  "huts": [
+   "kaweka/makino-hut",
+   "kaweka/te-puia-hut-lodge",
+   "kaweka/ballard-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Te Puia is 2 to 3 h up the Mohaka River from the end of Makahu Road, the easiest overnight in the park. Mangatainoka Hot Springs are 40 to 45 minutes further on.",
+   "Makino is 2 to 3 h up a ridge from the saddle just inside the park, where about four cars can park. Makino and Te Puia make a loop of 6 to 7 h, about 1 h 30 between the huts.",
+   "For all of them and Middle Hill, copy a Wellington party (February 2025): Makahu Road to Middle Hill (2 h) and over Whetu to Ballard the first day, Makino and Te Puia the next, then out.",
+   "Ballard is a dead end, 500 m off the main track. DOC gives 4 to 5 h from Makahu Saddle over Kaweka J, or 3 h to 3 h 30 on from Middle Hill."
+  ],
+  "gaps": [
+   "DOC's Ballard page can also be read as 3 h to 3 h 30 from Makahu Road itself. The 2025 party took about 7 h, so we did not use that."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Puia Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-puia-hut-lodge/"
+   },
+   {
+    "name": "DOC: Makino Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/makino-hut/"
+   },
+   {
+    "name": "DOC: Ballard Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ballard-hut/"
+   },
+   {
+    "name": "DOC: Te Puia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/tracks/te-puia-hut-track-and-mangatainoka-hot-springs/"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-06_hot-pools-and-hills-waitangi-weekend-2025"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-makahu-road-hazards",
+  "huts": [
+   "kaweka/makino-hut",
+   "kaweka/te-puia-hut-lodge",
+   "kaweka/ballard-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The way from Makino down to Te Puia is steep, and was rough from cyclone damage in February 2025. So was the drop to Ballard, which was badly washed out.",
+   "Whetu (1,650 m) and the main range are open tops with poles only.",
+   "Up the Mohaka past the hot springs is private land. Ask the landowner first.",
+   "Wasps are bad near Te Puia in the warmer months."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-06_hot-pools-and-hills-waitangi-weekend-2025"
+   },
+   {
+    "name": "DOC: Te Puia Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/tracks/te-puia-hut-track-and-mangatainoka-hot-springs/"
+   },
+   {
+    "name": "DOC: Te Puia Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-puia-hut-lodge/"
+   },
+   {
+    "name": "DOC: Ballard Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ballard-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-makahu-road-state",
+  "huts": [
+   "kaweka/makino-hut",
+   "kaweka/te-puia-hut-lodge",
+   "kaweka/ballard-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Te Puia: 24 beds, gas cookers, a burner, tank water and tent space. Must be booked. Wood runs out. Busy on weekends and in the roar.",
+   "Makino: 6 bunks and a burner. Volunteers gave it a new roof, deck, windows and woodshed in May 2026.",
+   "Ballard: 4 bunks and a burner at 1,400 m, relined and in very good order in February 2025. The tank water was greenish, so treat it. Few flat tent sites."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/makino-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Makino Hut",
+    "credit": "Photo: Andrej Ricnik, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Puia Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-puia-hut-lodge/"
+   },
+   {
+    "name": "DOC: Makino Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/makino-hut/"
+   },
+   {
+    "name": "DOC: Ballard Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ballard-hut/"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-06_hot-pools-and-hills-waitangi-weekend-2025"
+   },
+   {
+    "name": "Hut Bagger: Makino Hut",
+    "url": "https://www.hutbagger.co.nz/huts/makino-hut"
+   },
+   {
+    "name": "Hut Bagger: Ballard Hut",
+    "url": "https://www.hutbagger.co.nz/huts/ballard-hut"
+   },
+   {
+    "name": "Hut Bagger: Te Puia Hut",
+    "url": "https://www.hutbagger.co.nz/huts/te-puia-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-central-choice",
+  "huts": [
+   "kaweka/back-ridge-hut",
+   "kaweka/back-ridge-bivouac",
+   "kaweka/rocks-ahead-hut",
+   "kaweka/rocks-ahead-bivouac",
+   "kaweka/venison-tops-hut-tira-lodge",
+   "kaweka/mangaturutu-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Makahu Saddle over the main range: Back Ridge Hut 3 to 4 h, Back Ridge Bivouac 1 to 2 h more, then 1 to 2 h down to Rocks Ahead.",
+   "A loop of three or four days takes in most of them: on from Rocks Ahead to Venison Tops (Tira Lodge) in 1 h 30 to 2 h 30, then back by Ballard and the main range. Mangaturutu is 1 h 30 to 2 h north of Venison Tops, there and back.",
+   "Mangaturutu is also 4 h on from Makino Hut, with a 3 h climb out of the Makino River.",
+   "A very fit pair or group did Lakes car park to Rocks Ahead in a day in February 2026: 25.6 km, 2,400 m up, 10 h 30.",
+   "Back Ridge Hut is 400 m off the main track. The two Back Ridge shelters are different places, about 1 to 2 h apart."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Back Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/back-ridge-hut/"
+   },
+   {
+    "name": "DOC: Back Ridge Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/back-ridge-bivouac/"
+   },
+   {
+    "name": "DOC: Rocks Ahead Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/rocks-ahead-hut/"
+   },
+   {
+    "name": "DOC: Rocks Ahead Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/rocks-ahead-bivouac/"
+   },
+   {
+    "name": "DOC: Venison Tops Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/venison-tops-hut-tira-lodge/"
+   },
+   {
+    "name": "DOC: Mangaturutu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/mangaturutu-hut/"
+   },
+   {
+    "name": "Wellington club report, February 2026 (Rocks Ahead and Manson)",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-00_chasing-kaweka-vert-a-waitangi-mission-in"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-central-hazards",
+  "huts": [
+   "kaweka/back-ridge-hut",
+   "kaweka/back-ridge-bivouac",
+   "kaweka/rocks-ahead-hut",
+   "kaweka/rocks-ahead-bivouac",
+   "kaweka/venison-tops-hut-tira-lodge",
+   "kaweka/mangaturutu-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Rocks Ahead Bivouac is across the Ngaruroro River from Rocks Ahead Hut, by a hand-wound cableway. Read the instructions first. DOC says don't use it alone without a beacon. One of the February 2026 party got stuck halfway with the handle turned the wrong way.",
+   "The main range and Back Ridge are open, poled tops from 1,300 to 1,700 m. DOC says wind over 180 km/h is not rare, and it can be very cold in any month.",
+   "The Ngaruroro is a serious river. Don't plan to walk along it here."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rocks Ahead Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/rocks-ahead-bivouac/"
+   },
+   {
+    "name": "DOC: Back Ridge Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/back-ridge-bivouac/"
+   },
+   {
+    "name": "DOC: Ngaawapurua Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ngaawapurua-hut/"
+   },
+   {
+    "name": "Wellington club report, February 2026 (Rocks Ahead and Manson)",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-00_chasing-kaweka-vert-a-waitangi-mission-in"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-central-state",
+  "huts": [
+   "kaweka/back-ridge-hut",
+   "kaweka/back-ridge-bivouac",
+   "kaweka/rocks-ahead-hut",
+   "kaweka/rocks-ahead-bivouac",
+   "kaweka/venison-tops-hut-tira-lodge",
+   "kaweka/mangaturutu-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Rocks Ahead Hut: 4 bunks. In February 2026 volunteers swapped the open fire for a burner and built a deck and verandah.",
+   "Venison Tops: 12 bunks. A full overhaul in March 2026, with a new roof, burner and woodshed.",
+   "Back Ridge Hut: 4 bunks, a burner and water from the creek. Back Ridge Bivouac: 2 bunks, in great condition in February 2026.",
+   "Rocks Ahead Bivouac: 2 bunks, in fair shape in February 2026 but damp in the rain.",
+   "Mangaturutu: 6 bunks with an open fire. Cold and smoky, and good wood is scarce (October 2024). A fine lookout is 2 minutes behind it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/venison-tops-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Venison Tops Hut",
+    "credit": "Photo: John Mason, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2026 (Rocks Ahead and Manson)",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-00_chasing-kaweka-vert-a-waitangi-mission-in"
+   },
+   {
+    "name": "Hut Bagger: Rocks Ahead Hut",
+    "url": "https://www.hutbagger.co.nz/huts/rocks-ahead-hut"
+   },
+   {
+    "name": "Hut Bagger: Venison Tops Hut",
+    "url": "https://www.hutbagger.co.nz/huts/venison-tops-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangaturutu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangaturutu-hut"
+   },
+   {
+    "name": "Hut Bagger: Back Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/back-ridge-hut"
+   },
+   {
+    "name": "DOC: Back Ridge Bivouac",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/back-ridge-bivouac/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-south-choice",
+  "huts": [
+   "kaweka/mackintosh-hut",
+   "kaweka/studholme-saddle-hut",
+   "kaweka/kiwi-saddle-hut",
+   "kaweka/cameron-hut",
+   "kaweka/kiwi-mouth-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Kiwi Saddle and Studholme Saddle make a good loop from Lakes car park. A Wellington party (February 2026) took 4 h 20 to Kiwi Saddle, 4 h 20 on by Castle Camp to Studholme, and 4 h 10 out by the Rogue Ridge.",
+   "Mackintosh is 2 h 20 from the road (June 2024). Studholme is 5 to 6 h from the same start, or 3 h from Makahu Saddle over Kaweka J.",
+   "Cameron and Kiwi Mouth fit a loop with Kiwi Saddle: up the Ngaruroro River when it is low, and home over the tops. Cameron to Kiwi Mouth is by the river, and Kiwi Mouth to Kiwi Saddle is 2 to 3 h up Kiwi Creek.",
+   "By the river, Cameron is 9 km from Cameron car park. DOC says 3 to 4 h and at least 30 crossings. A visitor in March 2024 counted 14 and took 2 h 30, knee to mid-thigh deep."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-05_bimbling-our-way-through-the-kawekas-on"
+   },
+   {
+    "name": "Wellington club report, June 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-06-28_mackintosh-hut-kaweka-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Cameron Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cameron-hut"
+   },
+   {
+    "name": "DOC: Mackintosh Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/mackintosh-hut/"
+   },
+   {
+    "name": "DOC: Studholme Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/studholme-saddle-hut/"
+   },
+   {
+    "name": "DOC: Kiwi Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kiwi-saddle-hut/"
+   },
+   {
+    "name": "DOC: Cameron Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/cameron-hut/"
+   },
+   {
+    "name": "DOC: Kiwi Mouth Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kiwi-mouth-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-cameron-closure",
+  "huts": [
+   "kaweka/cameron-hut",
+   "kaweka/kiwi-mouth-hut",
+   "kaweka/kiwi-saddle-hut"
+  ],
+  "topic": "Closed track",
+  "points": [
+   "A sign at the Smith-Russell junction in November 2026 said the track down to Cameron Hut is closed because of fallen trees. That is the way that avoids the river, so check with DOC before you count on it.",
+   "DOC's pages for the hut and the track did not mention a closure when read on 27 December 2026."
+  ],
+  "gaps": [
+   "When the track will be cleared, and whether it affects the way from Kiwi Saddle to Kiwi Mouth."
+  ],
+  "sources": [
+   {
+    "name": "Napier club report, November 2026",
+    "url": "https://www.napiertrampingclub.org.nz/11/echoes-of-the-blitz-from-a-bomb-site-through-booms-and-bush-and-back-again/"
+   },
+   {
+    "name": "DOC: Cameron Hut by Mt Kuripapango",
+    "url": "https://www.doc.govt.nz/link/0032d3e779d148498a777595689d9b81.aspx"
+   },
+   {
+    "name": "DOC: Cameron Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/cameron-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "kw-south-hazards",
+  "huts": [
+   "kaweka/mackintosh-hut",
+   "kaweka/studholme-saddle-hut",
+   "kaweka/kiwi-saddle-hut",
+   "kaweka/cameron-hut",
+   "kaweka/kiwi-mouth-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Ngaruroro rises fast. There is no bridge at Cameron, and the west bank from the road to Kiwi Mouth is private Māori land. If you can manage the first two crossings, a visitor found the rest easier.",
+   "In Kiwi Creek, going up from Kiwi Mouth, a cairn about 3.5 km along marks where to climb out. It is easy to miss. In flood use the longer, very steep high track.",
+   "The Rogue Ridge needs some route finding, and there is a river to cross at the end. The drop to Studholme is steep and loose.",
+   "To Mackintosh: a slip has moved the climb onto a steep detour. From Lakes, the turn-off is on the left just after the second stream crossing, and easy to miss. That way was waist deep after rain in June 2024."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2026 (Rocks Ahead and Manson)",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-00_chasing-kaweka-vert-a-waitangi-mission-in"
+   },
+   {
+    "name": "Wellington club report, February 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-02-05_bimbling-our-way-through-the-kawekas-on"
+   },
+   {
+    "name": "Wellington club report, June 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-06-28_mackintosh-hut-kaweka-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Cameron Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cameron-hut"
+   },
+   {
+    "name": "Hut Bagger: Mackintosh Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mackintosh-hut"
+   },
+   {
+    "name": "DOC: Kiwi Mouth Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kiwi-mouth-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-south-state",
+  "huts": [
+   "kaweka/mackintosh-hut",
+   "kaweka/studholme-saddle-hut",
+   "kaweka/kiwi-saddle-hut",
+   "kaweka/cameron-hut",
+   "kaweka/kiwi-mouth-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Studholme: moved by helicopter in April 2024. It is now 300 to 500 m south of the old spot, where the old bivvy stood, and maps may still show the old one. 4 bunks, a good burner and stream water.",
+   "Kiwi Saddle: owned by the Heretaunga Tramping Club, so hut tickets and passes don't count. They suggest a $5 donation. Shut the door and windows: possums had got in by November 2026.",
+   "Mackintosh: 8 bunks, a burner and a swimming hole close by.",
+   "Cameron: 6 bunks, an open fire and river water.",
+   "Kiwi Mouth: 4 bunks, an open fire and creek water. The toilet is up the track beside the hut."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/kiwi-saddle-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kiwi Saddle Hut",
+    "credit": "Photo: Aaron K Hall, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Studholme Saddle Hut",
+    "url": "https://www.hutbagger.co.nz/huts/studholme-saddle-hut-relocated"
+   },
+   {
+    "name": "Napier club report, November 2026",
+    "url": "https://www.napiertrampingclub.org.nz/11/echoes-of-the-blitz-from-a-bomb-site-through-booms-and-bush-and-back-again/"
+   },
+   {
+    "name": "Hut Bagger: Mackintosh Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mackintosh-hut"
+   },
+   {
+    "name": "Hut Bagger: Kiwi Mouth Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kiwi-mouth-hut"
+   },
+   {
+    "name": "DOC: Studholme Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/studholme-saddle-hut/"
+   },
+   {
+    "name": "DOC: Kiwi Saddle Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kiwi-saddle-hut/"
+   },
+   {
+    "name": "DOC: Cameron Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/cameron-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-manson-choice",
+  "huts": [
+   "kaweka/manson-hut",
+   "kaweka/history-of-manson-hut",
+   "kaweka/manson-bivvy",
+   "kaweka/otutu-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Manson country is cut off by the Ngaruroro River. The two ways over it are the swing bridge at Kiwi Mouth and the cableway at Rocks Ahead.",
+   "Kiwi Mouth to Manson Hut is 2 h 30 to 3 h 30, steep at first. From Rocks Ahead it is 3 h 30 over Spion Kop. A fast party took that way in 3 h 30 in February 2026, then about 2 h down to Kiwi Mouth.",
+   "The historic Manson Hut is close to the newer one, by the stream.",
+   "Manson Bivvy is 2 h from Manson Hut, on a side spur. Otutu is 2 h 30 to 3 h 30 from Manson Hut or Rocks Ahead.",
+   "Allow at least four days from the road to see all four (our estimate)."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Manson Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/manson-hut/"
+   },
+   {
+    "name": "DOC: Manson Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/manson-bivvy/"
+   },
+   {
+    "name": "DOC: Otutu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/otutu-hut/"
+   },
+   {
+    "name": "DOC: Kiwi Mouth Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/kiwi-mouth-hut/"
+   },
+   {
+    "name": "DOC: History of Manson Hut",
+    "url": "https://www.doc.govt.nz/link/6acfeaf996ab4d468567bb5dd0d20b14.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2026 (Rocks Ahead and Manson)",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-00_chasing-kaweka-vert-a-waitangi-mission-in"
+   },
+   {
+    "name": "Hut Bagger: Otutu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/otutu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-manson-permission",
+  "huts": [
+   "kaweka/manson-hut",
+   "kaweka/history-of-manson-hut",
+   "kaweka/manson-bivvy",
+   "kaweka/otutu-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The old track from Otutu north to Ngaawapurua crosses private land. DOC closed it in 2002, and the bridge has gone. Don't use it without the owner's permission.",
+   "A visitor who went that way in June 2024 found the river waist high in a dry spell."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Otutu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/otutu-hut/"
+   },
+   {
+    "name": "DOC: Ngaawapurua Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ngaawapurua-hut/"
+   },
+   {
+    "name": "Hut Bagger: Ngaawapurua Hut",
+    "url": "https://www.hutbagger.co.nz/huts/ngaawapurua-hut"
+   },
+   {
+    "name": "Hut Bagger: Otutu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/otutu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "kw-manson-state",
+  "huts": [
+   "kaweka/manson-hut",
+   "kaweka/history-of-manson-hut",
+   "kaweka/manson-bivvy",
+   "kaweka/otutu-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Manson Hut: 6 bunks, a burner, tank water and a big verandah.",
+   "The historic Manson Hut: slab walls, built by musterers between 1946 and 1950, with an open fire. Treat it gently.",
+   "Otutu: 6 bunks, a burner, tank water and a covered deck. Well kept and little visited (June 2024).",
+   "Manson Bivvy: 2 bunks, just inside the bush edge at 1,250 m.",
+   "The tops between them are open and windy, with poor visibility in cloud."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Manson Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/manson-hut/"
+   },
+   {
+    "name": "DOC: History of Manson Hut",
+    "url": "https://www.doc.govt.nz/link/6acfeaf996ab4d468567bb5dd0d20b14.aspx"
+   },
+   {
+    "name": "DOC: Otutu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/otutu-hut/"
+   },
+   {
+    "name": "DOC: Manson Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/manson-bivvy/"
+   },
+   {
+    "name": "Hut Bagger: Otutu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/otutu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-north-choice",
+  "huts": [
+   "kaweka/te-pukeohikarua-te-puke-hut",
+   "kaweka/harkness-hut",
+   "kaweka/tussock-hut",
+   "kaweka/ngaawapurua-hut",
+   "kaweka/mangatainoka-hut",
+   "kaweka/omarukokere-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Te Puke, Harkness and Tussock are on the crossing between Boyd Hut and Makahu Saddle or Makino. From the west: Boyd to Tussock 2 to 3 h, Tussock to Harkness 2 to 3 h, Harkness to Te Puke 2 h 30 to 3 h, Te Puke to Mangaturutu 2 h 30 to 3 h.",
+   "A Wellington party walked Boyd to Te Puke in 9 h and Te Puke to Ballard in 8 h in October 2019.",
+   "Ngaawapurua is a dead end now, 2 h 30 to 3 h 30 down the stream from Harkness. DOC moved the last 1.5 km onto the hillside in 2025, out of the stream.",
+   "Mangatainoka is for people who navigate well: 5 to 6 h from Tussock or about 4 h from Te Puke, with no clear track in the river.",
+   "Omarukokere Bivvy has no track at all. Most people fly or raft in. On foot, an unmarked ridge drops from the Venison Tops to Rocks Ahead track to the river opposite, and then you must cross the Ngaruroro."
+  ],
+  "gaps": [
+   "A first-hand report of the ridge down to Omarukokere Bivvy, or its line on a map."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/omarukokere.webp",
+    "width": 1400,
+    "height": 1237,
+    "alt": "Map of the Ngaruroro River between Omarukokere Bivvy, Venison Tops Hut and Rocks Ahead Hut",
+    "key": [],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines traced by eye, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Puke Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-pukeohikarua-te-puke-hut/"
+   },
+   {
+    "name": "DOC: Harkness Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/harkness-hut/"
+   },
+   {
+    "name": "DOC: Tussock Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/tussock-hut/"
+   },
+   {
+    "name": "DOC: Ngaawapurua Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ngaawapurua-hut/"
+   },
+   {
+    "name": "DOC: Mangatainoka Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/mangatainoka-hut/"
+   },
+   {
+    "name": "DOC: Omarukokere Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/omarukokere-bivvy/"
+   },
+   {
+    "name": "Wellington club report, October 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-10-26_kaweka-kaimanawa-traverse"
+   },
+   {
+    "name": "Hut Bagger: Mangatainoka Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangatainoka-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-north-permission",
+  "huts": [
+   "kaweka/mangatainoka-hut",
+   "kaweka/ngaawapurua-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The park ends about 200 m from Mangatainoka Hut. Going down the river to Te Puia crosses Māori land, and you need permission from the owners.",
+   "At Ngaawapurua, the land over the Ngaruroro River is private and closed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangatainoka Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/mangatainoka-hut/"
+   },
+   {
+    "name": "DOC: Ngaawapurua Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/ngaawapurua-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "kw-north-hazards",
+  "huts": [
+   "kaweka/te-pukeohikarua-te-puke-hut",
+   "kaweka/harkness-hut",
+   "kaweka/tussock-hut",
+   "kaweka/ngaawapurua-hut",
+   "kaweka/mangatainoka-hut",
+   "kaweka/omarukokere-bivvy"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "There are many crossings of Harkness Stream, and the Ngaruroro to ford between Boyd and Tussock. Fine when low, not after heavy rain.",
+   "The Ngaruroro near Omarukokere has deep pools and fast water. DOC warns that fording it is hazardous.",
+   "Log jams block the streams near Mangatainoka (2024). The map line there misses the last kilometre, a visitor said: look for the start at the river fork.",
+   "The Te Puke tops are open to gales, and snow can fall in any month."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tussock Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/tussock-hut/"
+   },
+   {
+    "name": "DOC: Omarukokere Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/omarukokere-bivvy/"
+   },
+   {
+    "name": "DOC: Te Puke Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-pukeohikarua-te-puke-hut/"
+   },
+   {
+    "name": "Wellington club report, October 2019",
+    "url": "https://reports.wtmc.org.nz/reports/2019-10-26_kaweka-kaimanawa-traverse"
+   },
+   {
+    "name": "Hut Bagger: Mangatainoka Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangatainoka-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "kw-north-state",
+  "huts": [
+   "kaweka/te-pukeohikarua-te-puke-hut",
+   "kaweka/harkness-hut",
+   "kaweka/tussock-hut",
+   "kaweka/ngaawapurua-hut",
+   "kaweka/mangatainoka-hut",
+   "kaweka/omarukokere-bivvy"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Te Puke: 6 bunks. Volunteers put on a new roof and added a water tank and woodshed in February 2025, after a new burner in 2024. DOC's page still lists only the stream for water.",
+   "Harkness: 6 bunks, with a new burner and tank in May 2024.",
+   "Tussock: 6 or 8 bunks, a burner and a big deck.",
+   "Ngaawapurua: 6 bunks, a burner and plenty of tent space.",
+   "Mangatainoka: 6 bunks and a burner in a cold, shaded valley. River water.",
+   "Omarukokere: DOC calls it a two person bivvy, with a living area added on and room for tents."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/te-puke-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Te Puke Hut",
+    "credit": "Photo: Aaron K Hall, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Te Puke Hut",
+    "url": "https://www.hutbagger.co.nz/huts/te-puke-hut"
+   },
+   {
+    "name": "Hut Bagger: Harkness Hut",
+    "url": "https://www.hutbagger.co.nz/huts/harkness-hut"
+   },
+   {
+    "name": "Hut Bagger: Tussock Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tussock-hut"
+   },
+   {
+    "name": "Hut Bagger: Ngaawapurua Hut",
+    "url": "https://www.hutbagger.co.nz/huts/ngaawapurua-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangatainoka Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangatainoka-hut"
+   },
+   {
+    "name": "DOC: Omarukokere Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/omarukokere-bivvy/"
+   },
+   {
+    "name": "DOC: Te Puke Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/hawkes-bay/places/kaweka-forest-park/things-to-do/huts/te-pukeohikarua-te-puke-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "km-loop-choice",
+  "huts": [
+   "kaweka/oamaru-hut",
+   "kaweka/boyd-hut",
+   "kaweka/cascade-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Oamaru is easiest from Taharua Road, 12 km on a poled route through Poronui Station. A Wellington party took 2 h 40 in February 2025. By Te Iringa from Clements Mill Road it is 19 km, 6 to 8 h, with slips and faint places.",
+   "Oamaru to Boyd is 16 km: DOC says 4 to 6 h, and the party took 5 h. Boyd to Tussock took them 1 h 50.",
+   "Cascade is there and back by the Hinemaiaia Track from the end of Clements Mill Road, about 12 km. DOC's track page says 4 to 5 h and its hut page 6 to 8 h. A party took 6 h 30 in and 5 h 45 out in June 2024.",
+   "All three make a loop: Cascade to Boyd over Maungaorangi is a hard 22 km, 10 to 12 h. Cascade to the Te Iringa bridge by the Kaipo is 6 to 9 h."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boyd, Oamaru and Cascade Hut tracks",
+    "url": "https://www.doc.govt.nz/link/541125fdd7e740fb9c0beeb251b62401.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-06_oamaru-tussock-loop-kaimanawa-forest-park"
+   },
+   {
+    "name": "Wellington club report, June 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-06-21_cascade-hut-via-hinemaiaia-track-kaimanawa-forest"
+   },
+   {
+    "name": "DOC: Cascade Hut",
+    "url": "https://www.doc.govt.nz/link/b152bdadbcff4ef8921fbaf3711451aa.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "km-poronui-permission",
+  "huts": [
+   "kaweka/oamaru-hut",
+   "kaweka/boyd-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "You can walk the poled route through Poronui Station. DOC's conditions are no hunting, no bikes, and rifle bolts out.",
+   "Park beside the helicopter hangar at the end of Taharua Road.",
+   "Dogs need a DOC permit in the Kaimanawa park, and so does landing an aircraft."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boyd, Oamaru and Cascade Hut tracks",
+    "url": "https://www.doc.govt.nz/link/541125fdd7e740fb9c0beeb251b62401.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "km-loop-hazards",
+  "huts": [
+   "kaweka/oamaru-hut",
+   "kaweka/boyd-hut",
+   "kaweka/cascade-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Mohaka, Kaipo, Oamaru and Ngaruroro have no bridges on most of these ways. They were low and easy in February 2025 and can stop you after rain.",
+   "The Kaipo track to Cascade is overgrown, with log jams (August 2024). A visitor found it easier to stay near the river.",
+   "The Hinemaiaia Track has steep parts with fixed ropes, and a big hole that is eroding beside the track.",
+   "Maungaorangi is a poled route over open tops. DOC says take a map and compass.",
+   "Tall grass hides the Oamaru to Boyd track in places."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boyd, Oamaru and Cascade Hut tracks",
+    "url": "https://www.doc.govt.nz/link/541125fdd7e740fb9c0beeb251b62401.aspx"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-06_oamaru-tussock-loop-kaimanawa-forest-park"
+   },
+   {
+    "name": "Wellington club report, June 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-06-21_cascade-hut-via-hinemaiaia-track-kaimanawa-forest"
+   },
+   {
+    "name": "Hut Bagger: Cascade Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cascade-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "km-loop-state",
+  "huts": [
+   "kaweka/oamaru-hut",
+   "kaweka/boyd-hut",
+   "kaweka/cascade-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Oamaru: 12 bunks in two rooms, a burner and tents by the river. Busy with hunters and anglers. Rubbish and rats in February 2026. The tank was empty in January 2025, but the river is near.",
+   "Boyd: 16 bunks in two rooms, a burner and tank water, above the airstrip. New mattresses in 2024. Planes are noisy on fine days.",
+   "Cascade: 6 bunks, a burner and tank water, in tall beech forest. Anna Falls and a gorge with whio are close by."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/cascade-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Cascade Hut",
+    "credit": "Photo: Lateef Ahmad, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Oamaru Hut",
+    "url": "https://www.doc.govt.nz/link/04f02aebf07643e784da79cb9499a85c.aspx"
+   },
+   {
+    "name": "DOC: Boyd Hut",
+    "url": "https://www.doc.govt.nz/link/4841896069a848eeb886f30a12ce38a0.aspx"
+   },
+   {
+    "name": "DOC: Cascade Hut",
+    "url": "https://www.doc.govt.nz/link/b152bdadbcff4ef8921fbaf3711451aa.aspx"
+   },
+   {
+    "name": "Hut Bagger: Oamaru Hut",
+    "url": "https://www.hutbagger.co.nz/huts/oamaru-hut"
+   },
+   {
+    "name": "Hut Bagger: Boyd Hut",
+    "url": "https://www.hutbagger.co.nz/huts/boyd-hut"
+   },
+   {
+    "name": "Hut Bagger: Cascade Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cascade-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "km-waipakihi-choice",
+  "huts": [
+   "kaweka/waipakihi-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Umukarikari Track from Umukarikari Road, 14 km over the open range, 6 to 8 h by DOC. A Wellington party walked out that way in 4 h 40 in March 2026.",
+   "The best trip is a loop: in by the Urchin Track and up the Waipakihi River, out over Umukarikari. The same party took about 10 h in from Urchin campsite, 21 km with breaks, in low water.",
+   "The two road ends are close together off Kaimanawa Road."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Umukarikari Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/kaimanawa-forest-park/things-to-do/tracks/umukarikari-track-to-waipakihi-hut/"
+   },
+   {
+    "name": "Wellington club report, March 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-03-06_waipakihi-river"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "km-waipakihi-hazards",
+  "huts": [
+   "kaweka/waipakihi-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "You must cross the Waipakihi River to reach the hut, and there is no bridge. The river way crosses it many times, ankle to knee deep when low. Don't try it after heavy rain.",
+   "The Umukarikari Range is open and reaches 1,561 m, with poles. No water on top, and frost or snow can come in any season.",
+   "The last 500 m up the river to the hut is boggy."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Umukarikari Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/kaimanawa-forest-park/things-to-do/tracks/umukarikari-track-to-waipakihi-hut/"
+   },
+   {
+    "name": "Wellington club report, March 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-03-06_waipakihi-river"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "km-waipakihi-state",
+  "huts": [
+   "kaweka/waipakihi-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "12 bunks, a burner and tank water, with a wide view down the valley.",
+   "Popular. In March 2026 only two bunks were left for a party of five. There is room for a few tents.",
+   "Little firewood in April 2025, and many possums."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/kaweka/waipakihi-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Waipakihi Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waipakihi Hut",
+    "url": "https://www.doc.govt.nz/link/52694600cd7a465782471a67e54cce35.aspx"
+   },
+   {
+    "name": "Wellington club report, March 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-03-06_waipakihi-river"
+   },
+   {
+    "name": "Hut Bagger: Waipakihi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waipakihi-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "kw-matakuhia",
+  "huts": [
+   "kaweka/upper-matakuhia-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Walk 6.5 km south on the Matakuhia Track and stream from Matakuhia car park.",
+   "The car park is on forest roads that are a public right of way. Stay on the route DOC describes: from the south off State Highway 5 by Pohukura and Waipunga roads, or from the north through Minginui.",
+   "8 bunks and stream water. DOC says the fireplace can't be used. Volunteers replaced the floor in 2022 and planned a new burner, so it may be in by now.",
+   "A visitor in March 2025 counted 6 usable bunks."
+  ],
+  "gaps": [
+   "How long the walk takes, any trip report, and whether the new burner is in."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Upper Matakuhia Hut",
+    "url": "https://www.doc.govt.nz/link/0359b0886afd4be88b92fa8188b813f7.aspx"
+   },
+   {
+    "name": "Hut Bagger: Upper Matakuhia Hut",
+    "url": "https://www.hutbagger.co.nz/huts/upper-matakuhia-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
