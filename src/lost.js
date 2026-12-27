@@ -38,7 +38,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
     const all = onHere(), told = all.filter((h) => h.story.length).length;
     if (!all.length) return `${head}<p>None found here yet.</p>`;
     return `${head}<p>${plural(all.length, 'hut')} that stood here once${told ? `, ${told === all.length ? 'each' : told} with a story` : ''}. ${look.lost ? 'Tap one here or on the map.' : 'Turn on Lost huts in Settings to see them on the map.'}</p>
-      <p class="warn">Don't count on any of these for shelter.</p>
+      <p class="warned">Don't count on any of these for shelter.</p>
       <input type="search" id="l-find" placeholder="Find a lost hut" aria-label="Find a lost hut by name" value="${esc(ui.open.find ?? '')}">
       ${told && told < all.length ? `<div class="seg">${[['all', 'All'], ['told', 'With a story']].map(([k, t]) => `<button data-lostshow="${k}" aria-pressed="${(ui.open.which ?? 'all') === k}">${t}</button>`).join('')}</div>` : ''}
       <div id="lostlist">${rows()}</div>
@@ -51,7 +51,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
     const next = (list ?? []).filter((x) => x !== h).map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 8000).sort((a, b) => a.m - b.m).slice(0, 3);
     const after = h.now && huts.find((x) => x.id === h.now), facts = [h.built && ['Built', h.built], ending(h) && ['What happened', ending(h)], h.years.length && ['Old maps', onMaps(h)]].filter(Boolean);
     return `<button class="back" data-losts>All lost huts</button><h2>${esc(title(h))}</h2>
-      <p class="warn">This hut is gone. Don't count on any shelter here.</p>
+      <p class="warned">This hut is gone. Don't count on any shelter here.</p>
       ${facts.length ? `<dl class="lostfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${h.story.map((p) => `<p>${esc(p)}</p>`).join('') || `<p>We have no story for this one. It is on the old map${h.years.length > 1 ? 's' : ''}, but not on today's map or in today's hut list. It may have been pulled down, renamed or moved, or still stand as a private hut.</p>`}
       ${after ? `<h3>What stands there now</h3><div class="mine"><button data-hut="${after.id}">${esc(after.name)}</button></div>` : ''}

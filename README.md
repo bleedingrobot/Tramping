@@ -29,6 +29,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
+- **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 The gear button opens Settings (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
@@ -67,6 +68,12 @@ To put things back as they were at a moment, run `select backup.restore('<user i
 `src/data/birds.json` lists the birds, with credits for each photo and call. `public/birds/` holds the media and `huts.json`, the birds likely at each hut, all saved on every device (about 13 MB). Ticks are kept in the record as `birds`, by hut and bird.
 
 `scripts/birds/likely.py` counts open GBIF records (CC0 and CC BY) within about 10 km of each hut since 2000. Records are thick where people go birding and thin elsewhere, so it is a guide only. To add a bird or change a photo, edit `scripts/birds/sources.json` and `src/data/birds.json`, then run `scripts/birds/media.py <bird>`. Use exact species when searching iNaturalist: its name search mixes up species. Birds with no clear, open recording have no call.
+
+## Trees and plants
+
+`src/data/plants.json` is the guide: what each plant looks like, what it is mixed up with, warnings, and the answers `fits` in `src/plants.js` matches (`form`, `leaf`, `long`, `signs`, `colours`, `where`). `care` marks the ones that poison or sting. `public/plants/` holds the photos and `huts.json`, the plants likely near each hut, all saved on every device (about 18 MB). Finds are kept in the record as `plants`, one for each plant.
+
+`scripts/plants/likely.py` counts open GBIF records (CC0 and CC BY) around each hut and favours plants that suit its height, so it is a guide only. Run it again after adding, removing or reordering plants, as `huts.json` goes by their numbers. To add a plant or change a photo, edit `scripts/plants/sources.json` and `src/data/plants.json`, then run `scripts/plants/media.py <plant>`. Photos are CC0 or CC BY from iNaturalist, from records other people have confirmed, searched by exact species number.
 
 ## Shared links
 
@@ -151,6 +158,10 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 - This repository is public. Never put a landowner's name, number or address here.
 
 Every hut page has a button, Refresh research (or Research this hut, when there are no notes), that copies a prompt to paste to Claude. `askClaude` in `src/research.js` writes it from the hut's notes: what to check first, what is overdue and what is still to find out.
+
+## Hut histories
+
+`src/data/histories.json` holds them by hut id: `about` (optional, what is most worth knowing), `years` (each a year or decade and what happened, oldest first) and `sources` (`name`, `url`, and `club` on the Tararua Tramping Club's own pages, which adds a thank you). Where sources disagree the text says so. The club is happy for anything it has made public to be used here, as long as it is credited. Its website's robots.txt closes its magazine PDFs to automated reading, so ask for a copy rather than fetching them.
 
 ## Public access land
 
