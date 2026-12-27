@@ -79,7 +79,7 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:6px}
 #years{position:absolute;z-index:900;right:0;width:max-content;max-width:calc(100% - 20px);margin:0 auto 14px;padding:4px 4px 7px;border-radius:6px;background:var(--bush);box-shadow:0 4px 18px #0005;text-align:center}
 #yearpick{display:flex}#yearpick button{flex:1;min-width:62px;min-height:44px;border:0;border-radius:4px;background:none;color:var(--tus);font:700 20px var(--h);cursor:pointer}#yearpick [aria-pressed=true]{background:var(--tus);color:var(--bush)}
 #yearnote{display:block;margin:4px 8px 0;color:var(--tus);max-width:300px;line-height:1.35}
-#topomap .paper{position:absolute;background:#efe8d6}#topomap .paper[hidden]{display:none}
+#topomap .oldpaper{position:absolute;background:#efe8d6}#topomap .oldpaper[hidden]{display:none}
 #sweep[hidden],#years[hidden],body:not(.topo) #old,:is(.placing,.saving,.fly) :is(#sweep,#years),body:not(.sweeping) .then{display:none}
 .topo #topobox{visibility:visible}.topo #tilt,.topo #rot,.topo #foot{display:none!important}
 .credit{position:absolute;z-index:1000;top:0;left:var(--sheet);padding:3px 8px;background:#ffffffd9;color:#10241a;font-size:13px;max-width:calc(100% - var(--sheet) - 64px)}.credit a{color:inherit}
