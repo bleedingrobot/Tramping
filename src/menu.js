@@ -1,0 +1,68 @@
+// The two menus behind the map buttons: Layers, for what the map shows, and More, for what is used less often.
+import { look } from './look.js';
+
+/** The layers in the Layers menu, with short names. Each is also a switch in Settings, where it is explained. */
+export const LAYERS = [
+  ['Tracks', [
+    ['tracks', 'All tracks', '<path d="M5 21c0-6 5-5 6-9s-2-6 3-9"/><path d="M17 21c0-5 3-6 3-10" stroke-dasharray="2.5 3"/>'],
+    ['walked', 'Walked', '<path d="M4 20c6 0 3-7 8-7s3-8 8-8"/><circle cx="4" cy="20" r="1.5"/><circle cx="20" cy="5" r="1.5"/>'],
+    ['guided', 'Guided routes', '<path d="M3 12h16M14 7l5 5-5 5"/>'],
+  ]],
+  ['Places', [
+    ['names', 'Hut names', '<path d="M12 4 4 10.5h2.5V16h11v-5.5H20zM5 20h14"/>'],
+    ['ends', 'Road ends', '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M10 13.5v-7h2.6a2 2 0 0 1 0 4H10M12 17v4"/>'],
+    ['camps', 'Campsites', '<path d="M12 5 3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 13l-4 7M12 13l4 7"/>'],
+    ['falls', 'Waterfalls', '<path d="M4 4h5v11M14 4v11M9 4h6q3 0 5 2M4 20q2-2 4 0t4 0 4 0 4 0"/>'],
+    ['dips', 'Hot springs', '<path d="M8 3q-2 2 0 4.5t0 4.5M15 3q-2 2 0 4.5t0 4.5M3 18q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
+    ['tides', 'Tides', '<path d="M12 3v8M9 8l3 3 3-3M3 16q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0M3 20.5q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
+    ['lost', 'Lost huts', '<path stroke-dasharray="3 2.5" d="M12 4 3 11.5h3V20h12v-8.5h3z"/>'],
+    ['origins', 'Name stories', '<path d="M12 6C9 4 6 4 3 4.5V19c3-.5 6-.5 9 1.5 3-2 6-2 9-1.5V4.5C18 4 15 4 12 6zM12 6v14.5"/>'],
+    ['photos', 'Photos', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
+    ['pins', 'Track notes', '<path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/>'],
+  ]],
+  ['Colour the ground', [
+    ['land', 'Access land', '<path d="M3 20V7M21 20V7M3 10h18M3 15h18M8 10v5M16 10v5"/>'],
+    ['signal', 'Phone signal', '<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>'],
+    ['rockmap', 'Rock', '<path d="M2 8q5-4 10 0t10 0M2 13.5q5-4 10 0t10 0M2 19q5-4 10 0t10 0"/>'],
+  ]],
+];
+
+const chip = ([k, name, icon]) => `<button data-layer="${k}" aria-pressed="${look[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${name}</span></button>`;
+
+/**
+ * layers and more are the menus and openers their buttons. flip(key) turns a layer on or off.
+ * Pressing anything else in a menu, or another map button, puts it away.
+ */
+export function createMenus({ layers, more, tools, openers, flip }) {
+  const list = layers.querySelector('.list'), menus = [[openers.layers, layers], [openers.more, more]];
+  let from = null;
+  const isOpen = () => !layers.hidden || !more.hidden;
+  const draw = () => { list.innerHTML = LAYERS.map(([title, set]) => `<h3>${title}</h3><div class="chipgrid">${set.map(chip).join('')}</div>`).join(''); };
+  function close() {
+    if (!isOpen()) return;
+    const held = layers.contains(document.activeElement) || more.contains(document.activeElement);
+    for (const [b, m] of menus) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); }
+    if (held) from?.focus({ preventScroll: true });
+  }
+  for (const [b, m] of menus) {
+    b.addEventListener('click', () => {
+      const was = !m.hidden;
+      close();
+      if (was) return;
+      if (m === layers) draw();
+      m.hidden = false; m.scrollTop = 0; from = b;
+      b.setAttribute('aria-expanded', 'true');
+      m.querySelector('[data-shutmenu]').focus({ preventScroll: true });
+    });
+    m.addEventListener('click', async (e) => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      if (!el.dataset.layer) return close();
+      await flip(el.dataset.layer);
+      for (const x of list.querySelectorAll('[data-layer]')) x.setAttribute('aria-pressed', look[x.dataset.layer]); // one can turn another off
+    }, true); // before the button does its own work, so what it opens finds the menu gone
+  }
+  tools.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !menus.some(([x]) => x === b)) close(); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  return { isOpen, close };
+}

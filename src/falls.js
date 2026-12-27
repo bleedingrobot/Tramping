@@ -55,7 +55,7 @@ export function createFalls({ esc, plural, metres, when, huts, ui, look, tramps,
   }
   const onHere = () => (list ?? []).filter((f) => onMap(here(), f.lat, f.lon));
   const count = () => Object.keys(state.falls).length;
-  const button = () => (look.falls ? `<button class="lines" data-falls><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 4h16v13M23 4v13M18 4h12v13M30 4q8 0 16-2M8 21q3.3-3 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0"/></svg><span>Waterfalls${count() ? `<small>${count()} visited</small>` : ''}</span></button>` : '');
+  const button = () => `<button class="lines" data-falls><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 4h16v13M23 4v13M18 4h12v13M30 4q8 0 16-2M8 21q3.3-3 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0"/></svg><span>Waterfalls${count() ? `<small>${count()} visited</small>` : ''}</span></button>`;
 
   const SHOWN = { all: () => true, track: byTrack, been: (f) => been(f), past: (f) => !been(f) && passed(f).length > 0 };
   function rows() {
