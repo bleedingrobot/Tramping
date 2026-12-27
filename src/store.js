@@ -212,7 +212,7 @@ function merge(into, d, hutIds) {
   for (const p of Array.isArray(d.photos) ? d.photos : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.photos.some((q) => q.id === p.id)) continue;
     const at = Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && Number.isFinite(p.lat) && Number.isFinite(p.lon);
-    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }), ...(SPOT.test(p.fall) && { fall: p.fall }), ...(SPOT.test(p.dip) && { dip: p.dip }) }); // guess: placed going by the date alone. fall, dip: the waterfall, hot spring or swimming spot it is of
+    into.photos.push({ id: p.id, t: +p.t > 0 ? +p.t : 0, lat: at ? p.lat : null, lon: at ? p.lon : null, note: str(p.note, 1000), file: str(p.file, 200), ...(p.guess === true && at && { guess: true }), ...(SPOT.test(p.fall) && { fall: p.fall }), ...(SPOT.test(p.dip) && { dip: p.dip }), ...(/^[a-z0-9-]{3,40}$/.test(p.then ?? '') && { then: p.then }) }); // guess: placed going by the date alone. fall, dip: the waterfall, hot spring or swimming spot it is of. then: the old photo it goes beside
   }
   for (const p of Array.isArray(d.pins) ? d.pins : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.pins.some((q) => q.id === p.id)) continue;
