@@ -10,6 +10,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
+- **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
 - **Send to your watch:** saves a plan, or one day of it, as a GPX file that Garmin Connect opens as a course (`src/gpx.js`). Legs with no mapped track are straight lines, and the page says which. Garmin's own key can't add courses, and Chrome won't share GPX files, so it is a download.
@@ -100,6 +101,10 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 ## Campsites
 
 `src/data/camps.json` is made by `scripts/camps.py` from two DOC lists, and is part of the site's own code, so it works with no reception. Places set aside as nohoanga, and those DOC does not mark as public, are left out. `region` is null for the 74 that are on no area's map: they show on the maps and in the search, but can't be plan stops. A campsite within 300 m of a track is joined to it by `joinCamps` in `src/network.js` when an area loads. Those joins are kept apart in `beside`, so trip ideas and tracks walked see the network as it was. Campsites are never bagged.
+
+## Waterfalls
+
+`scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls.
 
 ## Day walks and place names
 
@@ -193,6 +198,7 @@ python scripts/hut_facts.py                      # bunks, types, closures and we
 curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.py gaz.csv   # place name stories, after rivers and peaks
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
+LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
@@ -201,6 +207,7 @@ LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the name
 
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
+- Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
