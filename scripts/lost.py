@@ -5,8 +5,9 @@
 
 It reads every zoom 14 tile of that year in public/topo (from pack_old.py) and prints each hut, bivouac, shelter or lodge
 label with no hut of today's, and nothing already in the list, within FAR metres. About half are worth keeping. Names are
-often misread, and some labels are farm huts, or a hut that moved a little and is still there. So check each on the map,
-take the place from the hut's little black square where there is one ("mark"), and from the label where not ("map").
+often misread, and some labels are farm huts, or a hut that moved a little and is still there. So check each on the map, and
+look its name up on hutbagger.co.nz, as a hut missing from today's map can still be standing. Take the place from the hut's
+little black square where there is one ("mark"), and from the label where not ("map").
 """
 import concurrent.futures as cf
 import io

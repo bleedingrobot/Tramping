@@ -169,7 +169,7 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 ## Lost huts
 
-`src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. So far that covers 1999 for the whole country, and 1969 and 1979 for the Tararua, Ruahine, Aorangi and Taranaki maps. Each line has:
+`src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. That covers 1979 and 1999 for the whole country, and 1969 for the Tararua, Ruahine, Aorangi and Taranaki maps. A hut missing from today's map and from DOC's list can still be standing, often privately, so look each one up on Hut Bagger before adding it. Hut Bagger also lists old huts that a later one replaced, which the maps can't show. Each line has:
 
 - `place`: how the hut was placed. `listed` is a published position (for Te Urewera, today's Topo50, which still shows huts that were burnt in 2022), `mark` the hut's own square on an old map, `map` its label on an old map, and `rough` a description, or today's hut on about the same site.
 - `years`: the old maps that show it. The last one is what "See it on the old map" opens.
