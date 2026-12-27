@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, korero: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, korero: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, iceage: false, lostbirds: true, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -49,6 +49,7 @@ export const SWITCHES = [
   ['trout', 'Trout near huts', 'A sign on rivers and lakes near huts that hold trout, with the licence you need and a link to the rules'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal, on both maps. Tap a spot to see how far off the nearest is.'],
+  ['iceage', 'Ice Age', 'The glaciers and cold tops of about 20,000 years ago, on both maps, with a slider on the 3D map that melts them. Tap the ice to see how deep it was.'],
   ['rock', 'What rock is this?', 'Tap the ground on either map to see what it is made of, how old it is and how it formed'],
   ['rockmap', 'Colour the maps by rock', 'A colour for each kind of rock, on both maps. Public access land steps aside while this is on.'],
   ['photos', 'Photos on the map', 'Small prints where each photo was taken'],
@@ -59,6 +60,7 @@ export const SWITCHES = [
   ['araroa', 'Te Araroa', 'How much of the trail from Cape Reinga to Bluff your recorded tramps have covered'],
   ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
   ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],
+  ['lostbirds', 'Ice Age and lost birds', 'How much ice lay over a hut, and the moa and other lost birds that lived there, on each hut page'],
   ['birds', 'Birds at each hut', 'What you are likely to meet, their calls, and the ones you have heard or seen'],
   ['plants', 'Trees and plants', 'What is likely to grow near each hut, how to tell plants apart, and the ones you have found'],
   ['histories', 'Hut histories', 'Who built each hut, what stood there before and what has happened since'],

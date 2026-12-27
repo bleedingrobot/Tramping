@@ -39,6 +39,9 @@ import { createBeyond, loadPicture } from './look/beyond.js';
 import { arrows } from './routes.js';
 import { choose, reach as readFrom, slant as lay, upright, write } from './waters.js';
 import { planFlight } from './look/flight.js';
+import { low } from './low.js';
+import { iceOn, loadIce, loadWhole, snowAt } from './ice.js';
+import { createIceAge, iceOf } from './look/iceage.js';
 import { PAPER, createInk, leanOf } from './look/ink.js';
 import { createGlyphs } from './look/glyphs.js';
 
@@ -51,7 +54,7 @@ const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 
 const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the ground a map style uses, if not the dawn ones
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -81,8 +84,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   const dome = makeSky();
   scene.add(dome);
   const ink = createInk();
+  const cold = createIceAge(LIFT);
   const sky = createSky({ scene, dome: skyColours, lift: LIFT, sharp });
-  const beyond = createBeyond({ scene, sky, dress, indexes, ch: CH, lift: LIFT, small, redraw: () => { dirty = true; } });
+  const beyond = createBeyond({ scene, sky, dress, indexes, ch: CH, lift: LIFT, small, iceUp: cold.u.iceUp, redraw: () => { dirty = true; } });
   const glyphs = createGlyphs({ scene, beyond, ink, lift: LIFT, redraw: () => { dirty = true; } });
   const rivers = createRivers({ scene, sky, heightAt, lift: LIFT, small });
   const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
@@ -148,7 +152,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     const u = Math.min(gw - 1.001, Math.max(0, (x / region.sx + 0.5) * (gw - 1)));
     const v = Math.min(gh - 1.001, Math.max(0, (z / region.sz + 0.5) * (gh - 1)));
     const c = u | 0, r = v | 0, fu = u - c, fv = v - r, i = r * gw + c;
-    return (height[i] * (1 - fu) + height[i + 1] * fu) * (1 - fv) + (height[i + gw] * (1 - fu) + height[i + gw + 1] * fu) * fv;
+    const at = (a) => (a[i] * (1 - fu) + a[i + 1] * fu) * (1 - fv) + (a[i + gw] * (1 - fu) + a[i + gw + 1] * fu) * fv;
+    return at(height) + (ice && cold.u.iceUp.value ? at(ice) * cold.u.iceUp.value : 0);
   }
   const place = (lat, lon, up = 0) => {
     const { x, z } = toWorld(region, lat, lon);
@@ -185,6 +190,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
       }`);
     sky.patch(s, own);
     ink.patch(s);
+    cold.patch(s);
   }
   /** The painted ground fades into haze at its edges. This takes the haze back out and lets the land beyond show through instead. */
   async function buildGround(tex, region, height, gw, gh) {
@@ -251,8 +257,57 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     tiles.forEach((g) => g.dispose());
     const mats = groundMats();
     mats[0].map.dispose(); mats.forEach((m) => m.dispose());
-    ground = null; tiles = []; height = null;
+    ground = null; tiles = []; height = null; ice = null;
   }
+
+  // ---- The Ice Age ---------------------------------------------------------
+  let ice = null, icy = false, iceGoal = 0, iceWait = 0; // metres of ice at each height of the area, whether it is wanted, and how much of it
+  /** Puts the ice of the area in view on its ground, and the country's on the land beyond. */
+  async function layIce() {
+    if (!icy || !region || !height) return;
+    const mine = region, grid = { data: height, w: gw, h: gh };
+    const lat = region.lat;
+    cold.u.snowFrom.value = snowAt(lat);
+    cold.u.tussock.value = THREE.MathUtils.smoothstep(-lat, 36.4, 37.6); // forest held on from about Auckland north
+    loadWhole().then((w) => { beyond.setIce(w.data); dirty = true; }, () => {});
+    const area = await loadIce(region.id).catch(() => null);
+    if (region !== mine || !icy || grid.data !== height || ice) return;
+    if (area) {
+      ice = iceOn(area, gw, gh);
+      for (const g of tiles) {
+        const a = iceOf(ice, grid, region.sx / (gw - 1), ...g.userData.at, CH, LIFT);
+        if (a) { g.setAttribute('ice', a); g.boundingSphere.radius += 900; }
+      }
+    }
+    settle();
+  }
+  /** Lays the tracks and signs on the ice again once it has stopped moving. */
+  function settle() {
+    laid++; dirty = true;
+    drawPaths(); drawGuided(); drawRoads(); drawRing();
+    onIce?.();
+  }
+  /** Fills the map with ice, or melts it all. */
+  async function setIceAge(on) {
+    if (on === icy) return;
+    icy = on; iceGoal = on ? 1 : 0; dirty = true;
+    if (calm.matches || low.on) cold.u.iceUp.value = iceGoal;
+    if (on) await layIce(); else settle();
+  }
+  /** How much of the ice stands, from 0 for today to 1. */
+  function iceTo(f) {
+    if (!icy) return;
+    cold.u.iceUp.value = iceGoal = f; laid++; dirty = true;
+    clearTimeout(iceWait); iceWait = setTimeout(settle, 250);
+  }
+  function tickIce(dt) {
+    const v = cold.u.iceUp;
+    if (v.value === iceGoal) return;
+    v.value = v.value < iceGoal ? Math.min(iceGoal, v.value + dt / 2.4) : Math.max(iceGoal, v.value - dt / 1.6);
+    laid++; dirty = true;
+    if (v.value === iceGoal) settle();
+  }
+
 
   // ---- Public access land, rock and phone signal -------------------------
   let lands = [], signals = [], shaded = false;
@@ -396,6 +451,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     drawRoads();
     drawRing();
     drawLand();
+    layIce();
     beyond.start().then(() => { laid++; drawRing(); dirty = true; }, () => {});
     return true;
   }
@@ -1241,6 +1297,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     let flow = false;
     if (!small || now - read > 250) { flow = sky.tick(dt); flow = rivers.tick(dt, dirty) || flow; }
     if (filming) dirty = true;
+    tickIce(Math.min(dt, 0.1));
     if (seek) goHere();
     wander(now);
     lookAround(now);
@@ -1290,5 +1347,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
