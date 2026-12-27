@@ -2220,13 +2220,26 @@ $('panel').addEventListener('input', (e) => {
   } else return;
   keep();
 });
+/** Reads the files just chosen with one of the panel's file buttons. */
+function takeChosen(el) {
+  const f = [...el.files];
+  el.value = '';
+  if (f.length) (el.id === 'groutefile' ? addRoutes : addFiles)(f);
+}
+// The panel may be drawn again while the phone's file picker is open, by syncing or a map arriving. The button that opened it is
+// then off the page, where the panel can't hear it, so it is listened to itself.
+let choosing = null; // kept so that the browser does not throw it away meanwhile
+$('panel').addEventListener('click', ({ target: el }) => {
+  if (el.type !== 'file') return;
+  choosing = el;
+  el.onchange = () => { if (!el.isConnected) takeChosen(el); };
+});
 $('panel').addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset.joinpick) { const id = el.dataset.joinpick; pickJoin(byId(state.tramps, id)); $('body').querySelector(`[data-joinpick="${id}"]`)?.focus({ preventScroll: true }); return; }
   if (el.dataset.garminPick) garmin.pick(el.dataset.garminPick, el.checked);
   if (el.dataset.grfield) { guided.edit(ui.open.groute, el.dataset.grfield, el.value); const at = $('body').scrollTop; draw(); $('body').scrollTop = ui.msg ? 0 : at; return; }
-  if (el.id === 'groutefile') { const f = [...el.files]; el.value = ''; if (f.length) addRoutes(f); return; }
-  if (el.id === 'file') { const f = [...el.files]; el.value = ''; if (f.length) addFiles(f); }
+  if (el.type === 'file') return takeChosen(el);
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
   if (el.dataset.leg) {
