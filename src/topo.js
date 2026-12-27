@@ -11,6 +11,7 @@ import { SIGN } from './roadends.js';
 import { paintLand } from './land.js';
 import { TENT } from './camps.js';
 import { fallSign } from './falls.js';
+import { dipSign, title as dipTitle } from './dips.js';
 import { arrows } from './routes.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
@@ -58,7 +59,7 @@ const LandLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onName, onFall, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onName, onFall, onDip, onDrag, onMove, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -134,15 +135,15 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       dress(h.id, made);
     }
   }
-  // ---- Place names with a story, and waterfalls ---------------------------
-  let tales = [], falls = [], openName = null;
+  // ---- Place names with a story, waterfalls, hot springs and swimming spots
+  let tales = [], falls = [], dips = [], openName = null;
   const told = new Map(), telling = L.layerGroup().addTo(map);
   function drawNames() {
     const near = map.getBounds().pad(0.3), zoom = map.getZoom();
-    for (const s of [...tales, ...falls]) {
-      const here = (zoom >= (s.fall && s.name ? 11 : 12) || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
+    for (const s of [...tales, ...falls, ...dips]) {
+      const here = (zoom >= ((s.fall || s.dip) && s.name ? 11 : 12) || s.id === openName) && near.contains([s.lat, s.lon]), m = told.get(s.id);
       if (m && !here) { m.remove(); told.delete(s.id); }
-      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.name || 'Waterfall', alt: s.fall ? `${s.name || 'Unnamed'}, waterfall` : `${s.name}, the story of its name`, zIndexOffset: s.fall ? -250 : -200, icon: L.divIcon({ className: 'namepin', html: s.fall ? fallSign(s) : nameSign(s), iconSize: [26, 26] }) }).on('click', () => (s.fall ? onFall : onName)(s)).addTo(telling));
+      if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.dip ? dipTitle(s) : s.name || 'Waterfall', alt: s.dip ? `${dipTitle(s)}, ${s.hot ? 'hot spring' : 'swimming spot'}` : s.fall ? `${s.name || 'Unnamed'}, waterfall` : `${s.name}, the story of its name`, zIndexOffset: s.fall || s.dip ? -250 : -200, icon: L.divIcon({ className: 'namepin', html: s.dip ? dipSign(s) : s.fall ? fallSign(s) : nameSign(s), iconSize: [26, 26] }) }).on('click', () => (s.dip ? onDip : s.fall ? onFall : onName)(s)).addTo(telling));
       told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
     }
   }
@@ -223,6 +224,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
     setFalls(list) { telling.clearLayers(); told.clear(); falls = list; drawNames(); },
+    setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },
     /** The place whose page is open: its sign is larger, and stays when the others go. */
     setOpenEnd(id) { openName = id; drawNames(); },
     setCamps(camps) {
