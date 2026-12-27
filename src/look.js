@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, caves: true, coast: true, relics: true, lost: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, caves: true, coast: true, relics: true, lost: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -44,6 +44,7 @@ export const SWITCHES = [
   ['coast', 'Lighthouses and shipwrecks', 'A sign at each lighthouse and known wreck, with its story, to tick off when you have been there'],
   ['relics', 'Old tramways and mines', 'A sign at old bush tramways, gold diggings and mines, with their stories, to tick off when you have been there'],
   ['trees', 'Giant and famous trees', 'A sign at some of the biggest, oldest and best known trees, to tick off when you have been there'],
+  ['trout', 'Trout near huts', 'A sign on rivers and lakes near huts that hold trout, with the licence you need and a link to the rules'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal, on both maps. Tap a spot to see how far off the nearest is.'],
   ['rock', 'What rock is this?', 'Tap the ground on either map to see what it is made of, how old it is and how it formed'],

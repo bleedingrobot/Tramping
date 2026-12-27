@@ -19,6 +19,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Glowworms and easy caves:** 36 places for a night walk or an easy look underground, with when it is dark enough, how to look without harm, and a tick for the ones you have been to (`src/caves.js`).
 - **Giant and famous trees:** 54 of the biggest, oldest and best known trees, on both maps, with their size beside a hut and a person, their stories, how to get there and a tick for the ones you have been to (`src/trees.js`).
+- **Trout near huts:** 65 rivers and lakes near huts that DOC or Fish & Game say hold trout, on both maps, hut pages and plans, with the extra licences some need and a link to the current rules (`src/trout.js`).
 - **Mystery spots:** 1,262 places beside tracks that stay off the maps until someone has walked past them, with riddles and clues under Explore (`src/mystery.js`).
 - **Plane wrecks:** where aircraft came down in the ranges between 1934 and 1963, on both maps, with what happened, who was aboard and what is left (`src/wrecks.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
@@ -200,6 +201,16 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 The NZ Tree Register has no open licence. Only single facts come from it, in our own words, with a link. Don't copy it in bulk, and don't use its photos. `place` says where a position came from; `near` means the sign is close by, not at the tree, and the page says so. `access` is `open`, `closed`, `private` or `rough` (no proper track). Before adding a tree, check that it is still standing and that people are welcome to visit.
 
 Visits are `state.trees`, synced as the kind `tree`. A recorded tramp that went within 100 m only suggests a visit. The pictures are drawn to scale from the height and girth, though the shape of the crown is only typical of its kind.
+
+## Trout near huts
+
+`scripts/trout.py` makes `src/data/trout.json`, part of the site's own code, from `scripts/trout.json`, which is written by hand. Every line has the pages it rests on. The script puts the sign on the water at the spot nearest the first hut.
+
+- Fish & Game's terms don't allow copying, so what its pages say is given briefly in our own words, with a link. DOC's words are CC BY 4.0. Fish & Game's access maps are not used.
+- Season dates, bag limits and gear rules are left out on purpose: they change each year. The pages link to the rules instead.
+- `extra` marks water that needs more than a licence: `designated` and `controlled` come from the 2026/27 rules, so check them each October. The words are in `EXTRA` in `src/trout.js`.
+- `fish` is empty where the source only says trout. Don't guess.
+- Nothing is ticked off or synced.
 
 ## Mystery spots
 
