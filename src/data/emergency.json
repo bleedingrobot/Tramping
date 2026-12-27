@@ -1,0 +1,165 @@
+{
+  "checked": "2026-12-27",
+  "sources": {
+    "rccnz": ["Rescue Coordination Centre NZ", "https://beacons.org.nz/media/fltlrbie/rescue-coordination-centre-new-zealand-information-leaflet.pdf"],
+    "nzsar": ["NZ Search and Rescue Council, beacon guideline (2022)", "https://nzsar.cwp.govt.nz/assets/Downloadable-Files/2022-NZSAR-Beacon-and-SEND-guideline.pdf"],
+    "landsar": ["NZ Land Search and Rescue, field guide (2010)", "https://www.nzsar.govt.nz/assets/Downloadable-Files/2010-LandSAR-Field-Guide-v2.pdf"],
+    "mscsos": ["Mountain Safety Council, emergencies", "https://www.mountainsafety.org.nz/learn/skills/emergency/"],
+    "mscriver": ["Mountain Safety Council, river safety", "https://www.mountainsafety.org.nz/learn/skills/river-safety/"],
+    "mscaid": ["Mountain Safety Council, first aid", "https://www.mountainsafety.org.nz/learn/skills/first-aid"],
+    "msccomms": ["Mountain Safety Council, communications", "https://www.mountainsafety.org.nz/learn/skills/communications/"],
+    "docbeacon": ["Department of Conservation, distress beacons", "https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/distress-beacon/"],
+    "dochow": ["Department of Conservation, how to use a beacon", "https://blog.doc.govt.nz/2023/04/06/how-to-use-a-distress-beacon/"],
+    "docriver": ["Department of Conservation, river crossings", "https://www.doc.govt.nz/parks-and-recreation/know-before-you-go/river-crossing-safety/"],
+    "stjohn": ["Hato Hone St John, cold and heat", "https://www.stjohn.org.nz/first-aid/first-aid-library/immediate-first-aid1/environmental-conditions"],
+    "police": ["NZ Police, calling 111", "https://www.police.govt.nz/contact-us/calling-emergency-111"],
+    "onenz": ["One NZ, satellite questions", "https://one.nz/faq/one-nz-satellite-frequently-asked-questions"],
+    "apple": ["Apple, Emergency SOS via satellite", "https://support.apple.com/en-nz/101573"]
+  },
+  "topics": [
+    { "id": "call", "title": "Calling for help", "sub": "111, satellite, what to say", "parts": [
+      { "h": "How to reach someone", "from": ["mscsos", "police", "apple", "onenz", "msccomms"], "steps": [
+        "**Call 111 and ask for Police.** They run searches on land. Try even if your own network shows no signal.",
+        "**No luck, and a life is in danger? Set off your beacon,** or press SOS on your satellite messenger.",
+        "**iPhone 14 or later:** call 111, and if it does not connect, tap Emergency Text via Satellite. You need open sky.",
+        "**Another phone with satellite texting:** you can't call 111 by satellite, and texting 111 only works if you signed up with Police beforehand. Text someone at home and ask them to call 111 for you."
+      ] },
+      { "h": "What to tell them", "from": ["mscsos"], "points": [
+        "**What** happened, and how urgent it is",
+        "**Where** you are: read out the grid reference on this page, and describe the ground",
+        "**Who** you are, how many, and how to reach you",
+        "**Injuries,** and how bad",
+        "**Weather** where you are",
+        "**Gear:** what food, shelter and warm clothes you have",
+        "**Anyone missing:** where and when they were last seen, and what they look like"
+      ] },
+      { "h": "From a satellite phone", "from": ["mscsos"], "text": "These reach Police directly.", "phones": [["North, Police", "09 571 2800"], ["Central, ask for Comms", "04 381 2000"], ["South, ask for Comms", "03 363 7400"]] },
+      { "h": "No way to call at all", "from": ["mscsos"], "points": [
+        "If someone at home has your plans, they will raise the alarm when you are late. Stay put and make yourself easy to find.",
+        "You could send people for help, two together if you can. Weigh that against the risk of splitting up."
+      ] }
+    ] },
+    { "id": "beacon", "title": "Using a beacon", "sub": "When and how to set it off", "parts": [
+      { "h": "When", "from": ["docbeacon", "dochow", "nzsar"], "text": "When someone's life is in danger and you can't get help by phone or radio. **If you are not sure, set it off.** Do it early. Don't wait to see if they get better." },
+      { "h": "How", "from": ["docbeacon", "dochow", "nzsar", "rccnz"], "steps": [
+        "**Go outside, to open ground.** Get clear of trees, bluffs and buildings. In a gully, use the highest point close by.",
+        "**Raise the aerial and press the button,** the way the label on the beacon shows.",
+        "**Point the aerial straight up** at the sky.",
+        "**Leave it on.** Every satellite pass gives rescuers a better fix.",
+        "**Stay with it.** Keep the hurt person, the packs and the beacon together. Only move to somewhere safer or warmer, and take it with you.",
+        "**When a helicopter comes, keep it on** until the crew is with you, then ask them."
+      ] },
+      { "h": "In a group", "from": ["dochow"], "text": "Set off one beacon only. More than one can look like more than one emergency." },
+      { "h": "Set off by mistake", "from": ["nzsar", "rccnz", "msccomms"], "text": "Turning it off does not cancel the alert. Call the Rescue Coordination Centre straight away.", "phones": [["Rescue Coordination Centre, day or night", "0508 472 269"], ["From a satellite phone", "+64 4 577 8030"]] }
+    ] },
+    { "id": "lost", "title": "Lost", "sub": "Stop, think, assess, respond", "parts": [
+      { "h": "Right now", "from": ["mscsos"], "steps": [
+        "**Stop.** Take a breath, sit down and stay calm. Don't walk on unless you are certain of the way out.",
+        "**Think.** Look, listen and talk it over. When did you last know where you were? Check your position on this page against a map.",
+        "**Assess.** Go through your choices and what could go wrong with each: light, weather, rivers, how tired everyone is.",
+        "**Respond.** Take the safest one."
+      ] },
+      { "h": "If you are staying", "from": ["mscsos"], "steps": [
+        "Look after anyone who is hurt first.",
+        "Put on your spare clothes, and eat and drink.",
+        "Put up a tent or fly, or build a shelter, close to where you are.",
+        "Call for help if you can. Once you have, don't move. It makes you harder to find.",
+        "Make yourself easy to see from the air and the ground."
+      ] }
+    ] },
+    { "id": "river", "title": "Rivers", "sub": "Crossing, or swept away", "parts": [
+      { "h": "Swept away", "picture": "float", "from": ["mscriver"], "steps": [
+        "**Stay calm and keep your pack on.** It floats if the liner is sealed.",
+        "**Lean back on it with your feet in front of you,** facing downstream.",
+        "**Go with the current,** and use your arms and legs to work across to a safe way out.",
+        "**If the pack catches on something,** undo the waist belt, raise your arms and wriggle out."
+      ] },
+      { "h": "Don't cross if", "from": ["docriver", "mscriver"], "points": [
+        "it is **faster than you can walk.** Throw in a stick and keep pace with it along the bank",
+        "it is **murky,** in flood, or carrying branches",
+        "you can **hear it roar,** or rocks moving in it",
+        "it is **over the thighs of the shortest person**",
+        "you can't see a safe way in **and** a safe way out, or you don't know how to do it"
+      ], "after": "**If in doubt, stay out.** Put up your shelter and wait for it to drop, go back, or go another way. Being late is all right." },
+      { "h": "Crossing together", "picture": "link", "from": ["mscriver"], "steps": [
+        "Pick a shingle bed with an easy way out. Keep away from steep banks, rapids, sunken trees and places where channels meet.",
+        "Agree on a signal for turning back. Keep your boots on.",
+        "Undo your chest strap. **Keep the waist belt done up.**",
+        "Stand side by side, close together, with the **strongest person upstream** and another strong one at the downstream end.",
+        "Put your arms between the next person's back and pack, and hold their hip belt or clothes.",
+        "Side on to the current, move diagonally downstream with small shuffling steps.",
+        "Too strong? Back out the way you came."
+      ] },
+      { "h": "On your own", "from": ["mscriver"], "text": "Use a strong pole about 2 m long. Plant it upstream of you at about 45 degrees, lean on it, and move one foot at a time. With no good pole, wait for others or go another way." }
+    ] },
+    { "id": "cold", "title": "Dangerously cold", "sub": "Hypothermia", "parts": [
+      { "h": "Signs", "from": ["stjohn", "mscaid"], "points": [
+        "Shivering hard, stumbling, clumsy",
+        "Slurred speech, confused, grumpy or behaving oddly",
+        "**Shivering that stops while they are still cold is a bad sign**"
+      ] },
+      { "h": "Awake and talking", "from": ["mscaid", "stjohn"], "steps": [
+        "Get them out of the wind and rain, and off the ground: a mat or a pack under them.",
+        "Swap wet clothes for dry ones in shelter. If you can't, wrap them in a fly or bivvy bag.",
+        "Give them warm drinks and sweet food.",
+        "Get them to move their arms and legs gently.",
+        "Warm them slowly, and keep watching them."
+      ] },
+      { "h": "Drowsy, or won't wake", "urgent": true, "from": ["mscaid", "stjohn"], "steps": [
+        "**Get help now.** Call 111, or set off your beacon.",
+        "**Carry them lying flat** to shelter. Don't let them stand or walk.",
+        "**Nothing to eat or drink.** They could choke.",
+        "Put a mat or pack under them, and wrap them in a sleeping bag, dry clothes and a fly.",
+        "Put bottles of warm water at the armpits, neck and chest.",
+        "If they stop breathing, start CPR."
+      ] }
+    ] },
+    { "id": "hurt", "title": "Someone is hurt", "sub": "First aid", "parts": [
+      { "h": "Won't wake", "urgent": true, "from": ["mscaid"], "steps": [
+        "**Danger:** make sure it is safe for you and for them.",
+        "**Response:** shout \"Are you all right?\" and tap their shoulder.",
+        "**Send for help:** 111, or your beacon.",
+        "**Airway:** tilt the head back and lift the chin. If their neck or back may be hurt, push the jaw forward instead.",
+        "**Breathing:** look, listen and feel. If they are breathing, roll them on their side, into the recovery position.",
+        "**Not breathing? CPR:** 30 chest compressions, then 2 breaths. Keep going until help comes, they breathe, or you can't go on. Compressions alone are fine if you can't give breaths."
+      ] },
+      { "h": "Bleeding badly", "urgent": true, "from": ["mscaid"], "steps": [
+        "**Press hard on it** with a clean dressing or clothing. Hold it there without lifting it to look.",
+        "Still bleeding? Add more on top. Leave the first layer on.",
+        "If it is severe, use a pressure bandage or a tourniquet.",
+        "Get help. If you think they are bleeding inside, get it straight away.",
+        "Watch for shock: pale or grey skin, a fast weak pulse, fast shallow breathing."
+      ] },
+      { "h": "Broken bone", "from": ["mscaid"], "steps": [
+        "Make them comfortable. Don't move the limb more than you have to.",
+        "If bone shows, don't touch it. Clean the wound as well as you can, and cover it with something clean that won't stick.",
+        "Splint it with a walking pole, a branch or a sleeping mat, so the joints above and below can't move.",
+        "Tie it firmly, but check that blood still gets past.",
+        "Get help, and watch for shock."
+      ] },
+      { "h": "Too hot", "from": ["mscaid", "stjohn"], "text": "Get them into shade, take off extra clothes, put wet cloth on their skin and give them cold water. **Hot, confused and no longer sweating is heat stroke: get help now** and keep cooling them. If they won't wake, give them nothing to drink." }
+    ] },
+    { "id": "wait", "title": "Waiting for rescue", "sub": "Being seen, and helicopters", "parts": [
+      { "h": "While you wait", "from": ["mscsos", "dochow"], "points": [
+        "**Stay where you are.** Moving makes the search harder.",
+        "Keep warm and dry, and keep eating and drinking.",
+        "Lay bright things in the open: a fly, a pack liner, a jacket.",
+        "Make arrows from rocks or sticks in a clearing, pointing to you.",
+        "When you hear searchers, blow a whistle or shout, as loud as you can."
+      ] },
+      { "h": "When you hear a helicopter", "from": ["mscsos", "dochow"], "points": [
+        "Tie something bright to a stick and wave it over your head, or shake a small tree.",
+        "Flash sunlight at it with a mirror.",
+        "At night, show a torch or a phone light."
+      ] },
+      { "h": "When it lands", "picture": "heli", "from": ["landsar"], "steps": [
+        "**Before it comes in,** tie down or pack away anything loose, hats too.",
+        "Stand well to one side, face it, and shield your eyes.",
+        "**Wait for a thumbs up from the crew** before you move.",
+        "Go in crouched, from the side, where the crew can see you. **Never go behind it.** On a slope, come from the downhill side.",
+        "Carry poles and long things flat, below your waist.",
+        "**If they winch you,** let them bring the hook to you. Don't reach for it."
+      ] }
+    ] }
+  ]
+}

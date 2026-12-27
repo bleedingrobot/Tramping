@@ -11,6 +11,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
+- **Hot springs and swimming spots:** on both maps, with what is known about getting in, the nearest track, photos and a tick for the ones you have been to (`src/dips.js`).
 - **Lost huts:** where huts used to stand, on both maps, with what became of them, their stories where there are any, and a button to see them on the old map (`src/lost.js`).
 - **Gear list and trip sheet:** each plan has a packing list that carries over to the next one, and a one-page sheet to print or send to someone at home (`src/sheet.js`).
 - **Food and fuel:** how much food and gas a plan needs from its days, climb, people and spare days, added to the gear list with what the pack weighs each morning. The sums and where they come from are at the top of `src/food.js`.
@@ -31,6 +32,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
+- **Trip reports:** links from hut pages to the Tararua Tramping Club's reports of trips there (`src/trip-reports.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
 The gear button opens Settings (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
@@ -114,6 +116,16 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 
 `scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls. A photo added from a waterfall's page keeps its id as `fall`, so it shows there however far off it was taken.
 
+## Hot springs and swimming spots
+
+`scripts/dips.py` makes `src/data/dips.json`, which comes with the site like the waterfalls. The hot springs are LINZ's Topo50 ones and OpenStreetMap's, with those of one place put together. The swimming spots are the campsites and places where DOC suggests a swim, plus the few that OpenStreetMap marks. `scripts/dips.json` holds the words and the choices, made by reading DOC's pages on 27 December 2026.
+
+- A hot spring is only "soak" when a source says people bathe there. The rest carry a warning, and nothing guesses.
+- Beaches and rivers DOC calls dangerous are left out. So is Whakaari / White Island. Closed or private springs stay on the map and say so.
+- LAWA's list of tested swimming spots is not used: its terms allow personal use only, and anything more needs written permission.
+- `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
+- Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
+
 ## Lost huts
 
 `src/data/lost.json` is kept by hand. It is part of the site's own code and loads after the page. `scripts/lost.py` reads the lettering on the old maps in `public/topo` and prints huts that are no longer listed, to check by eye before adding. So far that covers 1999 for the whole country, and 1969 and 1979 for the Tararua, Ruahine, Aorangi and Taranaki maps. Each line has:
@@ -175,11 +187,21 @@ Every hut page has a button, Refresh research (or Research this hut, when there 
 
 `src/data/histories.json` holds them by hut id: `about` (optional, what is most worth knowing), `years` (each a year or decade and what happened, oldest first) and `sources` (`name`, `url`, and `club` on the Tararua Tramping Club's own pages, which adds a thank you). Where sources disagree the text says so. The club is happy for anything it has made public to be used here, as long as it is credited. Its website's robots.txt closes its magazine PDFs to automated reading, so ask for a copy rather than fetching them.
 
+## Trip reports
+
+`src/data/trip-reports.json` lists the club's reports, newest first: `date` (year, or year and month), `page` (the end of its address, copied exactly from the club's [list of Tararua trips](https://ttc.org.nz/Category/Tararuas), never guessed), `about` (our own few words) and `huts`. A report is only listed under a hut that its title or the club's summary names. The reports are closed to automated reading, so the site links to them and does not copy them.
+
 ## Public access land
 
 An optional layer, off until it is switched on in Settings or from the Plan tab. It shades land with a recorded right of public access on both maps, and a tap says what kind of land it is. Plans say how far their tracks leave that land, whether or not the layer is on. `src/land.js` holds all of it.
 
 `scripts/bake_land.py` builds `public/land/<area>.json` from the Outdoor Access Commission's Public Access Areas, which is updated monthly. A plan's track counts as on public land within 45 m of it, because narrow road parcels and Topo50 lines rarely sit exactly on each other, and stretches under 150 m are let go. Riverbeds and lakes are not in the data, and neither is Te Urewera, which its own Act opens to the public, so plans there are not checked. No colour means no right is recorded, never that access is refused, and colour is never a promise: keep that wording.
+
+## What rock is this?
+
+A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs and tramps still come first.
+
+`scripts/bake_rock.py` builds `public/rock/<area>.json` for every map, between the hut areas too, from GNS Science's Geological Map of New Zealand 1:250 000 (4th edition, 2023, CC BY 4.0). Lines between rocks are eased by up to 40 m, together, so that no gaps open. The ages, names and notes are GNS's. The plain names and the words on how each kind formed are this site's own: `kindOf` picks one from the main rock and how loose ground got there, and a test fails if a rock has none. Sandstone and mudstone in the country's basement are called greywacke and argillite, except in the Murihiku Terrane. Lakes and glaciers have no rock on the map. Edges can be a few hundred metres out, and the pages say so.
 
 ## Offline and topo maps
 
@@ -222,6 +244,7 @@ curl -o gaz.csv https://gazetteer.linz.govt.nz/gaz.csv && python scripts/names.p
 python scripts/camps.py                          # DOC's campsites, after bake_terrain.py
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
+LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 ```
 
 `LINZ_KEY` is the free key that https://basemaps.linz.govt.nz gives each visitor. Don't commit it.
@@ -231,10 +254,12 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
+- Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
+- Rock: GNS Science. Heron, D.W. (custodian) 2023, Geological Map of New Zealand 1:250 000 (4th ed.), https://doi.org/10.21420/5XTJ-5718, CC BY 4.0, simplified.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
@@ -244,6 +269,16 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 - Elevation: Terrain Tiles on AWS (Mapzen, with LINZ data for New Zealand).
 
 Not for navigation.
+
+## Emergency guide
+
+The red SOS button beside the map, a row in Settings and a button on the Today page open it. `/#emergency` does too, and Android offers that when the site's home screen icon is held down. `src/sos.js` is the page, `src/look/rescue.js` its pictures and `src/data/emergency.json` the advice.
+
+- It must open with nothing but the site's own code: no fetches, no files from `public/`, no 3D map.
+- Every part names its sources in `from`, and a test checks that. The advice is shortened from New Zealand rescue, outdoor and first aid organisations (iPhone's satellite steps are Apple's, and satellite texting is One NZ's). Don't add advice without a source, and change `checked` only after reading them all again. Check the phone numbers first.
+- `src/gridref.js` turns a position into a Topo50 grid reference, rounded to the nearest 100 m. It was checked against the map server of the Department of Conservation (1,429 huts, all within a millimetre) and the sheet names against LINZ's calculator. The Chathams have a grid of their own, so only latitude and longitude show there.
+- The page looks for the position itself while it is open, without moving the map. In low battery mode it stops once it is within 25 m, and has a Check again button.
+- Nothing is sent or dialled by itself. Call 111 and Text it to someone open the phone's own apps.
 
 ## The Back button
 
