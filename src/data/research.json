@@ -11208,5 +11208,683 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "pu-hauhungaroa-choice",
+  "huts": [
+   "pureora/bog-inn-hut",
+   "pureora/waihaha-hut",
+   "pureora/hauhungaroa-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Waihāhā is the easy one: 9.4 km and 2 to 3 h by the river from State Highway 32, on foot or by bike. Park at the Great Lake Trail car park and cross the road.",
+   "Bog Inn is a short side trip from the Timber Trail, and signs point to it. A 2020 visitor found the southern way from the trail easier, as the northern one was overgrown.",
+   "The Hauhungaroa Track links all three: 45 km over three days from Link Road to Mangakahu Valley Road.",
+   "DOC times: Link Road to Bog Inn 3 h 30, on to Waihāhā 8 h 30, on to Hauhungaroa 7 h, then 2 h 30 out.",
+   "A Napier party took 4 h, 10 h 30, 7 h 30 and 3 h 30 (February 2022). Plan by theirs."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waihāhā Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pureora-forest-park/things-to-do/waihaha-track/"
+   },
+   {
+    "name": "DOC: Hauhungaroa Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pureora-forest-park/things-to-do/hauhungaroa-track/"
+   },
+   {
+    "name": "Napier club report, February 2022",
+    "url": "https://www.napiertrampingclub.org.nz/02/pureora-forest-not-for-the-faint-hearted/"
+   },
+   {
+    "name": "Hut Bagger: Bog Inn Hut",
+    "url": "https://www.hutbagger.co.nz/huts/bog-inn-hut"
+   },
+   {
+    "name": "DOC: Bog Inn Hut",
+    "url": "https://www.doc.govt.nz/link/221debd600f74c5d943105d46641ff70.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "pu-hauhungaroa-access",
+  "huts": [
+   "pureora/bog-inn-hut",
+   "pureora/waihaha-hut",
+   "pureora/hauhungaroa-hut"
+  ],
+  "topic": "Closed ways and locked gates",
+  "points": [
+   "The track from Mt Pureora to Bog Inn is no longer maintained. DOC sends you down the Toitoi Track and along the Timber Trail instead.",
+   "Tihoi and Bog Inn Roads are closed for logging, on foot too.",
+   "A visitor to Hauhungaroa Hut in May 2026 met a large locked gate with \"private, no access\" signs. They didn't say on which road. Ask DOC's Te Kūiti office before you rely on Mangakahu Valley Road."
+  ],
+  "gaps": [
+   "Which road the locked gate is on, and whether walkers may pass."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Bog Inn Hut",
+    "url": "https://www.doc.govt.nz/link/221debd600f74c5d943105d46641ff70.aspx"
+   },
+   {
+    "name": "Hut Bagger: Hauhungaroa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/hauhungaroa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "pu-hauhungaroa-hazards",
+  "huts": [
+   "pureora/bog-inn-hut",
+   "pureora/waihaha-hut",
+   "pureora/hauhungaroa-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Napier party found the long track overgrown, and slower than the signs.",
+   "You need a DOC permit to take a dog on the Hauhungaroa Track. Hunters use these huts."
+  ],
+  "sources": [
+   {
+    "name": "Napier club report, February 2022",
+    "url": "https://www.napiertrampingclub.org.nz/02/pureora-forest-not-for-the-faint-hearted/"
+   },
+   {
+    "name": "DOC: Hauhungaroa Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pureora-forest-park/things-to-do/hauhungaroa-track/"
+   },
+   {
+    "name": "Hut Bagger: Hauhungaroa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/hauhungaroa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "pu-hauhungaroa-state",
+  "huts": [
+   "pureora/bog-inn-hut",
+   "pureora/waihaha-hut",
+   "pureora/hauhungaroa-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Waihāhā: 10 bunks. Painted in March 2026, with a new fireplace and steps. Cold and damp in winter, with little sun. Bring a cooker.",
+   "Bog Inn: 4 bunks. Built of split tōtara slabs in 1960 for scientists studying the bog. Dark and cold. The roof leaked in places in June 2025.",
+   "Hauhungaroa: 6 bunks and a burner, at 960 m. It can fill with hunting parties."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/pureora/bog-inn-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Bog Inn Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Waihāhā Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waihaha-hut"
+   },
+   {
+    "name": "Hut Bagger: Bog Inn Hut",
+    "url": "https://www.hutbagger.co.nz/huts/bog-inn-hut"
+   },
+   {
+    "name": "Hut Bagger: Hauhungaroa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/hauhungaroa-hut"
+   },
+   {
+    "name": "DOC: Bog Inn Hut",
+    "url": "https://www.doc.govt.nz/link/221debd600f74c5d943105d46641ff70.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "pu-wildlife-choice",
+  "huts": [
+   "pureora/wildlife-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Ōtorohanga follow Otewa Road to Waimahora Road, then turn on to Owawenga Road. A sign marks the hut, a short walk from the road.",
+   "There are no walking tracks here, but many hunters' tracks."
+  ],
+  "gaps": [
+   "A recent visit, the state of the road, or how long the walk is."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wildlife Hut",
+    "url": "https://www.doc.govt.nz/link/a3edf840d02a470297cd81a7b9f453e0.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "pu-wildlife-state",
+  "huts": [
+   "pureora/wildlife-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks, basic and free."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wildlife Hut",
+    "url": "https://www.doc.govt.nz/link/a3edf840d02a470297cd81a7b9f453e0.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "pu-pahautea-choice",
+  "huts": [
+   "pureora/pahautea-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Since the February 2026 storm the only way is from Waite Road, up the Ruapane Track and along the Tirohanga Track, and back the same way. That was DOC's advice on 10 March 2026, and we found nothing newer that changes it.",
+   "Ruapane is 3.4 km and 1 h 30 to the Tirohanga Track. Tirohanga from its own road end is 6.5 km and 3 to 5 h to the hut. The hut is 30 minutes past the summit.",
+   "Bell and Mahaukura Tracks are closed. DOC says rebuilding Bell as it was is impractical and gives no dates (September 2026). Tahuanui Track was waiting for repairs in March."
+  ],
+  "gaps": [
+   "Whether Tahuanui or Hihikiwi Tracks have opened again. Check DOC's track pages."
+  ],
+  "sources": [
+   {
+    "name": "DOC news, 10 March 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/tracks-reopen-as-pirongia-storm-damage-clean-up-continues/"
+   },
+   {
+    "name": "Te Awamutu News, 10 September 2026",
+    "url": "https://www.teawamutunews.nz/2026/09/future-bleak-for-track/"
+   },
+   {
+    "name": "DOC: Ruapane Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pirongia-forest-park/things-to-do/ruapane-track/"
+   },
+   {
+    "name": "DOC: Tirohanga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pirongia-forest-park/things-to-do/tirohanga-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "pu-pahautea-rules",
+  "huts": [
+   "pureora/pahautea-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book online, all year. The campsite beside it needs a booking too.",
+   "No dogs. No campfires."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pāhautea Hut",
+    "url": "https://www.doc.govt.nz/link/63ba58f15d1a4c848010e394df13a84e.aspx"
+   },
+   {
+    "name": "DOC: Tirohanga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pirongia-forest-park/things-to-do/tirohanga-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "pu-pahautea-hazards",
+  "huts": [
+   "pureora/pahautea-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Tirohanga Track climbs rock, with chains on the hard parts and steep drops.",
+   "It rains a lot and the tracks are very muddy. Carry water: there is little on the ridges in summer."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tirohanga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/pirongia-forest-park/things-to-do/tirohanga-track/"
+   },
+   {
+    "name": "DOC: Pāhautea Hut",
+    "url": "https://www.doc.govt.nz/link/63ba58f15d1a4c848010e394df13a84e.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "pu-pahautea-state",
+  "huts": [
+   "pureora/pahautea-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks in two rooms, with tank water. No heating and no cookers, so bring your own stove."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/pureora/pahautea-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Pāhautea Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pāhautea Hut",
+    "url": "https://www.doc.govt.nz/link/63ba58f15d1a4c848010e394df13a84e.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ra-kotepato-choice",
+  "huts": [
+   "raukumara/kotepato-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Redpath Road, 2 to 3 h: a farm track to the bush, across the Waioeka River, then 30 minutes up Te Pato Stream.",
+   "Turn off State Highway 2 into Wairata Road, 42 km from Ōpōtiki. After 2 km cross the bridge to Redpath Road and park at the stockyards.",
+   "Nikau Flat Hut is 2 to 3 h away and makes a good loop."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Nikau Flat and Kotepato Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/nikau-flat-and-kotepato-tracks"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-kotepato-permission",
+  "huts": [
+   "raukumara/kotepato-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The way in crosses private farmland. DOC says you need permission, and that it may be closed for lambing. Ask DOC's Whakatāne office who to call."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kotepato Hut",
+    "url": "https://www.doc.govt.nz/link/1262af7cc1c243928f16883e050d2b32.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ra-kotepato-state",
+  "huts": [
+   "raukumara/kotepato-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, an open fire, tank water and a covered deck, built by the Nga Tapuwae o Taneatua Tramping Club, who still look after the hut and track.",
+   "The river must be low: you cross it on the way in."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/raukumara/kotepato-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Kotepato Hut",
+    "credit": "Photo: Neil Hutton, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kotepato Hut",
+    "url": "https://www.doc.govt.nz/link/1262af7cc1c243928f16883e050d2b32.aspx"
+   },
+   {
+    "name": "DOC: Nikau Flat and Kotepato Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/nikau-flat-and-kotepato-tracks"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ra-pakihi-choice",
+  "huts": [
+   "raukumara/pakihi-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The hut is midway on the Pakihi Track: 9 km from the Pakihi Road end, or 10 km downhill from Motu Road.",
+   "Pakihi Road is 23 km from Ōpōtiki, with 9 km of gravel and two fords. Motu Road is 17 km of gravel from Motu.",
+   "Walkers can go either way. Bikes may only ride down from Motu Road."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pakihi Hut",
+    "url": "https://www.doc.govt.nz/link/4406b6a56ad04e04849660f5901134c8.aspx"
+   },
+   {
+    "name": "DOC: Pakihi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/opotiki-area/things-to-do/pakihi-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-pakihi-hazards",
+  "huts": [
+   "raukumara/pakihi-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Rocks fall often and the drops are steep. Don't go in or just after a storm.",
+   "The lower part can flood fast in heavy rain. There is no phone signal."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pakihi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/opotiki-area/things-to-do/pakihi-track"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-pakihi-state",
+  "huts": [
+   "raukumara/pakihi-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks but about 10 mattresses, with a big covered verandah and room for tents.",
+   "It had a new roof, burner, wood shed and paint in February 2026. Well looked after, a visitor said in July 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/raukumara/pakihi-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Pakihi Hut",
+    "credit": "Photo: David Finn, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Pakihi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/pakihi-hut"
+   },
+   {
+    "name": "DOC: Pakihi Hut",
+    "url": "https://www.doc.govt.nz/link/4406b6a56ad04e04849660f5901134c8.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ra-tewaiti-choice",
+  "huts": [
+   "raukumara/te-waiti-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Hastings Pole Bridge on Te Waiti Valley Road, 2 h up a benched track. Bikes are allowed.",
+   "There is one stream crossing, 15 minutes before the hut. Leave it if the stream is high. A visitor said to look at once on the left after crossing, as nothing marks the track (December 2025).",
+   "The other way, from Manganuku Campsite by Tokenui Hut, is 6 to 8 h, rough and gorgy, with few markers. For experts."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Waiti Hut Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/urutawa-conservation-area/things-to-do/te-waiti-hut-walk/"
+   },
+   {
+    "name": "DOC: Te Waiti Route",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/urutawa-conservation-area/things-to-do/tokenui-to-te-waiti-route/"
+   },
+   {
+    "name": "Hut Bagger: Te Waiti Hut",
+    "url": "https://www.hutbagger.co.nz/huts/te-waiti-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-tewaiti-state",
+  "huts": [
+   "raukumara/te-waiti-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two old huts joined together, with 6 bunks, a burner and tank water.",
+   "A visitor in December 2025 found it dirty and full of left gear."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Te Waiti Hut",
+    "url": "https://www.hutbagger.co.nz/huts/te-waiti-hut"
+   },
+   {
+    "name": "DOC: Te Waiti Hut Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/urutawa-conservation-area/things-to-do/te-waiti-hut-walk/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ra-manganuku-choice",
+  "huts": [
+   "raukumara/manganuku-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Manganuku Campsite on State Highway 2, 47 km from Ōpōtiki, 3 to 4 h.",
+   "The first hour is a benched track across steep bluffs. Then you go through a short gorge and walk up the stream for about 2 h."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Manganuku Hut",
+    "url": "https://www.doc.govt.nz/link/5e3b180ab71e45649545eb6900bdcf0b.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-manganuku-hazards",
+  "huts": [
+   "raukumara/manganuku-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The gorge can only be passed when the stream is low, and the way out is the same. Take extra food if rain is coming.",
+   "There are steep drops beside the benched track."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Manganuku Hut",
+    "url": "https://www.doc.govt.nz/link/5e3b180ab71e45649545eb6900bdcf0b.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-manganuku-state",
+  "huts": [
+   "raukumara/manganuku-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks and an open fire, in a clearing where whio are often seen. Free. Water is from the stream."
+  ],
+  "gaps": [
+   "A dated visit in the last few years."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Manganuku Hut",
+    "url": "https://www.doc.govt.nz/link/5e3b180ab71e45649545eb6900bdcf0b.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ra-raukumara-choice",
+  "huts": [
+   "raukumara/mangakirikiri-hut",
+   "raukumara/oronui-hut",
+   "raukumara/mangaotane-hut-mcmillans"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "These three have no tracks. They are for people who can find their own way in big, wet country.",
+   "Oronui: up the Tapuaeroa riverbed from the Mt Hikurangi road end, 4 to 8 h. Good shingle at first, then a gorge with rock scrambling and hard crossings, then gravel flats.",
+   "Mangakirikiri: from Takaputahi Road, down a ridge and the Mangamate and Mangakirikiri Streams. The other way, down the Motu River from Otipi Road, has many deep crossings. Most people who stop there are rafting the Motu.",
+   "Oronui to Mangakirikiri is 2 to 3 hard, scrubby days.",
+   "Mangaotane (McMillans): DOC gives no way in, only that you plan your own."
+  ],
+  "gaps": [
+   "A way in to Mangaotane Hut, or a dated trip to any of the three.",
+   "Whether the Tapuaeroa valley needs permission."
+  ],
+  "sources": [
+   {
+    "name": "tramper.nz: Tapuaeroa River",
+    "url": "https://tramper.nz/10215/tapuaeroa-river/"
+   },
+   {
+    "name": "DOC: Mangakirikiri Hut",
+    "url": "https://www.doc.govt.nz/link/8fb9dbc948a044a39ff29951c5300c49.aspx"
+   },
+   {
+    "name": "DOC: Oronui Hut",
+    "url": "https://www.doc.govt.nz/link/3407afb6d01741f2ab334d3075fad21d.aspx"
+   },
+   {
+    "name": "DOC: Mangaotane Hut (McMillans)",
+    "url": "https://www.doc.govt.nz/link/c5a63c6d35a84b42ac01948cedc7ee53.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-raukumara-hazards",
+  "huts": [
+   "raukumara/mangakirikiri-hut",
+   "raukumara/oronui-hut",
+   "raukumara/mangaotane-hut-mcmillans"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Go only when the rivers are low and the forecast is dry. tramper.nz says of the Tapuaeroa crossings that they are \"not places to get swept away\".",
+   "Carry a beacon and spare food. That is our advice."
+  ],
+  "sources": [
+   {
+    "name": "tramper.nz: Tapuaeroa River",
+    "url": "https://tramper.nz/10215/tapuaeroa-river/"
+   },
+   {
+    "name": "DOC: Mangakirikiri Hut",
+    "url": "https://www.doc.govt.nz/link/8fb9dbc948a044a39ff29951c5300c49.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ra-raukumara-state",
+  "huts": [
+   "raukumara/mangakirikiri-hut",
+   "raukumara/oronui-hut",
+   "raukumara/mangaotane-hut-mcmillans"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Mangakirikiri: 6 bunks, an open fire and tank water. Oronui: 6 bunks, a burner and tank water. Mangaotane: 6 bunks, basic and free."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/raukumara/oronui-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Oronui Hut",
+    "credit": "Photo: Moira Lee, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangakirikiri Hut",
+    "url": "https://www.doc.govt.nz/link/8fb9dbc948a044a39ff29951c5300c49.aspx"
+   },
+   {
+    "name": "DOC: Oronui Hut",
+    "url": "https://www.doc.govt.nz/link/3407afb6d01741f2ab334d3075fad21d.aspx"
+   },
+   {
+    "name": "DOC: Mangaotane Hut (McMillans)",
+    "url": "https://www.doc.govt.nz/link/c5a63c6d35a84b42ac01948cedc7ee53.aspx"
+   },
+   {
+    "name": "Hut Bagger: Oronui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/oronui-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangakirikiri Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangakirikiri-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
