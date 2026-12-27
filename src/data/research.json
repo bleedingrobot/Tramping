@@ -5912,5 +5912,746 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-valley-choice",
+  "huts": [
+   "remutaka/boar-inn",
+   "remutaka/raukawa-lodge",
+   "remutaka/jans-hut",
+   "remutaka/turere-lodge",
+   "remutaka/haurangi-hut",
+   "remutaka/papatahi-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All six Ōrongorongo valley huts can be reached in one long day from the Catchpool car park. A Victoria University party did it in December 2024, from just before 10 am to 6.20 pm, with the river low and calm.",
+   "Start on the Ōrongorongo Track, an easy track of about 5 km. DOC says 2 h to Turere Bridge at the end. That party took 1 h 15.",
+   "Down the river from the bridge: Raukawa Lodge (10 min), then Boar Inn (15 min, 700 m). Across the river: Jans Hut (15 min).",
+   "Up the river from the bridge: Tūrere Lodge (30 min, 1.2 km), Haurangi (1 h by track, 50 min by the river) and Papatahi (about 1 h 30, 5 km).",
+   "Haurangi and Papatahi can also be reached from Sunny Grove in Wainuiomata by the Whakanui Track. A Tararua club party did that in July 2025. The track was trimmed but very muddy.",
+   "A Wellington party found the river low and walked 20 km round the valley in 6 h 45 in August 2024, stopping at 14 huts, mostly private ones.",
+   "The huts are locked, but you can walk up to them without a booking."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/orongorongo-huts.webp",
+    "width": 1400,
+    "height": 878,
+    "alt": "Map of the six huts in the Ōrongorongo valley, with the tracks and the river way",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   },
+   {
+    "src": "/art/research/remutaka/orongorongo.webp",
+    "width": 1400,
+    "height": 778,
+    "alt": "Map of the tracks from the Catchpool car park to the Ōrongorongo valley and Papatahi Hut",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes with few markers"
+     },
+     {
+      "color": "#1257d6",
+      "text": "River travel or no track"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Ōrongorongo Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/orongorongo-track/"
+   },
+   {
+    "name": "DOC: Raukawa Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/raukawa-lodge/"
+   },
+   {
+    "name": "DOC: Boar Inn",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/boar-inn/"
+   },
+   {
+    "name": "DOC: Jans Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/jans-hut/"
+   },
+   {
+    "name": "DOC: Tūrere Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/turere-lodge/"
+   },
+   {
+    "name": "DOC: Haurangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/haurangi-hut/"
+   },
+   {
+    "name": "DOC: Papatahi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/papatahi-hut/"
+   },
+   {
+    "name": "Victoria University club report, December 2024",
+    "url": "https://vuwtc.org.nz/trips/trip-reports/2326"
+   },
+   {
+    "name": "Tararua club report, July 2025",
+    "url": "https://www.ttc.org.nz/TripReports/2025-07-01HaurangiHut"
+   },
+   {
+    "name": "Wellington club report, August 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-08-25_rongorongo-valley-hut-bagging"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-valley-access",
+  "huts": [
+   "remutaka/boar-inn",
+   "remutaka/raukawa-lodge",
+   "remutaka/jans-hut",
+   "remutaka/turere-lodge",
+   "remutaka/haurangi-hut",
+   "remutaka/papatahi-hut"
+  ],
+  "topic": "Getting to the start",
+  "points": [
+   "Catchpool is 12 km south of Wainuiomata: 10 km down Coast Road, then 2 km up the valley road.",
+   "The gate is open 6 am to 8 pm from 28 September to 7 April, and 6 am to 6 pm the rest of the year. Be out before it closes.",
+   "If water is flowing over the ford on the road, park before it and walk in by the nature walk.",
+   "Near the end, at Jacob's Ladder, the track goes round a slip on a rough signposted track with big steps. If you find deep cracks and uneven ground you are on the old track, so turn back (DOC, October 2026).",
+   "There is another slip on the Big Bend Track between Turere Bridge and Tūrere Lodge. Take care there."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Ōrongorongo Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/orongorongo-track/"
+   },
+   {
+    "name": "DOC: Big Bend Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/big-bend-track/"
+   },
+   {
+    "name": "DOC: Boar Inn",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/boar-inn/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "rem-valley-river",
+  "huts": [
+   "remutaka/boar-inn",
+   "remutaka/raukawa-lodge",
+   "remutaka/jans-hut",
+   "remutaka/turere-lodge",
+   "remutaka/haurangi-hut",
+   "remutaka/papatahi-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Boar Inn, Raukawa Lodge and Jans Hut are across the Ōrongorongo River, and there is no bridge. The river floods fast. Do not cross if it is high, rising or rain is forecast.",
+   "Tūrere Lodge and Haurangi are the ones to choose in doubtful weather. The Big Bend Track reaches both without crossing the river.",
+   "Papatahi needs about four crossings, and the number changes as the river moves.",
+   "For Boar Inn, look for a large orange triangle at the first bend below Raukawa. For Jans, go about 100 m up Browns Stream to the triangle, then follow the track past the old Oaks hut site.",
+   "For Papatahi, look for the large orange triangle and DOC sign on the true right, by an old 4WD track.",
+   "There is no phone signal on the Ōrongorongo Track, and only a little at the river.",
+   "One of the December 2024 party had heat exhaustion. The river bed has little shade, so carry enough water."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/river-crossing.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Two people crossing the Ōrongorongo River",
+    "credit": "Photo: Ruth McKie, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boar Inn",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/boar-inn/"
+   },
+   {
+    "name": "DOC: Jans Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/jans-hut/"
+   },
+   {
+    "name": "DOC: Papatahi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/papatahi-hut/"
+   },
+   {
+    "name": "DOC: Haurangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/haurangi-hut/"
+   },
+   {
+    "name": "DOC: Ōrongorongo Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/orongorongo-track/"
+   },
+   {
+    "name": "Victoria University club report, December 2024",
+    "url": "https://vuwtc.org.nz/trips/trip-reports/2326"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-valley-booking",
+  "huts": [
+   "remutaka/boar-inn",
+   "remutaka/raukawa-lodge",
+   "remutaka/jans-hut",
+   "remutaka/turere-lodge",
+   "remutaka/haurangi-hut",
+   "remutaka/papatahi-hut"
+  ],
+  "topic": "Booking",
+  "points": [
+   "All six must be booked, and the door code comes with the booking. DOC says hut passes and tickets do not work at Haurangi or Jans, and lists only booking prices for the rest.",
+   "You book the whole hut, or one 8-bunk room at Tūrere Lodge. Bookings are open to 30 June 2027.",
+   "A night in winter, and on a summer weekend: Boar Inn $50 and $90, Papatahi $100 and $180, Jans $116 and $209, Tūrere room $121 and $218, Haurangi $127 and $229, Raukawa $155 and $280.",
+   "DOC says you will get a refund if the river stops you reaching Boar Inn, Raukawa, Jans or Papatahi."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boar Inn",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/boar-inn/"
+   },
+   {
+    "name": "DOC: Papatahi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/papatahi-hut/"
+   },
+   {
+    "name": "DOC: Jans Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/jans-hut/"
+   },
+   {
+    "name": "DOC: Tūrere Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/turere-lodge/"
+   },
+   {
+    "name": "DOC: Haurangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/haurangi-hut/"
+   },
+   {
+    "name": "DOC: Raukawa Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/raukawa-lodge/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-boar-inn-state",
+  "huts": [
+   "remutaka/boar-inn"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks, a wood burner with firewood, tank water and a pit toilet.",
+   "No cooker, pots, plates or lights, so bring them. A visitor in March 2025 did find cups, plates and cutlery.",
+   "Small, and dark inside all day (March 2026). Built in 1968."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/boar-inn.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Boar Inn",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Boar Inn",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/boar-inn/"
+   },
+   {
+    "name": "Hut Bagger: Boar Inn",
+    "url": "https://www.hutbagger.co.nz/huts/boar-inn"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-raukawa-lodge-state",
+  "huts": [
+   "remutaka/raukawa-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "14 bunks, with gas cooking, pots, a cold tap, a flush toilet and a hot shower heated by the fire. Built in 1978.",
+   "Bring candles or torches, matches and toilet paper.",
+   "Visitors in July and October 2026 liked it. In February 2026 the shower and sink needed a plumber."
+  ],
+  "gaps": [
+   "Whether there are 14 mattresses. A visitor found 12 in January 2024."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/raukawa-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Raukawa Lodge",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Raukawa Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/raukawa-lodge/"
+   },
+   {
+    "name": "Hut Bagger: Raukawa Lodge",
+    "url": "https://www.hutbagger.co.nz/huts/raukawa-lodge"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-jans-hut-state",
+  "huts": [
+   "remutaka/jans-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "9 bunks, with gas cooking, a cold tap, a flush toilet and a hot shower heated by the fire. Built in 1974.",
+   "Bring candles or torches, matches and toilet paper.",
+   "The water had stopped in February 2026 and visitors fixed the pipe themselves, so check the tap before you unpack."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/jans-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Jans Hut",
+    "credit": "Photo: Sharon Hart, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Jans Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/jans-hut/"
+   },
+   {
+    "name": "Hut Bagger: Jans Hut",
+    "url": "https://www.hutbagger.co.nz/huts/jans-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-turere-lodge-state",
+  "huts": [
+   "remutaka/turere-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "32 bunks in four rooms, with a shared kitchen, gas cooking, pots, a cold tap and a wood burner.",
+   "Bring your sleeping bag, a light, matches and toilet paper.",
+   "Built in 2012. Visitors in 2025 and 2026 called it modern and very good for families."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/turere-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Tūrere Lodge",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tūrere Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/turere-lodge/"
+   },
+   {
+    "name": "Hut Bagger: Tūrere Lodge",
+    "url": "https://www.hutbagger.co.nz/huts/turere-lodge"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-haurangi-hut-state",
+  "huts": [
+   "remutaka/haurangi-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks, with gas cooking, pots, a cold tap, wood heating and a composting toilet.",
+   "Bring candles or torches, matches and toilet paper.",
+   "Opened in 2010. A visitor in January 2026 found it ageing and the toilet dirty. Reports from March to November 2026 were good."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/haurangi-hut.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Haurangi Hut",
+    "credit": "Photo: Pete Blaxter, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Haurangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/haurangi-hut/"
+   },
+   {
+    "name": "Hut Bagger: Haurangi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/haurangi-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-papatahi-hut-state",
+  "huts": [
+   "remutaka/papatahi-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks on platforms, with gas cooking, pots, a cold tap, wood heating and a composting toilet. Built in 2010.",
+   "Visitors in 2025 found it clean and well stocked, with a big deck."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/papatahi-hut.webp",
+    "width": 800,
+    "height": 522,
+    "alt": "Papatahi Hut",
+    "credit": "Photo: Pete Blaxter, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Papatahi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/papatahi-hut/"
+   },
+   {
+    "name": "Hut Bagger: Papatahi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/papatahi-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-wharepapa-choice",
+  "huts": [
+   "remutaka/wharepapa-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Western Lake Road by the Papatahi Crossing, about 7 km. The first 2.5 km is over private land, then forest, a long shingle sidle and Battery Stream.",
+   "Allow more than the 3 h on the sign. A visitor needed 5 h 30 in June 2024, in mud and slips. A Wellington party took 3 h 15 in February 2024 after losing the track and going over a ridge.",
+   "From the Ōrongorongo side it is a hard day: up the spur from North Boulder Creek to Papatahi (902 m), then about 700 m down. A Tararua club party did the whole crossing from Western Lake Road to Catchpool in just under 10 h in March 2022. DOC gives 12 h and suggests a night near Papatahi Hut.",
+   "A visitor ran up the Wharepapa River from the bridge near Ocean Beach in about 50 min in November 2024. On foot it will take much longer."
+  ],
+  "gaps": [
+   "Whether the way up the river from Ocean Beach is on public land the whole way, and how long it takes to walk."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/papatahi-crossing.webp",
+    "width": 1400,
+    "height": 622,
+    "alt": "Map of the Papatahi Crossing from Papatahi Hut over the top to Wharepapa Hut and Western Lake Road",
+    "key": [
+     {
+      "color": "#d9480f",
+      "text": "Tracks"
+     },
+     {
+      "color": "#c2188b",
+      "text": "Routes with few markers"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Papatahi Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/papatahi-crossing/"
+   },
+   {
+    "name": "DOC: Wharepapa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/wharepapa-hut/"
+   },
+   {
+    "name": "Wellington club report, February 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-02-24_wharepapa-hut-bush-bash-remutaka-forest-park"
+   },
+   {
+    "name": "Tararua club report, March 2022",
+    "url": "https://ttc.org.nz/TripReports/2022-03-30-Papatahi"
+   },
+   {
+    "name": "Hut Bagger: Wharepapa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/wharepapa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-wharepapa-permission",
+  "huts": [
+   "remutaka/wharepapa-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "You can walk over the private land at the Western Lake Road end on the marked track. You need the owner's permission to take a gun or a dog across. No dogs on the crossing anyway, says DOC.",
+   "Do not come out by the 4WD track down Battery Stream. The February 2024 party did, and found it crosses private land and does not lead to DOC's car park."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Papatahi Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/papatahi-crossing/"
+   },
+   {
+    "name": "Wellington club report, February 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-02-24_wharepapa-hut-bush-bash-remutaka-forest-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "rem-wharepapa-hazards",
+  "huts": [
+   "remutaka/wharepapa-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track is overgrown on the Western Lake Road side, with few markers (February 2024). In August 2025 a visitor found that side all right, but fallen trees made the crossing hard to follow.",
+   "The way down from Papatahi to North Boulder Creek is steep and loose, with one awkward part.",
+   "The hut is right by the Wharepapa River, which you must cross to go on to Papatahi.",
+   "DOC is shooting goats, deer and pigs here from the air and on foot until 30 June 2027."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Papatahi Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/tracks/papatahi-crossing/"
+   },
+   {
+    "name": "Wellington club report, February 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-02-24_wharepapa-hut-bush-bash-remutaka-forest-park"
+   },
+   {
+    "name": "Tararua club report, March 2022",
+    "url": "https://ttc.org.nz/TripReports/2022-03-30-Papatahi"
+   },
+   {
+    "name": "Hut Bagger: Wharepapa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/wharepapa-hut"
+   },
+   {
+    "name": "DOC: Wharepapa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/wharepapa-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-wharepapa-hut-state",
+  "huts": [
+   "remutaka/wharepapa-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "5 bunks, an open fire and water from the river. Free, with no booking. Also called Joe's Hut.",
+   "Built in 1962. Volunteers mended the roof and painted inside at Easter 2024, and a visitor that November found it in nice shape.",
+   "Rats were about in February 2024, so hang your food."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/wharepapa-hut.webp",
+    "width": 600,
+    "height": 392,
+    "alt": "Wharepapa Hut",
+    "credit": "Photo: Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Wharepapa Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/wharepapa-hut/"
+   },
+   {
+    "name": "Hut Bagger: Wharepapa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/wharepapa-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "rem-waiorongomai-way",
+  "huts": [
+   "remutaka/waiorongomai-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Western Lake Road, just north of the Waiorongomai River bridge, a short drive through the farm leads to a picnic area with a toilet. The track goes up the river from there.",
+   "Allow about 2 h each way. A Wellington party took 2 h 30 in and 2 h 10 out in 2022, and visitors since say 1 h 30 to 2 h.",
+   "You cross the river again and again: about 30 times by one count, 15 to 20 by another. Your feet will get wet.",
+   "There are ropes on some short steep parts, and a steep climb and sidle halfway. At low flow you can stay in the river instead."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/remutaka/waiorongomai.webp",
+    "width": 1400,
+    "height": 857,
+    "alt": "Map of the track up the Waiorongomai River from Western Lake Road to Waiorongomai Hut",
+    "key": [
+     {
+      "color": "#c2188b",
+      "text": "Routes with few markers"
+     }
+    ],
+    "credit": "Map: LINZ Topo50, CC BY 4.0. Lines from the map, and traced by eye where there is no track, so don't navigate by them."
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiorongomai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/waiorongomai-hut/"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/undated-262_waiorongomai-hut"
+   },
+   {
+    "name": "Hut Bagger: Waiorongomai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiorongomai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-waiorongomai-permission",
+  "huts": [
+   "remutaka/waiorongomai-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "DOC's way in is over Waiorongomai Station. Its page does not ask walkers to get permission, but dogs are not allowed.",
+   "Leave gates as you find them and stay on the track until the park boundary sign."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiorongomai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/waiorongomai-hut/"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/undated-262_waiorongomai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "rem-waiorongomai-hazards",
+  "huts": [
+   "remutaka/waiorongomai-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The river is ankle to knee deep when low, and rises after rain. If it comes up while you are at the hut, stay there.",
+   "The track was overgrown in places in March 2025.",
+   "DOC is shooting goats, deer and pigs here from the air and on foot until 30 June 2027. Private hunters use the hut too."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiorongomai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/waiorongomai-hut/"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/undated-262_waiorongomai-hut"
+   },
+   {
+    "name": "Hut Bagger: Waiorongomai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiorongomai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "rem-waiorongomai-hut-state",
+  "huts": [
+   "remutaka/waiorongomai-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks, an open fire and water from the river. Free, with no booking.",
+   "Well kept and in great condition in October 2026, after work earlier that year. The fire can be smoky.",
+   "A good clearing for tents is close by."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiorongomai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/remutaka-forest-park/things-to-do/huts/waiorongomai-hut/"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/undated-262_waiorongomai-hut"
+   },
+   {
+    "name": "Hut Bagger: Waiorongomai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiorongomai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
