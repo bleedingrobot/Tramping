@@ -1,5 +1,6 @@
 // Tararua Footprints: the Tararua Tramping Club's route descriptions, in its own words, linked to the huts and tracks they cover.
 // They are in public/footprints/tararua.json, fetched the first time they are needed and kept with the area for use without reception.
+import { createAsk } from './ask.js';
 import { distance } from './geo.js';
 import { decode } from './network.js';
 
@@ -39,11 +40,10 @@ export function routesAlong(routes, path) {
 
 /** planPath(plan) gives a plan's points for routesAlong(). */
 export function createFootprints({ esc, when, plural, huts, ui, look, go, redraw, planPath }) {
-  let book = null, asked = null, trouble = false;
+  let book = null;
+  const guide = createAsk('/footprints/tararua.json', (b) => { book = b; });
   const hutOf = (id) => huts.find((h) => h.id === id), find = (id) => book?.routes.find((r) => r.id === id), chapterOf = (r) => book.chapters.find((c) => c.id === r.chapter);
-  const load = () => (asked ??= fetch('/footprints/tararua.json').then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
-    .then((b) => { book = b; trouble = false; }, () => { asked = null; trouble = true; }).then(redraw));
-  const waiting = () => { const failed = trouble; trouble = false; if (!failed) load(); return `<p>${failed ? 'The guide is not on this device yet. Open this page again when you are online.' : 'Fetching the guide…'}</p>`; };
+  const waiting = () => { guide.ask(redraw); return `<p>${guide.failed ? 'The guide is not on this device yet. Open this page again when you are online.' : 'Fetching the guide…'}</p>`; };
   const row = (r) => `<button class="groute" data-footprint="${esc(r.id)}">${ICON}<span><strong>${esc(r.name)}</strong><small>${[r.no && `Section ${esc(r.no)}`, ...r.grades.map((g) => GRADES[g][0]), !r.no && r.name !== chapterOf(r).name && esc(chapterOf(r).name)].filter(Boolean).join(', ') || 'Access and what is there'}</small></span></button>`;
   const credit = (url) => `<p class="fine">Words from <a href="${esc(url)}" target="_blank" rel="noopener">Tararua Footprints</a>, the Tararua Tramping Club's guide, given to the club by Merv Rodgers. Published by the club under <a href="${LICENCE}" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a> and used here with its permission. With thanks to the club.</p>`;
   const folded = (list, title) => (list.length ? `<details><summary>${title}</summary>${list.map(row).join('')}</details>` : '');
@@ -61,7 +61,7 @@ export function createFootprints({ esc, when, plural, huts, ui, look, go, redraw
   /** On a plan's page: the routes it follows. */
   function onPlan(p) {
     if (!look.footprints || p.region !== 'tararua') return '';
-    if (!book) { if (!trouble) load(); return ''; }
+    if (!book) { guide.ask(redraw); return ''; }
     const on = routesAlong(book.routes, planPath(p));
     return on.length ? `<h3>Tararua Footprints on the way</h3><p>The Tararua Tramping Club's descriptions. Check which way round each one goes.</p>${on.slice(0, 5).map(row).join('')}${folded(on.slice(5), `${on.length - 5} more`)}` : '';
   }
