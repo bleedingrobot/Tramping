@@ -1797,7 +1797,7 @@ async function seeOld(at, year) {
   if (!packs) return toast('No topo map here', 'This browser can\'t keep maps, so old maps can\'t be shown.');
   if (!look.old) { setLook('old', true); keepOld(true); }
   await setTopo(true);
-  topo.old.pick(year);
+  topo.old.pick(year, 0.8); // so the hut is on the old side of the line
   oldButton(true);
   topo.focus(at.lat, at.lon);
 }

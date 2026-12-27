@@ -1,5 +1,5 @@
 // Lost huts: where huts used to stand, what became of them, and the old maps that still show them.
-// The list is src/data/lost.json, made by scripts/lost.py. It comes with the site, so it works with no reception.
+// The list is src/data/lost.json, kept by hand; scripts/lost.py finds more on the old maps. It comes with the site, so it works with no reception.
 import { distance, onMap } from './geo.js';
 import { plain } from './names.js';
 
@@ -45,7 +45,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
       <p><small>Huts without a story were read off old maps by computer and are missing from today's map and hut list. Some may have been renamed or moved, or still stand as private huts. ${CREDIT}</small></p>`;
   }
   const CREDIT = 'Old maps: LINZ and its predecessors, <a href="https://creativecommons.org/licenses/by/3.0/nz/" target="_blank" rel="noopener">CC BY 3.0 NZ</a>, by way of <a href="https://mapspast.org.nz" target="_blank" rel="noopener">MapsPast</a>.';
-  const PLACE = { listed: 'Placed from a published position.', map: 'Placed by its label on the old map, so the hut may have stood up to 500 m away.', rough: 'Placed from a description, so this is only roughly where it stood.' };
+  const PLACE = { listed: 'Placed from a published position.', mark: 'Placed on the hut’s own mark on the old map, so within about 100 m.', map: 'Placed by its label on the old map, so the hut may have stood up to 500 m away.', rough: 'Placed from a description, so this is only roughly where it stood.' };
   function lostView(h) {
     const near = huts.map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 12000).sort((a, b) => a.m - b.m).slice(0, 3);
     const next = (list ?? []).filter((x) => x !== h).map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 8000).sort((a, b) => a.m - b.m).slice(0, 3);
