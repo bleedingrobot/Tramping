@@ -50,23 +50,27 @@
   ]
  },
  "tararua/kime-hut": {
-  "about": "In the 1930s the first hut here was a popular base for skiing.",
+  "about": "In the 1930s the first hut here was a popular base for skiing, with a wooden ski jump on the slope opposite.",
   "years": [
    [
     "1922",
-    "In June, Esmond Kime was caught in bad weather near Mount Hector on a winter crossing. Searchers found him alive and carried him to Alpha Hut, where he died. He was 24. The inquest called for a shelter on the tops."
+    "In June, Esmond Kime was caught in bad weather near Mount Hector on a winter crossing. Searchers found him alive and carried him to Alpha Hut, where he died. He was 24. The inquest called for a shelter on the tops. Later that year the Tararua Tramping Club put up a tiny shelter, the Dog Box, in the saddle by Field Peak."
+   ],
+   [
+    "1929",
+    "A storm blew the Dog Box away, and the club decided to build a proper hut."
    ],
    [
     "1930",
-    "Kime Memorial Hut opened on 1 June, with 39 trampers there. Joe Gibbs built it, partly from timber pit-sawn down at Field Hut and packed up by horse. Kime's father gave £50 towards a shelter."
+    "Kime Memorial Hut opened on 1 June, with 39 trampers there. Joe Gibbs, his assistant and his 17-year-old nephew built it for £525, with £50 of that from Kime's father. Five packhorses carried everything up, some of it timber pit-sawn in the bush below. The holes for the piles were blasted with gelignite, and early snow in April chased the builders back down to Field Hut."
    ],
    [
     "1964",
-    "The club opened Vosseler Hut about 500 m away on 2 February, held down by guy wires at each corner. The old Kime Hut was left standing as an extra refuge."
+    "The club opened Vosseler Hut about 500 m away on 2 February, held down by guy wires at each corner. The old Kime Hut was left standing as an extra refuge. The club's 1978 magazine says 1959."
    ],
    [
     "1978",
-    "A second hut replaced it. Building students in Petone made it in sections, a helicopter flew it up from Ōtaki Forks from Waitangi Day, and club members put it together. More than 100 people came to the opening on 15 and 16 April, two of whom had helped to build the first hut."
+    "A second hut replaced it. Carpentry students in Petone made it in 95 sections, and over Waitangi weekend a helicopter lifted them in, about 12 tons in all. One load had to be dropped from 800 feet and was found the next day on top of a fallen tree. More than 100 people came to the opening on 16 April, after stew for 70 cooked on primus stoves the night before. Two of them had helped to build the first hut."
    ],
    [
     "2014",
@@ -101,6 +105,16 @@
    {
     "name": "Tararua 1979: The Hut Builders, by Ian Baine",
     "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v32%201979.pdf",
+    "club": true
+   },
+   {
+    "name": "Tararua 1978: Building the First Kime Hut, by Wally Neill",
+    "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v31%201978.pdf",
+    "club": true
+   },
+   {
+    "name": "Tararua 1978: Building the New Kime Hut, by Maurice Perry and Ian Baine",
+    "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v31%201978.pdf",
     "club": true
    }
   ]
@@ -159,7 +173,7 @@
   "years": [
    [
     "1915",
-    "The first hut was built around Easter, with materials brought in by packhorse. The club's 1979 magazine says 1911, by a Wairarapa group promoting a tourist track across the range."
+    "The first hut was built around Easter, with materials brought in by packhorse. The Tararua Tramping Club's 1978 magazine agrees, but its 1979 one says 1911, by a Wairarapa group promoting a tourist track across the range."
    ],
    [
     "1922",
@@ -167,7 +181,7 @@
    ],
    [
     "1923",
-    "Joe Gibbs, who built Field Hut the next year, helped to extend it."
+    "Joe Gibbs, who built Field Hut the next year, extended it. Packhorses carried the timber and iron over Mount Reeves from Greytown."
    ],
    [
     "1951",
@@ -204,6 +218,11 @@
    {
     "name": "Tararua 1979: The Hut Builders, by Ian Baine",
     "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v32%201979.pdf",
+    "club": true
+   },
+   {
+    "name": "Tararua 1978: Building the First Kime Hut, by Wally Neill",
+    "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v31%201978.pdf",
     "club": true
    }
   ]
