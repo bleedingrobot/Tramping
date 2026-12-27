@@ -302,5 +302,13 @@ export function createTides({ esc, plural, ui, look, go, goTo, redraw, redrawHer
   /** A new date on a tide page. */
   function change(el) { if (el.id !== 'tide-date' || !ui.open?.tide) return false; ui.open.date = el.value; redrawHere(); return true; }
   const tideView = (x) => (x.port || x.notes ? crossingView(x) : portView(x));
-  return { load, drawMarks, view, tideView, atHut, onWalk, onPlan, onDay, words, pick, press, change };
+  /** For a lighthouse or wreck best seen, or only reached, at low tide: DOC's rule for the way there if it has one, or today's low tides nearby. */
+  function lowNear(at, id) {
+    if (!list) { load(); return ''; }
+    const c = id && find(id);
+    if (c) return `<ul>${row(c, `${ruleOf(c)}<br>Today: ${brief(c, today())}`)}</ul>`;
+    const far = (x) => distance(at.lat, at.lon, x.lat, x.lon), p = [...ports.values()].reduce((a, b) => (far(b) < far(a) ? b : a)), d = tidesAround({}, p, today());
+    return `<button class="trip" data-tideport="${p.id}"><strong>Go near low tide</strong><small>${d ? `Today at ${esc(p.name)}: ${times(d, true).toLowerCase() || 'no low tide'}` : ended()}</small></button>`;
+  }
+  return { load, drawMarks, lowNear, view, tideView, atHut, onWalk, onPlan, onDay, words, pick, press, change };
 }

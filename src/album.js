@@ -16,20 +16,20 @@ export const photoRegion = (p) => (p.lat === null ? null : regionOf([[p.lat, p.l
 const areaCalled = (id) => REGIONS.find((r) => r.id === id)?.name;
 const AT_HUT = 250, AT_PIN = 100, AT_SPOT = 100; // metres
 
-export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, go, toast, show, placer, setRegion, fallName = () => '', dipName = () => '' }) {
+export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, go, toast, show, placer, setRegion, fallName = () => '', dipName = () => '', coastName = () => '' }) {
   const hutOf = (p) => { if (p.lat === null) return null; const n = nearestHut(huts, p.lat, p.lon); return n.m <= AT_HUT ? n.hut : null; };
   function where(p) {
     if (p.lat === null) return 'No place yet';
     const { hut, m } = nearestHut(huts, p.lat, p.lon);
     return m <= AT_HUT ? hut.name : m < 30000 ? `${m < 1000 ? `${Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(1)} km`} from ${hut.name}` : `${Math.round(m / 1000)} km from ${hut.name}`;
   }
-  const told = (p) => [(p.fall && fallName(p.fall)) || (p.dip && dipName(p.dip)) || where(p), p.t && `${when(photoDay(p))}, ${clock(p)}`].filter(Boolean).join('. ');
+  const told = (p) => [(p.fall && fallName(p.fall)) || (p.dip && dipName(p.dip)) || (p.coast && coastName(p.coast)) || where(p), p.t && `${when(photoDay(p))}, ${clock(p)}`].filter(Boolean).join('. ');
   const byTime = (list) => [...list].sort((a, b) => a.t - b.t);
   const placed = () => state.photos.filter((p) => p.lat !== null);
   const lost = () => byTime(state.photos.filter((p) => p.lat === null));
   const atHut = (hut) => byTime(state.photos.filter((p) => hutOf(p) === hut));
   const atPin = (pin) => byTime(state.photos.filter((p) => p.lat !== null && distance(p.lat, p.lon, pin.lat, pin.lon) < AT_PIN));
-  /** The ones taken of a waterfall, hot spring or swimming spot from its page, and any others from right beside it. as: 'fall' or 'dip'. */
+  /** The ones taken of a waterfall, hot spring or swimming spot from its page, and any others from right beside it. as: 'fall', 'dip' or 'coast'. */
   const ofSpot = (s, as) => byTime(state.photos.filter((p) => (p[as] ? p[as] === s.key : p.lat !== null && distance(p.lat, p.lon, s.lat, s.lon) < AT_SPOT)));
   function onTramp(t) {
     const from = t.points[0][3], to = t.points.at(-1)[3];
@@ -70,6 +70,10 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
   function dipPhotos(d) {
     const list = ofSpot(d, 'dip');
     return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true, 'Take a photo of this place')}`;
+  }
+  function coastPhotos(c) {
+    const list = ofSpot(c, 'coast');
+    return `<h3>Photos</h3>${list.length ? grid(list) : ''}${pickers(true, `Take a photo of this ${c.light ? 'lighthouse' : 'wreck'}`)}`;
   }
   function trampPhotos(t) {
     const list = onTramp(t);
@@ -118,20 +122,20 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     el.type = 'file';
     if (kind === 'snap') { el.accept = 'image/*'; el.capture = 'environment'; nowAt = position(); }
     else { el.multiple = true; if (kind === 'photos') el.accept = 'image/*'; }
-    const fall = ui.open?.fall ?? null, dip = ui.open?.dip ?? null, hut = ui.open?.hut ?? (fall ? { ...fall, name: fallName(fall.key) } : dip ? { ...dip, name: dipName(dip.key) } : ui.open?.pin ? { ...ui.open.pin, name: 'this track note' } : null);
-    el.onchange = () => { if (el.files.length) add([...el.files], { hut, fall, dip, snapped: kind === 'snap' }); };
+    const fall = ui.open?.fall ?? null, dip = ui.open?.dip ?? null, coast = ui.open?.coast ?? null, hut = ui.open?.hut ?? (fall ? { ...fall, name: fallName(fall.key) } : dip ? { ...dip, name: dipName(dip.key) } : coast ? { ...coast, name: coastName(coast.key) } : ui.open?.pin ? { ...ui.open.pin, name: 'this track note' } : null);
+    el.onchange = () => { if (el.files.length) add([...el.files], { hut, fall, dip, coast, snapped: kind === 'snap' }); };
     el.click();
   }
   const tidy = (n) => (n === null ? null : +n.toFixed(6));
   const have = (t, file) => t && file && state.photos.find((p) => p.t === t && p.file === file);
-  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null }) {
+  async function store(blob, { t, lat, lon, file, note = '', guess = false, fall = null, dip = null, coast = null }) {
     const id = newId();
     await keepPhoto(id, blob);
-    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }) });
+    state.photos.push({ id, t, lat: tidy(lat), lon: tidy(lon), note, file, ...(guess && { guess }), ...(fall && { fall: fall.key }), ...(dip && { dip: dip.key }), ...(coast && { coast: coast.key }) });
     return state.photos.at(-1);
   }
-  /** fall, dip: the waterfall, hot spring or swimming spot they are of. stay: leave the page where it is. Gives the photos, with any that were here before. */
-  async function add(files, { hut = null, fall = null, dip = null, snapped = false, stay = false } = {}) {
+  /** fall, dip, coast: the waterfall, hot spring, swimming spot, lighthouse or shipwreck they are of. stay: leave the page where it is. Gives the photos, with any that were here before. */
+  async function add(files, { hut = null, fall = null, dip = null, coast = null, snapped = false, stay = false } = {}) {
     const from = { photo: 0, tramp: 0, here: 0, hut: 0, none: 0 }, added = [], here = [];
     let failed = 0, linked = 0;
     for (const [i, f] of files.entries()) {
@@ -140,13 +144,13 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
         const x = await readTaken(f);
         if (snapped && !x.t) x.t = Math.round(Date.now() / 1000);
         const had = have(x.t, f.name);
-        if (had) { here.push(had); for (const [as, s] of [['fall', fall], ['dip', dip]]) if (s && had[as] !== s.key) { had[as] = s.key; linked++; } continue; }
+        if (had) { here.push(had); for (const [as, s] of [['fall', fall], ['dip', dip], ['coast', coast]]) if (s && had[as] !== s.key) { had[as] = s.key; linked++; } continue; }
         let how = 'photo', at = x.lat === null ? null : x;
         if (!at) { how = 'tramp'; at = placeAt(state.tramps, x.t); }
         if (!at && (snapped || (x.t && Math.abs(Date.now() / 1000 - x.t) < 900))) { how = 'here'; at = await (nowAt ??= position()); }
         if (!at && hut) { how = 'hut'; at = hut; }
         if (!at) how = 'none';
-        added.push(await store(f, { t: x.t, lat: at?.lat ?? null, lon: at?.lon ?? null, file: f.name, fall, dip }));
+        added.push(await store(f, { t: x.t, lat: at?.lat ?? null, lon: at?.lon ?? null, file: f.name, fall, dip, coast }));
         from[how]++;
       } catch (e) { console.warn('Photo not added', e); failed++; }
     }
@@ -159,7 +163,7 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     ].filter(Boolean);
     toast(added.length ? `${plural(added.length, 'photo')} added` : 'No photos added', bits.join('. '));
     if (stay) { if (added.length) draw(); return [...added, ...here]; }
-    if ((fall && ui.open?.fall === fall) || (dip && ui.open?.dip === dip)) return added.length || linked ? draw() : undefined; // they are on this page wherever they were taken from
+    if ((fall && ui.open?.fall === fall) || (dip && ui.open?.dip === dip) || (coast && ui.open?.coast === coast)) return added.length || linked ? draw() : undefined; // they are on this page wherever they were taken from
     if (!added.length) return;
     const { hut: openHut, pin } = ui.open ?? {};
     if (from.none || !(openHut ? atHut(openHut) : pin ? atPin(pin) : []).length) go({ photos: true }); else draw();
@@ -371,5 +375,5 @@ export function createAlbum({ esc, plural, when, huts, guides, ui, keep, draw, g
     else return false;
     return true;
   }
-  return { atHut, onTramp, view, takeoutView, hutPhotos, pinPhotos, fallPhotos, dipPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb };
+  return { atHut, onTramp, view, takeoutView, hutPhotos, pinPhotos, fallPhotos, dipPhotos, coastPhotos, trampPhotos, fill, drawMarks, redrawMarks, refresh, press, add, look, setThumb };
 }

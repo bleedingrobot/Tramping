@@ -15,6 +15,7 @@ export const LAYERS = [
     ['camps', 'Campsites', '<path d="M12 5 3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 13l-4 7M12 13l4 7"/>'],
     ['falls', 'Waterfalls', '<path d="M4 4h5v11M14 4v11M9 4h6q3 0 5 2M4 20q2-2 4 0t4 0 4 0 4 0"/>'],
     ['dips', 'Hot springs', '<path d="M8 3q-2 2 0 4.5t0 4.5M15 3q-2 2 0 4.5t0 4.5M3 18q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
+    ['coast', 'Lights, wrecks', '<path d="M9 9h6l1.5 11h-9zM9.5 4.5h5V9h-5zM6.5 5.5 3 4M6.5 8 3 9.5M17.5 5.5 21 4M17.5 8l3.5 1.5M4 20h16"/>'],
     ['tides', 'Tides', '<path d="M12 3v8M9 8l3 3 3-3M3 16q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0M3 20.5q2.2-2 4.5 0t4.5 0 4.5 0 4.5 0"/>'],
     ['lost', 'Lost huts', '<path stroke-dasharray="3 2.5" d="M12 4 3 11.5h3V20h12v-8.5h3z"/>'],
     ['secrets', 'Mystery spots', '<path d="M12 2.5 21.5 12 12 21.5 2.5 12zM9.6 10a2.5 2.5 0 1 1 3.7 2.2q-1.3.7-1.3 2M12 16.8v.2"/>'],
