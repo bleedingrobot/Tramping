@@ -1,4 +1,5 @@
 // The photos of a tramp, in the flight along it and in its video.
+import { distance } from '../geo.js';
 
 export const HOLD = 3.4; // seconds a photo stays up in the flight
 /** Seconds the flight along a tramp lasts, with time to see its photos. */
@@ -14,6 +15,16 @@ export function along(points, km, photos) {
     const [a, b] = [timed[i], timed[i + 1]], f = Math.min(1, Math.max(0, (p.t - a[0]) / (b[0] - a[0] || 1)));
     return { p, at: (a[1] + (b[1] - a[1]) * f) / end };
   }).sort((a, b) => a.at - b.at || a.p.t - b.p.t);
+}
+
+/** The same for photos someone picked that were not taken during the tramp: beside the track where they were taken, or at the end if that is not known. */
+export function beside(points, km, photos, near = 500) {
+  const end = km.at(-1) || 1;
+  return photos.map((p) => {
+    let best = near, at = 1;
+    if (p.lat !== null) points.forEach((q, i) => { const m = distance(p.lat, p.lon, q[0], q[1]); if (m < best) { best = m; at = km[i] / end; } });
+    return { p, at };
+  });
 }
 
 /** At most n of a list, spread evenly through it, always with the one that `must` picks. */
