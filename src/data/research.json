@@ -10451,5 +10451,762 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-gone",
+  "huts": [
+   "te-urewera/central-waiau-hut",
+   "te-urewera/duckville-hut",
+   "te-urewera/makakoere-hut",
+   "te-urewera/mangatoatoa-hut",
+   "te-urewera/otapukawa-hut",
+   "te-urewera/te-panaa-hut",
+   "te-urewera/te-pourewa-hut",
+   "te-urewera/te-pua-hut",
+   "te-urewera/te-rangaakapua-hut",
+   "te-urewera/te-totara-hut",
+   "te-urewera/te-waiotukapiti-hut"
+  ],
+  "topic": "Closed or removed",
+  "points": [
+   "Don't count on this hut. Te Uru Taumatua, which looks after Te Urewera for Tūhoe, began removing 44 backcountry huts in 2022.",
+   "Duckville, Central Waiau, Te Waiotukapiti, Makakoere, Mangatoatoa, Otapukawa, Te Panaa, Te Pourewa, Te Pua and Te Rangaakapua were all listed for closing and removing in October 2022.",
+   "Te Totara was still to be decided then, because it is historic. DOC's open data lists it as closed.",
+   "DOC says no toilets or water are kept at the old sites. The map on the Ngāi Tūhoe website shows which huts are gone. If you go, carry a tent and be self-sufficient.",
+   "Te Kura Whenua, the visitor centre at Waikaremoana, can tell you what is open. Hunting needs a permit."
+  ],
+  "gaps": [
+   "Which of these huts are still standing today. We could not read Tūhoe's map."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Urewera hut removals",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/te-urewera-hut-removals/"
+   },
+   {
+    "name": "Federated Mountain Clubs: hut list, October 2022",
+    "url": "https://fmc.org.nz/2022/10/18/list-of-huts-in-te-urewera-and-the-plan-for-their-decommissioning/"
+   },
+   {
+    "name": "DOC: Te Totara Hut",
+    "url": "https://www.doc.govt.nz/link/392b62aa3e824af8bee3759d27bc6565.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-waikaremoana-choice",
+  "huts": [
+   "te-urewera/panekire-hut",
+   "te-urewera/waiopaoa-hut",
+   "te-urewera/marauiti-hut",
+   "te-urewera/waiharuru-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Lake Waikaremoana Track links all four: 46 km one way, three or four days, from Onepoto or Hopuruahine.",
+   "DOC times from Onepoto: Panekire 4 to 6 h, Waiopaoa 3 to 4 h more, then about 4 h 30 to Marauiti. Waiharuru is 6 km past Marauiti, and the end 9.5 km after that.",
+   "A Wellington party did it in three days in May 2025, sleeping at Panekire and Marauiti. That second day is 20 km: DOC says 8 to 9 h, and they walked for about 6 h 30 plus stops.",
+   "The ends are about 30 km apart by road. Book a water taxi or shuttle. DOC says Waiwai Xpres is the only licensed water taxi."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikaremoana Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikaremoana-great-walk/"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-30_lake-waikaremoana-great-walk-te-urewera"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-waikaremoana-rules",
+  "huts": [
+   "te-urewera/panekire-hut",
+   "te-urewera/waiopaoa-hut",
+   "te-urewera/marauiti-hut",
+   "te-urewera/waiharuru-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book huts and campsites all year. Hut passes and tickets don't count. Camp only at the campsites.",
+   "No dogs. Carry out all rubbish.",
+   "Bring a cooker, candles and toilet paper. The huts have no gas or lights."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikaremoana Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikaremoana-great-walk/"
+   },
+   {
+    "name": "Te Urewera: visiting",
+    "url": "https://teurewera.iwi.nz/connection/enjoy-te-urewera/"
+   },
+   {
+    "name": "DOC: Marauiti Hut",
+    "url": "https://www.doc.govt.nz/link/f571b6a1ef314e13919cd69c57296fe0.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-waikaremoana-hazards",
+  "huts": [
+   "te-urewera/panekire-hut",
+   "te-urewera/waiopaoa-hut",
+   "te-urewera/marauiti-hut",
+   "te-urewera/waiharuru-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The climb to Panekire is about 600 m. Most of it is in the bush, sheltered from the wind, but some of the lookouts are exposed.",
+   "DOC's page says the road to Hopuruahine is not suitable for 2WD cars at present. In May 2025 the lake was too low for the boat to land there.",
+   "State Highway 38 is gravel for about 90 km between Murupara and Tuai. DOC recommends a 4WD or SUV."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikaremoana Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikaremoana-great-walk/"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-30_lake-waikaremoana-great-walk-te-urewera"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ur-waikaremoana-state",
+  "huts": [
+   "te-urewera/panekire-hut",
+   "te-urewera/waiopaoa-hut",
+   "te-urewera/marauiti-hut",
+   "te-urewera/waiharuru-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Panekire: 36 bunks on the bluff. Tank water can run low in summer.",
+   "Waiopaoa: 28 bunks, and Waiharuru: 40. Both modern and by the lake.",
+   "Marauiti: 26 bunks. Signs in May 2025 said the hut water was contaminated, so people used the lake.",
+   "Whanganui Hut has gone, though maps in some huts still showed it in May 2025."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/panekire-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Panekire Hut",
+    "credit": "Photo: Kathrin and Stefan Marks, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikaremoana Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikaremoana-great-walk/"
+   },
+   {
+    "name": "Wellington club report, May 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-05-30_lake-waikaremoana-great-walk-te-urewera"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-sandybay-choice",
+  "huts": [
+   "te-urewera/sandy-bay-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Lake Waikareiti track starts 200 m from the visitor centre, on the Rotorua side. It climbs 300 m to the day shelter, about an hour, then a tramping track goes on for 3 h to the hut.",
+   "A Wellington party walked out in 3 h 40 with stops, 11.5 km (June 2022).",
+   "They came in from Manuoha the long way, 18.5 km with markers that were hard to spot. Manuoha Hut was on the 2022 list to be removed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikareiti Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikareiti-walk/"
+   },
+   {
+    "name": "Wellington club report, June 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-06-23_m-nawatia-a-matariki-manuoha-sandy-bay"
+   },
+   {
+    "name": "Federated Mountain Clubs: hut list, October 2022",
+    "url": "https://fmc.org.nz/2022/10/18/list-of-huts-in-te-urewera-and-the-plan-for-their-decommissioning/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-sandybay-state",
+  "huts": [
+   "te-urewera/sandy-bay-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "18 bunks and a fire, on a bay of white sand. Booking is required.",
+   "If you hire a rowing boat on the lake you must carry your own locator beacon."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/sandy-bay-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Rowing boats on the lake shore",
+    "credit": "Photo: Malcolm O'Neill, Hiking New Zealand, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lake Waikareiti Walk",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/te-urewera/things-to-do/tracks/lake-waikareiti-walk/"
+   },
+   {
+    "name": "Te Urewera: visiting",
+    "url": "https://teurewera.iwi.nz/connection/enjoy-te-urewera/"
+   },
+   {
+    "name": "Wellington club report, June 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-06-23_m-nawatia-a-matariki-manuoha-sandy-bay"
+   },
+   {
+    "name": "DOC: Sandy Bay Hut",
+    "url": "https://www.doc.govt.nz/link/94980577c5d94380a974358330c1ede8.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-whirinaki-choice",
+  "huts": [
+   "te-urewera/central-whirinaki-hut",
+   "te-urewera/upper-whirinaki-hut",
+   "te-urewera/upper-te-hoe-hut",
+   "te-urewera/central-te-hoe-hut",
+   "te-urewera/mangakahika-hut",
+   "te-urewera/rogers-hut-te-wairoa",
+   "te-urewera/skips-hut-whangatawhia",
+   "te-urewera/moerangi-hut",
+   "te-urewera/mangamate-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "These nine huts are in Whirinaki, which DOC and Ngāti Whare look after. They are not part of the Te Urewera removals.",
+   "The Te Pua-a-Tāne Circuit takes in seven of them in five days, 79 km from River Road: Central Whirinaki, Upper Whirinaki, Upper Te Hoe, Central Te Hoe, Mangakahika, Rogers and Moerangi.",
+   "Skips is 1 h 30 from Rogers, or 2 h from Okahu Road. Mangamate is 4 h 30 from Central Whirinaki or 4 h from River Road, so it needs a separate loop of up to three days.",
+   "Shorter trips: Central Whirinaki is 3 h from Plateau Road or 4 h 45 from River Road, on a very good track. Upper Whirinaki is 3 h from Plateau Road. Moerangi is 4 h 30 from River Road."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Pua-a-Tāne Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/te-pua-a-tane-circuit/"
+   },
+   {
+    "name": "DOC: Mangamate Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/mangamate-loop-track/"
+   },
+   {
+    "name": "DOC: Moerangi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/moerangi-track/"
+   },
+   {
+    "name": "DOC: Whirinaki Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/whirinaki-track/"
+   },
+   {
+    "name": "DOC: Skips Hut (Whangatawhia)",
+    "url": "https://www.doc.govt.nz/link/9aa679520db04f6592d13dcd938fe119.aspx"
+   },
+   {
+    "name": "DOC: Upper Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/e929638cf645460292a5b55bd26e9427.aspx"
+   },
+   {
+    "name": "DOC: Moerangi Hut",
+    "url": "https://www.doc.govt.nz/link/a4c2375a85dd48969df1ad8e9c329255.aspx"
+   },
+   {
+    "name": "DOC: Central Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/24e19c140fda4236a75774d2703caa8d.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-whirinaki-legs",
+  "huts": [
+   "te-urewera/central-whirinaki-hut",
+   "te-urewera/upper-whirinaki-hut",
+   "te-urewera/upper-te-hoe-hut",
+   "te-urewera/central-te-hoe-hut",
+   "te-urewera/mangakahika-hut",
+   "te-urewera/rogers-hut-te-wairoa",
+   "te-urewera/skips-hut-whangatawhia",
+   "te-urewera/moerangi-hut",
+   "te-urewera/mangamate-hut"
+  ],
+  "topic": "Times between the huts",
+  "points": [
+   "Central Whirinaki to Upper Whirinaki 3 h 30. Upper Whirinaki to Upper Te Hoe 6 h 30 to 7 h, 11 km.",
+   "Upper Te Hoe to Central Te Hoe 5 h. Central Te Hoe to Mangakahika 3 h 30 to 4 h.",
+   "Mangakahika to Rogers 3 h to 3 h 30. Rogers to Moerangi 3 h, 9 km. Moerangi to River Road 4 h 30, 13 km.",
+   "Upper Te Hoe can also be reached from the end of Pukahunui Road in 6 h.",
+   "These are DOC's times. A walker took about 4 h 30 from Okahu Road to Rogers, where DOC says 3 h 30."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Pua-a-Tāne Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/te-pua-a-tane-circuit/"
+   },
+   {
+    "name": "Five Foot Ronna: Rogers Hut",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2022/06/05/rogers-hut?format=amp"
+   },
+   {
+    "name": "DOC: Upper Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/e929638cf645460292a5b55bd26e9427.aspx"
+   },
+   {
+    "name": "DOC: Upper Te Hoe Hut",
+    "url": "https://www.doc.govt.nz/link/cb0520aef3a74ddbbed9e270ff9c0567.aspx"
+   },
+   {
+    "name": "DOC: Central Te Hoe Hut",
+    "url": "https://www.doc.govt.nz/link/b9710c92a1b34df8a4035273ec1238e9.aspx"
+   },
+   {
+    "name": "DOC: Mangakahika Hut",
+    "url": "https://www.doc.govt.nz/link/a56612f0fdfc4dc2a9baf6a71b6b9c00.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-whirinaki-hazards",
+  "huts": [
+   "te-urewera/central-whirinaki-hut",
+   "te-urewera/upper-whirinaki-hut",
+   "te-urewera/upper-te-hoe-hut",
+   "te-urewera/central-te-hoe-hut",
+   "te-urewera/mangakahika-hut",
+   "te-urewera/rogers-hut-te-wairoa",
+   "te-urewera/skips-hut-whangatawhia",
+   "te-urewera/moerangi-hut",
+   "te-urewera/mangamate-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "South of Upper Whirinaki the track is overgrown and easy to lose, a runner found in December 2026. From the Te Hoe huts back to River Road it was well kept.",
+   "The Mangamate Stream track has over 60 crossings. Don't try it after heavy rain.",
+   "There is a deep soak hole beside the main track, 30 minutes south of Central Whirinaki.",
+   "Stinging nettle grows by many of the tracks.",
+   "The Moerangi Track is shared with mountain bikes, which come from the Okahu Road end."
+  ],
+  "sources": [
+   {
+    "name": "Fastest Known Time report, December 2026",
+    "url": "https://fastestknowntime.com/fkt/kane-tarrant-te-pua-tane-circuit-whirinaki-2026-12-05"
+   },
+   {
+    "name": "DOC: Mangamate Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/mangamate-loop-track/"
+   },
+   {
+    "name": "DOC: Moerangi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/moerangi-track/"
+   },
+   {
+    "name": "DOC: Central Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/24e19c140fda4236a75774d2703caa8d.aspx"
+   },
+   {
+    "name": "DOC: Mangamate Hut",
+    "url": "https://www.doc.govt.nz/link/6f34382aeafe4589834e507baca488aa.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-whirinaki-roads",
+  "huts": [
+   "te-urewera/central-whirinaki-hut",
+   "te-urewera/upper-whirinaki-hut",
+   "te-urewera/upper-te-hoe-hut",
+   "te-urewera/central-te-hoe-hut",
+   "te-urewera/mangakahika-hut",
+   "te-urewera/rogers-hut-te-wairoa",
+   "te-urewera/skips-hut-whangatawhia",
+   "te-urewera/moerangi-hut",
+   "te-urewera/mangamate-hut"
+  ],
+  "topic": "Getting there",
+  "points": [
+   "River Road and Plateau Road are both reached through Minginui, off State Highway 38 at Te Whaiti. Plateau Road is a further 43 km of signposted roads, or come by Pohokura Road, off State Highway 5 near Waipunga Falls.",
+   "For Skips and Rogers, turn right 7.5 km past Te Whaiti. The car park is 9 km down Okahu Valley Road, which can flood after heavy rain."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Whirinaki Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/whirinaki-track/"
+   },
+   {
+    "name": "DOC: Moerangi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/moerangi-track/"
+   },
+   {
+    "name": "DOC: Whirinaki Te Pua-a-Tāne",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/"
+   },
+   {
+    "name": "DOC: Central Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/24e19c140fda4236a75774d2703caa8d.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-whirinaki-state",
+  "huts": [
+   "te-urewera/central-whirinaki-hut",
+   "te-urewera/upper-whirinaki-hut",
+   "te-urewera/upper-te-hoe-hut",
+   "te-urewera/central-te-hoe-hut",
+   "te-urewera/mangakahika-hut",
+   "te-urewera/rogers-hut-te-wairoa",
+   "te-urewera/skips-hut-whangatawhia",
+   "te-urewera/moerangi-hut",
+   "te-urewera/mangamate-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Central Whirinaki: 25 bunks, by the river. It must be booked. Don't count on finding firewood.",
+   "Rogers: 6 bunks. A deer cullers' hut from 1952, built of beech slabs, with a stained glass window.",
+   "Moerangi: 9 bunks, with whio living under the verandah in December 2025.",
+   "Upper Whirinaki: 9 bunks. Clean in November 2026. There was a wasp nest close by in February 2025.",
+   "Mangamate: 9 bunks, high on a ridge, with glow worms on the track at night.",
+   "Central Te Hoe: 15 bunks, the most remote. Upper Te Hoe: 9 bunks and a good fire. A visitor saw a sizeable hole in the roof in December 2025. Mangakahika: 8. Skips: 9."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/rogers-hut-te-wairoa.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Rogers Hut",
+    "credit": "Photo: David Finn, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Central Whirinaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/central-whirinaki-hut"
+   },
+   {
+    "name": "Hut Bagger: Moerangi Hut",
+    "url": "https://www.hutbagger.co.nz/huts/moerangi-hut"
+   },
+   {
+    "name": "Hut Bagger: Upper Whirinaki Hut",
+    "url": "https://www.hutbagger.co.nz/huts/upper-whirinaki-hut"
+   },
+   {
+    "name": "Hut Bagger: Upper Te Hoe Hut",
+    "url": "https://www.hutbagger.co.nz/huts/upper-te-hoe-hut"
+   },
+   {
+    "name": "DOC: Moerangi Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/whirinaki-te-pua-a-tane-conservation-park/things-to-do/tracks/moerangi-track/"
+   },
+   {
+    "name": "DOC: Central Whirinaki Hut",
+    "url": "https://www.doc.govt.nz/link/24e19c140fda4236a75774d2703caa8d.aspx"
+   },
+   {
+    "name": "DOC: Rogers Hut (Te Wairoa)",
+    "url": "https://www.doc.govt.nz/link/150bee4153914c61b9d48f9d3f15f60a.aspx"
+   },
+   {
+    "name": "DOC: Mangamate Hut",
+    "url": "https://www.doc.govt.nz/link/6f34382aeafe4589834e507baca488aa.aspx"
+   },
+   {
+    "name": "DOC: Central Te Hoe Hut",
+    "url": "https://www.doc.govt.nz/link/b9710c92a1b34df8a4035273ec1238e9.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-okui-choice",
+  "huts": [
+   "te-urewera/okui-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Okui is by the lower Whirinaki River, well away from the other Whirinaki huts. A visitor in January 2025 walked 1 h 30 each way, with an easy river crossing just before the hut.",
+   "The bridge has gone. Don't cross when the river is up: wait, or turn back.",
+   "Another visitor said a 4WD can get there (September 2025)."
+  ],
+  "gaps": [
+   "Where to leave the road and park, and whether the way in crosses private land. Ask DOC's Whakatāne office."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Okui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/okui-hut"
+   },
+   {
+    "name": "DOC: Okui Hut",
+    "url": "https://www.doc.govt.nz/link/3c6e596f3cc645dea288aebb6774c498.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-okui-state",
+  "huts": [
+   "te-urewera/okui-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks and a burner in a clearing by the river, with room to camp. In good condition in 2025. River water.",
+   "Popular with hunters. Hut Bagger says DOC plans to move the hut to another place."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/okui-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Okui Hut",
+    "credit": "Photo: Brian Gunn, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Okui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/okui-hut"
+   },
+   {
+    "name": "DOC: Okui Hut",
+    "url": "https://www.doc.govt.nz/link/3c6e596f3cc645dea288aebb6774c498.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-koranga-choice",
+  "huts": [
+   "te-urewera/koranga-forks-hut",
+   "te-urewera/tawa-hut",
+   "te-urewera/kahunui-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three start from the end of Moanui Road, off State Highway 2 between Ōpōtiki and Gisborne.",
+   "The loop is about 32 km over three days: Koranga Forks 2 to 4 h, up the Kahunui Stream to Tawa 6 to 7 h, and out 4 to 6 h.",
+   "Kahunui is a side trip up the river from Tawa, 3 h 30 each way by DOC's hut page. Another DOC page says 5 to 7 h. Allow a full extra day.",
+   "Koranga Forks alone is a good overnight trip, and DOC suggests it for families. A swing bridge crosses the river."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Koranga Tawa Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/koranga-tawa-loop"
+   },
+   {
+    "name": "Five Foot Ronna: Koranga Forks and Tawa",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2024/11/04/koranga-forks-tawa"
+   },
+   {
+    "name": "Napier club report, October 2020",
+    "url": "https://www.napiertrampingclub.org.nz/?p=12638"
+   },
+   {
+    "name": "DOC: Kahunui Hut",
+    "url": "https://www.doc.govt.nz/link/1ca36fcb88c14334b16eb46898c750ae.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-koranga-hazards",
+  "huts": [
+   "te-urewera/koranga-forks-hut",
+   "te-urewera/tawa-hut",
+   "te-urewera/kahunui-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Koranga Forks to Tawa is mostly in the stream, with no track. Go only when it is low, with no big rain for some days. One walker met waist deep water in the last 3 km.",
+   "Look for the large orange marker on the true right, where the track leaves the stream half an hour before Tawa.",
+   "There are three washouts in the first kilometre from the car park. Passable with care.",
+   "Parts of the loop cross farmland. Follow the yellow poles."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Koranga Tawa Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/koranga-tawa-loop"
+   },
+   {
+    "name": "Five Foot Ronna: Koranga Forks and Tawa",
+    "url": "https://ronna-funtelar.squarespace.com/the-local-tourist/2024/11/04/koranga-forks-tawa"
+   },
+   {
+    "name": "Napier club report, October 2020",
+    "url": "https://www.napiertrampingclub.org.nz/?p=12638"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-koranga-state",
+  "huts": [
+   "te-urewera/koranga-forks-hut",
+   "te-urewera/tawa-hut",
+   "te-urewera/kahunui-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "All three have 6 bunks. They are popular with hunters.",
+   "Koranga Forks: a burner and tank water. Hunters left rubbish and carcasses there, a visitor said in January 2024.",
+   "Tawa: clean and basic, with a good fire (November 2025).",
+   "Kahunui: built in 1965 and done up by DOC in March 2021. An open fire and tank water."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/tawa-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Tawa Hut",
+    "credit": "Photo: Moira Lee, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Koranga Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/koranga-forks-hut"
+   },
+   {
+    "name": "Hut Bagger: Tawa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tawa-hut"
+   },
+   {
+    "name": "Hut Bagger: Kahunui Hut",
+    "url": "https://www.hutbagger.co.nz/huts/kahunui-hut"
+   },
+   {
+    "name": "DOC: Koranga Tawa Loop Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/koranga-tawa-loop"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ur-nikau-choice",
+  "huts": [
+   "te-urewera/nikau-flat-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Redpath Road: 1 to 2 h over a farm track, then a benched track up the Waioeka River. DOC says 3 to 4 h in all.",
+   "Turn off State Highway 2 into Wairata Road, 42 km from Ōpōtiki. After 2 km cross the bridge to Redpath Road and park at the stockyards.",
+   "Kotepato Hut is 2 to 3 h away and makes a good loop."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Nikau Flat and Kotepato Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/nikau-flat-and-kotepato-tracks"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ur-nikau-permission",
+  "huts": [
+   "te-urewera/nikau-flat-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The track starts on private farmland. For Kotepato Hut, from the same road, DOC says you need the landowner's permission and that it may be closed for lambing. Ask DOC's Whakatāne office before you go."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Nikau Flat and Kotepato Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/east-coast/places/waioeka-conservation-area/things-to-do/nikau-flat-and-kotepato-tracks"
+   },
+   {
+    "name": "DOC: Kotepato Hut",
+    "url": "https://www.doc.govt.nz/link/1262af7cc1c243928f16883e050d2b32.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ur-nikau-state",
+  "huts": [
+   "te-urewera/nikau-flat-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "6 bunks, a burner and tank water, on a grassy river flat. Volunteers did a full overhaul at Anzac weekend 2026: paint, linings, floor and verandah roof.",
+   "A deep slip cuts the track just before the hut. In normal flow, drop down the creek about 500 m before and walk up the river (April 2023)."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/te-urewera/nikau-flat-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Nikau Flat Hut",
+    "credit": "Photo: Neil Hutton, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Nikau Flat Hut",
+    "url": "https://www.hutbagger.co.nz/huts/nikau-flat-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
