@@ -37,7 +37,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
     if (!list) { load(); return `${head}<p role="status">Loading the lost huts…</p>`; }
     const all = onHere(), told = all.filter((h) => h.story.length).length;
     if (!all.length) return `${head}<p>None found here yet.</p>`;
-    return `${head}<p>${plural(all.length, 'hut')} that stood here once${told ? `, ${told === all.length ? 'each' : told} with a story` : ''}. ${look.lost ? 'Tap one here or on the map.' : 'Turn on Lost huts in Settings to see them on the map.'}</p>
+    return `${head}<p>${plural(all.length, 'hut')} gone or probably gone${told ? `, ${told === all.length ? 'each' : told} with a story` : ''}. ${look.lost ? 'Tap one here or on the map.' : 'Turn on Lost huts in Settings to see them on the map.'}</p>
       <p class="warned">Don't count on any of these for shelter.</p>
       <input type="search" id="l-find" placeholder="Find a lost hut" aria-label="Find a lost hut by name" value="${esc(ui.open.find ?? '')}">
       ${told && told < all.length ? `<div class="seg">${[['all', 'All'], ['told', 'With a story']].map(([k, t]) => `<button data-lostshow="${k}" aria-pressed="${(ui.open.which ?? 'all') === k}">${t}</button>`).join('')}</div>` : ''}
@@ -45,13 +45,13 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
       <p><small>Huts without a story were read off old maps by computer and are missing from today's map and hut list. Some may have been renamed or moved, or still stand as private huts. ${CREDIT}</small></p>`;
   }
   const CREDIT = 'Old maps: LINZ and its predecessors, <a href="https://creativecommons.org/licenses/by/3.0/nz/" target="_blank" rel="noopener">CC BY 3.0 NZ</a>, by way of <a href="https://mapspast.org.nz" target="_blank" rel="noopener">MapsPast</a>.';
-  const PLACE = { listed: 'Placed from a published position.', mark: 'Placed on the hut’s own mark on the old map, so within about 100 m.', map: 'Placed by its label on the old map, so the hut may have stood up to 500 m away.', rough: 'Placed from a description, so this is only roughly where it stood.' };
+  const PLACE = { listed: 'Placed from a published position.', mark: 'Placed on the hut\'s own mark on the old map, so within about 100 m.', map: 'Placed by its label on the old map, so the hut may have stood up to 500 m away.', rough: 'Placed from a description, so this is only roughly where it stood.' };
   function lostView(h) {
     const near = huts.map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 12000).sort((a, b) => a.m - b.m).slice(0, 3);
     const next = (list ?? []).filter((x) => x !== h).map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 8000).sort((a, b) => a.m - b.m).slice(0, 3);
     const after = h.now && huts.find((x) => x.id === h.now), facts = [h.built && ['Built', h.built], ending(h) && ['What happened', ending(h)], h.years.length && ['Old maps', onMaps(h)]].filter(Boolean);
     return `<button class="back" data-losts>All lost huts</button><h2>${esc(title(h))}</h2>
-      <p class="warned">This hut is gone. Don't count on any shelter here.</p>
+      <p class="warned">This hut is ${ending(h) || h.now ? '' : 'probably '}gone. Don't count on any shelter here.</p>
       ${facts.length ? `<dl class="lostfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${h.story.map((p) => `<p>${esc(p)}</p>`).join('') || `<p>We have no story for this one. It is on the old map${h.years.length > 1 ? 's' : ''}, but not on today's map or in today's hut list. It may have been pulled down, renamed or moved, or still stand as a private hut.</p>`}
       ${after ? `<h3>What stands there now</h3><div class="mine"><button data-hut="${after.id}">${esc(after.name)}</button></div>` : ''}
@@ -60,6 +60,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
       ${near.length ? `<h3>Huts nearby today</h3><div class="mine">${near.map(({ x }) => `<button data-hut="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       ${next.length ? `<h3>Other lost huts near here</h3><ul>${next.map(({ x, m }) => row(x, `${far(m)} away`)).join('')}</ul>` : ''}
       ${h.sources.length ? `<p class="from">From ${h.sources.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join(', ')}.</p>` : ''}
+      ${h.sources.some(([name]) => /^Tararua Tramping Club/.test(name)) ? '<p class="fine">With thanks to the Tararua Tramping Club, who let us draw on what they have published.</p>' : ''}
       <p><small>${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}. ${PLACE[h.place]} ${h.years.length ? CREDIT : ''}</small></p>`;
   }
   /** For a hut's page: the ones it took over from, then the closest. */
