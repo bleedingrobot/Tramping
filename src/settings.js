@@ -6,7 +6,7 @@ import { low } from './low.js';
 export const GROUPS = {
   map: ['names', 'tracks', 'walked', 'guided', 'ends', 'camps', 'falls', 'land', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
-  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds'],
+  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants'],
   extras: ['today', 'memories', 'around', 'badges', 'year', 'lines'],
   play: ['flyshots', 'music', 'stats', 'saver'],
   downloads: ['old'],
@@ -14,7 +14,7 @@ export const GROUPS = {
 const TITLES = {
   map: ['What the map shows', 'Names, tracks, road ends, photos and more'],
   light: ['Light and weather on the 3D map', 'Moving sun, clouds and rivers'],
-  huts: ['Huts and stamps', 'Stamps, views, night sky and birds'],
+  huts: ['Huts and stamps', 'Stamps, views, night sky, birds and plants'],
   extras: ['Tramping extras', 'Today, looking back, badges and your year'],
   play: ['Flybys, videos and screen saver', 'Photos, music and numbers'],
   downloads: ['Maps on this device', ''],
