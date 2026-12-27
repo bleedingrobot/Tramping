@@ -9217,5 +9217,1239 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-circuit-choice",
+  "huts": [
+   "tongariro/mangatepopo-hut",
+   "tongariro/oturere-hut",
+   "tongariro/waihohonu-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three make the Tongariro Northern Circuit, a loop of three or four days from Whakapapa Village. The whole loop is open again since December 2026.",
+   "Mangatepopo is only 1.7 km, 25 minutes, from the end of Mangatepopo Road.",
+   "Waihohonu is 1 h 30 from the Desert Road, 7 km. That is a day trip.",
+   "Oturere is the far one: 5 h from Mangatepopo over the Alpine Crossing (12 km), or 8 km from Waihohonu. From the Desert Road, there and back past Waihohonu is about 30 km (our sum), so stay a night."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tongariro Northern Circuit",
+    "url": "https://www.doc.govt.nz/tongarironortherncircuit"
+   },
+   {
+    "name": "DOC news, 18 December 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/new-oturere-hut-celebrates-tongariro-national-park-landscape-and-heritage/"
+   },
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   },
+   {
+    "name": "Wellington club report, Easter 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-03-28_a-four-seasons-easter-around-mount-ruapehu"
+   },
+   {
+    "name": "DOC: Mangatepopo Hut",
+    "url": "https://www.doc.govt.nz/link/3aad802a585e496ba8fdd614ddf1b377.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-circuit-rules",
+  "huts": [
+   "tongariro/mangatepopo-hut",
+   "tongariro/oturere-hut",
+   "tongariro/waihohonu-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "All three must be booked all year. From 23 October to 30 April they are Great Walk huts with gas cookers and a warden. Outside that, bring your own cooker.",
+   "Overnight parking at Mangatepopo Road end or Whakapapa Village needs a free permit from the visitor centre. Without one the limit is 4 hours in summer.",
+   "Stay off the summits of Tongariro and Ngauruhoe, as Ngāti Tūwharetoa ask.",
+   "No camping within 500 m of the track, except at the hut campsites."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tongariro Northern Circuit",
+    "url": "https://www.doc.govt.nz/tongarironortherncircuit"
+   },
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   },
+   {
+    "name": "DOC: Mangatepopo Hut",
+    "url": "https://www.doc.govt.nz/link/3aad802a585e496ba8fdd614ddf1b377.aspx"
+   },
+   {
+    "name": "DOC: Oturere Hut",
+    "url": "https://www.doc.govt.nz/link/4983a48533d54889bc6afcad50003564.aspx"
+   },
+   {
+    "name": "DOC: Waihohonu Hut",
+    "url": "https://www.doc.govt.nz/link/8d2c9df7e97c4a178fcb02057bd891de.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-circuit-hazards",
+  "huts": [
+   "tongariro/mangatepopo-hut",
+   "tongariro/oturere-hut",
+   "tongariro/waihohonu-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The drop from Red Crater past the Emerald Lakes is loose. The next 400 m down into the Oturere Valley are steep and slippery too, worst when dry.",
+   "From May to October it needs alpine skills, an ice axe and crampons, and a check of the avalanche forecast.",
+   "These are active volcanoes. DOC says eruptions can come without warning."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tongariro Northern Circuit",
+    "url": "https://www.doc.govt.nz/tongarironortherncircuit"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-circuit-state",
+  "huts": [
+   "tongariro/mangatepopo-hut",
+   "tongariro/oturere-hut",
+   "tongariro/waihohonu-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Oturere is brand new: a 28 bunk hut that opened on 18 December 2026, warmer than the old one, with phone charging and a separate shelter for campers. The old hut is being taken away.",
+   "Mangatepopo: 20 bunks, built in 1974, with day walkers passing in summer.",
+   "Waihohonu: 28 bunks, the largest and busiest. The historic Waihohonu Hut is a side trip of 20 minutes there and back."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tongariro/waihohonu-hut.webp",
+    "width": 800,
+    "height": 533,
+    "alt": "Waihohonu Hut",
+    "credit": "Photo: Anna Atchley, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC news, 18 December 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/new-oturere-hut-celebrates-tongariro-national-park-landscape-and-heritage/"
+   },
+   {
+    "name": "DOC: Tongariro Northern Circuit",
+    "url": "https://www.doc.govt.nz/tongarironortherncircuit"
+   },
+   {
+    "name": "Hut Bagger: Oturere Hut",
+    "url": "https://www.hutbagger.co.nz/huts/oturere-hut"
+   },
+   {
+    "name": "DOC: Mangatepopo Hut",
+    "url": "https://www.doc.govt.nz/link/3aad802a585e496ba8fdd614ddf1b377.aspx"
+   },
+   {
+    "name": "DOC: Waihohonu Hut",
+    "url": "https://www.doc.govt.nz/link/8d2c9df7e97c4a178fcb02057bd891de.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-rtm-choice",
+  "huts": [
+   "tongariro/rangipo-hut",
+   "tongariro/mangaehuehu-hut",
+   "tongariro/blyth-hut",
+   "tongariro/mangaturuturu-hut",
+   "tongariro/whakapapaiti-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Round the Mountain Track links all five, and Waihohonu, in 66 km: four to six days. A Wellington party did it in four at Easter 2024.",
+   "As short trips from Ohakune Mountain Road: Mangaturuturu is 3 km from Wanganui Corner. Blyth is about 1 h 40 from the Waitonga Falls car park, and Mangaehuehu under 3 h. A July 2025 party did both of those in one weekend.",
+   "Whakapapaiti is 1 h 30 from Bruce Road at Scoria Flat, 5 km above Whakapapa Village, or 2 h 30 up the valley from the village.",
+   "Rangipo is the far one: 5 h from Waihohonu, or 6 h 30 to 8 h from the Desert Road with stops. It is 2 h from Tukino Mountain Road, which needs a 4WD."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   },
+   {
+    "name": "Wellington club report, Easter 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-03-28_a-four-seasons-easter-around-mount-ruapehu"
+   },
+   {
+    "name": "Wellington club report, July 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-07-04_blyth-hut-tongariro-national-park"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-03-00_rangipo-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangaehuehu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangaehuehu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-rtm-rules",
+  "huts": [
+   "tongariro/rangipo-hut",
+   "tongariro/mangaehuehu-hut",
+   "tongariro/blyth-hut",
+   "tongariro/mangaturuturu-hut",
+   "tongariro/whakapapaiti-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "DOC's advice clashes. The Blyth page and part of the track page say book every hut before you go. Another part of the track page says first come, first served. Look at the booking site first.",
+   "No camping within 200 m of the track."
+  ],
+  "gaps": [
+   "Whether Rangipo, Mangaehuehu, Mangaturuturu and Whakapapaiti must be booked. We could not see the booking site."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   },
+   {
+    "name": "DOC: Blyth Hut",
+    "url": "https://www.doc.govt.nz/link/0ca39d7f38e045778d4cbd32856e5e8e.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-rtm-hazards",
+  "huts": [
+   "tongariro/rangipo-hut",
+   "tongariro/mangaehuehu-hut",
+   "tongariro/blyth-hut",
+   "tongariro/mangaturuturu-hut",
+   "tongariro/whakapapaiti-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Mangaturuturu and Whakapapaiti rivers have no bridges and can't be crossed after rain. For Whakapapaiti, use the top track to Bruce Road instead.",
+   "The Cascades above Mangaturuturu are about 60 m of open rock. Dangerous when wet or icy, visitors say.",
+   "Streams on the way to Blyth reached thigh deep after rain in July 2025, and ankle deep the next day.",
+   "Don't stop in the lahar zone at the Whangaehu River. The swing bridge takes one person at a time.",
+   "Between Waihohonu and Rangipo there is no shelter from wind or sun. Snow fell at Easter 2024 when none was forecast."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   },
+   {
+    "name": "Wellington club report, Easter 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-03-28_a-four-seasons-easter-around-mount-ruapehu"
+   },
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-02_round-the-mountain-track-tongariro-national-park"
+   },
+   {
+    "name": "Wellington club report, July 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-07-04_blyth-hut-tongariro-national-park"
+   },
+   {
+    "name": "Wellington club report, 2022",
+    "url": "https://reports.wtmc.org.nz/reports/2022-03-00_rangipo-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangaturuturu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangaturuturu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-rtm-state",
+  "huts": [
+   "tongariro/rangipo-hut",
+   "tongariro/mangaehuehu-hut",
+   "tongariro/blyth-hut",
+   "tongariro/mangaturuturu-hut",
+   "tongariro/whakapapaiti-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Blyth: 18 bunks, repainted in the summer of 2023 to 2024, with a big deck. Plenty of wood in 2026.",
+   "Mangaehuehu: 16 or 18 bunks (DOC gives both), with a view of Ruapehu. The living area is small when it is full.",
+   "Mangaturuturu: 10 bunks, built and looked after by the Whanganui Tramping Club. Very well kept, with solar lights (March 2026).",
+   "Whakapapaiti: 15 bunks, good for a first overnight trip. Packed out at Easter 2024.",
+   "Rangipo: 20 bunks at 1,556 m, looking over the desert. Painted in March 2025. A visitor found no firewood in November 2024."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tongariro/mangaturuturu-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mangaturuturu Hut",
+    "credit": "Photo: Chloe Riddell, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Blyth Hut",
+    "url": "https://www.hutbagger.co.nz/huts/blyth-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangaehuehu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangaehuehu-hut"
+   },
+   {
+    "name": "Hut Bagger: Mangaturuturu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangaturuturu-hut"
+   },
+   {
+    "name": "Hut Bagger: Rangipo Hut",
+    "url": "https://www.hutbagger.co.nz/huts/rangipo-hut"
+   },
+   {
+    "name": "Hut Bagger: Whakapapaiti Hut",
+    "url": "https://www.hutbagger.co.nz/huts/whakapapaiti-hut"
+   },
+   {
+    "name": "Wellington club report, Easter 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-03-28_a-four-seasons-easter-around-mount-ruapehu"
+   },
+   {
+    "name": "DOC: Round the Mountain Track",
+    "url": "https://www.doc.govt.nz/roundthemountain"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-lupton",
+  "huts": [
+   "tongariro/lupton-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "1 h 30 from Ohakune Mountain Road on the way to Blyth Hut, which is 10 minutes further on.",
+   "The hut belongs to Whanganui High School, for its own students. You can walk past it, but you can't stay unless the school agrees. DOC's page has the contact.",
+   "Built in 1965. Hut tickets and passes don't count."
+  ],
+  "gaps": [
+   "Any visitor's report on the hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Lupton Hut",
+    "url": "https://www.doc.govt.nz/link/9ad6cf5485b3472796cafcf3504a4e37.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-whangaehu-choice",
+  "huts": [
+   "tongariro/whangaehu-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Tukino ski area off the Desert Road, about 1 h 30 on a route with a few poles and cairns, the Alpine Club says. You need a 4WD, and a key for the gate on the ski area road.",
+   "Or over the top from Whakapapa ski area. A Wellington party with ice gear took 6 h 30 in October 2026, past Crater Lake and down the Whangaehu Glacier, and 4 h 30 back.",
+   "There is no marked track. DOC says it is only for experts with alpine gear and skills."
+  ],
+  "gaps": [
+   "The Alpine Club page we read is an old copy, so ask the club about the gate key, fees and booking."
+  ],
+  "sources": [
+   {
+    "name": "New Zealand Alpine Club: Whangaehu Hut",
+    "url": "https://shop.alpineclub.org.nz/product/whangaehu-hut"
+   },
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-09_a-trip-of-two-halves-a-whangaehu"
+   },
+   {
+    "name": "DOC: Whangaehu Hut",
+    "url": "https://www.doc.govt.nz/link/242cb77a259b4571a54db5c7c289b1e9.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-whangaehu-hazards",
+  "huts": [
+   "tongariro/whangaehu-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "People have died here. Snow turns to hard ice in the afternoon, and whiteouts come fast: the October 2026 party had 10 to 20 m of sight on the way out.",
+   "It is avalanche country, and the Whangaehu Valley is where lahars run.",
+   "The hut stands at the edge of bluffs."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-09_a-trip-of-two-halves-a-whangaehu"
+   },
+   {
+    "name": "Hut Bagger: Whangaehu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/whangaehu-hut"
+   },
+   {
+    "name": "DOC: Whangaehu Hut",
+    "url": "https://www.doc.govt.nz/link/242cb77a259b4571a54db5c7c289b1e9.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-whangaehu-state",
+  "huts": [
+   "tongariro/whangaehu-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "The highest hut in the North Island, owned by the New Zealand Alpine Club. Book and pay through the club.",
+   "DOC says 4 bunks at 2,080 m. The club's page says four double bunks. Warm and well insulated in October 2026.",
+   "Tank water. The club's page says the toilet can't be used and to carry waste out. That page is old, so ask."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tongariro/whangaehu-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Whangaehu Hut",
+    "credit": "Photo: Garth Boggiss, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, October 2026",
+    "url": "https://reports.wtmc.org.nz/reports/2026-10-09_a-trip-of-two-halves-a-whangaehu"
+   },
+   {
+    "name": "New Zealand Alpine Club: Whangaehu Hut",
+    "url": "https://shop.alpineclub.org.nz/product/whangaehu-hut"
+   },
+   {
+    "name": "DOC: Whangaehu Hut",
+    "url": "https://www.doc.govt.nz/link/242cb77a259b4571a54db5c7c289b1e9.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-tenman-choice",
+  "huts": [
+   "tongariro/ten-man-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Ohinetonga Road at Ōwhango, along the 42 Traverse and then Top/Clymo Track. A Wellington tramper took 6 h there and back in January 2024, starting at the Whakapapa River bridge.",
+   "DOC gives much longer distances: 11 km on the 42 Traverse, then 9 km. That does not fit a 6 h day, so work it out on the map first.",
+   "Vehicles can use the 42 Traverse from 1 December to 30 April, which saves some of the walk with a 4WD.",
+   "Don't use the shorter marked track south of Ōwhango. It crosses private land and is overgrown, that tramper was told."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-26_ten-man-hut-and-kaikawaka-villa-tongariro"
+   },
+   {
+    "name": "DOC: 42 Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-forest-conservation-area/things-to-do/42-traverse/"
+   },
+   {
+    "name": "DOC: Ten Man Hut",
+    "url": "https://www.doc.govt.nz/link/450b4cf8d9f14a89a97f1e4a80772e00.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-tenman-hazards",
+  "huts": [
+   "tongariro/ten-man-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The forest is full of old logging tracks with no signs. A student party got lost and came to Nineteen Man Hut instead in 2024. Check your GPS at each fork.",
+   "Very muddy, with ruts and motorbikes. There are unbridged streams on the 42 Traverse.",
+   "A big landslide cuts the 42 Traverse towards Kapoors Road. Walkers have a steep way around it, vehicles don't."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-26_ten-man-hut-and-kaikawaka-villa-tongariro"
+   },
+   {
+    "name": "Victoria University club report, 2024",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2278"
+   },
+   {
+    "name": "DOC: 42 Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/tongariro-forest-conservation-area/things-to-do/42-traverse/"
+   },
+   {
+    "name": "DOC: Ten Man Hut",
+    "url": "https://www.doc.govt.nz/link/450b4cf8d9f14a89a97f1e4a80772e00.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-tenman-state",
+  "huts": [
+   "tongariro/ten-man-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "8 bunks, spacious, clean and dry with plenty of firewood in January 2024. A visitor in June 2026 called it unique and homely.",
+   "Tank water. It sits in a clearing at 680 m."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tongariro/ten-man-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Ten Man Hut",
+    "credit": "Photo: Mitch Black, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, January 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-01-26_ten-man-hut-and-kaikawaka-villa-tongariro"
+   },
+   {
+    "name": "Hut Bagger: Ten Man Hut",
+    "url": "https://www.hutbagger.co.nz/huts/ten-man-hut"
+   },
+   {
+    "name": "DOC: Ten Man Hut",
+    "url": "https://www.doc.govt.nz/link/450b4cf8d9f14a89a97f1e4a80772e00.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "tg-zekes-choice",
+  "huts": [
+   "tongariro/zekes-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From State Highway 1, about 17 km north of Taihape, on the right at a DOC sign. Park on the roadside, with room for only a few cars.",
+   "DOC says 2 h 30 to 3 h 30 each way. A Wellington party took about 4 h in mud and snow in August 2023.",
+   "The start crosses farmland, on a public walking route. The party said you don't need to ask.",
+   "Go along the trees to a creek and swing bridge, then up the fence to a big orange marker. Then climb to Hihitahi Trig (1,116 m) and drop into the valley. The hut is 200 m past the old hut site."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Zekes Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/central-north-island/places/hihitahi-forest-sanctuary/things-to-do/zekes-hut-track/"
+   },
+   {
+    "name": "Wellington club report, August 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-08-12_zekes-hut-hihitahi-forest-sanctuary"
+   },
+   {
+    "name": "Hut Bagger: Zekes Hut",
+    "url": "https://www.hutbagger.co.nz/huts/zekes-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-zekes-hazards",
+  "huts": [
+   "tongariro/zekes-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The farmland is poorly marked, and the track is hard to see on the flat before the trig and near the hut.",
+   "Steep and muddy on both sides of the top. In September 2025 the track was in good order, with fallen trees cut."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, August 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-08-12_zekes-hut-hihitahi-forest-sanctuary"
+   },
+   {
+    "name": "Hut Bagger: Zekes Hut",
+    "url": "https://www.hutbagger.co.nz/huts/zekes-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "tg-zekes-state",
+  "huts": [
+   "tongariro/zekes-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "4 bunks, built in 2007 and still like new. Warm, tidy and full of firewood in September 2026.",
+   "Tank water, and no stream you can reach. Almost no flat ground for a tent."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, August 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-08-12_zekes-hut-hihitahi-forest-sanctuary"
+   },
+   {
+    "name": "Hut Bagger: Zekes Hut",
+    "url": "https://www.hutbagger.co.nz/huts/zekes-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-matemate-choice",
+  "huts": [
+   "whanganui/omaru-hut",
+   "whanganui/pouri-hut",
+   "whanganui/ngapurua-hut",
+   "whanganui/puketotara-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Matemateāonga Track, 42 km, three or four days from Kohi Saddle to the Whanganui River. No rivers to cross and an easy grade.",
+   "DOC times: Kohi Saddle to Omaru 1 h 30, Pouri site 5 h, Ngapurua 3 h 15, Puketotara 3 h 30, river 1 h. A Napier party in April 2025 took 2 h 45 for each of the last two hut legs.",
+   "Book a jet boat before you go, for the river end. Pipiriki is where it takes you.",
+   "Omaru alone is an easy day, 3 h there and back. Puketotara alone is a 1 h 30 climb from the river opposite Tīeke Kāinga, so do it from a canoe trip.",
+   "Kohi Saddle is reached from State Highway 43 at Strathmore, by Upper Mangaehu Road."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Matemateāonga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/matemateaonga-track/"
+   },
+   {
+    "name": "Napier club report, April 2025",
+    "url": "https://www.napiertrampingclub.org.nz/04/walking-back-in-time-on-an-old-maori-trail/"
+   },
+   {
+    "name": "DOC: Whanganui Journey",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/whanganui-journey/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-pouri-fire",
+  "huts": [
+   "whanganui/omaru-hut",
+   "whanganui/pouri-hut",
+   "whanganui/ngapurua-hut",
+   "whanganui/puketotara-hut"
+  ],
+  "topic": "Pouri Hut is gone",
+  "points": [
+   "Pouri Hut burned down on 11 December 2025. The site was cleared in May 2026, and a water collector was put in. There is a toilet but no shelter.",
+   "Carry a tent, or walk Omaru to Ngapurua in one day: 24 km and over 8 h.",
+   "DOC is working on a replacement. No date found."
+  ],
+  "sources": [
+   {
+    "name": "DOC news, May 2026",
+    "url": "https://www.doc.govt.nz/news/media-releases/2026-media-releases/pouri-hut-site-cleanup-a-last-hurrah-for-whanganui-ranger/"
+   },
+   {
+    "name": "DOC: Matemateāonga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/matemateaonga-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-matemate-hazards",
+  "huts": [
+   "whanganui/omaru-hut",
+   "whanganui/pouri-hut",
+   "whanganui/ngapurua-hut",
+   "whanganui/puketotara-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Fallen trees, mud and some drop-offs. The last climb down to the river is steep and under repair.",
+   "There is only tank water at the huts, and it can run out in dry spells.",
+   "No phone cover. Wasps are bad from January to May.",
+   "The Puniwhakau link track is only lightly marked. DOC says its track from the Letter Boxes to Puniwhakau Road is closed."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Matemateāonga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/matemateaonga-track/"
+   },
+   {
+    "name": "DOC: Trains Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/waitotara-conservation-area/things-to-do/trains-track/"
+   },
+   {
+    "name": "Napier club report, April 2025",
+    "url": "https://www.napiertrampingclub.org.nz/04/walking-back-in-time-on-an-old-maori-trail/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-matemate-state",
+  "huts": [
+   "whanganui/omaru-hut",
+   "whanganui/pouri-hut",
+   "whanganui/ngapurua-hut",
+   "whanganui/puketotara-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Omaru: 8 bunks, repainted in the summer of 2024 to 2025. The track in was in good order in November 2026.",
+   "Ngapurua: 10 bunks, built in 2010, with a huge stove. Someone had left rubbish in June 2025.",
+   "Puketotara: 8 bunks, with a view over the river just past the hut."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/whanganui/omaru-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Omaru Hut",
+    "credit": "Photo: Whanganui heritage and visitor team, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Omaru Hut",
+    "url": "https://www.hutbagger.co.nz/huts/omaru-hut"
+   },
+   {
+    "name": "Hut Bagger: Ngapurua Hut",
+    "url": "https://www.hutbagger.co.nz/huts/ngapurua-hut"
+   },
+   {
+    "name": "Hut Bagger: Puketotara Hut",
+    "url": "https://www.hutbagger.co.nz/huts/puketotara-hut"
+   },
+   {
+    "name": "DOC: Matemateāonga Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/matemateaonga-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-river-choice",
+  "huts": [
+   "whanganui/john-coull-hut",
+   "whanganui/tieke-marae-kainga",
+   "whanganui/downes-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "By canoe. Whakahoro to Pipiriki is 88 km and three days, and stays at John Coull and then Tīeke. A Wellington party on a high river took about 6 h, 5 h and 3 h (March 2023).",
+   "Downes Hut is further down, below Pipiriki. DOC says you can only reach it by boat.",
+   "The road to Whakahoro is 43 km, rough and narrow. A canoe hire company can move your car."
+  ],
+  "gaps": [
+   "Any report of a visit to Downes Hut in the last five years, and the best place to launch for it."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Whanganui Journey",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/whanganui-journey/"
+   },
+   {
+    "name": "Wellington club report, March 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-03-17_whanganui-river-journey-with-2-awa-river"
+   },
+   {
+    "name": "DOC: Downes Hut",
+    "url": "https://www.doc.govt.nz/link/e7545c0b272d40de9218b860bd5b2b48.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-river-rules",
+  "huts": [
+   "whanganui/john-coull-hut",
+   "whanganui/tieke-marae-kainga",
+   "whanganui/downes-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book John Coull and Tīeke from 1 October to 30 April. From May to September they are first come, first served, for expert paddlers only. Downes must be booked too.",
+   "Tīeke is a marae. Follow what your hosts ask: no alcohol, shoes off inside, no photos without asking, and bring koha.",
+   "No camping at Downes Hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Whanganui Journey",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/whanganui-journey/"
+   },
+   {
+    "name": "DOC: Tīeke Marae/kāinga",
+    "url": "https://www.doc.govt.nz/link/2da1ed56c192451b95ece33630dcf982.aspx"
+   },
+   {
+    "name": "DOC: Downes Hut",
+    "url": "https://www.doc.govt.nz/link/e7545c0b272d40de9218b860bd5b2b48.aspx"
+   },
+   {
+    "name": "DOC: John Coull Hut",
+    "url": "https://www.doc.govt.nz/link/050de1dd02ec4a3a80cc853c77b22706.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-river-hazards",
+  "huts": [
+   "whanganui/john-coull-hut",
+   "whanganui/tieke-marae-kainga",
+   "whanganui/downes-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The river can rise several metres overnight. Pull canoes high up the bank and tie them. DOC won't charge if you must stay another night.",
+   "Strong eddies below Mangawaiiti and at the Ngaporo rapid tipped or troubled canoes in March 2023.",
+   "Mangapurua Landing is slippery and crowded. No phone cover on the river."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Whanganui Journey",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/whanganui-journey/"
+   },
+   {
+    "name": "Wellington club report, March 2023",
+    "url": "https://reports.wtmc.org.nz/reports/2023-03-17_whanganui-river-journey-with-2-awa-river"
+   },
+   {
+    "name": "DOC: Downes Hut",
+    "url": "https://www.doc.govt.nz/link/e7545c0b272d40de9218b860bd5b2b48.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-river-state",
+  "huts": [
+   "whanganui/john-coull-hut",
+   "whanganui/tieke-marae-kainga",
+   "whanganui/downes-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "John Coull: 24 bunks above the river, with bats at dusk.",
+   "Tīeke: 20 bunks, with gas in the summer season only.",
+   "Downes: 5 bunks. Once the home of the river historian T. W. Downes. Repainted in 2018, by Hut Bagger's notes."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/whanganui/john-coull-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "John Coull Hut",
+    "credit": "Photo: Daniel Deans, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Whanganui Journey",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/whanganui-national-park/things-to-do/tracks/whanganui-journey/"
+   },
+   {
+    "name": "Hut Bagger: Downes Hut",
+    "url": "https://www.hutbagger.co.nz/huts/downes-hut"
+   },
+   {
+    "name": "DOC: John Coull Hut",
+    "url": "https://www.doc.govt.nz/link/050de1dd02ec4a3a80cc853c77b22706.aspx"
+   },
+   {
+    "name": "DOC: Tīeke Marae/kāinga",
+    "url": "https://www.doc.govt.nz/link/2da1ed56c192451b95ece33630dcf982.aspx"
+   },
+   {
+    "name": "DOC: Downes Hut",
+    "url": "https://www.doc.govt.nz/link/e7545c0b272d40de9218b860bd5b2b48.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-waitotara-choice",
+  "huts": [
+   "whanganui/trains-hut",
+   "whanganui/tahupo-hut",
+   "whanganui/puteore-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Go in by the Waitōtara Valley to Trains Hut: 15 km, about 5 h, or 5 h 30 in winter mud (July 2024). The road end is 53 km up from State Highway 3.",
+   "Tahupo is on the ridge north of Trains, and Puteore beyond that. A student party planned 8 h there and back from Trains to Tahupo, and turned round after 3 h (December 2023).",
+   "All three from the Waitōtara and back: allow five days (our estimate).",
+   "The northern way in, from Puniwhakau Road to Puteore, is closed. A bridge was taken out, and another is missing."
+  ],
+  "gaps": [
+   "Times from Trains to Tahupo and Tahupo to Puteore from someone who has walked them lately."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Trains Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/waitotara-conservation-area/things-to-do/trains-track/"
+   },
+   {
+    "name": "Wellington club report, July 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-07-26_trains-hut-wait-tara-conservation-area"
+   },
+   {
+    "name": "Victoria University club report, December 2023",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2259"
+   },
+   {
+    "name": "Whanganui Chronicle, May 2018",
+    "url": "https://www.nzherald.co.nz/whanganui-chronicle/news/waitotara-tracks-then-and-now-five-days-in-remote-bush-country/WACAFX46RURPO6YNVDLX3HLEHQ"
+   },
+   {
+    "name": "DOC: Puteore Hut",
+    "url": "https://www.doc.govt.nz/link/171f520bd1644987b77831654a0d9279.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-waitotara-permission",
+  "huts": [
+   "whanganui/trains-hut",
+   "whanganui/tahupo-hut",
+   "whanganui/puteore-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The first hour or more is through private farmland on the marked track. Leave gates as you find them, and don't leave the track there.",
+   "DOC's page doesn't ask you to call first."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Trains Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/waitotara-conservation-area/things-to-do/trains-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "wg-waitotara-hazards",
+  "huts": [
+   "whanganui/trains-hut",
+   "whanganui/tahupo-hut",
+   "whanganui/puteore-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track to Trains runs along high ledges with sheer drops, greasy when wet. Two slips from 2021 can be crossed with care.",
+   "North of Trains the ridge is steep and narrow with many fallen trees. In 2018 a club party needed a GPS to find the Puteore turn-off, and that day took twice as long as planned.",
+   "Volunteers were cutting the track near Puteore from 30 September to 4 October 2026, so it should be clearer now."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Trains Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/waitotara-conservation-area/things-to-do/trains-track/"
+   },
+   {
+    "name": "Wellington club report, July 2024",
+    "url": "https://reports.wtmc.org.nz/reports/2024-07-26_trains-hut-wait-tara-conservation-area"
+   },
+   {
+    "name": "Whanganui Chronicle, May 2018",
+    "url": "https://www.nzherald.co.nz/whanganui-chronicle/news/waitotara-tracks-then-and-now-five-days-in-remote-bush-country/WACAFX46RURPO6YNVDLX3HLEHQ"
+   },
+   {
+    "name": "Hut Bagger: Puteore Hut",
+    "url": "https://www.hutbagger.co.nz/huts/puteore-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-waitotara-state",
+  "huts": [
+   "whanganui/trains-hut",
+   "whanganui/tahupo-hut",
+   "whanganui/puteore-hut"
+  ],
+  "topic": "What the huts are like",
+  "points": [
+   "Trains: 6 bunks. A new burner, bigger deck and verandah in June 2025. Terereohaupa Falls, with a swimming hole, is 10 minutes away.",
+   "Tahupo and Puteore: 6 bunks each, twins on the ridge, with burners at Puteore and tank water."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/whanganui/trains-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Trains Hut",
+    "credit": "Photo: DOC, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC news, July 2025",
+    "url": "https://www.doc.govt.nz/news/media-releases/2025-media-releases/fresh-look-for-remote-trains-hut/"
+   },
+   {
+    "name": "Victoria University club report, December 2023",
+    "url": "https://www.vuwtc.org.nz/trips/trip-reports/2259"
+   },
+   {
+    "name": "Whanganui Chronicle, May 2018",
+    "url": "https://www.nzherald.co.nz/whanganui-chronicle/news/waitotara-tracks-then-and-now-five-days-in-remote-bush-country/WACAFX46RURPO6YNVDLX3HLEHQ"
+   },
+   {
+    "name": "DOC: Trains Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/manawatu-whanganui/places/waitotara-conservation-area/things-to-do/trains-track/"
+   },
+   {
+    "name": "Hut Bagger: Puteore Hut",
+    "url": "https://www.hutbagger.co.nz/huts/puteore-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-leitchs-choice",
+  "huts": [
+   "whanganui/leitchs-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Leitch's Track from the end of Leitch Road, west of Piopio: 8.5 km, 2 to 3 h, on an old graded road with no big streams.",
+   "The Mangatoa Track from Mangatoa Road saddle is 8 km over the Herangi Range. DOC warns that it and the Waikawau Track are overgrown, with fallen trees and missing markers."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Leitch's Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/whareorino-conservation-area/things-to-do/leitchs-track/"
+   },
+   {
+    "name": "DOC: Mangatoa Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/whareorino-conservation-area/things-to-do/mangatoa-track/"
+   },
+   {
+    "name": "DOC: Leitch's Hut",
+    "url": "https://www.doc.govt.nz/link/0b7e425c757144b9a396715f62e54563.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-leitchs-rules",
+  "huts": [
+   "whanganui/leitchs-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Stay on the tracks and clean your boots. A fungus here threatens the rare Archey's frog.",
+   "Dogs need a DOC permit. Illegal poison was found near the track in 2020, but none since.",
+   "Campers who use the hut need a hut ticket."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Leitch's Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/waikato/places/whareorino-conservation-area/things-to-do/leitchs-track/"
+   },
+   {
+    "name": "DOC: Leitch's Hut",
+    "url": "https://www.doc.govt.nz/link/0b7e425c757144b9a396715f62e54563.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-leitchs-state",
+  "huts": [
+   "whanganui/leitchs-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks, big and tidy, in a large clearing by the upper Awakino River. A volunteer crew gave it a new roof, steps and paint in February 2025.",
+   "The stove heats water. Firewood was wet in June 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/whanganui/leitchs-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Leitch's Hut",
+    "credit": "Photo: Josh Reid, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Leitch's Hut",
+    "url": "https://www.hutbagger.co.nz/huts/leitchs-hut"
+   },
+   {
+    "name": "DOC: Leitch's Hut",
+    "url": "https://www.doc.govt.nz/link/0b7e425c757144b9a396715f62e54563.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-rerekapa-choice",
+  "huts": [
+   "whanganui/rerekapa-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "The Rerekapa Track from Kiwi Road, 12 km up from Moki Road: 3 km and about 1 h 15.",
+   "It crosses farmland and Blacketts Creek, then climbs a low saddle and drops through bush to the hut. Rerekapa Falls is about an hour and a half further."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rerekapa Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/moki-and-makino-conservation-areas/things-to-do/rerekapa-track/"
+   },
+   {
+    "name": "Freewalks: Rerekapa Hut walk",
+    "url": "https://www.freewalks.nz/new-plymouth/rerekapa-hut-walk/track"
+   },
+   {
+    "name": "DOC: Rerekapa Hut",
+    "url": "https://www.doc.govt.nz/link/a069e0c6a05b4498b71280f0e7c8610f.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "wg-rerekapa-permission",
+  "huts": [
+   "whanganui/rerekapa-hut"
+  ],
+  "topic": "Permission",
+  "points": [
+   "The hut is run by Rerekapa Hut Supporters. Contact them to book and pay before you go: DOC's page has the details.",
+   "The track is closed from 1 August to 31 October each year for lambing.",
+   "Dogs need the farmer's permission."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Rerekapa Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/taranaki/places/moki-and-makino-conservation-areas/things-to-do/rerekapa-track/"
+   },
+   {
+    "name": "DOC: Rerekapa Hut",
+    "url": "https://www.doc.govt.nz/link/a069e0c6a05b4498b71280f0e7c8610f.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "wg-rerekapa-state",
+  "huts": [
+   "whanganui/rerekapa-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "14 bunks by DOC's page, 16 by Hut Bagger. A burner and tank water. Built in 1971 by the Waitara Boys' Brigade.",
+   "Kiwi Road is narrow gravel with a one-lane part. The creek and a slip on the track are tricky after rain (undated walker's notes)."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Rerekapa Hut",
+    "url": "https://www.hutbagger.co.nz/huts/rerekapa-hut"
+   },
+   {
+    "name": "Freewalks: Rerekapa Hut walk",
+    "url": "https://www.freewalks.nz/new-plymouth/rerekapa-hut-walk/track"
+   },
+   {
+    "name": "DOC: Rerekapa Hut",
+    "url": "https://www.doc.govt.nz/link/a069e0c6a05b4498b71280f0e7c8610f.aspx"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
