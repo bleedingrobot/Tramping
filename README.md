@@ -152,6 +152,12 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 Routes people add are kept in their record and synced as `guide` items. `src/data/guided.json` holds the ones that come with the site, for everyone. A file whose creator is routeguides.co.nz is never taken as a tramp, so it bags no huts.
 
+## Tararua Footprints
+
+The Tararua Tramping Club's route guide, on Tararua hut pages, on plans that follow its routes, and on a page of its own from the Plan tab (`src/footprints.js`). The words are the club's, unchanged, in `public/footprints/tararua.json`: never shorten or reword them there. The club said yes to using what it has made public, with credit, so every route credits the club and Merv Rodgers, who gave it the text.
+
+To bring in a newer copy, save the guide's pages as `scripts/footprints.py` describes, five seconds apart, run that, and then `node scripts/footprints_lines.mjs`. The first leaves out menus, quotations, the hut details and alerts the club's site takes from DOC, and people's names and phone numbers, which stay off this public repository. The second works out which huts each route goes to, and a line on the mapped tracks for the ones listed in `scripts/footprints_ways.json`. Those lines are ours, not the club's, and the page says so. Compare the hours it prints with the guide's: where a track is closed or missing, the way found is a long detour, and the route should have no line. Run it again when the track network is baked again.
+
 ## Road ends
 
 `src/data/roadends.json` lists them. Directions, walking times and access rules are summed up from Department of Conservation pages (each entry links its source, `src`), read on 24 December 2026, so check them again now and then. `car` is any, 4wd, permit, permission or foot. `join` is where the track starts when that is some way from the car. `also` lists nearby places where other tracks leave the same road end, and `aka` names the site used before, so old plans still work. `src/data/hut-access.json` has access notes for huts with no road end. No landowner's name or number belongs in either: link the DOC page instead.
@@ -235,6 +241,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
+- Tararua Footprints: text by Merv Rodgers, given to the Tararua Tramping Club, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), used with the club's permission, so not for commercial use.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.
 - Milky Way: star counts from ESA/Gaia/DPAC, [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), so not for commercial use. Stars and constellation lines: Hipparcos, by way of [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, © 2015 Olaf Frohn; its licence is in `src/data/sky/LICENSE-d3-celestial`).
