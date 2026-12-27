@@ -152,11 +152,18 @@ const str = (x, n = 5000) => (typeof x === 'string' ? x.slice(0, n) : '');
 const moment = (x) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) ? x : '');
 const day = (x) => (/^\d{4}-\d\d-\d\d$/.test(x) ? x : '');
 
+const shotIds = (list) => list.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 100);
 /** What someone chose for a tramp's story: their words, and which photos and details go in. */
 const tale = (s) => ({
   words: str(s.words, 20000), cover: str(s.cover, 40), ends: s.ends !== false, notes: s.notes !== false, company: s.company === true,
   pics: Object.fromEntries(Object.entries(isObj(s.pics) ? s.pics : {}).filter(([k, v]) => /^[a-z0-9]{6,40}$/.test(k) && typeof v === 'boolean')),
 });
+
+/** The days a joined tramp was made from, if they still add up to it. */
+function daysJoined({ parts, points }) {
+  if (!Array.isArray(parts) || parts.length > 100 || !parts.every((p) => isObj(p) && Number.isInteger(p.n) && p.n > 1) || parts.reduce((n, p) => n + p.n, 0) !== points.length) return {};
+  return { parts: parts.map((p) => ({ name: str(p.name, 200), n: p.n, ...(isObj(p.story) && { story: tale(p.story) }), ...(Array.isArray(p.film) && { film: shotIds(p.film) }), ...(p.apart === true && { apart: true }) })) };
+}
 
 /** Adds a backup to the record. What is already here wins; nothing is removed. */
 export function restore(text, hutIds) {
@@ -195,7 +202,7 @@ function merge(into, d, hutIds) {
       && t.points.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
     if (!ok || into.tramps.some((q) => q.id === t.id)) continue;
     into.tramps.push({ id: str(t.id, 40) || newId(), name: str(t.name, 200), region: str(t.region, 40), date: day(t.date), points: t.points, ...(isObj(t.story) && { story: tale(t.story) }),
-      ...(Array.isArray(t.film) && { film: t.film.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 100) }) }); // film: the photos chosen for its video
+      ...(Array.isArray(t.film) && { film: shotIds(t.film) }), ...(t.apart === true && { apart: true }), ...daysJoined(t) }); // film: the photos chosen for its video
     tramps++;
   }
   for (const p of Array.isArray(d.photos) ? d.photos : []) {
