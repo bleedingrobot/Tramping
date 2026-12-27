@@ -9,7 +9,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
 import { paintSignal } from './signal.js';
-import { MAPS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
+import { MAPS, REGIONS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
@@ -28,6 +28,8 @@ import { createBeyond, loadPicture } from './look/beyond.js';
 import { arrows } from './routes.js';
 import { choose, reach as readFrom, slant as lay, upright, write } from './waters.js';
 import { planFlight } from './look/flight.js';
+import { PAPER, createInk, leanOf } from './look/ink.js';
+import { createGlyphs } from './look/glyphs.js';
 
 const HAZE = 0xe9d3b4;
 const LIFT = 1.5; // vertical exaggeration
@@ -35,6 +37,7 @@ const TALES_FROM = 38000, TALES_TO = 45000; // metres: how close the view has to
 const FADE = 210; // pixels of the ground's picture that its edges take to fade away
 const CH = 128; // cells along one side of a terrain tile
 const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 3 2 11h3v9h14v-9h3z"/></svg>';
+const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the ground a map style uses, if not the dawn ones
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
@@ -66,8 +69,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   const indexes = [1, 2, 4, 8].map(makeIndex);
   const dome = makeSky();
   scene.add(dome);
+  const ink = createInk();
   const sky = createSky({ scene, dome: skyColours, lift: LIFT, sharp });
   const beyond = createBeyond({ scene, sky, dress, indexes, ch: CH, lift: LIFT, small, redraw: () => { dirty = true; } });
+  const glyphs = createGlyphs({ scene, beyond, ink, lift: LIFT, redraw: () => { dirty = true; } });
   const rivers = createRivers({ scene, sky, heightAt, lift: LIFT, small });
   const walker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), depthTest: false, fog: false, sizeAttenuation: false }));
   walker.scale.setScalar(0.034);
@@ -168,6 +173,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
         diffuseColor.rgb = t * t * mix(vec3(1.0), clamp(tint, 0.0, 2.2), 0.3) * 0.95;
       }`);
     sky.patch(s, own);
+    ink.patch(s);
   }
   /** The painted ground fades into haze at its edges. This takes the haze back out and lets the land beyond show through instead. */
   async function buildGround(tex, region, height, gw, gh) {
@@ -189,9 +195,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 fade, hazePaint;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           vec2 rim = min(vMapUv, 1.0 - vMapUv) * fade.xy; float own = smoothstep(fade.z, ${FADE}.0, min(rim.x, rim.y));
-          if (own < 0.02) discard;
+          if (own < (inked > 0.5 ? 0.4 : 0.02)) discard; // drawn in ink, the land beyond looks the same, so it can stop short
           if (own < 0.995) diffuseColor.rgb = pow(clamp((pow(diffuseColor.rgb, vec3(1.0 / 2.2)) - hazePaint * (1.0 - own)) / own, 0.0, 1.0), vec3(2.2));
-          diffuseColor.a = own;`);
+          diffuseColor.a = own;`)
+        .replace('treasure(texture2D(map, vMapUv).rgb)', 'treasure(clamp((texture2D(map, vMapUv).rgb - hazePaint * (1.0 - own)) / own, 0.0, 1.0)); if (inked > 0.5) diffuseColor.a = 1.0');
     };
     const group = new THREE.Group();
     const row = CH + 1, dx = region.sx / (gw - 1), dz = region.sz / (gh - 1);
@@ -216,6 +223,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
       g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       g.setIndex(indexes[2]);
       g.computeBoundingSphere();
+      g.userData.at = [R, C];
       const mesh = new THREE.Mesh(g, inner(C, gw - 1) && inner(R, gh - 1) ? solid : rim);
       mesh.renderOrder = -6;
       group.add(mesh);
@@ -307,8 +315,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   }
 
   const pause = () => new Promise((ok) => setTimeout(ok));
-  const picture = (id, big = sharp && !isGap(id)) => loadPicture(`${import.meta.env.BASE_URL}terrain/${id}-${style === 'swiss' ? 'swiss' : 'dawn'}${big ? '2' : ''}.webp`).then((tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
+  const picture = (id, big = sharp && !isGap(id)) => loadPicture(`${import.meta.env.BASE_URL}terrain/${id}-${PICTURE[style] ?? 'dawn'}${big && style !== 'treasure' ? '2' : ''}.webp`).then((tex) => {
+    if (style !== 'treasure') tex.colorSpace = THREE.SRGBColorSpace; // its colours only say what grows there
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return tex;
   });
@@ -316,23 +324,34 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     names = showNames;
     dirty = true;
     if (next === style && ground) return;
-    const swap = (next === 'swiss') !== (style === 'swiss');
+    const swap = PICTURE[next] !== PICTURE[style];
     style = next;
     rivers.setStyle(next);
     beyond.setStyle(next);
     sunny.value = next === 'sun' ? 1 : 0;
+    if (next !== 'treasure') ink.u.inked.value = 0;
+    glyphs.show(next === 'treasure');
     paths.forEach((l) => l.material.color.set(pathColour(l.userData.walked)));
     leads.forEach((l) => l.material.color.set(leadColour()));
-    const horizon = next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
+    const horizon = next === 'treasure' ? [PAPER, 0xecdcb4, 0xdcc48f] : next === 'sun' ? [0xfff8ef, 0xfff8ef, 0xcfe0e6] : next === 'swiss' ? [HAZE, 0xf0cfa6, 0x8fb2c2] : [HAZE, 0xf4c493, 0x9dbcc4];
     ['haze', 'warm', 'cool'].forEach((k, i) => skyColours[k].value.set(horizon[i]));
-    scene.fog.color.set(horizon[0]);
+    scene.fog.color.set(horizon[0]); scene.background.set(horizon[0]);
     if (sky.on) sky.repaint();
-    if (!ground || !swap) return;
+    if (!ground) return;
+    if (next === 'treasure') lean();
+    if (!swap) return;
     const id = region.id, tex = await picture(id);
     if (region.id !== id || style !== next || !ground) { tex.dispose(); return; }
     const mats = groundMats();
     mats[0].map.dispose(); mats.forEach((m) => { m.map = tex; });
+    ink.u.inked.value = next === 'treasure' ? 1 : 0;
     dirty = true;
+  }
+
+  /** Tells the pen which way the ground slopes. Only this look needs it, so it is worked out when it is put on. */
+  function lean() {
+    ink.prepare();
+    for (const g of tiles) if (!g.attributes.lean) g.setAttribute('lean', leanOf({ data: height, w: gw, h: gh }, region.sx / (gw - 1), ...g.userData.at, CH));
   }
 
   /** Loads an area. With `stay` the view does not move: only the ground under it gets its detail. */
@@ -352,7 +371,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     region = next; height = h.data; gw = h.w; gh = h.h; ground = group; tiles = made;
     fade.value.set(region.w, region.h, 4 * (region.step ?? 1));
     scene.add(ground);
+    if (style === 'treasure') { lean(); ink.u.inked.value = 1; }
     beyond.setGround(region);
+    glyphs.setGround();
     sky.setGround(region, h);
     laid++;
     rivers.setGround(region).then(() => { dirty = true; }, () => {}); // the map does without them if they don't load
@@ -507,6 +528,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   const drawLamps = () => { if (region && height) sky.setLamps(pins.filter((p) => p.bagged).map((p) => place(p.h.lat, p.h.lon, 40))); };
   /** Moving sun and weather, or null for the painted light. */
   async function setSky(next) {
+    if (next && style === 'treasure') return false; // drawn in ink, there is no light to move
     const done = await sky.set(next);
     if (!next) { const now = style; style = ''; await setStyle(now, names); }
     dirty = true;
@@ -713,7 +735,9 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     const seen = pins.filter(aim);
     // Nearest huts get their names first. A name that would cover another hut stays hidden.
     seen.sort((a, b) => (b.h.id === chosen) - (a.h.id === chosen) || rank(a) - rank(b));
-    const boxes = seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]);
+    const boxes = [];
+    if (!filming) drawAreas(boxes, now, camera.position.distanceTo(ctl.target)); // over the huts, which are only dots from there
+    boxes.push(...seen.map((p) => [p.x - 11, p.y - 11, p.x + 11, p.y + 11, p]));
     const me = dotAt(); // no name over the walker either: in a video names are larger, so they start further off
     if (me) boxes.push(filming ? [me.x - 100, me.y - 32, me.x + 30, me.y + 32, null] : [me.x - 18, me.y - 18, me.x + 18, me.y + 18, null]);
     boxes.push(...(filming ? [[0, 0, view.w, view.h * 0.18, null]] : buttons())); // nor under the map's buttons or a video's title
@@ -737,6 +761,29 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     // The map may have come to rest by the time a name can go up again, so it is drawn once more then.
     const rests = (s) => s && now - s.off < REST;
     if (!again && ([...pins, ...signs, ...tales].some((p) => rests(p.name) || rests(p.sign)) || close.some((p) => rests(p.state)))) again = setTimeout(() => { again = 0; dirty = true; }, REST + 20);
+  }
+
+  // ---- The names of the areas, on the treasure map ------------------------
+  const areas = REGIONS.map((r) => ({ r, el: null, state: fresh(), up: false }));
+  /** Written large over the land from further off, where hut names no longer fit. */
+  function drawAreas(boxes, now, reach) {
+    const show = treasure() && names && !fly && reach > 100000 && reach < 900000, mid = areas.map((p) => {
+      p.x = (p.r.x0 + p.r.w / 2 - region.x0 - region.w / 2) * region.mpp; p.z = (p.r.y0 + p.r.h / 2 - region.y0 - region.h / 2) * region.mpp;
+      return [Math.hypot(p.x - ctl.target.x, p.z - ctl.target.z), p];
+    }).sort((a, b) => a[0] - b[0]);
+    for (const [, p] of mid) {
+      let on = false, x, y;
+      if (show) {
+        V.set(p.x, heightAt(p.x, p.z) * LIFT, p.z).project(camera);
+        x = (V.x + 1) / 2 * view.w; y = (1 - V.y) / 2 * view.h;
+        const half = p.r.name.length * 6.6 + 8, b = [x - half, y - 13, x + half, y + 13];
+        on = V.z < 1 && steady(p.state, (room) => b[0] > view.left && b[2] < view.w && b[1] > 0 && b[3] < view.h - view.bottom && !boxes.some((o) => b[0] - room < o[2] && b[2] + room > o[0] && b[1] - room < o[3] && b[3] + room > o[1]), now);
+        if (on) boxes.push([...b, null]);
+      }
+      if (on && !p.el) { p.el = document.createElement('div'); p.el.className = 'areaname'; p.el.innerHTML = '<span></span>'; p.el.firstChild.textContent = p.r.name; marks.append(p.el); }
+      if (p.up !== on) { p.up = on; p.el.style.display = on ? '' : 'none'; }
+      if (on) p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
   }
 
   // ---- This device's position ----------------------------------------------
@@ -864,6 +911,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     const every = Math.max(1, Math.floor(points.length / 3000));
     return points.filter((_, i) => i % every === 0 || i === points.length - 1).map((p) => place(p[0], p[1], 35));
   };
+  /** The colour of a plan or a tramp on this map style. */
+  const wayColour = () => (treasure() ? 0xa3200f : sunny.value ? 0x1b3f8f : 0xffe9b8);
   /** With `faint` they are thinner and the colour of the walked tracks, so that they fill in the stretches no mapped track covers. */
   function showTracks(list, faint = false) {
     clearLines();
@@ -871,8 +920,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     for (const points of list) {
       const vs = drape(points);
       if (faint) { addLine(vs, { color: pathColour(true), linewidth: 2.5, opacity: 0.8 }); continue; }
-      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2, opacity: 0.4, depthTest: false });
-      addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 3.5 });
+      addLine(vs, { color: wayColour(), linewidth: 2, opacity: 0.4, depthTest: false });
+      addLine(vs, { color: wayColour(), linewidth: 3.5 });
     }
   }
   /** Each leg is a way along the tracks, or a straight dashed line when no track joins its two stops. */
@@ -880,7 +929,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   function showPlan(legs) {
     clearLines();
     if (!region) return;
-    const color = sunny.value ? 0x1b3f8f : 0xffe9b8, dash = { dashed: true, dashSize: 260, gapSize: 180 };
+    const color = wayColour(), dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way, tint } of legs) {
       if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }); // an edge, so that any colour shows on any ground
       if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
@@ -889,7 +938,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   }
 
   // ---- The track network, under everything else --------------------------
-  const pathColour = (walked) => (walked ? (sunny.value ? 0xc93f0c : 0xf2622e) : sunny.value ? 0x4b3324 : 0xfff3d6);
+  const treasure = () => style === 'treasure';
+  const pathColour = (walked) => (treasure() ? (walked ? 0xc4301a : 0x6e3c1e) : walked ? (sunny.value ? 0xc93f0c : 0xf2622e) : sunny.value ? 0x4b3324 : 0xfff3d6);
   /** Follows the ground between points, which can be far apart on a straight track. */
   function trace(points, up = 35) {
     const out = [];
@@ -950,7 +1000,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   // ---- Guided routes -----------------------------------------------------
   /** routes: [{ points, way }], the way the guide goes. Arrowheads show it, closer together on a one way route. */
   function setGuided(list) { guided = list; drawGuided(); }
-  function leadColour() { return sunny.value ? 0x00606b : 0x7fe3da; }
+  function leadColour() { return sunny.value || treasure() ? 0x00606b : 0x7fe3da; }
   function drawGuided() {
     leads.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     leads = [];
@@ -981,7 +1031,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     clearLines();
     glide = null;
     const vs = points.map((p) => place(p[0], p[1], 35));
-    addLine(vs, { color: sunny.value ? 0x1b3f8f : 0xffe9b8, linewidth: 2.5, opacity: 0.45, depthTest: false });
+    addLine(vs, { color: wayColour(), linewidth: 2.5, opacity: 0.45, depthTest: false });
     const walked = addLine(vs, { color: 0xf2622e, linewidth: 5, depthTest: false });
     const total = m.km.at(-1);
     const time = secs ?? flySecs(total);
@@ -1199,6 +1249,8 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     const near = Math.max(60, reach * 0.008), far = Math.max(260000, scene.fog.far * 1.2);
     if (camera.near !== near || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
     if (beyond.before(camera, ctl.target, scene.fog.far, reach)) dirty = true;
+    for (const l of paths) if (!drift) l.material.opacity = (l.userData.walked ? 1 : 0.85) * (treasure() && reach > 90000 ? 0.45 : 1); // or the tracks would blot out the drawings
+    glyphs.ready(camera, ctl.target, reach, scene.fog);
     landOn.value = shaded && !fly && !filming && !document.body.classList.contains('saving') ? 1 : 0; // flybys, videos and the screen saver go without
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);

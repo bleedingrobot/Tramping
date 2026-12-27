@@ -1,6 +1,8 @@
 import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-500.css';
 import '@fontsource/barlow/latin-600.css';
+import '@fontsource/fondamento/latin-400.css';
+import '@fontsource/fondamento/latin-ext-400.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-ext-600.css';
@@ -2212,7 +2214,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock || ui.open?.signal || ui.open?.sos) && ui.open.from ? ui.open.from : null);
   if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
-  if (d.map) { if (d.map === 'sun') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
+  if (d.map) { if (d.map === 'sun' || d.map === 'treasure') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
   if (d.tidestart) { const p = openPlan(); p.start = d.tidestart; keep(); return redrawHere(); }
   if (d.sos) return openSos(d.sos);
@@ -2455,7 +2457,7 @@ function followLight() {
 mendPaintings(); followLight();
 setInterval(followLight, 60000);
 function sunButton() {
-  $('sun').hidden = !map || look.map === 'sun' || (!look.light && !look.weather);
+  $('sun').hidden = !map || look.map === 'sun' || look.map === 'treasure' || (!look.light && !look.weather);
   $('sun').setAttribute('aria-expanded', skybar.open);
 }
 $('sun').onclick = () => { skybar.toggle(); if (skybar.open && innerWidth <= 760) snap(stops()[0]); sunButton(); };

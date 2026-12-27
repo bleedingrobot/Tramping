@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import grid from '../data/beyond.json' with { type: 'json' };
 import { grab } from '../early.js';
+import { leanOf } from './ink.js';
 import { readHeights } from '../heights.js';
 
 const { x0: X0, y0: Y0, side: SIDE, cols: COLS, rows: ROWS } = grid;
@@ -113,6 +114,8 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
     }
   }
   const flat = (a, d, b, e) => new Float32Array([a, -SEA, d, a, -SEA, e, b, -SEA, d, b, -SEA, e]);
+  /** Which way the ground slopes, for the treasure map's pen. */
+  const lean = (t) => { if (t.land && !t.mesh.geometry.attributes.lean) t.mesh.geometry.setAttribute('lean', leanOf({ data: heights, w: W, h: H }, CELL * 117, t.r, t.c, ch)); };
   function build(t) {
     const g = new THREE.BufferGeometry(), row = ch + 1;
     let pos;
@@ -130,11 +133,15 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
     g.computeBoundingSphere();
     t.mesh = new THREE.Mesh(g, t.cell.mat);
     group.add(t.mesh);
+    if (kind === 'plain') lean(t);
   }
 
   let starting = null;
   return {
     heightAt,
+    /** The heights of the whole country, once they are here, and where it lies: x, z and how large. */
+    get grid() { return heights && { data: heights, w: W, h: H, cell: CELL }; },
+    get lie() { return [group.position.x, group.position.z, group.scale.x]; },
     get ready() { return !!heights && group.visible; },
     /** Lines the country up with an area, whose own ground fills the middle. */
     setGround(r) {
@@ -145,7 +152,7 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
     },
     /** Fetches the heights and first picture. Rejects if they are not here and there is no reception. */
     start() {
-      starting ??= Promise.all([readHeights(url('height.png'), Uint16Array), picture(`all-${kind}.webp`, true)]).then(([h, t]) => {
+      starting ??= Promise.all([readHeights(url('height.png'), Uint16Array), picture(`all-${kind}.webp`, kind !== 'plain')]).then(([h, t]) => {
         heights = h.data; all[kind] = t;
         layOut(); cells.forEach(hang);
         group.visible = true; redraw();
@@ -154,11 +161,12 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
       return starting;
     },
     setStyle(style) {
-      const next = style === 'swiss' ? 'swiss' : 'dawn';
+      const next = { swiss: 'swiss', treasure: 'plain' }[style] ?? 'dawn';
       if (next === kind) return;
       kind = next; checked = 0;
       if (heights) wholeCountry(kind);
-      cells.forEach((c) => drop(c, ['dawn', 'swiss']));
+      cells.forEach((c) => drop(c, ['dawn', 'swiss', ...(sky.on ? [] : ['plain'])]));
+      if (kind === 'plain') for (const t of tiles) if (t.mesh) lean(t);
     },
     /** Keeps the target of the camera over the country. */
     clamp(v) {

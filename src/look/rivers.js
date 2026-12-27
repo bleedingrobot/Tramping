@@ -96,7 +96,7 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
   /** The water's colours for the light there is now. */
   function dye() {
     const m = sky.mood(), storm = m?.weather === 'storm', snow = m?.weather === 'snow';
-    let ink = style === 'sun' ? [.07, .3, .55] : style === 'swiss' ? [.2, .42, .5] : [.16, .4, .44], glint = style === 'sun' ? [.3, .62, .85] : [1, .9, .68];
+    let ink = style === 'sun' ? [.07, .3, .55] : style === 'treasure' ? [.2, .36, .36] : style === 'swiss' ? [.2, .42, .5] : [.16, .4, .44], glint = style === 'sun' ? [.3, .62, .85] : style === 'treasure' ? [.42, .56, .5] : [1, .9, .68];
     u.high.value = 1; u.solid.value = 1;
     if (m) {
       if (storm) { ink = [.42, .22, .07]; glint = [.86, .6, .3]; u.high.value = 1.9; }

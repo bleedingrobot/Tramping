@@ -556,7 +556,8 @@ test('the 3D land beyond the areas has every picture it lists and lies under eve
   const areas = JSON.parse(readFileSync(new URL('../src/data/regions.json', import.meta.url)));
   assert.ok(have.has('height.png'));
   for (const id of ['all', ...grid.land]) for (const kind of ['dawn', 'swiss', 'plain', 'slope']) assert.ok(have.has(`${id}-${kind}.webp`), `${id}-${kind}`);
-  assert.equal(have.size, 1 + 4 * (1 + grid.land.length));
+  assert.ok(have.has('treasure.bin')); // the drawings of the treasure map
+  assert.equal(have.size, 2 + 4 * (1 + grid.land.length));
   for (const a of areas) {
     assert.ok(a.x0 / 4 >= grid.x0 && a.y0 / 4 >= grid.y0, a.id);
     assert.ok((a.x0 + a.w) / 4 <= grid.x0 + grid.cols * grid.side && (a.y0 + a.h) / 4 <= grid.y0 + grid.rows * grid.side, a.id);

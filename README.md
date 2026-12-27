@@ -53,6 +53,15 @@ Settings is under More (`src/settings.js`): map style, which maps to keep on the
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
+## Treasure map
+
+The fourth map style, picked in Settings: the 3D map as a pen drawing on old paper. The topo map stays as LINZ prints it, because people navigate by it.
+
+- **The ground** (`src/look/ink.js`) is drawn by the shader from the `-plain` pictures, which only say what grows where, and from the slope of the land. The strokes run downhill and are redrawn finer as the view comes closer. Ripples follow the coast from a chart worked out from the country's heights.
+- **The drawings** (`src/look/glyphs.js`) are mountains, hills, bush, sheep, ships and monsters that stand up wherever the view is from. They sink into the ground between 34 and 21 km, where the real hills take over. Real peaks carry the mountains and real bush the trees; the sea creatures are for fun.
+- `python scripts/treasure.py` works out where they go, after `bake_beyond.py`. `node scripts/art/treasure/draw.mjs` draws them all in code onto `public/art/treasure.webp`. A new kind goes in both, in `KINDS` and in `SIZE`.
+- Moving sun and weather are off in this style, as they are in Bright sun.
+
 ## Low battery mode
 
 Low battery under More beside the map, or the switch at the top of Settings, turns it on. Chrome also lets the site offer it once when the battery falls to 20%. It is never turned on without asking. `src/low.js` holds the choice, on this device only and apart from the settings, which it never changes: anything that behaves differently asks `low.on`, or `still()` for things that move by themselves.
