@@ -416,3 +416,5 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 [data-dark=on] .topo #topomap :is(.leaflet-tile-pane,.leaflet-old-pane,.leaflet-overlay-pane,.leaflet-arrows-pane){filter:invert(1) hue-rotate(180deg) brightness(.85)}
 [data-dark=on] .credit{background:#10181cd9;color:#c9d3c8}
 .fallsign{display:block;overflow:visible}.fallsign .b{fill:#1f6478;stroke:#f3e6c4;stroke-width:1.6}.fallsign .w{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fallsign .t{fill:#f3e6c4;stroke:#14281f;stroke-width:1.2}.fallsign .k{fill:none;stroke:#14281f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.namepin:hover .fallsign .b,.m.name:hover .fallsign .b{fill:#2b86a0}
+.fallsign.hot .b{fill:#8c3a4c}.fallsign.swim .b{fill:#2d62a3}.fallsign .h{fill:#fff}.namepin:hover .fallsign.hot .b,.m.name:hover .fallsign.hot .b{fill:#ab4c60}.namepin:hover .fallsign.swim .b,.m.name:hover .fallsign.swim .b{fill:#3f7bc4}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 calc(33% - 6px)}
