@@ -65,6 +65,10 @@
     "Kime Memorial Hut opened on 1 June, with 39 trampers there. Joe Gibbs, his assistant and his 17-year-old nephew built it for £525, with £50 of that from Kime's father. Five packhorses carried everything up, some of it timber pit-sawn in the bush below. The holes for the piles were blasted with gelignite, and early snow in April chased the builders back down to Field Hut."
    ],
    [
+    "1960",
+    "In January, materials for another hut lay about the tops where a plane had dropped them."
+   ],
+   [
     "1964",
     "The club opened Vosseler Hut about 500 m away on 2 February, held down by guy wires at each corner. The old Kime Hut was left standing as an extra refuge. The club's 1978 magazine says 1959."
    ],
@@ -116,6 +120,10 @@
     "name": "Tararua 1978: Building the New Kime Hut, by Maurice Perry and Ian Baine",
     "url": "https://ttc.org.nz/pmwiki/uploads/TararuaAnnual/TararuaEditions/Tararua%20Annual%20v31%201978.pdf",
     "club": true
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Main Range and Upper Ōtaki, January 1960",
+    "url": "https://reports.wtmc.org.nz/reports/1960-01-14_main-range-upper-otaki-excursion"
    }
   ]
  },
@@ -1035,6 +1043,10 @@
  "tararua/south-ohau-hut": {
   "years": [
    [
+    "1961",
+    "Trampers going up the river found that the Levin Waiopehu Tramping Club had rebuilt its hut here, well made and much bigger than the old one."
+   ],
+   [
     "2008",
     "DOC built it, right beside the site of an old Levin Waiopehu Tramping Club hut."
    ],
@@ -1047,6 +1059,10 @@
    {
     "name": "Hut Bagger: South Ohau Hut",
     "url": "https://hutbagger.co.nz/huts/south-ohau-hut"
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Ōhau, Girdlestone Saddle and Mangahao Dam, June 1961",
+    "url": "https://reports.wtmc.org.nz/reports/1961-06-00_ohau-girdlestone-saddle-mangahao-dam"
    }
   ]
  },
@@ -1147,13 +1163,17 @@
   "years": [
    [
     "1993",
-    "DOC rangers built it to replace the Basil Blatchford Memorial Hut, which stood about 1.5 km further north along the ridge."
+    "DOC rangers built it to replace the Basil Blatchford Memorial Hut, which stood about 1.5 km further north along the ridge. Two parties of trampers shared it that April, when it was less than a month old."
    ]
   ],
   "sources": [
    {
     "name": "Hut Bagger: Tarn Ridge Hut",
     "url": "https://hutbagger.co.nz/huts/tarn-ridge-hut"
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Mitre to Holdsworth, April 1993",
+    "url": "https://reports.wtmc.org.nz/reports/1993-04-23_fe-fairly-easy-trip-mitre-holdsworth"
    }
   ]
  },
@@ -1390,6 +1410,34 @@
    {
     "name": "Wellington Tramping and Mountaineering Club: Alice Nash Memorial Heritage Lodge, June 2018",
     "url": "https://reports.wtmc.org.nz/reports/2018-06-30_alice-nash-memorial-heritage-lodge-ruahine-range"
+   }
+  ]
+ },
+ "kaweka/waipakihi-hut": {
+  "years": [
+   [
+    "1969",
+    "The Forest Service hut was new that Easter. Trampers admired its three rooms, 12 bunks and view down the valley."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Wellington Tramping and Mountaineering Club: New Forest Service hut in the Kaimanawas, 1969",
+    "url": "https://reports.wtmc.org.nz/reports/undated-1969_new-forest-service-hut-in-the-kaimanawas"
+   }
+  ]
+ },
+ "ohau/kerin-forks-hut": {
+  "years": [
+   [
+    "1984",
+    "Trampers found a new hut here that summer. It had taken the place of one at Jumboland Flats."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Wellington Tramping and Mountaineering Club: A Wilkin wander, 1984",
+    "url": "https://reports.wtmc.org.nz/reports/undated-1984_a-wilkin-wander"
    }
   ]
  }

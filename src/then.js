@@ -1,8 +1,15 @@
-// Then and now: the Tararua Tramping Club's old photos of a hut, and someone's own photo of the same view beside each.
+// Then and now: two clubs' old photos of a hut, and someone's own photo of the same view beside each.
+// A lost hut's page shows the old ones on their own.
 // An old photo is never cropped or changed. Which of someone's photos goes with it is kept on that photo, as photo.then.
 import old from './data/then.json' with { type: 'json' };
 
-const src = (o) => `/art/then/${o.hut.split('/')[0]}/${o.key}.jpg`;
+const src = (o) => `/art/then/${o.hut?.split('/')[0] ?? 'tararua'}/${o.key}.jpg`;
+const CLUBS = { ttc: 'Tararua Tramping Club', wtmc: 'Wellington Tramping and Mountaineering Club' };
+const picture = (o, esc) => `<img src="${src(o)}" width="${o.width}" height="${o.height}" alt="${esc(o.about)}">`;
+const credit = (o, esc) => `<small>${/^Photographer not/.test(o.by) ? o.by : `Photo: ${esc(o.by)}`}, <a href="${esc(o.page)}" target="_blank" rel="noopener">${CLUBS[o.club ?? 'ttc']}</a></small>`;
+const alone = (o, esc) => `<figure class="oldpic">${picture(o, esc)}<figcaption>${esc(o.about)}${credit(o, esc)}</figcaption></figure>`;
+/** The old photos of a hut that has gone, by its id in lost.json. */
+export const lostPictures = (id, esc) => old.filter((o) => o.lost === id).map((o) => alone(o, esc)).join('');
 /** The part of a camera picture, w by h, that the old photo's shape cuts from its middle: { x, y, w, h }. */
 export function middle(w, h, shape) {
   const cw = Math.min(w, h * shape), ch = cw / shape;
@@ -14,26 +21,24 @@ export const beside = (key, photos) => photos.filter((p) => p.then === key).sort
 export function createThen({ esc, look, photos, atHut, add, day, keep, redraw, toast, fullPicture, box }) {
   let picking = null, urls = [], stream = null, now = null, busy = false;
   const camera = () => !!navigator.mediaDevices?.getUserMedia && matchMedia('(pointer:coarse)').matches;
-  const picture = (o) => `<img src="${src(o)}" width="${o.width}" height="${o.height}" alt="${esc(o.about)}">`;
-  const credit = (o) => `<small>${o.by === 'Photographer not named' ? o.by : `Photo: ${esc(o.by)}`}, <a href="${esc(o.page)}" target="_blank" rel="noopener">Tararua Tramping Club</a></small>`;
 
   function pair(o, h) {
     const mine = beside(o.key, photos()), all = atHut(h);
     const frame = mine
-      ? `<div class="wipe" style="--at:50%;aspect-ratio:${o.width}/${o.height}">${picture(o)}<img class="mine" data-thumb="${mine.id}" data-thenfull="${mine.id}" alt="${esc(mine.note || 'Your photo of the same view')}"><i aria-hidden="true"></i><b>${esc(o.year)}</b><b>${mine.t ? day(mine).slice(0, 4) : 'Now'}</b><input type="range" min="0" max="100" value="50" data-wipe aria-label="Slide between the old photo and yours"></div>`
-      : picture(o);
+      ? `<div class="wipe" style="--at:50%;aspect-ratio:${o.width}/${o.height}">${picture(o, esc)}<img class="mine" data-thumb="${mine.id}" data-thenfull="${mine.id}" alt="${esc(mine.note || 'Your photo of the same view')}"><i aria-hidden="true"></i><b>${esc(o.year)}</b><b>${mine.t ? day(mine).slice(0, 4) : 'Now'}</b><input type="range" min="0" max="100" value="50" data-wipe aria-label="Slide between the old photo and yours"></div>`
+      : picture(o, esc);
     const acts = mine ? `<button class="link" data-thendrop="${o.key}">Use a different photo</button>`
       : `<div class="pick">${camera() ? `<button class="alt" data-thensnap="${o.key}">Take the same view</button>` : ''}<button class="alt" data-thenpick="${o.key}" aria-expanded="${picking === o.key}">Use one of mine</button></div>
         ${picking === o.key ? `${all.length ? `<p>Your photos from here:</p><div class="shots">${all.map((p) => `<button data-thenuse="${p.id}" aria-label="${esc(p.note || 'Use this photo')}"><img data-thumb="${p.id}" alt=""></button>`).join('')}</div>` : ''}<button class="alt" data-thenadd="${o.key}">${all.length ? 'Choose another photo' : 'Choose a photo'}</button>` : ''}`;
-    return `<figure class="oldpic">${frame}<figcaption>${esc(o.about)}${credit(o)}</figcaption>${acts}</figure>`;
+    return `<figure class="oldpic">${frame}<figcaption>${esc(o.about)}${credit(o, esc)}</figcaption>${acts}</figure>`;
   }
   /** The section on a hut's page, or nothing when there is no old photo of it. */
   function section(h) {
-    const mine = look.then ? old.filter((o) => o.hut === h.id) : [], more = mine.filter((o) => !o.retake);
+    const mine = look.then ? old.filter((o) => o.hut === h.id) : [], rest = mine.filter((o) => !o.retake), large = rest.filter((o) => o.width > 900), more = rest.filter((o) => o.width <= 900);
     if (!mine.length) return '';
     const credits = more.filter((o, i) => more.findIndex((x) => x.by === o.by && x.page === o.page) === i); // one line for each photographer
-    return `<h3>Then and now</h3>${mine.filter((o) => o.retake).map((o) => pair(o, h)).join('')}
-      ${more.length ? `<div class="thenmore">${more.map((o) => `<figure class="oldpic" style="flex:${(o.width / o.height).toFixed(3)}">${picture(o)}<figcaption>${esc(o.about)}</figcaption></figure>`).join('')}</div><div class="oldpic">${credits.map(credit).join('')}</div>` : ''}`;
+    return `<h3>Then and now</h3>${mine.filter((o) => o.retake).map((o) => pair(o, h)).join('')}${large.map((o) => alone(o, esc)).join('')}
+      ${more.length ? `<div class="thenmore">${more.map((o) => `<figure class="oldpic" style="flex:${(o.width / o.height).toFixed(3)}">${picture(o, esc)}<figcaption>${esc(o.about)}</figcaption></figure>`).join('')}</div><div class="oldpic">${credits.map((o) => credit(o, esc)).join('')}</div>` : ''}`;
   }
   /** Swaps each small picture of someone's own for the full one, once the page is up. */
   async function fill(root) {
