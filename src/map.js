@@ -20,7 +20,17 @@ import { TENT } from './camps.js';
 import { tideSign } from './tides.js';
 import { fallSign } from './falls.js';
 import { lostSign, title as lostTitle } from './lost.js';
+import { wreckSign } from './wrecks.js';
+import { strangeSign, told as strangeTold } from './strange.js';
+import { bridgeSign, KINDS as BRIDGES, title as bridgeTitle } from './bridges.js';
+import { stepSign, stepTitle } from './explorers.js';
 import { dipSign, title as dipTitle } from './dips.js';
+import { caveSign, what as caveKind } from './caves.js';
+import { KINDS as RELICS, relicSign } from './relics.js';
+import { treeSign } from './trees.js';
+import { spotSign, title as spotTitle } from './mystery.js';
+import { troutSign } from './trout.js';
+import { coastSign, title as coastTitle, what as coastWhat } from './coast.js';
 import { flySecs } from './look/shots.js';
 import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
@@ -40,7 +50,7 @@ const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 
 const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the ground a map style uses, if not the dawn ones
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onLost, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -558,15 +568,25 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     }));
     dirty = true;
   }
-  // Place names with a story behind them, waterfalls, hot springs and swimming spots. There are thousands, so each gets its sign the first time it is to be seen.
+  // Place names with a story behind them, waterfalls, hot springs, swimming spots and bridges. There are thousands, so each gets its sign the first time it is to be seen.
   let tales = [];
   const TALES = { // what each sort is called, its sign, and what a tap on it does
     name: { label: (h) => h.name, told: (h) => `${h.name}, the story of its name`, sign: nameSign, tap: (h) => onName(h) },
     fall: { label: (h) => h.name || 'Waterfall', told: (h) => `${h.name || 'Unnamed'}, waterfall`, sign: fallSign, tap: (h) => onFall(h) },
     dip: { label: dipTitle, told: (h) => `${dipTitle(h)}, ${h.hot ? 'hot spring' : 'swimming spot'}`, sign: dipSign, tap: (h) => onDip(h) },
+    bridge: { label: bridgeTitle, told: (h) => `${bridgeTitle(h)}, ${BRIDGES[h.kind][0]}, ${h.long} metres`, sign: bridgeSign, tap: (h) => onBridge(h) },
+    cave: { label: (h) => h.name, told: (h) => `${h.name}, ${caveKind(h).toLowerCase()}`, sign: caveSign, tap: (h) => onCave(h) },
+    coast: { label: coastTitle, told: (h) => `${h.name || 'Unnamed'}, ${coastWhat(h).toLowerCase()}`, sign: coastSign, tap: (h) => onCoast(h) },
+    relic: { label: (h) => h.name, told: (h) => `${h.name}, ${RELICS[h.kind].one.toLowerCase()}`, sign: relicSign, tap: (h) => onRelic(h) },
+    strange: { label: (h) => h.name, told: strangeTold, sign: strangeSign, tap: (h) => onStrange(h) },
     lost: { label: lostTitle, told: (h) => `${h.name || 'Unnamed'}, lost hut`, sign: lostSign, tap: (h) => onLost(h) },
+    step: { label: stepTitle, told: (h) => `${h.no}, ${h.name}`, sign: stepSign, tap: (h) => onStep(h) },
+    wreck: { label: (h) => h.name, told: (h) => `${h.name}, plane wreck`, sign: wreckSign, tap: (h) => onWreck(h) },
+    tree: { label: (h) => h.name, told: (h) => `${h.name}, giant or famous tree`, sign: treeSign, tap: (h) => onTree(h) },
+    secret: { label: spotTitle, told: (h) => `${spotTitle(h)}, mystery spot you have found`, sign: spotSign, tap: (h) => onSecret(h) },
+    trout: { label: (h) => h.name, told: (h) => `${h.name}, trout water`, sign: troutSign, tap: (h) => onTrout(h) },
   };
-  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setLost = (list) => putTales(list, 'lost');
+  const setNames = (list) => putTales(list, 'name'), setFalls = (list) => putTales(list, 'fall'), setDips = (list) => putTales(list, 'dip'), setBridges = (list) => putTales(list, 'bridge'), setCaves = (list) => putTales(list, 'cave'), setCoast = (list) => putTales(list, 'coast'), setRelics = (list) => putTales(list, 'relic'), setLost = (list) => putTales(list, 'lost'), setSteps = (list) => putTales(list, 'step'), setWrecks = (list) => putTales(list, 'wreck'), setTrees = (list) => putTales(list, 'tree'), setStrange = (list) => putTales(list, 'strange'), setSecrets = (list) => putTales(list, 'secret'), setTrout = (list) => putTales(list, 'trout');
   function putTales(list, sort) {
     tales = tales.filter((p) => { if (p.sort === sort) p.el?.remove(); return p.sort !== sort; }).concat(list.map((h) => ({ h, sort, el: null, end: true, tale: true, wide: TALES[sort].label(h).length * 7 + 30, sign: fresh(), name: fresh() })));
     dirty = true;
@@ -587,7 +607,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   function aimTales() {
     const wide = camera.position.distanceTo(ctl.target), reach = Math.min(TALES_TO, wide * 1.6);
     for (const p of tales) p.show = false;
-    return wide > TALES_FROM ? tales.filter((p) => p.h.id === openEnd && aim(p)) : tales.filter((p) => (p.show = aim(p) && (p.d < reach * (p.sign.on ? 1.05 : 1) || p.h.id === openEnd))); // one too far off must not be drawn at all
+    return wide > TALES_FROM ? tales.filter((p) => (p.h.id === openEnd || p.sort === 'step') && aim(p)) : tales.filter((p) => (p.show = aim(p) && (p.d < reach * (p.sign.on ? 1.05 : 1) || p.h.id === openEnd || p.sort === 'step'))); // one too far off must not be drawn at all
   }
   // ---- The names of rivers, lakes and the sea ------------------------------
   let waters = [], close = [], closeTo = null; // all of them, those within reading distance, and where the view was when they were sorted out
@@ -654,10 +674,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
   function drawSigns(boxes, now) {
-    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || !!a.tale - !!b.tale || rank(a) - rank(b));
+    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || (b.sort === 'step') - (a.sort === 'step') || !!a.tale - !!b.tale || rank(a) - rank(b));
     for (const p of seen) {
       const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
-      p.show = steady(p.sign, (room) => p.h.id === openEnd || !hits(boxes, own, p, room), now);
+      p.show = steady(p.sign, (room) => p.h.id === openEnd || p.sort === 'step' || !hits(boxes, own, p, room), now);
       if (p.show) boxes.push(own);
     }
     for (const p of seen) {
@@ -674,7 +694,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
-      p.el.style.zIndex = p.h.id === openEnd ? 9999 : Math.max(1, 4000 - Math.round(p.d / 40));
+      p.el.style.zIndex = p.h.id === openEnd ? 9999 : p.sort === 'step' ? 5000 - p.h.no : Math.max(1, 4000 - Math.round(p.d / 40));
     }
   }
   /** roads: [{region, surface, points}], drawn on the ground under the rivers and tracks. */
@@ -1268,5 +1288,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

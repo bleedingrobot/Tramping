@@ -20,14 +20,15 @@ export function hutDays(visits, passes) {
   return days;
 }
 
-export const FAMILIES = [['count', 'How many huts'], ['area', 'Areas'], ['high', 'High and low'], ['season', 'Seasons'], ['kind', 'Kinds of hut and visit'], ['day', 'Day walks'], ['walk', 'On foot']];
+export const FAMILIES = [['count', 'How many huts'], ['area', 'Areas'], ['high', 'High and low'], ['season', 'Seasons'], ['kind', 'Kinds of hut and visit'], ['day', 'Day walks'], ['bridge', 'Bridges and cableways'], ['walk', 'On foot']];
 
 /**
  * All the badges and how far along each one is: { id, family, name, what, have, need, say, left, art, mark, dated }.
  * `left` is the huts still to go where that is a fixed list, `dated` is true where only visits with a date count.
  * passes: [{ id, date }] for huts on recorded tramps. tramps: [{ km, climb, date, area, day, loop }], where day and loop come from kindOfWalk in walks.js. here: the area being looked at.
+ * bridges: the list from bridges.js, or null until it has loaded, when there are no badges for it. crossed: { bridge id: { date } }.
  */
-export function badges({ huts, visits, passes = [], tramps = [], pins = [], here = '' }) {
+export function badges({ huts, visits, passes = [], tramps = [], pins = [], here = '', bridges = null, crossed = {} }) {
   const got = huts.filter((h) => visits[h.id]), days = hutDays(visits, passes), out = [];
   const add = (family, id, name, what, have, need, more = {}) => out.push({ family, id, name, what, need, have: Math.min(have, need), say: `${count(Math.min(have, need))} of ${count(need)}`, left: null, dated: false, ...more });
   /** One for getting every hut in a list. */
@@ -82,6 +83,18 @@ export function badges({ huts, visits, passes = [], tramps = [], pins = [], here
   add('day', 'day-long', 'Big day out', 'Walk 20 km on one day walk.', longest, 20, { say: `Best so far ${count(longest)} of 20 km`, scene: 'tops', mark: '20' });
   add('day', 'day-100', 'Hundred by day', 'Walk 100 km on day walks.', far, 100, { say: `${count(Math.min(far, 100))} of 100 km`, scene: 'bush', mark: '100' });
 
+  if (bridges) {
+    const over = bridges.filter((b) => crossed[b.key]), wires = over.filter((b) => b.kind === 'wire').length, longest = Math.max(0, ...over.map((b) => b.long)), metres = over.reduce((s, b) => s + b.long, 0);
+    for (const [n, name, scene] of [[1, 'First crossing', 'swing'], [10, 'Ten bridges', 'gorge'], [25, 'Twenty-five bridges', 'swing'], [50, 'Fifty bridges', 'gorge'], [100, 'Hundred bridges', 'swing']]) add('bridge', `bridge-${n}`, name, n === 1 ? 'Cross a footbridge, swingbridge, walkwire or cableway.' : `Cross ${n} different footbridges, swingbridges, walkwires or cableways.`, over.length, n, { scene, mark: n === 1 ? 'bridge' : String(n) });
+    add('bridge', 'bridge-long', 'Long way over', 'Cross one that is 100 m or longer.', longest, 100, { say: `Best so far ${count(longest)} of 100 m`, scene: 'gorge', mark: 'bridge' });
+    add('bridge', 'bridge-km', 'A kilometre of bridge', 'Cross bridges that add up to 1,000 m.', metres, 1000, { say: `${count(Math.min(metres, 1000))} of 1,000 m`, scene: 'swing', mark: 'bridge' });
+    add('bridge', 'bridge-wire', 'On the wire', 'Cross three walkwires.', wires, 3, { scene: 'gorge', mark: '3' });
+    for (const r of areas) {
+      const list = bridges.filter((b) => b.region === r.id && !b.shut), n = list.filter((b) => crossed[b.key]).length;
+      if (list.length > 4 && (n || r.id === here)) add('bridge', `bridge-${r.id}`, `${r.name} bridges`, `Cross every bridge, walkwire and cableway on our ${r.long} list, leaving out any that DOC has closed.`, n, list.length, { art: `posters/${r.id}`, mark: 'bridge' });
+    }
+  }
+
   const km = tramps.reduce((s, t) => s + t.km, 0), climb = tramps.reduce((s, t) => s + t.climb, 0), walk = (n) => ({ say: `${count(Math.min(km, n))} of ${count(n)} km` });
   add('walk', 'km-100', 'Hundred k', 'Walk 100 km on recorded tramps.', km, 100, { ...walk(100), art: 'posters/aorangi', mark: '100' });
   add('walk', 'km-1000', 'Thousand k', 'Walk 1,000 km on recorded tramps.', km, 1000, { ...walk(1000), art: 'posters/tararua', mark: '1000' });
@@ -101,6 +114,6 @@ export function closest(list, n = 3) {
 }
 /** Badges in `now` that were not earned in `before`. */
 export function fresh(before, now) {
-  const had = new Set(before.filter(earned).map((b) => b.id));
-  return now.filter((b) => earned(b) && !had.has(b.id));
+  const had = new Set(before.filter(earned).map((b) => b.id)), known = new Set(before.map((b) => b.family)); // the bridges can load in between
+  return now.filter((b) => earned(b) && !had.has(b.id) && known.has(b.family));
 }

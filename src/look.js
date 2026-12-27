@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, lost: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, signal: false, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -36,7 +36,16 @@ export const SWITCHES = [
   ['tides', 'Tide signs on the map', 'A sign at each crossing and beach where the tide decides when you can pass'],
   ['falls', 'Waterfalls', 'A sign at each waterfall on LINZ\'s maps, to tick off when you have been there'],
   ['lost', 'Lost huts', 'A faint sign where a hut used to stand, with its story where there is one'],
+  ['secrets', 'Mystery spots', 'Places beside tracks that show on the maps only once you have walked past them'],
+  ['strange', 'Strange tales', 'A sign where each ghost story, lost bird and strange beast is said to have been, to read about in a hut at night'],
+  ['wrecks', 'Plane wrecks', 'A sign where an aircraft came down in the ranges, with its story and the people aboard'],
   ['dips', 'Hot springs and swimming', 'A sign at each hot spring and known swimming spot, to tick off when you have been there'],
+  ['caves', 'Glowworms and caves', 'A sign at each good place to see glowworms, easy cave and guided cave, to tick off when you have been there'],
+  ['coast', 'Lighthouses and shipwrecks', 'A sign at each lighthouse and known wreck, with its story, to tick off when you have been there'],
+  ['relics', 'Old tramways and mines', 'A sign at old bush tramways, gold diggings and mines, with their stories, to tick off when you have been there'],
+  ['trees', 'Giant and famous trees', 'A sign at some of the biggest, oldest and best known trees, to tick off when you have been there'],
+  ['bridges', 'Swingbridges and cableways', 'A sign at each footbridge, swingbridge, walkwire and cableway on a track, to tick off when you have crossed it'],
+  ['trout', 'Trout near huts', 'A sign on rivers and lakes near huts that hold trout, with the licence you need and a link to the rules'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal, on both maps. Tap a spot to see how far off the nearest is.'],
   ['rock', 'What rock is this?', 'Tap the ground on either map to see what it is made of, how old it is and how it formed'],
@@ -45,6 +54,7 @@ export const SWITCHES = [
   ['pins', 'Track notes on the map', 'Your signs for slips, windfall, crossings, campsites and the rest'],
   ['origins', 'Place name stories', 'A sign on each peak, river and place whose name has a recorded origin'],
   ['badges', 'Badges', 'Challenges to work on, and a patch when you finish one'],
+  ['explorers', 'Follow the explorers', 'Early journeys over the ranges, flown on the 3D map with the story as you go. On the Explore tab.'],
   ['araroa', 'Te Araroa', 'How much of the trail from Cape Reinga to Bluff your recorded tramps have covered'],
   ['today', 'Open on Today while tramping', 'On the days of a plan, the site opens with the way to the next hut, the light left and the weather'],
   ['memories', 'Looking back', 'A tramp, photos or a hut from this day in a past year, above the hut list'],

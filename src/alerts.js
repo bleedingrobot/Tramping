@@ -116,6 +116,12 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
     const mine = own.has(c.id) ? gather([{ ...own.get(c.id), name: c.name }]) : [];
     return `<h3>DOC alerts</h3>${mine.map(row).join('')}${mine.length || !got.camps ? '' : '<p>None for this campsite.</p>'}${age(['camps'])}`;
   }
+  /** For a bridge's page: what is on the DOC tracks at it. */
+  function atSpot({ lat, lon }) {
+    if (!got) return '';
+    const list = gather(tracks.filter((t) => t.box && t.lines.length && meet(t.box, { s: lat, n: lat, w: lon, e: lon }) && t.lines.some((l) => against(l, lat, lon).m <= NEAR)));
+    return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for the DOC tracks here.</p>'}${age(['tracks'])}`;
+  }
   // ---- Day walks ---------------------------------------------------------
   const walked = new Map(); // walk -> the alerts on its track, until newer ones arrive
   function forWalk(w) {
@@ -165,5 +171,5 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   /** DOC puts some alerts on the next hut along too, so one that names another hut and not this one does not shut it. */
   const aboutOther = (a, h) => !a.title.includes(h.name) && huts.some((x) => x !== h && a.title.includes(x.name));
   const shut = (h) => !!own.get(h.id)?.alerts.some((a) => closedNow(a) && !aboutOther(a, h));
-  return { load, take, shut, atHut, atCamp, onWalk, markWalk, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  return { load, take, shut, atHut, atCamp, atSpot, onWalk, markWalk, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
 }
