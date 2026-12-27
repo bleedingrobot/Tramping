@@ -61,6 +61,7 @@ import { createPlants } from './plants.js';
 import { createPins, pinsAlong } from './pins.js';
 import { createNames } from './names.js';
 import { createFalls } from './falls.js';
+import { createWaters } from './waters.js';
 import { createTides } from './tides.js';
 import { createAraroa } from './araroa.js';
 import { createLost } from './lost.js';
@@ -609,6 +610,7 @@ async function switched(k) {
   if (k === 'guided') drawGuided();
   if (k === 'origins') names.drawMarks();
   if (k === 'falls') { falls.drawMarks(); names.drawMarks(); }
+  if (k === 'waters') waters.drawMarks();
   if (k === 'tides') tides.drawMarks();
   if (k === 'dips') dips.drawMarks();
   if (k === 'lost') lost.drawMarks();
@@ -1817,7 +1819,7 @@ async function setTopo(on) {
     topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onLost: pickLost, onDrag: () => gps.loose(), onMove: rested, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
-    drawEnds(); drawCamps(); drawLand(); drawSignal(); names.drawMarks(); falls.drawMarks(); dips.drawMarks(); lost.drawMarks(); tides.drawMarks(); drawGuided();
+    drawEnds(); drawCamps(); drawLand(); drawSignal(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); lost.drawMarks(); tides.drawMarks(); drawGuided();
     album.redrawMarks(); pins.redrawMarks();
     album.drawMarks(look.photos); pins.drawMarks(look.pins);
   }
@@ -1946,6 +1948,7 @@ $('pins').onclick = () => go({ pins: true, near: ui.open?.hut });
 const names = createNames({ esc, plural, metres, huts, areaName, ui, look, go, show, redraw: () => { if (!$('body').contains(document.activeElement) || document.activeElement.closest('button')) redrawHere(); }, isFall: (ref) => falls.has(ref) });
 const pickName = (s) => { if (!placer.isPlacing()) names.pick(s); };
 
+const waters = createWaters({ look, show });
 // ---- Waterfalls ------------------------------------------------------------
 const falls = createFalls({
   esc, plural, metres, when, huts, ui, look, keep, go, show, toast, redrawHere, areaName, here: hereId, tramps: () => state.tramps, card: (t) => trampCard(t), photos: album.fallPhotos, storyOf: (f) => names.ofRef(f.ref),
@@ -2718,6 +2721,7 @@ async function start() {
     import('./data/placenames.json').then((d) => { placeNames = d.default; if (isGap(hereId()) || ui.tab === 'tramps') draw(); }, () => {});
     walks.load();
     falls.load().then(() => names.drawMarks());
+    waters.load();
     tides.load();
     araroa.load();
     dips.load();
@@ -2762,7 +2766,7 @@ async function open3d() {
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
   map.setHuts(huts);
-  names.drawMarks(); falls.drawMarks(); dips.drawMarks(); lost.drawMarks(); tides.drawMarks();
+  names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); lost.drawMarks(); tides.drawMarks();
   drawCamps(); drawGuided();
   showHere(gps.here, gps.follow);
   $('rot').onclick = () => map.rotate();

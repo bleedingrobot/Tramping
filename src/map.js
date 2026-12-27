@@ -26,6 +26,7 @@ import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
 import { arrows } from './routes.js';
+import { choose, reach as readFrom, slant as lay, upright, write } from './waters.js';
 import { planFlight } from './look/flight.js';
 
 const HAZE = 0xe9d3b4;
@@ -566,6 +567,67 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     for (const p of tales) p.show = false;
     return wide > TALES_FROM ? tales.filter((p) => p.h.id === openEnd && aim(p)) : tales.filter((p) => (p.show = aim(p) && (p.d < reach * (p.sign.on ? 1.05 : 1) || p.h.id === openEnd))); // one too far off must not be drawn at all
   }
+  // ---- The names of rivers, lakes and the sea ------------------------------
+  let waters = [], close = [], closeTo = null; // all of them, those within reading distance, and where the view was when they were sorted out
+  function setWaters(list) {
+    waters.forEach((p) => p.el?.remove());
+    waters = list.map((w) => ({ w, el: null, state: fresh(), up: false }));
+    closeTo = null; dirty = true;
+  }
+  /** There are thousands, so only the ones near enough to read are looked at, and those are sorted out again once the view has moved a little. */
+  function nearWaters() {
+    const c = camera.position, wide = c.distanceTo(ctl.target);
+    if (closeTo && closeTo.laid === laid && closeTo.at.distanceTo(c) < closeTo.wide * 0.05) return close;
+    closeTo = { at: c.clone(), wide, laid };
+    const slack = wide * 0.05;
+    close = waters.filter((p) => {
+      if (p.laid !== laid) {
+        if (!p.region) Object.assign(p, toWorld(region, p.w.lat, p.w.lon)); else if (p.region !== region) carry(p, p.region, region); // quicker than from the start
+        p.region = region; p.laid = laid; p.at = null;
+      }
+      return Math.hypot(p.x - c.x, p.z - c.z, c.y) < readFrom(p.w) + slack || p.up;
+    });
+    return close;
+  }
+  const W = new THREE.Vector3();
+  /** Whether a hill stands between the view and a place on the ground. */
+  function behindHill(at) {
+    const far = at.distanceTo(camera.position);
+    for (let i = 4; i < 24; i++) { // the banks right beside it don't count
+      W.lerpVectors(at, camera.position, (i / 24) ** 2);
+      if (heightAt(W.x, W.z) * LIFT > W.y + far * 0.006) return true;
+    }
+    return false;
+  }
+  function drawWaters(boxes, now) {
+    const seen = [], away = [];
+    if (region && height) for (const p of nearWaters()) {
+      p.at ??= new THREE.Vector3(p.x, Math.max(0, heightAt(p.x, p.z)) * LIFT + 30, p.z);
+      const d = p.at.distanceTo(camera.position);
+      V.copy(p.at).project(camera);
+      const x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
+      if (V.z >= 1 || d > readFrom(p.w) || d > scene.fog.far * 0.8 || x < view.left || x > view.w || y < 0 || y > view.h - view.bottom) { away.push(p); continue; }
+      let deg = 0;
+      if (p.w.turn !== null) {
+        const a = p.w.turn * Math.PI / 180, l = d * 0.02;
+        W.set(p.x + Math.sin(a) * l, p.at.y, p.z - Math.cos(a) * l).project(camera);
+        deg = upright(Math.atan2((V.y - W.y) * view.h, (W.x - V.x) * view.w) * 180 / Math.PI);
+        if (p.up && Math.abs(deg - p.deg) > 90 && Math.abs(deg) > 80) deg += deg > 0 ? -180 : 180; // one that stands on end doesn't flip back and forth
+      }
+      seen.push({ p, w: p.w, state: p.state, x, y, deg, d });
+    }
+    for (const p of away) steady(p.state, never, now);
+    const taken = new Set([...signs, ...tales].filter((p) => p.show && !p.quiet).map((p) => p.h.name));
+    const up = new Set(choose(seen, boxes, { inside: [view.left, 0, view.w, view.h - view.bottom], most: small ? 14 : 34, now, taken, clear: (c) => !behindHill(c.p.at) }).map((c) => {
+      const { p } = c;
+      if (!p.el) { p.el = write(p.w); marks.prepend(p.el); }
+      p.deg = c.deg;
+      p.el.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;
+      lay(p.el, c.deg);
+      return p;
+    }));
+    for (const p of close) if (p.up !== up.has(p)) { p.up = !p.up; p.el.style.display = p.up ? '' : 'none'; }
+  }
   /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
@@ -671,9 +733,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
       p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
     }
     drawSigns(boxes, now);
+    if (!filming) drawWaters(boxes, now);
     // The map may have come to rest by the time a name can go up again, so it is drawn once more then.
     const rests = (s) => s && now - s.off < REST;
-    if (!again && [...pins, ...signs, ...tales].some((p) => rests(p.name) || rests(p.sign))) again = setTimeout(() => { again = 0; dirty = true; }, REST + 20);
+    if (!again && ([...pins, ...signs, ...tales].some((p) => rests(p.name) || rests(p.sign)) || close.some((p) => rests(p.state)))) again = setTimeout(() => { again = 0; dirty = true; }, REST + 20);
   }
 
   // ---- This device's position ----------------------------------------------
@@ -1153,5 +1216,5 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setLost, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

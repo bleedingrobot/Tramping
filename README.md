@@ -129,6 +129,12 @@ The third of the country that lies in no hut area is covered by the sheets in `s
 
 `scripts/falls.py` makes `src/data/falls.json`, which is part of the site's own code and loads after the page. LINZ's tiles have every Topo50 waterfall from zoom 12. Drops with one name within 1 km of each other are one waterfall, and the New Zealand Gazetteer gives the official names, plus a few that the maps leave out. The nearest track is measured in a straight line at bake time, from `public/range` and DOC's day walks, so run the script again after changing tracks. A waterfall keeps its `id` between runs because visits are stored by it, as `state.falls`. Topo50 leaves out small waterfalls. A photo added from a waterfall's page keeps its id as `fall`, so it shows there however far off it was taken.
 
+## River, lake and sea names
+
+`scripts/waters.py` makes `src/data/waters.json`, which comes with the site like the waterfalls: every named river, stream and lake in LINZ's zoom 10 tiles, except streams under 1.5 km and lakes under about 120 m across, and the bays, harbours and channels of the New Zealand Gazetteer. The register has no sizes for those and its seas are single points, so `SEAS` and `KINDS` in the script say by hand how big they are and where the seas are named. Many spots are kept along each river, so that one can be found clear of the huts.
+
+`choose` in `src/waters.js` decides which names go up, for both maps. Huts and signs come first, and a river that already shows its name on another sign is left out. On the 3D map a name behind a hill is hidden (`behindHill` in `src/map.js`). The topo map has its own print, so names are only added to it below zoom 11.5, where that is too small to read. Names take no taps and stay out of flybys and videos.
+
 ## Tides
 
 `src/data/crossings.json` is written by hand. Each place has the rule from its DOC page (`src`, read on `checked`), in one of three forms:
@@ -293,6 +299,7 @@ python scripts/camps.py                          # DOC's campsites, after bake_t
 LINZ_KEY=... python scripts/daywalks.py gaz.csv   # DOC's day walks and the names of places
 LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks and day walks
 python scripts/tides.py                          # tide tables, needed again before the end of 2028
+LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 ```
 
@@ -303,7 +310,7 @@ LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spo
 - Huts, campsites and day walks: Department of Conservation, CC BY 4.0. Names of places: New Zealand Gazetteer, LINZ, CC BY 4.0. Island Forks Hut, Holdsworth Lodge, Waikuku Lodge and road ends are placed from public hut listings, including NZ Route Guides.
 - Road end directions and access notes: summed up from Department of Conservation pages, CC BY 4.0, and the Kāpiti Coast District Council's page on Ōtaki Gorge Road. Car park positions: © OpenStreetMap contributors.
 - Te Araroa: Te Araroa Trust, teararoa.org.nz, CC BY 4.0, simplified.
-- Waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
+- Names of rivers, lakes and the sea, and waterfalls: Topo50 and the New Zealand Gazetteer, LINZ, CC BY 4.0.
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Lost huts: old maps from LINZ and its predecessors, CC BY 3.0 NZ, by way of [MapsPast](https://mapspast.org.nz). Stories are in our own words from the sources named on each page, among them the [Tararua Tramping Club](https://www.ttc.org.nz), with its permission, and the Department of Conservation, CC BY 4.0.
