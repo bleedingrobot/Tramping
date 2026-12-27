@@ -25,7 +25,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
   const far = (m) => (m < 1000 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(1)} km`);
   const row = (h, more = '') => `<li class="hut lost"><button class="row" data-lost="${h.key}">${lostSign(h)}<span><strong>${esc(title(h))}</strong><small>${[more, esc(ending(h)) || onMaps(h)].filter(Boolean).join(' · ')}</small></span></button></li>`;
   const onHere = () => (list ?? []).filter((h) => onMap(here(), h.lat, h.lon));
-  const button = () => (look.lost ? '<button class="lines" data-losts><svg viewBox="0 0 48 24" aria-hidden="true"><path stroke-dasharray="3 2.6" d="M24 3 11 13h4v9h18v-9h4z"/><path d="M2 22h8M38 22h8"/></svg><span>Lost huts</span></button>' : '');
+  const button = () => '<button class="lines" data-losts><svg viewBox="0 0 48 24" aria-hidden="true"><path stroke-dasharray="3 2.6" d="M24 3 11 13h4v9h18v-9h4z"/><path d="M2 22h8M38 22h8"/></svg><span>Lost huts</span></button>';
 
   function rows() {
     const q = plain((ui.open.find ?? '').trim()), some = onHere().filter((h) => (ui.open.which !== 'told' || h.story.length) && (!q || plain(h.name).includes(q))).sort(inOrder);

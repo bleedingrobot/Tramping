@@ -39,31 +39,36 @@ function askEarly() {
       <button role="tab" id="t-plan" aria-controls="body">Plan</button>
       <button role="tab" id="t-weather" aria-controls="body">Weather</button>
       <button role="tab" id="t-tramps" aria-controls="body">Tramps</button>
-      <button role="tab" id="t-garmin" aria-controls="body">Garmin</button>
+      <button role="tab" id="t-explore" aria-controls="body">Explore</button>
     </nav>
   </header>
   <div id="body" role="tabpanel"></div>
 </section>
 <div id="tools">
+  <button id="layers" aria-label="Layers" aria-expanded="false" aria-controls="layermenu"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8.5 12 14l9.5-5.5zM2.5 13 12 18.5 21.5 13M2.5 17 12 22.5 21.5 17"/></svg></button>
   <button id="topo" aria-label="Topo map" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg></button>
-  <button id="old" aria-label="Old maps" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 7.5V12l3 2"/></svg></button>
   <button id="gps" aria-label="Show where I am" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle class="c" cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-  <button id="low" aria-label="Low battery mode" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21.5 10.5v3M6 10v4"/></svg></button>
   <button id="sos" aria-label="Emergency guide">SOS</button>
   <button id="photos" aria-label="Photos"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-  <button id="pins" aria-label="Track notes"><svg viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/></svg></button>
-  <button id="spot" aria-label="What bird is that?"><svg viewBox="0 0 24 24"><path d="M3 18c6 1 13-1 13-8l4-2-4-1a3.6 3.6 0 0 0-7 0c0 4-3 5-6 5M10 18v3M13 17v4M13 7v.1"/></svg></button>
-  <button id="leaf" aria-label="What plant is that?"><svg viewBox="0 0 24 24"><path d="M5 20C5 9 10 4 20 4c0 10-4 15-12.5 13.5M5 20c1.5-5 5-8.5 9.5-10.5"/></svg></button>
-  <button id="around-me" aria-label="What am I looking at?"><svg viewBox="0 0 24 24"><path d="M2 19l6-9 4 5 3-4 7 8z"/><path d="M8 7V3M5.5 5 8 7.5 10.5 5"/></svg></button>
-  <button id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.6 1.9 1.1 2.5-.9 1.7 2.9-2 1.7v2.2l2 1.7-1.7 2.9-2.5-.9-1.9 1.1-.5 2.6h-3.4l-.5-2.6-1.9-1.1-2.5.9-1.7-2.9 2-1.7v-2.2l-2-1.7 1.7-2.9 2.5.9 1.9-1.1z"/></svg></button>
-  <button id="play-saver" aria-label="Play the screen saver"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M10 7.8v5.4l4.6-2.7zM8 21h8"/></svg></button>
-  <button id="sun" aria-label="Sun and weather" aria-expanded="false" aria-controls="skybar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg></button>
+  <button id="more" aria-label="More" aria-expanded="false" aria-controls="moremenu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.6"/></svg></button>
+  <button id="old" aria-label="Old maps" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 7.5V12l3 2"/></svg></button>
   <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
   <button id="rot" aria-label="Rotate the map"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg></button>
-  <button id="tilt" aria-label="Switch between tilted and overhead view"><svg viewBox="0 0 24 24"><path d="M2 18l7-11 4 6 2-3 7 8z"/></svg></button>
-  <button id="home" aria-label="Show the whole range"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
+<section id="layermenu" class="menu" role="dialog" aria-label="Layers" hidden>
+  <header><h2>Layers</h2><button data-shutmenu aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="views"><button id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Whole area</span></button><button id="tilt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18l7-11 4 6 2-3 7 8z"/></svg><span>Tilt or flat</span></button><button id="sun" aria-expanded="false" aria-controls="skybar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg><span>Sun and weather</span></button></div>
+  <div class="list"></div>
+  <button class="link" data-explain>What these mean, and map style</button>
+</section>
+<section id="moremenu" class="menu" role="dialog" aria-label="More" hidden>
+  <header><h2>More</h2><button data-shutmenu aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <h3 id="whatsthat">What is that?</h3>
+  <div class="tilegrid three" role="group" aria-labelledby="whatsthat"><button id="spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c6 1 13-1 13-8l4-2-4-1a3.6 3.6 0 0 0-7 0c0 4-3 5-6 5M10 18v3M13 17v4M13 7v.1"/></svg><span>Bird</span></button><button id="leaf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C5 9 10 4 20 4c0 10-4 15-12.5 13.5M5 20c1.5-5 5-8.5 9.5-10.5"/></svg><span>Plant</span></button><button id="around-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l6-9 4 5 3-4 7 8z"/><path d="M8 7V3M5.5 5 8 7.5 10.5 5"/></svg><span>Peaks and huts</span></button></div>
+  <h3 id="moretools">Tools</h3>
+  <div class="tilegrid" role="group" aria-labelledby="moretools"><button id="pins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/></svg><span>Track note</span></button><button id="low" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21.5 10.5v3M6 10v4"/></svg><span>Low battery</span></button><button id="play-saver"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M10 7.8v5.4l4.6-2.7zM8 21h8"/></svg><span>Screen saver</span></button><button id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.6 1.9 1.1 2.5-.9 1.7 2.9-2 1.7v2.2l2 1.7-1.7 2.9-2.5-.9-1.9 1.1-.5 2.6h-3.4l-.5-2.6-1.9-1.1-2.5.9-1.7-2.9 2-1.7v-2.2l-2-1.7 1.7-2.9 2.5.9 1.9-1.1z"/></svg><span>Settings</span></button></div>
+</section>
 <div id="lowbar" role="group" aria-label="Low battery mode" hidden><button data-lowoff><b>Low battery mode</b><span>Turn off</span></button><button data-lownow hidden><b role="status"></b><span>Update</span></button></div>
 <section id="skybar" aria-label="Sun and weather" hidden></section>
 <div id="foot">Not for navigation. Huts and campsites: Department of Conservation, CC BY 4.0. Tracks: LINZ and Department of Conservation, CC BY 4.0, <a href="https://www.routeguides.co.nz" target="_blank" rel="noopener">NZ Route Guides</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Place names: LINZ, CC BY 4.0. Terrain: Mapzen, LINZ.<span class="rockcredit"> Rock: GNS Science, CC BY 4.0.</span><span class="landcredit"> Access land: Herenga ā Nuku, the Outdoor Access Commission, CC BY 4.0.</span><span class="signalcredit"> Phone signal: © OpenStreetMap contributors and the Commerce Commission, CC BY 4.0.</span></div>

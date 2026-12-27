@@ -199,7 +199,6 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 #skybar .when{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#skybar output{font:700 28px/1.1 var(--h);white-space:nowrap}
 #skybar input{width:100%;height:32px;margin:2px 0 0;accent-color:var(--tus)}[data-orange=off] #skybar input{accent-color:var(--hut)}
 #skybar .seg{margin:6px 0 0;gap:4px}#skybar .seg button{padding:0 2px;font:600 16px var(--h)}#skybar small{display:block;margin-top:6px;line-height:1.4}#skybar .when small{margin:0}#skybar a{color:var(--link)}
-#tools #sun[aria-expanded=true]{background:var(--tus)}#tools #sun[aria-expanded=true] svg{stroke:var(--bush)}
 @media(max-width:760px){#skybar{left:10px;top:10px;width:calc(100vw - 82px);padding:8px 10px}#skybar output{font-size:23px}#skybar .seg button{min-height:40px;font-size:15px}}
 .found{margin:4px 0 14px}.found li{border-bottom:1px solid var(--rule)}.found label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;min-height:52px;margin:0;padding:6px 0;color:inherit;cursor:pointer}.found input:not([type=range],[type=file]){width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--hut)}.found b{display:block;font:600 19px/1.2 var(--h);overflow-wrap:anywhere}#garmin li a,#garmin p a{color:var(--link)}#garminkey{margin-bottom:12px}#garminkey .go{margin-top:10px}.go:disabled{opacity:.5}
 #foot a{color:inherit;pointer-events:auto}
@@ -215,7 +214,7 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 #around .acts button,#around select{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--bush);font:600 18px var(--h);cursor:pointer}#around select{max-width:190px;padding:0 8px}#around .cam[aria-pressed=true]{background:var(--tus);color:var(--bush)}
 #around .from{margin:0;font:600 18px var(--h);display:flex;align-items:center;gap:8px}
 #around small{display:block;margin-top:8px;color:var(--dim)}#around.seeing .foot{padding-top:40px}
-[data-around=off] #around-me,.saving #around,.topo #around-me{display:none}
+[data-around=off] #around-me,.saving #around{display:none}
 @media(max-width:760px){#tools button{width:42px;height:42px}}
 
 .sign .post{fill:#6b5138}.sign .board{fill:#f3e6c4;stroke:#14281f;stroke-width:1.6}.sign .p{fill:#14281f}.sign.camp .board{fill:#2f6b3f;stroke:#f3e6c4}.sign.camp .p{fill:#f3e6c4}
@@ -243,7 +242,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 .pday{border-top:1px solid var(--line);padding:14px 0 4px}.peek{margin:6px 0 10px;padding-left:22px}.peek li{padding:3px 0;font:600 20px/1.25 var(--h)}.peek small{display:block;font:400 14px/1.35 Barlow;color:var(--dim)}
 @media(max-width:760px){
 /* With a hut, plan or other page open, the range buttons and tabs step aside to leave it room. Its own back button leads out. */
-#panel.deep :is(#ticks,nav){display:none}#panel.deep header{padding-bottom:6px;border-bottom:1px solid var(--line)}#panel.deep h1{font-size:21px}#panel.deep .count b{font-size:24px}
+#panel.deep :is(#ticks,header nav){display:none}#panel.deep header{padding-bottom:6px;border-bottom:1px solid var(--line)}#panel.deep h1{font-size:21px}#panel.deep .count b{font-size:24px}
 /* The map buttons keep to the map: those that do not fit above the panel start a second column. */
 #tools{grid-template-rows:repeat(auto-fill,42px);height:calc(100dvh - var(--ph,56dvh) - 22px);min-height:42px}
 .credit{font-size:11px;padding:2px 6px;max-width:calc(100% - 60px)}
@@ -465,3 +464,26 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 .sos-tel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:52px;margin:0 0 8px;padding:6px 14px;border:1px solid var(--dim);border-radius:4px;color:var(--tus);text-decoration:none;font-size:16px}.sos-tel b{font:700 22px var(--h);white-space:nowrap}
 .sos-plan{margin:0 0 12px}.sos-plan svg{display:block;width:100%;border-radius:6px}.sos-plan text{font:600 17px var(--h);fill:#fff;paint-order:stroke;stroke:#10241a;stroke-width:3.5px;stroke-linejoin:round}
 .lostsign{display:block;overflow:visible}.lostsign .b{fill:#e9e4d6;stroke:#4d5650;stroke-width:1.5;stroke-dasharray:3 2.2}.lostsign .h{fill:none;stroke:#4d5650;stroke-width:1.8;stroke-linejoin:round}.lostsign.told .b{fill:#f8edd3;stroke:#7a4a1f}.lostsign.told .h{stroke:#7a4a1f}.hut.lost .lostsign{width:30px;height:30px;flex:none}#body .hut.lost{display:block}.sweeping .namepin .lostsign{transform:translateY(-24px)}#body .hut.lost .row{grid-template-columns:30px 1fr;gap:12px}.lostfacts{display:grid;gap:8px;margin:14px 0}.lostfacts div{display:flex;gap:12px}.lostfacts dt{flex:0 0 116px;color:var(--dim)}.lostfacts dd{margin:0}
+/* The Layers and More menus: a sheet over the panel on a phone, so the map stays in sight, and a box beside the buttons on a computer */
+.menu{position:fixed;z-index:3;right:72px;top:14px;width:372px;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;border-radius:8px;background:var(--bush);box-shadow:0 8px 30px #0008;scrollbar-color:var(--line) transparent}
+.menu[hidden],.menu [hidden],:is(.placing,.fly,.saving,.filming) .menu{display:none}
+.menu header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:8px 8px 4px 16px;background:var(--bush)}.menu h2{font-size:26px}.menu h3{margin:14px 0 6px;font-size:17px;color:var(--dim)}
+.menu [data-shutmenu],#skybar [data-shutsky]{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}.menu [data-shutmenu] svg,#skybar [data-shutsky] svg{width:22px;fill:none;stroke:var(--tus);stroke-width:2.2;stroke-linecap:round}
+.menu .views,.tilegrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.tilegrid{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}.tilegrid.three{grid-template-columns:repeat(3,1fr)}
+.menu :is(.views,.tilegrid,.chipgrid) button{border:1px solid var(--line);border-radius:6px;background:none;color:var(--tus);font:600 16px/1.1 var(--h);cursor:pointer}
+.menu .views button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 6px}
+.menu .tilegrid button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;padding:8px 2px;background:var(--bush2);border-color:transparent}.menu .tilegrid svg{width:28px;height:28px}
+.menu .chipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.menu .chipgrid button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;text-align:left}
+.menu :is(.views,.tilegrid,.chipgrid) svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu :is(.views,.chipgrid) svg{width:22px;height:22px}
+.menu [aria-pressed=true],.menu [aria-expanded=true]{background:var(--tus)!important;border-color:var(--tus)!important;color:var(--bush)!important}.menu .chipgrid [aria-pressed=false]{color:var(--dim)}
+.menu .link{margin-top:10px}#tools [aria-expanded=true]{background:var(--tus)}#tools [aria-expanded=true] svg{stroke:var(--bush)}
+#skybar [data-shutsky]{float:right;margin:-8px -8px 0 4px}#skybar .when{padding-right:4px}
+@media(max-width:760px){.menu{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:14px 14px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #0007}}
+/* Buttons with a picture, for pages that lead to many others */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles .lines{gap:10px;min-height:64px;padding:8px 10px;border:0;border-radius:6px;background:var(--bush2);font:600 17px/1.15 var(--h)}.tiles .lines svg{flex:none;width:40px;height:24px}.tiles .lines svg[viewBox="0 0 24 24"]{width:26px;height:26px;stroke:var(--tus);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tiles .lines small{margin-top:3px;line-height:1.25}
+#body>.tiles:first-child,#body>h3:first-child{margin-top:0}.addtramp{margin:0 0 14px}
+/* The way round a long page */
+.jump{position:sticky;top:-16px;z-index:3;gap:6px;margin:0 -20px 8px;padding:8px 20px;overflow-x:auto;scrollbar-width:none;border:0;background:var(--bush)}.jump::-webkit-scrollbar{display:none}
+#body .jump button{flex:none;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:22px;color:var(--tus);font-size:17px}
+#body h3,#p-days,#p-pins{scroll-margin-top:52px}
+@media(max-width:760px){.jump{top:-12px;margin:0 -16px 8px;padding:8px 16px}}

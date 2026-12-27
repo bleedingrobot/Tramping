@@ -35,7 +35,7 @@ export function createSkyBar({ box, look, centre, show, trouble }) {
   function draw() {
     box.hidden = !open;
     if (!open) { box.replaceChildren(); return; }
-    box.innerHTML = `${look.light ? `<div class="when"><output for="sk-hour"></output><small id="sk-sun"></small></div>
+    box.innerHTML = `<button data-shutsky aria-label="Close sun and weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${look.light ? `<div class="when"><output for="sk-hour"></output><small id="sk-sun"></small></div>
       <input type="range" id="sk-hour" min="4" max="23" step="0.05" value="${hour}" aria-label="Time of day">
       <div class="seg">${SEASONS.map(([k, t]) => `<button data-season="${k}" aria-pressed="${season === k}">${t}</button>`).join('')}</div>` : ''}
       ${look.weather ? `<div class="seg">${WEATHERS.map(([k, t]) => `<button data-weather="${k}" aria-pressed="${!live && weather === k}">${t}</button>`).join('')}<button data-live aria-pressed="${!!live}">Now</button></div>
@@ -55,6 +55,7 @@ export function createSkyBar({ box, look, centre, show, trouble }) {
   box.addEventListener('click', (e) => {
     const d = e.target.closest('button')?.dataset;
     if (!d) return;
+    if ('shutsky' in d) { open = false; draw(); light(); return; }
     if ('live' in d) return goLive();
     if (d.season) season = d.season;
     if (d.weather) { weather = d.weather; live = null; }

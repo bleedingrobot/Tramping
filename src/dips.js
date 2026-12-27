@@ -50,7 +50,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
       + `<button class="row" data-dip="${d.key}"><span><strong>${esc(title(d))}</strong><small>${say[0].toUpperCase()}${say.slice(1)}</small></span></button></li>`;
   }
   const count = () => Object.keys(state.dips).length;
-  const button = () => (look.dips ? `<button class="lines" data-dips><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M12 2q-3 3 0 6t0 6M20 2q-3 3 0 6t0 6M28 2q-3 3 0 6t0 6M4 20q3.3-3 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0 6.6 0"/></svg><span>Hot springs and swimming${count() ? `<small>${count()} visited</small>` : ''}</span></button>` : '');
+  const button = () => `<button class="lines" data-dips><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M12 2q-3 3 0 6t0 6M20 2q-3 3 0 6t0 6M28 2q-3 3 0 6t0 6M4 20q3.3-3 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0 6.6 0"/></svg><span>Hot springs and swimming${count() ? `<small>${count()} visited</small>` : ''}</span></button>`;
 
   const SHOWN = { all: () => true, hot: (d) => d.hot, soak: (d) => d.soak, swim: (d) => !d.hot, been, past: (d) => !been(d) && passed(d).length > 0 };
   const onHere = () => (list ?? []).filter((d) => onMap(here(), d.lat, d.lon));

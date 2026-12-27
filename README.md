@@ -31,19 +31,30 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
-- **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. The bird button looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
+- **Birds:** the ones likely at each hut, with photos and calls, to tick off as heard or seen. Bird, under More beside the map, looks one up by size, colour and place, starting with what is likely near you (`src/birds.js`).
 - **Track notes:** signs for slips, windfall, river crossings, campsites and the like, dropped on the map with or without reception. A plan, a suggested trip and the trip sheet list the ones on their way.
 - **Hut histories:** who built a hut, what stood there before and what has happened since, on the pages of the Tararua and Aorangi huts (`src/histories.js`).
 - **Trip reports:** links from hut pages to the Tararua Tramping Club's reports of trips there (`src/trip-reports.js`).
 - **Place name stories:** a sign on each peak, river and place whose name has a recorded origin, on both maps, with a page to read, a list for each area and the nearest ones on each hut's page (`src/names.js`).
 
-The gear button opens Settings (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
+## Finding things
+
+The map has six buttons on a phone, plus old maps while the topo map is open. A test fails if that grows, so a new feature goes in one of these places instead:
+
+- **Layers** (`src/menu.js`): something drawn on the map. Add it to `LAYERS` as well as the switches below.
+- **More:** a tool used from anywhere, such as naming a bird. Its buttons are in `#moremenu` in `index.html`.
+- **Explore tab** (`exploreView` in `src/main.js`): something to read or look through. A switch that hides a sign on the map leaves its page there.
+- **Plan tab** and a plan's own page: what helps to prepare. A plan shows what could stop the trip above its days, and the rest under them.
+
+The Huts and Plan tabs start with the hut list and the plans, so put nothing long above those. Adding tramps from Garmin or a file is a page of the Tramps tab. A hut's page has a row of buttons to its parts, made from its headings by `PARTS` in `src/main.js`.
+
+Settings is under More (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
 ## Low battery mode
 
-The battery button beside the map, or the switch at the top of Settings, turns it on. Chrome also lets the site offer it once when the battery falls to 20%. It is never turned on without asking. `src/low.js` holds the choice, on this device only and apart from the settings, which it never changes: anything that behaves differently asks `low.on`, or `still()` for things that move by themselves.
+Low battery under More beside the map, or the switch at the top of Settings, turns it on. Chrome also lets the site offer it once when the battery falls to 20%. It is never turned on without asking. `src/low.js` holds the choice, on this device only and apart from the settings, which it never changes: anything that behaves differently asks `low.on`, or `still()` for things that move by themselves.
 
 - Only the topo map is shown, and the 3D map is not even loaded if the site opens in this mode. Flybys, videos and the screen saver say why they don't play.
 - The position is looked up every two minutes, for as long as it takes to get within 25 m, and only while the map or the Today page can be seen (`save` in `src/gps.js`). The strip over the map says how old it is and has an Update button.

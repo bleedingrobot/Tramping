@@ -128,7 +128,7 @@ export function createGarmin({ esc, plural, when, hrs, isoDay, state, places, ac
       const fresh = found.filter((a) => a.pick && a.t > before).length;
       found = null; // a full look happens when it is asked for
       redraw();
-      if (fresh) toast(`${plural(fresh, 'new tramp')} on Garmin`, 'Open the Garmin tab to add it.');
+      if (fresh) toast(`${plural(fresh, 'new tramp')} on Garmin`, 'Open the Tramps tab and press Add a tramp.');
     },
     click(what) {
       if (what === 'check') check();
