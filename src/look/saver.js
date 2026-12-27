@@ -35,6 +35,15 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const STOP = Symbol('stop');
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+/** Tells the style sheet how big a title can be, as a share of the screen's width, before its longest word is too wide for one line. */
+async function fit(el, name) {
+  const { fontFamily } = getComputedStyle(el), font = `700 100px ${fontFamily}`, cx = document.createElement('canvas').getContext('2d');
+  await document.fonts.load(font, name.toUpperCase()).catch(() => {});
+  cx.font = font;
+  const widest = Math.max(...name.toUpperCase().split(/\s+/).map((w) => cx.measureText(w).width));
+  el.style.setProperty('--fit', `${(90 / widest * 100).toFixed(2)}vw`);
+}
+
 /** map() gives the 3D map or null. ended() runs once the tour is over, to put the page back. */
 export function createSaver({ box, look, huts, visits, stamp, art, map, ended }) {
   let run = 0, lock = null, full = false, from = null, begun = 0, grace = 0;
@@ -42,8 +51,9 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
   const wait = (ms, mine) => new Promise((ok, no) => { setTimeout(() => (mine === run ? ok() : no(STOP)), ms); });
   const alive = (mine) => { if (mine !== run) throw STOP; };
   const layer = (name) => { const el = document.createElement('div'); el.className = name; box.append(el); void el.offsetWidth; return el; };
-  /** Fades `el` in over what is there, then drops the layers it covers. */
+  /** Fades `el` in over what is there, then drops the layers it covers. Their words go first, so two scenes' text never overlaps. */
   async function show(el, mine) {
+    for (const x of box.children) if (x !== el) x.classList.add('under');
     el.classList.add('on');
     await wait(1700, mine);
     for (const x of [...box.children]) if (x !== el) x.remove();
@@ -67,6 +77,8 @@ export function createSaver({ box, look, huts, visits, stamp, art, map, ended })
     h.textContent = region.name; p.textContent = line(region);
     credit.textContent = 'Huts: DOC. Tracks: LINZ. Terrain: Mapzen, LINZ.';
     p.append(credit); el.append(h, p);
+    await fit(h, region.name); // on the page by now, so its font is known
+    alive(mine);
     await show(el, mine);
   }
 
