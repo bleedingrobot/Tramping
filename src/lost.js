@@ -51,7 +51,7 @@ export function createLost({ esc, plural, huts, ui, look, here, areaName, go, go
     const next = (list ?? []).filter((x) => x !== h).map((x) => ({ x, m: distance(h.lat, h.lon, x.lat, x.lon) })).filter((o) => o.m < 8000).sort((a, b) => a.m - b.m).slice(0, 3);
     const after = h.now && huts.find((x) => x.id === h.now), facts = [h.built && ['Built', h.built], ending(h) && ['What happened', ending(h)], h.years.length && ['Old maps', onMaps(h)]].filter(Boolean);
     return `<button class="back" data-losts>All lost huts</button><h2>${esc(title(h))}</h2>
-      <p class="warned">This hut is ${ending(h) || h.now ? '' : 'probably '}gone. Don't count on any shelter here.</p>
+      <p class="warned">${after ? `This is the old hut, which is gone. Today's is ${esc(after.name)}.` : `This hut is ${ending(h) ? '' : 'probably '}gone. Don't count on any shelter here.`}</p>
       ${facts.length ? `<dl class="lostfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${h.story.map((p) => `<p>${esc(p)}</p>`).join('') || `<p>We have no story for this one. It is on the old map${h.years.length > 1 ? 's' : ''}, but not on today's map or in today's hut list. It may have been pulled down, renamed or moved, or still stand as a private hut.</p>`}
       ${after ? `<h3>What stands there now</h3><div class="mine"><button data-hut="${after.id}">${esc(after.name)}</button></div>` : ''}
