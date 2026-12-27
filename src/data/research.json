@@ -13066,5 +13066,2450 @@
   "added": "2026-12-27",
   "checked": "2026-12-27",
   "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-holdsworth-circuit",
+  "huts": [
+   "tararua/powell-hut",
+   "tararua/jumbo-hut",
+   "tararua/atiwhakatu-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three are on the Mt Holdsworth-Jumbo Circuit, a 2 to 3 day loop from the end of Mt Holdsworth Road.",
+   "DOC's times: 4 to 5 h to Powell, 4 to 5 h over the tops to Jumbo, 1 h 30 to 2 h down to Atiwhakatu, and 2 to 3 h out.",
+   "If the tops look bad, go in and out by the Atiwhakatu Track. Jumbo is 5 to 6 h from the road end that way.",
+   "From Atiwhakatu you can also go north to Mitre Flats Hut, 4 h."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mt Holdsworth-Jumbo Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/mt-holdsworth-jumbo-circuit/"
+   },
+   {
+    "name": "DOC: Holdsworth to Powell Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/holdsworth-roadend-to-powell-hut-mount-holdsworth/"
+   },
+   {
+    "name": "DOC: Atiwhakatu Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/atiwhakatu-track/"
+   },
+   {
+    "name": "DOC: Jumbo Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/jumbo-hut/"
+   },
+   {
+    "name": "DOC: Powell Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/powell-hut/"
+   },
+   {
+    "name": "DOC: Atiwhakatu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/atiwhakatu-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-holdsworth-rules",
+  "huts": [
+   "tararua/powell-hut",
+   "tararua/jumbo-hut",
+   "tararua/atiwhakatu-hut"
+  ],
+  "topic": "Rules",
+  "points": [
+   "Book all three online, all year. DOC keeps no bunks for people who turn up without a booking.",
+   "You can book for the same day until 8 pm if there is space. Bookings are open for stays to 30 June 2027."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Powell Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/powell-hut/"
+   },
+   {
+    "name": "DOC: Jumbo Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/jumbo-hut/"
+   },
+   {
+    "name": "DOC: Atiwhakatu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/atiwhakatu-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-holdsworth-hazards",
+  "huts": [
+   "tararua/powell-hut",
+   "tararua/jumbo-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Between Powell and Jumbo you are on an exposed ridge, often with strong wind and thick mist. DOC calls it potentially deadly in bad weather. Wait at the hut or turn back.",
+   "The open tops are often not marked.",
+   "The track down from Jumbo is steep, rough and muddy, and a moved section of it is sinking.",
+   "In February 2025 the sign at Jumbo for Raingauge Spur pointed about 20 m the wrong way."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mt Holdsworth-Jumbo Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/mt-holdsworth-jumbo-circuit/"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-powell-state",
+  "huts": [
+   "tararua/powell-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "32 bunks, gas cookers and a wood stove, at about 1,200 m on the bush edge. The hut was rebuilt in 2018 and 2019.",
+   "Phone signal, visitors say."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/powell-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Powell Hut",
+    "credit": "Photo: Derek Chan, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Powell Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/powell-hut/"
+   },
+   {
+    "name": "DOC: Holdsworth to Powell Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/holdsworth-roadend-to-powell-hut-mount-holdsworth/"
+   },
+   {
+    "name": "Hut Bagger: Powell Hut",
+    "url": "https://www.hutbagger.co.nz/huts/powell-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-jumbo-state",
+  "huts": [
+   "tararua/jumbo-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks, gas cookers and a fire.",
+   "DOC says to bring your own cooker, as the gas ones sometimes stop, and firestarters, as the wood is often damp.",
+   "Hang your food. Visitors saw vermin in March 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Jumbo Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/jumbo-hut/"
+   },
+   {
+    "name": "Hut Bagger: Jumbo Hut",
+    "url": "https://www.hutbagger.co.nz/huts/jumbo-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-atiwhakatu-hazards",
+  "huts": [
+   "tararua/atiwhakatu-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "An easy valley track of 7.2 km, but with a short scramble over a slip, some steep drops, and a high, narrow wire bridge for one person at a time. Think about these if you bring children."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Atiwhakatu Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/atiwhakatu-track/"
+   },
+   {
+    "name": "DOC: Atiwhakatu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/atiwhakatu-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-atiwhakatu-state",
+  "huts": [
+   "tararua/atiwhakatu-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "26 bunks in three bunkrooms, with a wood stove. DOC suggests it for families and first trips, and it gets busy with children.",
+   "The tanks were very low in February 2025. The stream had plenty."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/atiwhakatu-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Atiwhakatu Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Atiwhakatu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/atiwhakatu-hut/"
+   },
+   {
+    "name": "Hut Bagger: Atiwhakatu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/atiwhakatu-hut"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-lodge",
+  "huts": [
+   "tararua/holdsworth-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "At the road end, on a big grassy area by the stream. No tramping needed.",
+   "Sleeps 28: a bunkroom of 20, and two rooms of 4. Electric stove, fridge, microwave, pots and plates, wood fire with fuel, and showers.",
+   "Book online. The bunkroom costs $28 to $51 an adult a night, by season. The small rooms are booked whole."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/holdsworth-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Holdsworth Lodge",
+    "credit": "Photo: Ruth McKie, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Holdsworth Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/lodges/holdsworth-lodge/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-mcgregor-choice",
+  "huts": [
+   "tararua/mcgregor-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "No track goes to it. The usual way is along the tops from Jumbo Hut, 2 h by DOC's time, past Angle Knob.",
+   "A Wellington party in February 2025 made a 3-day loop: Atiwhakatu, Baldy, South King, Mid King Bivvy, McGregor, then out over Angle Knob and Jumbo. The long middle day was 13.4 km with 1,860 m of climbing.",
+   "A Tararua party in October 2018 got there from the Pines in one long day, over Baldy, arriving almost at dark."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Jumbo Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/jumbo-hut/"
+   },
+   {
+    "name": "DOC: Mcgregor Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mcgregor-bivvy/"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   },
+   {
+    "name": "Tararua club report, October 2018",
+    "url": "https://www.ttc.org.nz/TripReports/2018-10-07-McGregorBiv-DorsetHut-NorthKing"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mcgregor-hazards",
+  "huts": [
+   "tararua/mcgregor-bivvy",
+   "tararua/mid-king-bivvy"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Broken Axe Pinnacles, between McGregor and South King, are the hard part. The first face is close to vertical. The February 2025 party went around it on the side.",
+   "The ridge is about 30 cm wide in places, with little or no track in others. Don't go in high wind or poor weather.",
+   "There is no DOC track, so carry a map, compass and GPS."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   },
+   {
+    "name": "Tararua club report, November 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-11-23-SouthKing-MitreFlats"
+   },
+   {
+    "name": "Tararua club report, October 2018",
+    "url": "https://www.ttc.org.nz/TripReports/2018-10-07-McGregorBiv-DorsetHut-NorthKing"
+   },
+   {
+    "name": "DOC: Mcgregor Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mcgregor-bivvy/"
+   },
+   {
+    "name": "DOC: Mid King Bivvy",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mid-king-bivvy/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mcgregor-state",
+  "huts": [
+   "tararua/mcgregor-bivvy"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks, free, with a water tank and a toilet. Repainted in recent years. A visitor in June 2026 called it small but nice.",
+   "There is room outside for about two tents, so the 2025 party camped back on the ridge."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Mcgregor Bivvy",
+    "url": "https://www.hutbagger.co.nz/huts/mcgregor-bivvy"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   },
+   {
+    "name": "Tararua club report, November 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-11-23-SouthKing-MitreFlats"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-midking-choice",
+  "huts": [
+   "tararua/mid-king-bivvy"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Up from Mitre Flats Hut is the shortest way. A Wellington party in May 2021 waded up South Mitre Stream and climbed a spur of about 700 m to it.",
+   "Tararua Footprints gives about 2 h 30 from Mitre Flats to the flat ridge, then just under an hour more to Mid King.",
+   "From the tops, leave the ridge at Middle King, not South King. The turn has no sign.",
+   "In February 2025 the way down from the tops was steep and overgrown, with a lot of leatherwood."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-05-07_mid-king-madness"
+   },
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   },
+   {
+    "name": "Tararua club report, November 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-11-23-SouthKing-MitreFlats"
+   },
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   },
+   {
+    "name": "Hut Bagger: Mid King Bivvy",
+    "url": "https://www.hutbagger.co.nz/huts/mid-king-bivvy"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-midking-stream",
+  "huts": [
+   "tararua/mid-king-bivvy"
+  ],
+  "topic": "The stream way",
+  "points": [
+   "South Mitre Stream was mid-thigh deep for some of the party in May 2021, and slippery. Don't try it after rain.",
+   "Going out down the stream is slow. In November 2021 a party lost the cairns where trees had fallen, met many bluffs, and reached Mitre Flats after more than 12 hours."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-05-07_mid-king-madness"
+   },
+   {
+    "name": "Tararua club report, November 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-11-23-SouthKing-MitreFlats"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-midking-state",
+  "huts": [
+   "tararua/mid-king-bivvy"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks in a small orange bivvy, with a fireplace outside. Water is from a stream nearby.",
+   "Damp and a bit mouldy, but a good shelter from the wind. Room for a couple of tents in front."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club report, February 2025",
+    "url": "https://reports.wtmc.org.nz/reports/2025-02-14_mcgregor-biv-tararua-forest-park"
+   },
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-05-07_mid-king-madness"
+   },
+   {
+    "name": "Tararua club report, November 2021",
+    "url": "https://ttc.org.nz/TripReports/2021-11-23-SouthKing-MitreFlats"
+   },
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   },
+   {
+    "name": "Hut Bagger: Mid King Bivvy",
+    "url": "https://www.hutbagger.co.nz/huts/mid-king-bivvy"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-dorset-choice",
+  "huts": [
+   "tararua/dorset-ridge-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Tarn Ridge Hut along the tops: 1 h 30 to 2 h.",
+   "From Mitre Flats Hut over Mitre: 5 to 6 h.",
+   "DOC has no track to it. Clubs also reach it up Dorset Creek or from Park Forks. Tararua Footprints gives about 3 h 15 from Park Forks. Both ways were marked again or well marked when visitors used them in December 2024 and January 2025.",
+   "In October 2018 a party took nearly 3 h 30 down Dorset Creek from McGregor Bivvy, then 1 h 30 up to the hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Dorset Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/dorset-ridge-hut/"
+   },
+   {
+    "name": "DOC: Tarn Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/tarn-ridge-hut/"
+   },
+   {
+    "name": "Tararua Footprints: Waiohine Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaiohineValley"
+   },
+   {
+    "name": "Tararua club report, October 2018",
+    "url": "https://www.ttc.org.nz/TripReports/2018-10-07-McGregorBiv-DorsetHut-NorthKing"
+   },
+   {
+    "name": "Hut Bagger: Dorset Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dorset-ridge-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-dorset-hazards",
+  "huts": [
+   "tararua/dorset-ridge-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The way from Tarn Ridge or Mitre is open tops with no markers. You need clear weather.",
+   "Dorset Creek has narrow parts that would be awkward if the water is up."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Northern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-northern-crossing/"
+   },
+   {
+    "name": "Tararua club report, October 2018",
+    "url": "https://www.ttc.org.nz/TripReports/2018-10-07-McGregorBiv-DorsetHut-NorthKing"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-dorset-state",
+  "huts": [
+   "tararua/dorset-ridge-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, a closed fire, and a tap on the porch. Built in 1968 and repainted in 2023.",
+   "In great shape in June 2026, with the tracks around it freshly cleared."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/dorset-ridge-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Dorset Ridge Hut",
+    "credit": "Photo: Mark Anderson, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Dorset Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dorset-ridge-hut"
+   },
+   {
+    "name": "Tararua club report, October 2018",
+    "url": "https://www.ttc.org.nz/TripReports/2018-10-07-McGregorBiv-DorsetHut-NorthKing"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-mitre-choice",
+  "huts": [
+   "tararua/mitre-flats-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the Pines car park on Upper Waingawa Road, the Barra Track takes 4 to 5 h.",
+   "From Holdsworth, go by Atiwhakatu Hut: 2 to 3 h, then 4 h.",
+   "For a three-hut trip, carry on to Cow Creek, 3 h 30, and out over Blue Range to Kiriwhakapapa, about 5 h. You need a car at each end."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mitre Flats Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/mitre-flats-track/"
+   },
+   {
+    "name": "DOC: Mitre Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mitre-flats-hut/"
+   },
+   {
+    "name": "DOC: Cow Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cow-creek-hut/"
+   },
+   {
+    "name": "DOC: Atiwhakatu Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/atiwhakatu-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mitre-hazards",
+  "huts": [
+   "tararua/mitre-flats-hut",
+   "tararua/cow-creek-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track between the two huts stays on the west side of the Waingawa, so there is no river crossing. The side streams have no bridges and can be dangerous after rain.",
+   "If the streams are up, Tararua Footprints suggests leaving Cow Creek over Blue Range instead.",
+   "The Barra Track is easy to miss. A party in the dark in May 2021 walked 2 km extra."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waingawa River Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/waingawa-river-track-mitre-flats-to-cow-creek/"
+   },
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   },
+   {
+    "name": "Wellington club report, May 2021",
+    "url": "https://reports.wtmc.org.nz/reports/2021-05-07_mid-king-madness"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mitre-state",
+  "huts": [
+   "tararua/mitre-flats-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "14 bunks and a wood stove. Built in 1988, with a new roof in 2022.",
+   "No booking now, and DOC no longer supplies firewood."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mitre Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mitre-flats-hut/"
+   },
+   {
+    "name": "Hut Bagger: Mitre Flats Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mitre-flats-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-blue-choice",
+  "huts": [
+   "tararua/blue-range-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Kiriwhakapapa Road: 3.4 km, but 650 m of climbing. 2 to 3 h.",
+   "Near the top, go right for the hut. Left goes to Cow Creek Hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kiriwhakapapa to Blue Range Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/kiriwhakapapa-to-blue-range-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-blue-hazards",
+  "huts": [
+   "tararua/blue-range-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "No water on the climb. Carry 2 L each.",
+   "It is steep, with tree roots for handholds, and the valley part gets very muddy.",
+   "Some visitors got lost going out in the dark in July 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kiriwhakapapa to Blue Range Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/kiriwhakapapa-to-blue-range-hut/"
+   },
+   {
+    "name": "Hut Bagger: Blue Range Hut",
+    "url": "https://www.hutbagger.co.nz/huts/blue-range-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-blue-state",
+  "huts": [
+   "tararua/blue-range-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Four bunks, a wood stove and tank water. A Masterton club looks after it.",
+   "Firewood was wet and hard to find in August 2026. Carry some up."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/blue-range-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Blue Range Hut",
+    "credit": "Photo: DOC, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Blue Range Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/blue-range-hut/"
+   },
+   {
+    "name": "DOC: Kiriwhakapapa to Blue Range Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/kiriwhakapapa-to-blue-range-hut/"
+   },
+   {
+    "name": "Hut Bagger: Blue Range Hut",
+    "url": "https://www.hutbagger.co.nz/huts/blue-range-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-cow-choice",
+  "huts": [
+   "tararua/cow-creek-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Kiriwhakapapa Road over Blue Range: 5 h. It ends with a swing bridge over the Waingawa.",
+   "Tararua Footprints says the direct way over the range is steep. By Cow Saddle it is 30 minutes longer and much less steep, but harder to follow in mist.",
+   "Other ways: from State Highway 2 at Mt Bruce 5 h, Mitre Flats 3 h 30, Roaring Stag 5 h."
+  ],
+  "gaps": [
+   "Whether you need to ask to cross farmland on the way from Mt Bruce."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cow Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cow-creek-hut/"
+   },
+   {
+    "name": "DOC: Blue Range to Cow Creek Hut Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/blue-range-to-cow-creek-hut-track/"
+   },
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-cow-state",
+  "huts": [
+   "tararua/cow-creek-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and a wood burner. Water comes from the river. There was good firewood in August 2026.",
+   "In July 2026 a visitor lost the track near farmland on the way out."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/cow-creek-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Cow Creek Hut",
+    "credit": "Photo: Scott Quinlan, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cow Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cow-creek-hut/"
+   },
+   {
+    "name": "Hut Bagger: Cow Creek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cow-creek-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-af-choice",
+  "huts": [
+   "tararua/arete-forks-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Up the Waingawa from Cow Creek Hut: 4 to 5 h. From the road at Kiriwhakapapa that makes 9 to 10 h, so stay at Cow Creek on the way.",
+   "The hut then links to the tops. DOC gives 3 h to Arete Hut and 5 h to Tarn Ridge Hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Arete Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/arete-forks-hut/"
+   },
+   {
+    "name": "DOC: Cow Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cow-creek-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-af-hazards",
+  "huts": [
+   "tararua/arete-forks-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The track up the valley is rough and crosses six streams. One visitor took about 3 h for 4 km of it.",
+   "Tararua Footprints says the track to the Waiohine Pinnacles is well marked, but the one towards Cattle Ridge is hard to follow through thick scrub. Both were checked in May 2017."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   },
+   {
+    "name": "Hut Bagger: Arete Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/arete-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-af-state",
+  "huts": [
+   "tararua/arete-forks-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, built in 1960. The open fire was put back in 2016."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/arete-forks-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Arete Forks Hut",
+    "credit": "Photo: Joe Hansen, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Arete Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/arete-forks-hut/"
+   },
+   {
+    "name": "Hut Bagger: Arete Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/arete-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-putara-choice",
+  "huts": [
+   "tararua/herepai-hut",
+   "tararua/roaring-stag-lodge",
+   "tararua/cattle-ridge-hut",
+   "tararua/dundas-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All four start from the end of Putara Road, 20 minutes from Eketāhuna.",
+   "Easy trips: Herepai 2 to 3 h, or Roaring Stag 4 h. It is about 3 h between the two.",
+   "Cattle Ridge is a steep 2 h climb above Roaring Stag. Some people take longer.",
+   "All four in one trip is the Dundas Circuit. Herepai to Dundas is 5 h, Dundas to Cattle Ridge 5 h, Cattle Ridge to Roaring Stag about 1 h 30 to 2 h. It is for experienced, fit people in good weather."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Roaring Stag Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-track/"
+   },
+   {
+    "name": "DOC: Dundas Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/dundas-circuit/"
+   },
+   {
+    "name": "DOC: Roaring Stag to Cattle Ridge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-hut-to-cattle-ridge-track/"
+   },
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   },
+   {
+    "name": "Tararua Footprints: Ruamahanga Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/RuamahangaValley"
+   },
+   {
+    "name": "DOC: Herepai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/herepai-hut/"
+   },
+   {
+    "name": "DOC: Roaring Stag Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/roaring-stag-hut/"
+   },
+   {
+    "name": "DOC: Dundas Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/dundas-hut/"
+   },
+   {
+    "name": "DOC: Cattle Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cattle-ridge-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-putara-hazards",
+  "huts": [
+   "tararua/dundas-hut",
+   "tararua/cattle-ridge-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Between the bush edge above Herepai and Dundas Hut there is no marked route. You need good navigation in mist.",
+   "The Ruamahanga River between Dundas and Cattle Ridge has no bridge. Rain can make it impassable.",
+   "The climb to Cattle Ridge has no water. Carry plenty."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Dundas Circuit",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/dundas-circuit/"
+   },
+   {
+    "name": "DOC: Roaring Stag to Cattle Ridge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-hut-to-cattle-ridge-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-stag-hazards",
+  "huts": [
+   "tararua/roaring-stag-lodge"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Four side streams near the hut have no bridges and rise a lot after rain. If they are up, use Herepai Hut instead."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Roaring Stag Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-herepai-state",
+  "huts": [
+   "tararua/herepai-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks, a wood stove and a tank. Renovated in March 2022, and cosy in July 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/herepai-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Herepai Hut",
+    "credit": "Photo: Mike Barry, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Herepai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/herepai-hut/"
+   },
+   {
+    "name": "Hut Bagger: Herepai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/herepai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-stag-state",
+  "huts": [
+   "tararua/roaring-stag-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "12 bunks and a wood stove, in a clearing by the river. Built in 2004. No bookings.",
+   "Popular. It was over full in January and April 2026. Bring a tent on a fine weekend.",
+   "The tank pipes froze in August 2025."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/roaring-stag-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Roaring Stag Lodge",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Roaring Stag Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/roaring-stag-hut/"
+   },
+   {
+    "name": "DOC: Roaring Stag Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-track/"
+   },
+   {
+    "name": "Tararua Footprints: Ruamahanga Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/RuamahangaValley"
+   },
+   {
+    "name": "Hut Bagger: Roaring Stag Hut",
+    "url": "https://www.hutbagger.co.nz/huts/roaring-stag-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-cattle-state",
+  "huts": [
+   "tararua/cattle-ridge-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Five bunks, a tank, and wide views over the northern Wairarapa. No fire, but it was insulated in 2017."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/cattle-ridge-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Cattle Ridge Hut",
+    "credit": "Photo: Evan Greensides, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cattle Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cattle-ridge-hut/"
+   },
+   {
+    "name": "DOC: Roaring Stag to Cattle Ridge Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/roaring-stag-hut-to-cattle-ridge-track/"
+   },
+   {
+    "name": "Hut Bagger: Cattle Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cattle-ridge-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-dundas-state",
+  "huts": [
+   "tararua/dundas-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and a tank. There is no heating now, as the burner was taken out, so bring warm gear."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/dundas-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Dundas Hut",
+    "credit": "Photo: Jonty Sanders, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Dundas Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/dundas-hut/"
+   },
+   {
+    "name": "Hut Bagger: Dundas Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dundas-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-north-choice",
+  "huts": [
+   "tararua/te-matawai-hut",
+   "tararua/waiopehu-hut",
+   "tararua/arete-hut",
+   "tararua/tarn-ridge-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Poads Road near Levin: Waiopehu 4 to 5 h, then 4 to 5 h on to Te Matawai. The first kilometre is over private farmland, and the old valley track to Te Matawai is closed by a slip.",
+   "From Te Matawai: 2 to 3 h to Arete, then 3 to 4 h to Tarn Ridge.",
+   "The full Northern Crossing goes on over Mitre to Mitre Flats, 4 h by DOC's time, and out to the Pines or Holdsworth. Allow 3 to 5 days.",
+   "For Tarn Ridge alone, the shortest way is from the Pines by Mitre Flats, about 8 to 9 h in all, so two days."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Northern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-northern-crossing/"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "DOC: Mitre Flats Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/mitre-flats-track/"
+   },
+   {
+    "name": "DOC: Te Matawai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/te-matawai-hut/"
+   },
+   {
+    "name": "DOC: Arete Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/arete-hut/"
+   },
+   {
+    "name": "DOC: Tarn Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/tarn-ridge-hut/"
+   },
+   {
+    "name": "DOC: Waiopehu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiopehu-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-north-hazards",
+  "huts": [
+   "tararua/te-matawai-hut",
+   "tararua/arete-hut",
+   "tararua/tarn-ridge-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The tops from Pukematawai to Mitre have no markers. People have died up there. DOC says it is for experienced trampers only.",
+   "Wind, thick mist and freezing cold come at any time of year. Wait at Te Matawai if it looks poor.",
+   "Arete Hut is small and hard to find in cloud, a visitor warned.",
+   "Tararua Footprints warns that the ridge from Mitre down to Mitre Flats could be dangerous in high wind."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Northern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-northern-crossing/"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "Hut Bagger: Arete Hut",
+    "url": "https://www.hutbagger.co.nz/huts/arete-hut"
+   },
+   {
+    "name": "Tararua Footprints: Waingawa Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaingawaValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-waiopehu-hazards",
+  "huts": [
+   "tararua/waiopehu-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "No water on the climb. Carry at least 2 L each.",
+   "The long bush ridge has few views, so it is hard to tell how far you have come. Bushy Corner is about two thirds of the way."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-waiopehu-state",
+  "huts": [
+   "tararua/waiopehu-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "18 bunks at 900 m, opened in 2002, with a wide view over the plains. Tank water, no fire.",
+   "The Levin Waiopehu Tramping Club looks after it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/waiopehu-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Waiopehu Hut",
+    "credit": "Photo: Saul Ward, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiopehu Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiopehu-hut/"
+   },
+   {
+    "name": "Hut Bagger: Waiopehu Hut",
+    "url": "https://www.hutbagger.co.nz/huts/waiopehu-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-matawai-state",
+  "huts": [
+   "tararua/te-matawai-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "18 bunks, heating and a tank. Built in 1974 and repainted in January 2023.",
+   "There is phone signal at the helicopter pad, about 100 m west."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/te-matawai-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Te Matawai Hut",
+    "credit": "Photo: Saul Ward, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Te Matawai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/te-matawai-hut/"
+   },
+   {
+    "name": "DOC: Poads Road to Ōtaki Forks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/poads-road-to-otaki-forks-track/"
+   },
+   {
+    "name": "Hut Bagger: Te Matawai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/te-matawai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-arete-state",
+  "huts": [
+   "tararua/arete-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks, free, more like a bivvy. Built in 2007. There is a tank and a toilet, but no heating is listed.",
+   "Have a tent as a backup."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/arete-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Arete Hut",
+    "credit": "Photo: Sarah Wilcox, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Arete Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/arete-hut/"
+   },
+   {
+    "name": "DOC: Tararua Northern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-northern-crossing/"
+   },
+   {
+    "name": "Hut Bagger: Arete Hut",
+    "url": "https://www.hutbagger.co.nz/huts/arete-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-tarn-state",
+  "huts": [
+   "tararua/tarn-ridge-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks, but in poor shape. A storm in 2020 let water in, and DOC says to stay somewhere else if you can.",
+   "In April 2026 the door was missing its bottom part, and it was drafty with black mould and no firewood.",
+   "The tap on the tank is broken. Lift the lid to get water.",
+   "Dorset Ridge Hut is 1 h 30 to 2 h away and in much better shape."
+  ],
+  "gaps": [
+   "When a new hut will replace it. A visitor in June 2024 said DOC planned to, but we found no DOC page on it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/tarn-ridge-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Tarn Ridge Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tarn Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/tarn-ridge-hut/"
+   },
+   {
+    "name": "DOC: Dorset Ridge Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/dorset-ridge-hut/"
+   },
+   {
+    "name": "Hut Bagger: Tarn Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tarn-ridge-hut"
+   },
+   {
+    "name": "Hut Bagger: Dorset Ridge Hut",
+    "url": "https://www.hutbagger.co.nz/huts/dorset-ridge-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-burn-choice",
+  "huts": [
+   "tararua/burn-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Mangahao Dam No. 2 above Shannon: 3 to 4 h. An hour down the river, an hour up to the bush edge, and an hour along the tops.",
+   "It can be a loop. Go on to Dam No. 1, another 3 to 4 h, then 4 km down the road to the car."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Burn Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/burn-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-burn-hazards",
+  "huts": [
+   "tararua/burn-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The loop goes down College Stream for about an hour, hopping boulders. DOC says it may be impassable after heavy rain, so go back the way you came if it has been wet.",
+   "A visitor said a slip above the No. 2 reservoir could still be passed. The comment has no date."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Burn Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/burn-hut/"
+   },
+   {
+    "name": "Hut Bagger: Burn Hut",
+    "url": "https://www.hutbagger.co.nz/huts/burn-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-burn-state",
+  "huts": [
+   "tararua/burn-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, free, built in 2002. The scrub was cleared in 2022 and the toilet repaired in March 2024."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Burn Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/burn-hut/"
+   },
+   {
+    "name": "Hut Bagger: Burn Hut",
+    "url": "https://www.hutbagger.co.nz/huts/burn-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-mflats-choice",
+  "huts": [
+   "tararua/mangahao-flats-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the top dam, Mangahao No. 1: 5 to 6 h up the valley. Allow at least 30 minutes on a very winding metal road to get there.",
+   "It is 4 to 5 h on to Te Matawai Hut, for a way through to the main range."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangahao Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mangahao-flats-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mflats-hazards",
+  "huts": [
+   "tararua/mangahao-flats-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "A club notice, with no year on it, says storms damaged parts of the track between the dam and the hut, and that those parts have few markers. Ask DOC what it is like now."
+  ],
+  "sources": [
+   {
+    "name": "Wellington club forum: Mangahao Flats notice",
+    "url": "https://wtmc.org.nz/forums/topic/mangahao-flats-notice"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-mflats-state",
+  "huts": [
+   "tararua/mangahao-flats-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "16 bunks, a wood stove and a tank. Built in 1992. The Manawatū Tramping and Skiing Club looks after it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/mangahao-flats-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mangahao Flats Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangahao Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mangahao-flats-hut/"
+   },
+   {
+    "name": "Hut Bagger: Mangahao Flats Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mangahao-flats-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-gorge-road",
+  "huts": [
+   "tararua/field-hut",
+   "tararua/kime-hut",
+   "tararua/penn-creek-hut",
+   "tararua/parawai-lodge",
+   "tararua/maungahuka-hut",
+   "tararua/waiotauru-hut"
+  ],
+  "topic": "Road closure",
+  "points": [
+   "Ōtaki Gorge Road has been closed by a slip near Roaring Meg bridge since mid November 2026. It is not expected to open until later in January 2027. Stay out of the closed part on foot and by bike too.",
+   "Field and Kime: until it opens, the way in is from Kaitoke over Alpha Hut.",
+   "Maungahuka: use Holdsworth. Waiotauru: use Akatarawa Saddle.",
+   "Parawai Lodge can also be reached by the Pukeatua Track, 6 to 7 h from South Mangaone Road. Ask DOC first if it is open."
+  ],
+  "gaps": [
+   "The day the road will open."
+  ],
+  "sources": [
+   {
+    "name": "Kapiti news, 16 December 2026",
+    "url": "https://www.kcnews.co.nz/2026/12/16/roaring-meg-a-bridge-to-nowhere-in-otaki-gorge/"
+   },
+   {
+    "name": "Te Araroa trail notes, Wellington region",
+    "url": "https://ttama.teararoa.org.nz/api/notes/region/6/html?ShowAllContent=true"
+   },
+   {
+    "name": "DOC: Pukeatua Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/pukeatua-track/"
+   },
+   {
+    "name": "DOC: Tararua Southern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-southern-crossing/"
+   },
+   {
+    "name": "DOC: Maungahuka Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/maungahuka-hut/"
+   },
+   {
+    "name": "DOC: Waiotauru Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiotauru-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-south-choice",
+  "huts": [
+   "tararua/field-hut",
+   "tararua/kime-hut",
+   "tararua/alpha-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three are on the Southern Crossing, 3 days from Ōtaki Forks to Kaitoke.",
+   "DOC's times: Ōtaki Forks to Field 3 to 4 h, Field to Kime 2 to 3 h, Kime to Alpha 3 to 4 h (another DOC page says 5 to 6 h), Alpha to Kaitoke 7 to 9 h.",
+   "For Alpha alone, go up Marchant Ridge from the car park on Kiwi Ranch Road. Cone Hut is 3 h away for a loop."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Southern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-southern-crossing/"
+   },
+   {
+    "name": "DOC: Field Hut and Table Top",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/field-hut-and-table-top/"
+   },
+   {
+    "name": "DOC: Alpha Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/alpha-hut/"
+   },
+   {
+    "name": "DOC: Kime Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/kime-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-south-hazards",
+  "huts": [
+   "tararua/kime-hut",
+   "tararua/alpha-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Between Field and Alpha you are on open tops, very exposed to southerlies. People have died there. Turn back if it is poor.",
+   "Marchant Ridge is long, rough underfoot, and muddy when wet."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Field Hut and Table Top",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/field-hut-and-table-top/"
+   },
+   {
+    "name": "DOC: Tararua Southern Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-southern-crossing/"
+   },
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-field-state",
+  "huts": [
+   "tararua/field-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks, a wood stove and a tank, at 900 m. Built in 1924 by the Tararua Tramping Club, it is the oldest recreational hut left in the range."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/field-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Field Hut",
+    "credit": "Photo: Saul Ward, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Field Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/field-hut-historic/"
+   },
+   {
+    "name": "DOC: Field Hut and Table Top",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/field-hut-and-table-top/"
+   },
+   {
+    "name": "Hut Bagger: Field Hut",
+    "url": "https://www.hutbagger.co.nz/huts/field-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-kime-state",
+  "huts": [
+   "tararua/kime-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks at 1,400 m, opened in 2014. There is no heating, and it gets very cold. Bring your warmest gear.",
+   "Clean and tidy in October 2026, with phone signal. Damp has left some mould.",
+   "Very crowded on a long weekend in March 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kime Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/kime-hut/"
+   },
+   {
+    "name": "Hut Bagger: Kime Hut No. 3",
+    "url": "https://www.hutbagger.co.nz/huts/kime-hut-new"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-alpha-state",
+  "huts": [
+   "tararua/alpha-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks by DOC's count, a wood stove and a tank, just below the bush edge. The hut dates from 1983."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Alpha Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/alpha-hut/"
+   },
+   {
+    "name": "Hut Bagger: Alpha Hut",
+    "url": "https://www.hutbagger.co.nz/huts/alpha-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-penn-choice",
+  "huts": [
+   "tararua/penn-creek-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Usually from Field Hut, 3 h. It is also 4 h from Kime and 3 h 30 from Maungahuka."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Penn Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/penn-creek-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-penn-hazards",
+  "huts": [
+   "tararua/penn-creek-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "Penn Creek can shut you in. In September 2025 it was too high to cross for three nights. Take spare food.",
+   "The track was cleared in May 2026."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Penn Creek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/penn-creek-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-penn-state",
+  "huts": [
+   "tararua/penn-creek-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and a wood stove. Built in 1967. Water is from the stream."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/penn-creek-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Penn Creek Hut",
+    "credit": "Photo: Saul Ward, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Penn Creek Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/penn-creek-hut/"
+   },
+   {
+    "name": "Hut Bagger: Penn Creek Hut",
+    "url": "https://www.hutbagger.co.nz/huts/penn-creek-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-parawai-state",
+  "huts": [
+   "tararua/parawai-lodge"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "18 bunks, five minutes' walk from the Boielles Flat car park at Ōtaki Forks. It is on Te Araroa, so walkers with a Trail Pass use it too."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/parawai-lodge.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Parawai Lodge",
+    "credit": "Photo: Blair Petersen, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Parawai Lodge",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/parawai-lodge/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-mau-choice",
+  "huts": [
+   "tararua/maungahuka-hut",
+   "tararua/neill-forks-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Holdsworth: 5 to 6 h to Totara Flats, 4 to 5 h over Cone Ridge to Neill Forks, then 2 to 3 h up to Maungahuka.",
+   "A fast party in April 2019 went from Totara Flats to Neill Forks in 4 h, and up to Maungahuka in 3 h, with snow near the top.",
+   "From the west, Kime to Maungahuka is 7 to 9 h over the Tararua Peaks. This is the hard way.",
+   "You can also come along the main range, 3 to 4 h from Aokaparangi Hut."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Holdsworth-Kaitoke Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/holdsworth-kaitoke-track/"
+   },
+   {
+    "name": "DOC: Cone Ridge Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/cone-ridge-tracks/"
+   },
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   },
+   {
+    "name": "Wellington club report, April 2019",
+    "url": "https://reports.wtmc.org.nz/reports/undated-415_aokaparangi-loop"
+   },
+   {
+    "name": "DOC: Maungahuka Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/maungahuka-hut/"
+   },
+   {
+    "name": "DOC: Neill Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/neill-forks-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mau-hazards",
+  "huts": [
+   "tararua/maungahuka-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The Tararua Peaks, between Kime and Maungahuka, have a long ladder, chains and big drops. In places a fall could kill you.",
+   "The climb from Neill Forks is steep and rough. People have got lost on it, so watch the markers."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   },
+   {
+    "name": "DOC: Neill Forks to Maungahuka Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/neill-forks-to-maungahuka-track/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mau-state",
+  "huts": [
+   "tararua/maungahuka-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "10 bunks beside a small tarn, built in 2006. No heating.",
+   "Visitors in December 2026 found it damp, with some black mould."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/maungahuka-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Maungahuka Hut",
+    "credit": "Photo: Joe Hansen, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Maungahuka Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/maungahuka-hut/"
+   },
+   {
+    "name": "DOC: Neill Forks to Maungahuka Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/neill-forks-to-maungahuka-track/"
+   },
+   {
+    "name": "Hut Bagger: Maungahuka Hut",
+    "url": "https://www.hutbagger.co.nz/huts/maungahuka-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-nf-hazards",
+  "huts": [
+   "tararua/neill-forks-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "From Totara Flats you climb 700 m to Cone Ridge, then drop 550 m very steeply to the hut. There is no water on the way.",
+   "Some markers were lost in storms, a visitor said in December 2025."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cone Ridge Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/cone-ridge-tracks/"
+   },
+   {
+    "name": "Hut Bagger: Neill Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/neill-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-nf-state",
+  "huts": [
+   "tararua/neill-forks-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and a wood stove. Built in 1963. Water is from the river.",
+   "In good order in December 2026. It is sometimes full."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/neill-forks-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Neill Forks Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Neill Forks Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/neill-forks-hut/"
+   },
+   {
+    "name": "Hut Bagger: Neill Forks Hut",
+    "url": "https://www.hutbagger.co.nz/huts/neill-forks-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-mw-choice",
+  "huts": [
+   "tararua/mid-waiohine-hut",
+   "tararua/aokaparangi-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From Holdsworth over the top of Mt Holdsworth: 8 to 9 h to Mid Waiohine, or 3 to 4 h from Powell Hut. Then 3 to 4 h up to Aokaparangi.",
+   "A 2-night loop: Holdsworth, Totara Flats, Neill Forks, Maungahuka, Aokaparangi, Mid Waiohine, Holdsworth. A Wellington party did it in April 2019, but the middle day was 12 hours.",
+   "Along the main range, Aokaparangi is 2 to 3 h from Anderson Memorial Hut and 3 to 4 h from Maungahuka."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Middle Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-middle-crossing/"
+   },
+   {
+    "name": "DOC: Tararua Main Range Traverse",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-main-range-traverse/"
+   },
+   {
+    "name": "Wellington club report, April 2019",
+    "url": "https://reports.wtmc.org.nz/reports/undated-415_aokaparangi-loop"
+   },
+   {
+    "name": "DOC: Mid Waiohine Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mid-waiohine-hut/"
+   },
+   {
+    "name": "DOC: Aokaparangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/aokaparangi-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mw-hazards",
+  "huts": [
+   "tararua/mid-waiohine-hut",
+   "tararua/aokaparangi-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "The climb from Mid Waiohine to Aokaparangi gains more than 950 m, and the track is rough. Going down it by torch was slow and hard.",
+   "Aokaparangi Hut is 200 m below the ridge, 15 to 20 minutes down a side route. It is easy to miss.",
+   "The side streams near Mid Waiohine have no bridges."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tararua Middle Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-middle-crossing/"
+   },
+   {
+    "name": "Wellington club report, April 2019",
+    "url": "https://reports.wtmc.org.nz/reports/undated-415_aokaparangi-loop"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-mw-state",
+  "huts": [
+   "tararua/mid-waiohine-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and an open fire, by the river. Built in 1962, with a new roof in 2017.",
+   "Hunters use it too. Three were there when the April 2019 party arrived."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/mid-waiohine-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Mid Waiohine Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mid Waiohine Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/mid-waiohine-hut/"
+   },
+   {
+    "name": "Hut Bagger: Mid Waiohine Hut",
+    "url": "https://www.hutbagger.co.nz/huts/mid-waiohine-hut"
+   },
+   {
+    "name": "Wellington club report, April 2019",
+    "url": "https://reports.wtmc.org.nz/reports/undated-415_aokaparangi-loop"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-aoka-state",
+  "huts": [
+   "tararua/aokaparangi-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Two bunks, free, at the bush edge. Carry a tent as a backup."
+  ],
+  "gaps": [
+   "Dated visitor comments on what state it is in."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Aokaparangi Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/aokaparangi-hut/"
+   },
+   {
+    "name": "DOC: Tararua Middle Crossing",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/tararua-middle-crossing/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-hk-choice",
+  "huts": [
+   "tararua/totara-flats-hut",
+   "tararua/cone-hut",
+   "tararua/tutuwai-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "All three are on the Holdsworth-Kaitoke Track, 36 km, usually 3 days. Holdsworth to Totara Flats 5 to 6 h, on to Cone 4 h to 4 h 30, Cone to Tutuwai 1 h, and out to Kaitoke 7 to 8 h.",
+   "Cone and Tutuwai for a weekend: from the end of Waiohine Gorge Road, 2 h 30 to Cone, then 1 h.",
+   "Totara Flats alone: 4 h 30 from Waiohine Gorge, but only if the river is low. See Hazards.",
+   "The old way in by Reeves Track is no longer open."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Holdsworth-Kaitoke Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/holdsworth-kaitoke-track/"
+   },
+   {
+    "name": "DOC: Lower Waiohine Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/lower-waiohine-track/"
+   },
+   {
+    "name": "DOC: Totara Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/totara-flats-hut/"
+   },
+   {
+    "name": "DOC: Cone Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cone-hut-historic/"
+   },
+   {
+    "name": "DOC: Tutuwai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/tutuwai-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-hk-hazards",
+  "huts": [
+   "tararua/totara-flats-hut",
+   "tararua/cone-hut",
+   "tararua/tutuwai-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "A large slip cuts the track just upstream of Makaka Creek, below Totara Flats. You can only pass on the riverbank when the Waiohine is low. On 28 October 2026 a visitor found it too high.",
+   "If the river is up, turn back, or go by Cone Ridge between Totara Flats and Cone. That is our suggestion, and it is longer and steeper. From Holdsworth you don't meet the slip.",
+   "South of Tutuwai there are more slips, and side streams with no bridges."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Holdsworth-Kaitoke Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/holdsworth-kaitoke-track/"
+   },
+   {
+    "name": "DOC: Lower Waiohine Track",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/lower-waiohine-track/"
+   },
+   {
+    "name": "DOC: Cone Ridge Tracks",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/tracks/cone-ridge-tracks/"
+   },
+   {
+    "name": "Hut Bagger: Cone Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cone-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-tot-state",
+  "huts": [
+   "tararua/totara-flats-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "26 bunks in two rooms, and a wood burner with firewood supplied. Built in 2003. There is no gas, so bring a cooker.",
+   "Book online. It can be full."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/totara-flats-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Totara Flats Hut",
+    "credit": "Photo: Bev Bacon, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Totara Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/totara-flats-hut/"
+   },
+   {
+    "name": "Hut Bagger: Totara Flats Hut",
+    "url": "https://www.hutbagger.co.nz/huts/totara-flats-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-cone-state",
+  "huts": [
+   "tararua/cone-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, an open fire, and water from the stream. It opened in 1946, is built of split tōtara slabs, and is the second oldest hut in the range.",
+   "Drafty, with a leaky roof, in July 2026. Mice in February 2026."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/cone-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Cone Hut",
+    "credit": "Photo: Sarah Wilcox, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cone Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/cone-hut-historic/"
+   },
+   {
+    "name": "Hut Bagger: Cone Hut",
+    "url": "https://www.hutbagger.co.nz/huts/cone-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-tut-state",
+  "huts": [
+   "tararua/tutuwai-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "20 bunks and a wood burner, by the Tauwharenīkau River. DOC no longer supplies firewood.",
+   "Visitors in December 2026 said there were worms in the tank. Use the river, and boil or treat it."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/tutuwai-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Tutuwai Hut",
+    "credit": "Photo: Sharon Hart, via the Department of Conservation, Creative Commons"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Tutuwai Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/tutuwai-hut/"
+   },
+   {
+    "name": "Hut Bagger: Tutuwai Hut",
+    "url": "https://www.hutbagger.co.nz/huts/tutuwai-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-sayer-choice",
+  "huts": [
+   "tararua/sayer-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "From the end of Mangatarere Valley Road over the ridge. Tararua Footprints says about 2 h 30. DOC says 3 to 4 h, and calls it an expert route.",
+   "Footprints describes it: up the valley for 5 minutes, across a washed-out stream, 1 h 20 up a spur, 12 to 15 minutes south along the ridge, then down to the hut.",
+   "The other way is from the Waiohine side, about 1 h from Totara Flats, but you must cross the Waiohine River. There is no bridge."
+  ],
+  "gaps": [
+   "Whether any of the Mangatarere way is on private land. Neither page says."
+  ],
+  "sources": [
+   {
+    "name": "Tararua Footprints: Mangatarere Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/MangatarereValley"
+   },
+   {
+    "name": "DOC: Sayer Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/sayers-hut/"
+   },
+   {
+    "name": "DOC: Totara Flats Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/totara-flats-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-sayer-hazards",
+  "huts": [
+   "tararua/sayer-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "DOC says the Waiohine is large and can be dangerous, and only people used to crossing big rivers should try it.",
+   "The road up the Mangatarere has a concrete ford 1 km before the end. Footprints calls it slightly dodgy."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Sayer Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/sayers-hut/"
+   },
+   {
+    "name": "Tararua Footprints: Mangatarere Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/MangatarereValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-sayer-state",
+  "huts": [
+   "tararua/sayer-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks, an open fire and a tank. It dates from the 1940s. The local deerstalkers help look after it. The walls and tank were renewed in 2022.",
+   "A visitor in May 2026 found a large rat and a lot of rubbish. Others that year found it in lovely condition.",
+   "No bookings."
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Sayer Hut",
+    "url": "https://www.hutbagger.co.nz/huts/sayers-hut"
+   },
+   {
+    "name": "Tararua Footprints: Mangatarere Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/MangatarereValley"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-ren-choice",
+  "huts": [
+   "tararua/renata-hut",
+   "tararua/waiotauru-hut"
+  ],
+  "topic": "Best way in",
+  "points": [
+   "Both start from Akatarawa Saddle, up the 4WD road. Without a 4WD it is 3 h on foot to Maymorn Junction, then 1 h to Renata.",
+   "Renata to Waiotauru is 2 h 30. DOC gives 5 h to Waiotauru from the Akatarawa road end.",
+   "Renata to Elder Hut is 4 to 5 h, for a trip through to Kaitoke."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Renata Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/renata-hut/"
+   },
+   {
+    "name": "DOC: Waiotauru Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiotauru-hut/"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-12-27"
+ },
+ {
+  "id": "ta-waio-hazards",
+  "huts": [
+   "tararua/waiotauru-hut"
+  ],
+  "topic": "Hazards and navigation",
+  "points": [
+   "DOC gives 3 h 30 from Ōtaki Forks, but a visitor in February 2024 took 5 to 6 h, because of many slips.",
+   "One slip, about 10 minutes along between the Fenceline Track and Snowy River Bridge, is still moving."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiotauru Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiotauru-hut/"
+   },
+   {
+    "name": "Hut Bagger: Waiotauru Hut (new)",
+    "url": "https://www.hutbagger.co.nz/huts/waiotauru-hut-2"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-01-27"
+ },
+ {
+  "id": "ta-ren-state",
+  "huts": [
+   "tararua/renata-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Six bunks and an open fire, which smokes. The roof leaked in June 2025. There was dry wood in July 2026."
+  ],
+  "sources": [
+   {
+    "name": "DOC: Renata Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/renata-hut/"
+   },
+   {
+    "name": "Hut Bagger: Renata Hut",
+    "url": "https://www.hutbagger.co.nz/huts/renata-hut"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
+ },
+ {
+  "id": "ta-waio-state",
+  "huts": [
+   "tararua/waiotauru-hut"
+  ],
+  "topic": "What the hut is like",
+  "points": [
+   "Four bed spaces on slabs, a wood stove and insulated walls. A 4WD club built it in 2019. Water is from nearby, not a tank.",
+   "4WDs can reach it, and it gets damaged. In July 2026 there was graffiti, rubbish and rats. Carry your own mat, as mattresses have gone missing before."
+  ],
+  "pictures": [
+   {
+    "src": "/art/research/tararua/waiotauru-hut.webp",
+    "width": 800,
+    "height": 450,
+    "alt": "Waiotauru Hut",
+    "credit": "Photo: Kane Sayer, Department of Conservation, CC BY 4.0"
+   }
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiotauru Hut",
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/wellington-kapiti/places/tararua-forest-park/things-to-do/huts/waiotauru-hut/"
+   },
+   {
+    "name": "Hut Bagger: Waiotauru Hut (new)",
+    "url": "https://www.hutbagger.co.nz/huts/waiotauru-hut-2"
+   }
+  ],
+  "added": "2026-12-27",
+  "checked": "2026-12-27",
+  "recheck": "2027-06-27"
  }
 ]
