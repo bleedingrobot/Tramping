@@ -1,0 +1,4933 @@
+[
+ {
+  "id": "rimu",
+  "name": "Rimu",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [
+   "bark"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Weeping branchlets. On old trunks the flakes leave wavy lines, like contours on a map.",
+  "look": "A tall forest tree with a straight trunk. Its branchlets hang down like green cords, most of all on young trees. The bark comes off in thick flakes.",
+  "bloom": "Tiny black nuts, each on a fleshy red cup, in autumn of some years.",
+  "mix": {
+   "kahikatea": "Kahikatea twigs stand up or out rather than weep, and it likes wet ground."
+  },
+  "latin": [
+   "Dacrydium cupressinum"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Angus Campbell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/393146831"
+   },
+   {
+    "say": "Bark",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/292969202"
+   },
+   {
+    "say": "Weeping branches",
+    "by": "Ben",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/340669449"
+   },
+   {
+    "say": "Lines where bark has fallen",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/38170929"
+   }
+  ]
+ },
+ {
+  "id": "totara",
+  "name": "Tōtara",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 2,
+  "signs": [
+   "prickly",
+   "bark"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "high",
+   "open"
+  ],
+  "tell": "Leaves that prick your hand, and stringy bark. On Hall’s tōtara the bark is thin and papery.",
+  "look": "A big tree, often left standing in paddocks. The leaves are stiff, dull green and sharp to touch. Hall’s tōtara, a smaller tree of higher bush, is shown here too.",
+  "bloom": "Red, swollen, juicy stalks with a green seed on the end, in autumn.",
+  "mix": {
+   "matai": "Mataī leaves are soft and blunt, with a pale blue-white underside.",
+   "snow-totara": "Snow tōtara is a low, sprawling shrub near or above the bush edge."
+  },
+  "latin": [
+   "Podocarpus totara",
+   "Podocarpus laetus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Angus Campbell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/393147176"
+   },
+   {
+    "say": "Bark",
+    "by": "Tom Field",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/202057492"
+   },
+   {
+    "say": "A twig in the hand",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/36790000"
+   },
+   {
+    "say": "Trees shaped by wind",
+    "by": "Ilaria La Bianca",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/317178225"
+   }
+  ]
+ },
+ {
+  "id": "matai",
+  "name": "Mataī",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [
+   "pale",
+   "bark"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Bark that looks beaten with a hammer, with fresh red patches where round flakes have come off.",
+  "look": "A tall tree with a broad, rounded top. The young plant is a tangle of thin, drooping brown twigs that can look dead.",
+  "bloom": "Blue-black fruit like small plums, in summer and autumn.",
+  "mix": {
+   "miro": "Miro leaves are green underneath and have a pointed tip. Mataī leaves are pale blue-white underneath.",
+   "totara": "Tōtara leaves are stiff and prick."
+  },
+  "latin": [
+   "Prumnopitys taxifolia"
+  ],
+  "photos": [
+   {
+    "say": "Bark",
+    "by": "Nicholas Allen",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/142440354"
+   },
+   {
+    "say": "Leaves",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/21102736"
+   },
+   {
+    "say": "Bark up close",
+    "by": "Nathan Odgers",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/172943755"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/142123463"
+   }
+  ]
+ },
+ {
+  "id": "miro",
+  "name": "Miro",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 2,
+  "signs": [
+   "bark",
+   "smell"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Flat, soft, feathery sprays that are green on both sides. The fruit smells of turpentine.",
+  "look": "A forest tree with a rounded top. The leaves sit in two flat rows, like the teeth of a comb, and curve a little to a point.",
+  "bloom": "Pinkish-red fruit about 2 cm long, much loved by kererū, mostly in autumn and winter.",
+  "mix": {
+   "matai": "Mataī leaves are pale blue-white underneath, with a blunter tip."
+  },
+  "latin": [
+   "Pectinopitys ferruginea",
+   "Prumnopitys ferruginea"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39437335"
+   },
+   {
+    "say": "Bark",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/98741515"
+   },
+   {
+    "say": "A twig in the hand",
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/405417205"
+   },
+   {
+    "say": "Branch with fruit",
+    "by": "Chris Parminter",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/262878711"
+   }
+  ]
+ },
+ {
+  "id": "kahikatea",
+  "name": "Kahikatea",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [
+   "bark"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "wet"
+  ],
+  "tell": "A tall, straight, grey trunk with a ridged and spreading base, in a swamp or on river flats.",
+  "look": "New Zealand’s tallest native tree. It grows straight up from wet ground, often in close stands. Young trees are soft and feathery, and older ones have tiny scales pressed against the twig.",
+  "bloom": "Black seeds on orange-red fleshy cups, in autumn.",
+  "mix": {
+   "rimu": "Rimu twigs hang down like cords. Kahikatea twigs are finer and do not weep."
+  },
+  "also": "White pine",
+  "latin": [
+   "Dacrycarpus dacrydioides"
+  ],
+  "photos": [
+   {
+    "say": "Trees at the water’s edge",
+    "by": "Sarah Richardson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/192527475"
+   },
+   {
+    "say": "Twigs and fruit",
+    "by": "sam-rajnikant",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/394609899"
+   },
+   {
+    "say": "Leaves of a young tree",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39440407"
+   },
+   {
+    "say": "Fruit",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39728339"
+   }
+  ]
+ },
+ {
+  "id": "kauri",
+  "name": "Kauri",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "bark"
+  ],
+  "colours": [],
+  "where": [
+   "low"
+  ],
+  "tell": "A huge grey trunk with a hammered look, shedding thick flakes that pile up at the base.",
+  "look": "A giant of the north, with a smooth grey trunk that hardly narrows until the first branches. Young trees are slim and pointed. The leaves are thick, leathery and have no stalk.",
+  "bloom": "Round green cones that break up on the tree when ripe.",
+  "warn": "Kauri dieback disease is spread in soil. Clean your boots at every station and stay on the track.",
+  "isle": "N",
+  "latin": [
+   "Agathis australis"
+  ],
+  "photos": [
+   {
+    "say": "Trunk",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/272071534"
+   },
+   {
+    "say": "Leaves of a young tree",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166114890"
+   },
+   {
+    "say": "Leaves and young cone",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/9553610"
+   },
+   {
+    "say": "Young tree",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/418384699"
+   }
+  ]
+ },
+ {
+  "id": "tanekaha",
+  "name": "Tānekaha",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "feather",
+   "needles"
+  ],
+  "long": 2,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low"
+  ],
+  "tell": "Flat, fan-shaped pieces like celery, in feathery rows.",
+  "look": "A tidy tree with branches in rings around the trunk. What look like leaves are flat stems, shaped like small celery leaves and set in rows.",
+  "bloom": "Small seeds at the edges of the flat stems. They are easy to miss.",
+  "mix": {
+   "mountain-toatoa": "Mountain toatoa is a stiffer, thicker shrub or small tree of higher ground, with its fans single and not in rows."
+  },
+  "also": "Celery pine",
+  "latin": [
+   "Phyllocladus trichomanoides"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/198855950"
+   },
+   {
+    "say": "Branches",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5978396"
+   },
+   {
+    "say": "In the hand",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5978396"
+   },
+   {
+    "say": "Against the light",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/147016124"
+   }
+  ]
+ },
+ {
+  "id": "mountain-toatoa",
+  "name": "Mountain toatoa",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed",
+   "needles"
+  ],
+  "long": 2,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "tops"
+  ],
+  "tell": "Thick, leathery, celery-shaped fans near the bush edge.",
+  "look": "A stiff shrub or small tree near the top of the bush. The thick “leaves” are flat stems with blunt teeth or lobes, often with a blue-grey bloom.",
+  "bloom": "Small red to pink clusters that hold black seeds, in spring and summer.",
+  "mix": {
+   "tanekaha": "Tānekaha is a lowland tree of the north half of the country, with thinner fans set in feathery rows."
+  },
+  "latin": [
+   "Phyllocladus alpinus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "nick_goldwater",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/210682625"
+   },
+   {
+    "say": "In the hand",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/10106381"
+   },
+   {
+    "say": "Shrubs near the bush edge",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/172797237"
+   },
+   {
+    "say": "Branch",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/47051137"
+   }
+  ]
+ },
+ {
+  "id": "kaikawaka",
+  "name": "Mountain cedar",
+  "maori": "Pāhautea or kaikawaka",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [
+   "bark"
+  ],
+  "colours": [],
+  "where": [
+   "high"
+  ],
+  "tell": "A neat, pointed top, and bark that peels in long, thin strips.",
+  "look": "A cone-shaped tree that stands above the mountain bush like a Christmas tree. Dead ones stay standing as grey spars for many years.",
+  "bloom": "Small, dry, woody cones.",
+  "mix": {
+   "pink-pine": "Pink pine is lower and rounder, and its bark does not hang in long strips."
+  },
+  "latin": [
+   "Libocedrus bidwillii"
+  ],
+  "photos": [
+   {
+    "say": "A twig in the hand",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166178947"
+   },
+   {
+    "say": "Bark",
+    "by": "Henry Hart",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/377656464"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Ben",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/156010168"
+   },
+   {
+    "say": "Branches",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/58812059"
+   }
+  ]
+ },
+ {
+  "id": "pink-pine",
+  "name": "Pink pine",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "high",
+   "tops"
+  ],
+  "tell": "Two sorts of leaf on one plant: cord-like twigs, and lower shoots with longer, flat needles.",
+  "look": "A small, dense, round-topped tree or shrub of poor, wet mountain ground. The twigs look like thick, four-sided green cords.",
+  "bloom": "Tiny seeds at the tips of the twigs.",
+  "mix": {
+   "kaikawaka": "Mountain cedar is cone-shaped, with bark in long strips."
+  },
+  "latin": [
+   "Halocarpus biformis"
+  ],
+  "photos": [
+   {
+    "say": "Twigs",
+    "by": "Jordyn Ashcroft",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/382189899"
+   },
+   {
+    "say": "Whole tree",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8938298"
+   },
+   {
+    "say": "Leaves of a young plant",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/15807310"
+   },
+   {
+    "say": "Twigs up close",
+    "by": "Matt Scott",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/172984492"
+   }
+  ]
+ },
+ {
+  "id": "snow-totara",
+  "name": "Snow tōtara",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles"
+  ],
+  "long": 1,
+  "signs": [
+   "prickly"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "tops",
+   "high"
+  ],
+  "tell": "Tōtara leaves on a shrub that is often no higher than your knee.",
+  "look": "A low, sprawling shrub that can cover many metres of open ground, rooting as it goes. The leaves are short, thick and stiff.",
+  "bloom": "Red, juicy stalks with a seed on the end, in late summer and autumn.",
+  "mix": {
+   "totara": "Tōtara and Hall’s tōtara are trees with a trunk."
+  },
+  "latin": [
+   "Podocarpus nivalis"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144278297"
+   },
+   {
+    "say": "Fruit",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/152217728"
+   },
+   {
+    "say": "Whole shrub",
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144278297"
+   },
+   {
+    "say": "On open ground",
+    "by": "Tommy Forrest",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/366925385"
+   }
+  ]
+ },
+ {
+  "id": "silver-beech",
+  "name": "Silver beech",
+  "maori": "Tawhai",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 1,
+  "signs": [
+   "bark"
+  ],
+  "colours": [],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Tiny round leaves, up to about 1.5 cm, with blunt teeth in pairs.",
+  "look": "A tree of cool, wet, often misty bush, with a silvery-white trunk when young. The leaves are small, thick and nearly round.",
+  "bloom": "Small and easy to miss. All beeches flower heavily only in some years.",
+  "mix": {
+   "mountain-beech": "Mountain beech leaves have smooth edges and a point.",
+   "red-beech": "Red beech leaves are more than twice as long, with sharp teeth."
+  },
+  "latin": [
+   "Lophozonia menziesii",
+   "Nothofagus menziesii"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Rafael Medina",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/146328141"
+   },
+   {
+    "say": "Leaves and young trunk",
+    "by": "Kate McAlpine",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/141736042"
+   },
+   {
+    "say": "Young bark",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/196398568"
+   },
+   {
+    "say": "Old trees",
+    "by": "Daniel Papworth",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/146519171"
+   }
+  ]
+ },
+ {
+  "id": "red-beech",
+  "name": "Red beech",
+  "maori": "Tawhairaunui",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 2,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Sharp, deep teeth, and tiny pits underneath where the side veins meet the middle one.",
+  "look": "A very big beech with a ridged, wide-based trunk. The leaves are thin, 2 to 4 cm long, and many turn red before they drop.",
+  "bloom": "Small reddish flowers in spring, plentiful only in some years.",
+  "mix": {
+   "hard-beech": "Hard beech leaves are thicker with blunter teeth, and hardly ever have pits underneath.",
+   "silver-beech": "Silver beech leaves are about 1 cm, round and blunt-toothed."
+  },
+  "latin": [
+   "Fuscospora fusca",
+   "Nothofagus fusca"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Connor Sydney (Squid)",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/277293831"
+   },
+   {
+    "say": "Teeth up close",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/187100258"
+   },
+   {
+    "say": "Bark",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/73601627"
+   },
+   {
+    "say": "Tall trees",
+    "by": "Heidi Meudt",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/344796339"
+   }
+  ]
+ },
+ {
+  "id": "hard-beech",
+  "name": "Hard beech",
+  "maori": "Tawhairaunui",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 2,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Blunt teeth, and hardly ever any pits underneath.",
+  "look": "A big beech of lower ridges, mostly in the North Island and the north and west of the South Island. The leaves are stiff and 2.5 to 3.5 cm long.",
+  "bloom": "Small reddish flowers in spring, plentiful only in some years.",
+  "mix": {
+   "red-beech": "Red beech leaves are thinner with sharper teeth, and have tiny pits underneath where veins meet."
+  },
+  "latin": [
+   "Fuscospora truncata",
+   "Nothofagus truncata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/221419258"
+   },
+   {
+    "say": "Leaves and seed cases",
+    "by": "Jeremy Rolfe",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1586609"
+   },
+   {
+    "say": "Trunk",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/57720092"
+   },
+   {
+    "say": "Flowers",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/16949822"
+   }
+  ]
+ },
+ {
+  "id": "black-beech",
+  "name": "Black beech",
+  "maori": "Tawhairauriki",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Small oblong leaves with a rounded tip. The trunk is often black with sooty mould, which feeds on honeydew.",
+  "look": "A beech of drier, lower country. The leaves are about 1 cm long with smooth edges and a greyish-white underside.",
+  "bloom": "Small reddish flowers in spring, plentiful only in some years.",
+  "mix": {
+   "mountain-beech": "Mountain beech leaves are more pointed, with the edges rolled under. The two also cross."
+  },
+  "warn": "Wasps gather on the sweet, black trunks in late summer. Look before you lean on one.",
+  "latin": [
+   "Fuscospora solandri",
+   "Nothofagus solandri"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Brett Sandford",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8410006"
+   },
+   {
+    "say": "Underside of the leaves",
+    "by": "Brett Sandford",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8410006"
+   },
+   {
+    "say": "Bark",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/157942297"
+   },
+   {
+    "say": "Flowers",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/188834438"
+   }
+  ]
+ },
+ {
+  "id": "mountain-beech",
+  "name": "Mountain beech",
+  "maori": "Tawhairauriki",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "tops"
+  ],
+  "tell": "Small, smooth-edged leaves that come to a point, with the edges rolled under.",
+  "look": "The beech that often makes the bush edge, stunted and gnarled at the top. The leaves are about 1 cm long, pale underneath.",
+  "bloom": "Small reddish flowers in spring, plentiful only in some years.",
+  "mix": {
+   "black-beech": "Black beech leaves are flatter, with a rounded tip, and it grows lower down.",
+   "silver-beech": "Silver beech leaves are round with blunt teeth."
+  },
+  "latin": [
+   "Fuscospora cliffortioides",
+   "Nothofagus cliffortioides"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/111492124"
+   },
+   {
+    "say": "Underside of the leaves",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/111492124"
+   },
+   {
+    "say": "Trunk and branches",
+    "by": "mikoikoi",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/179807958"
+   },
+   {
+    "say": "Flowers",
+    "by": "Alice Shanks",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/247578895"
+   }
+  ]
+ },
+ {
+  "id": "northern-rata",
+  "name": "Northern rātā",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "A massive trunk made of roots joined together, and leathery leaves with a small notch at the tip.",
+  "look": "A giant that often starts as a seedling high in another tree and sends roots down around it. The old host may have rotted away inside.",
+  "bloom": "Red, brush-like flowers around November to January.",
+  "mix": {
+   "southern-rata": "Southern rātā leaves come to a point and it starts on the ground.",
+   "pohutukawa": "Pōhutukawa leaves are white and furry underneath, and it is a tree of the coast.",
+   "climbing-rata": "Climbing rātā are vines, with thinner stems and smaller leaves."
+  },
+  "latin": [
+   "Metrosideros robusta"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flowers",
+    "by": "Cara-Lisa Schloots",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/332557846"
+   },
+   {
+    "say": "Trunk",
+    "by": "Nicholas Allen",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/69189728"
+   },
+   {
+    "say": "Trees in flower",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/67347084"
+   },
+   {
+    "say": "Seed cases",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/21414708"
+   }
+  ]
+ },
+ {
+  "id": "southern-rata",
+  "name": "Southern rātā",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs",
+   "bark"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Glossy leaves that taper to a sharp point at both ends.",
+  "look": "A tree of wet and high country, most common in the west and south of the South Island. It turns whole hillsides red in a good summer.",
+  "bloom": "Red, brush-like flowers around November to January, heavy only in some years.",
+  "mix": {
+   "northern-rata": "Northern rātā leaves have a small notch at the tip."
+  },
+  "latin": [
+   "Metrosideros umbellata"
+  ],
+  "photos": [
+   {
+    "say": "Flowers and leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/9437580"
+   },
+   {
+    "say": "Leaves",
+    "by": "Richard Littauer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/142998505"
+   },
+   {
+    "say": "Tree in flower",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/67505317"
+   },
+   {
+    "say": "Buds",
+    "by": "Sarah Richardson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/18913955"
+   }
+  ]
+ },
+ {
+  "id": "pohutukawa",
+  "name": "Pōhutukawa",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs",
+   "pale"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "White, felty undersides to the leaves, and hanging bunches of roots.",
+  "look": "A wide, spreading tree of northern coasts and lake shores, often leaning over the water. It is also planted all over the country.",
+  "bloom": "Red, brush-like flowers around December.",
+  "mix": {
+   "northern-rata": "Northern rātā leaves are bare and green underneath, with a notch at the tip."
+  },
+  "latin": [
+   "Metrosideros excelsa"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flowers",
+    "by": "Yves Bas",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/43282784"
+   },
+   {
+    "say": "Leaves",
+    "by": "wild_wind",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/43541693"
+   },
+   {
+    "say": "Flower",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/4755073"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Ian Adams",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263737545"
+   }
+  ]
+ },
+ {
+  "id": "climbing-rata",
+  "name": "Climbing rātā",
+  "maori": "Akatea, akatorotoro and others",
+  "form": "climber",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "pairs",
+   "bark"
+  ],
+  "colours": [
+   "white",
+   "red"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Small, neat leaves in pairs, flat against a trunk.",
+  "look": "Several vines, all shown together here. They cling flat to trunks when young, then grow woody stems like ropes.",
+  "bloom": "Fluffy white or pink flowers, or scarlet on one kind, which flowers from late summer to winter.",
+  "mix": {
+   "northern-rata": "Northern rātā becomes a tree, with thicker, larger leaves."
+  },
+  "latin": [
+   "Metrosideros diffusa",
+   "Metrosideros perforata",
+   "Metrosideros fulgens"
+  ],
+  "photos": [
+   {
+    "say": "Climbing a trunk",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/16683165"
+   },
+   {
+    "say": "Scarlet kind in flower",
+    "by": "Irisa Hudson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/150185671"
+   },
+   {
+    "say": "White kind in flower",
+    "by": "Nicholas Allen",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/197767355"
+   },
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/16683167"
+   }
+  ]
+ },
+ {
+  "id": "kamahi",
+  "name": "Kāmahi",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "white",
+   "red"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Thick, blunt-toothed leaves in pairs. Leaves on young plants are often in threes.",
+  "look": "One of the most common trees in wet bush. The leaves are thick with blunt teeth, and often yellowish or tinged red.",
+  "bloom": "Creamy or pinkish spikes like small bottle brushes, mostly in spring and early summer, then reddish seed heads.",
+  "mix": {
+   "red-beech": "Beech leaves are not in pairs."
+  },
+  "latin": [
+   "Pterophylla racemosa",
+   "Weinmannia racemosa"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/265223025"
+   },
+   {
+    "say": "Flowers and seed heads",
+    "by": "Sarah Richardson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/67504851"
+   },
+   {
+    "say": "Leaves of a young tree",
+    "by": "Brett Sandford",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8409777"
+   },
+   {
+    "say": "Seed cases",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/198951459"
+   }
+  ]
+ },
+ {
+  "id": "tawa",
+  "name": "Tawa",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs",
+   "pale"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Long, thin, yellowish-green leaves with a bluish-white underside, on a smooth, dark trunk.",
+  "look": "A main tree of North Island bush and the top of the South Island. The canopy is light green and the leaves are slim, like a willow’s.",
+  "bloom": "Dark purple, plum-like fruit 2 to 3 cm long, in summer and autumn.",
+  "mix": {
+   "hinau": "Hīnau leaves are thicker, with shallow teeth and tiny pits underneath."
+  },
+  "latin": [
+   "Beilschmiedia tawa"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Angus Campbell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/256476491"
+   },
+   {
+    "say": "Branch",
+    "by": "Mark Roper",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/77575179"
+   },
+   {
+    "say": "Fruit and leaves",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/20546199"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/408431548"
+   }
+  ]
+ },
+ {
+  "id": "rewarewa",
+  "name": "Rewarewa",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Long, narrow, stiff leaves with coarse teeth. Look for brown pods like little canoes on the ground.",
+  "look": "A tall, narrow tree like a poplar, common where bush is growing back. The leaves are stiff and hard, and longer on young trees.",
+  "bloom": "Curled, rusty-red flowers in spring, full of honey.",
+  "mix": {
+   "lancewood": "Young lancewood leaves are far longer, dark and point down."
+  },
+  "also": "New Zealand honeysuckle",
+  "latin": [
+   "Knightia excelsa"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flower",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2455287"
+   },
+   {
+    "say": "Flower",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/141237994"
+   },
+   {
+    "say": "Seed pods",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/186668522"
+   },
+   {
+    "say": "Leaves of a young tree",
+    "by": "Kate McAlpine",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/48189280"
+   }
+  ]
+ },
+ {
+  "id": "hinau",
+  "name": "Hīnau",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "white",
+   "purple"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Little raised pits on the underside, beside the middle vein, and shallow teeth.",
+  "look": "A forest tree with leaves crowded near the ends of the twigs. They are leathery and about 10 cm long, with the edges curled back.",
+  "bloom": "Sprays of small, white, lily-of-the-valley flowers in spring and early summer, then purple-black fruit.",
+  "mix": {
+   "tawa": "Tawa leaves are thinner, with smooth edges and a bluish underside."
+  },
+  "latin": [
+   "Elaeocarpus dentatus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2856272"
+   },
+   {
+    "say": "Flowers",
+    "by": "Sunita Singh",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/191733893"
+   },
+   {
+    "say": "Underside of the leaves",
+    "by": "Jake Andersen",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/68845150"
+   },
+   {
+    "say": "Unripe fruit",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/38287102"
+   }
+  ]
+ },
+ {
+  "id": "pukatea",
+  "name": "Pukatea",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [],
+  "where": [
+   "low",
+   "wet"
+  ],
+  "tell": "Thin, flat walls of root at the base of the trunk, as high as your waist or more.",
+  "look": "A tall, pale-barked tree of wet gullies, in the North Island and the top of the South Island.",
+  "bloom": "Small, yellowish flowers in spring, then fluffy seeds that blow away.",
+  "mix": {
+   "pigeonwood": "Pigeonwood is a small tree with no root walls, and its leaves have fewer teeth."
+  },
+  "latin": [
+   "Laurelia novae-zelandiae"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Sigourney Juneau",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/104027910"
+   },
+   {
+    "say": "In the hand",
+    "by": "Jake Andersen",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/80078960"
+   },
+   {
+    "say": "Flowers",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/17274171"
+   },
+   {
+    "say": "Seeds and cases",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5166296"
+   }
+  ]
+ },
+ {
+  "id": "kohekohe",
+  "name": "Kohekohe",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Flowers and fruit that hang straight from the bare trunk and branches.",
+  "look": "A tree that looks tropical, mostly in warm, coastal bush. Each big leaf has three or four pairs of glossy, smooth-edged leaflets.",
+  "bloom": "Waxy, white, scented sprays from about March to June, then round green pods with orange seeds.",
+  "mix": {
+   "titoki": "Tītoki leaflets are smaller and duller, and it does not flower from the trunk."
+  },
+  "latin": [
+   "Didymocheton spectabilis",
+   "Dysoxylum spectabile"
+  ],
+  "photos": [
+   {
+    "say": "Leaf",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/175468871"
+   },
+   {
+    "say": "Flowers on the trunk",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/171488004"
+   },
+   {
+    "say": "Fruit on the trunk",
+    "by": "Andy McKay",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/21020087"
+   },
+   {
+    "say": "Flowers up close",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/27253970"
+   }
+  ]
+ },
+ {
+  "id": "karaka",
+  "name": "Karaka",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "yellow",
+   "red"
+  ],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "Large, thick leaves that shine as if polished, darker above than below.",
+  "look": "A thick, dark tree of the coast, often marking places where Māori lived and planted it.",
+  "bloom": "Orange fruit 3 to 4 cm long, from about January to April.",
+  "mix": {
+   "broadleaf": "Broadleaf leaves are rounder and yellower, with one side lower than the other at the stalk."
+  },
+  "warn": "The raw kernel inside the fruit is very poisonous to people and dogs.",
+  "care": true,
+  "latin": [
+   "Corynocarpus laevigatus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flowers",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/2311043"
+   },
+   {
+    "say": "Ripe fruit",
+    "by": "Murray Dawson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1296741"
+   },
+   {
+    "say": "Leaves and fruit",
+    "by": "ian_mcallan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263364234"
+   },
+   {
+    "say": "Young plant",
+    "by": "henry_id",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/276510661"
+   }
+  ]
+ },
+ {
+  "id": "titoki",
+  "name": "Tītoki",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Brown, furry pods that split to show a shiny black seed in red flesh, like a raspberry.",
+  "look": "A spreading tree of river flats and warm lowland bush, with dark bark. Each leaf has four to six pairs of leaflets.",
+  "bloom": "The red fruit is ripe from late spring to summer, a year after the flowers.",
+  "mix": {
+   "kohekohe": "Kohekohe leaflets are bigger and glossier, and its flowers come from the trunk."
+  },
+  "warn": "The seeds are poisonous.",
+  "care": true,
+  "latin": [
+   "Alectryon excelsus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263315722"
+   },
+   {
+    "say": "Ripe fruit",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/73830656"
+   },
+   {
+    "say": "One leaf",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263315722"
+   },
+   {
+    "say": "Flowers",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8844522"
+   }
+  ]
+ },
+ {
+  "id": "puriri",
+  "name": "Pūriri",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "fingers"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "Crinkled, shiny fingers with little bumps where the veins meet.",
+  "look": "A broad, heavy tree of the north. Each leaf has three to five large leaflets, dark, glossy and crinkled.",
+  "bloom": "Pink to red flowers and bright red fruit, at almost any time of year.",
+  "mix": {
+   "five-finger": "Five-finger leaflets have toothed edges and are not crinkled."
+  },
+  "isle": "N",
+  "latin": [
+   "Vitex lucens"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "hjcjim",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/22983549"
+   },
+   {
+    "say": "Flowers",
+    "by": "Leon Billows",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/92533291"
+   },
+   {
+    "say": "Fruit",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19812218"
+   },
+   {
+    "say": "Trunk and branches",
+    "by": "Richard Littauer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/142351461"
+   }
+  ]
+ },
+ {
+  "id": "nikau",
+  "name": "Nīkau",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "red",
+   "purple"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "A bulge at the top of the trunk, just below the fronds.",
+  "look": "The only palm that grows wild on the mainland. The fronds stand up like a shaving brush from a smooth, ringed, green trunk.",
+  "bloom": "Pinkish-mauve flower sprays below the fronds, then red berries.",
+  "latin": [
+   "Rhopalostylis sapida"
+  ],
+  "photos": [
+   {
+    "say": "Trunk and crown",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/38624939"
+   },
+   {
+    "say": "Fronds",
+    "by": "Archie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/329264998"
+   },
+   {
+    "say": "Flowers",
+    "by": "Grey Smith",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19884696"
+   },
+   {
+    "say": "Ripe berries",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/1547146"
+   }
+  ]
+ },
+ {
+  "id": "cabbage-tree",
+  "name": "Cabbage tree",
+  "maori": "Tī kōuka",
+  "form": "tree",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [
+   "bark"
+  ],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "open",
+   "wet",
+   "low"
+  ],
+  "tell": "Leaves 2 to 6 cm wide in round tufts, on a trunk that usually branches.",
+  "look": "A tree of open and wet ground, with a corky trunk and round heads of long, narrow leaves.",
+  "bloom": "Large sprays of small, white, sweet-smelling flowers in spring and early summer, then whitish berries.",
+  "mix": {
+   "mountain-cabbage-tree": "Mountain cabbage tree has much wider leaves with a coloured middle rib, and usually one big head."
+  },
+  "latin": [
+   "Cordyline australis"
+  ],
+  "photos": [
+   {
+    "say": "Whole tree",
+    "by": "Katja Schulz",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/18440652"
+   },
+   {
+    "say": "Flowers",
+    "by": "Arnim Littek",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/101749151"
+   },
+   {
+    "say": "Grove of trees",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/272083770"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/45853768"
+   }
+  ]
+ },
+ {
+  "id": "mountain-cabbage-tree",
+  "name": "Mountain cabbage tree",
+  "maori": "Tōī",
+  "form": "tree",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "white",
+   "purple"
+  ],
+  "where": [
+   "high"
+  ],
+  "tell": "Leaves up to 15 cm wide, with a yellow, orange or red middle rib and a bluish underside.",
+  "look": "A heavy, dark cabbage tree of wet mountain bush, usually with one huge head of leaves.",
+  "bloom": "A big, tight, hanging flower head below the leaves in early summer, then blue-purple berries.",
+  "mix": {
+   "cabbage-tree": "Cabbage tree leaves are narrow, and its trunk usually branches.",
+   "mountain-neinei": "Mountain neinei leaves are narrower and taper to a long, curled point."
+  },
+  "latin": [
+   "Cordyline indivisa"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Javier",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/281397654"
+   },
+   {
+    "say": "Leaves",
+    "by": "Joe Potter Butler",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/30218396"
+   },
+   {
+    "say": "Flower head",
+    "by": "catchwords",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/255851702"
+   },
+   {
+    "say": "Leaves from the side",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/138079643"
+   }
+  ]
+ },
+ {
+  "id": "mahoe",
+  "name": "Māhoe",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "bark"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Fallen leaves that have rotted to lacy skeletons on the ground underneath.",
+  "look": "A very common small tree with thin, bright green, finely toothed leaves. The trunk often looks white with lichen.",
+  "bloom": "Tiny yellowish flowers straight on the twigs, then bright violet berries.",
+  "mix": {
+   "hangehange": "Hangehange leaves are in pairs, with smooth edges.",
+   "wineberry": "Wineberry leaves are heart-shaped, with red stalks and sharp teeth."
+  },
+  "also": "Whiteywood",
+  "latin": [
+   "Melicytus ramiflorus"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Julia Palmer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/211965158"
+   },
+   {
+    "say": "Berries",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/267803871"
+   },
+   {
+    "say": "A leaf skeleton",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/250240114"
+   },
+   {
+    "say": "Flowers",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/196979153"
+   }
+  ]
+ },
+ {
+  "id": "five-finger",
+  "name": "Five-finger",
+  "maori": "Whauwhaupaku",
+  "form": "tree",
+  "leaf": [
+   "fingers"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Each finger has its own little stalk.",
+  "look": "A small, round-headed tree common in young bush. Each leaf has five to seven leathery, toothed leaflets.",
+  "bloom": "Round heads of small flowers in winter and spring, then purple-black berries.",
+  "mix": {
+   "mountain-five-finger": "On mountain five-finger, the fingers have hardly any stalk of their own, and there are usually three to five.",
+   "pate": "Patē leaflets are thin and soft, with fine, sharp teeth."
+  },
+  "latin": [
+   "Neopanax arboreus",
+   "Pseudopanax arboreus"
+  ],
+  "photos": [
+   {
+    "say": "Leaf",
+    "by": "jack12347",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/266862314"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/38286621"
+   },
+   {
+    "say": "Flowers",
+    "by": "Colin Meurk",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/387405187"
+   },
+   {
+    "say": "Beside a hand",
+    "by": "Andrew Poad",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/273680922"
+   }
+  ]
+ },
+ {
+  "id": "mountain-five-finger",
+  "name": "Mountain five-finger",
+  "maori": "Orihou",
+  "form": "tree",
+  "leaf": [
+   "fingers"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "high"
+  ],
+  "tell": "Three to five thick, toothed fingers that join with hardly any stalk of their own.",
+  "look": "A small tree of cool, high bush. Deer eat it, so it is often seen only up on logs and banks.",
+  "bloom": "Round heads of small flowers, then dark purple berries.",
+  "mix": {
+   "five-finger": "Each finger of five-finger has a clear stalk, and it grows lower down."
+  },
+  "latin": [
+   "Neopanax colensoi",
+   "Pseudopanax colensoi"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Javier",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/281712975"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/3685558"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/300877580"
+   },
+   {
+    "say": "Branch",
+    "by": "Alan Weakley",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/339514900"
+   }
+  ]
+ },
+ {
+  "id": "lancewood",
+  "name": "Lancewood",
+  "maori": "Horoeka",
+  "form": "tree",
+  "leaf": [
+   "strap",
+   "toothed"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Dark, saw-edged leaves up to 1 m long, with a pale stripe down the middle. Grown trees have a trunk with twisted ridges.",
+  "look": "Two plants in one. A young tree is a thin pole with long, stiff leaves that point down like the ribs of a broken umbrella. After 15 to 20 years it grows a round head of shorter leaves.",
+  "bloom": "Round heads of small flowers in summer and autumn, then purple-black berries.",
+  "mix": {
+   "rewarewa": "Rewarewa leaves are shorter and wider, and point up or out."
+  },
+  "latin": [
+   "Pseudopanax crassifolius"
+  ],
+  "photos": [
+   {
+    "say": "Leaves of a young tree",
+    "by": "Julia Palmer",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/211976730"
+   },
+   {
+    "say": "Grown trees",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/280943236"
+   },
+   {
+    "say": "Young and grown trees",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166746617"
+   },
+   {
+    "say": "Grown leaves and fruit",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/14409394"
+   }
+  ]
+ },
+ {
+  "id": "pate",
+  "name": "Patē",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "fingers"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "purple",
+   "white"
+  ],
+  "where": [
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Thin, floppy fingers with fine, sharp teeth like a saw.",
+  "look": "A soft-looking small tree of damp, shady gullies and stream sides. Each leaf has up to nine leaflets, often seven.",
+  "bloom": "Wide, drooping sprays of tiny flowers in late summer, then small white to purple berries.",
+  "mix": {
+   "five-finger": "Five-finger leaflets are thick and leathery, with coarser teeth."
+  },
+  "also": "Seven-finger",
+  "latin": [
+   "Schefflera digitata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/330915228"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/126309617"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5174282"
+   },
+   {
+    "say": "A young plant with cut leaves",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/37806732"
+   }
+  ]
+ },
+ {
+  "id": "broadleaf",
+  "name": "Broadleaf",
+  "maori": "Kāpuka or pāpāuma",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Rounded leaves with a yellow stalk, where one side often starts a little lower than the other.",
+  "look": "A tree with rough bark and thick, shiny, yellow-green leaves. It often starts on logs or in the forks of other trees.",
+  "bloom": "Tiny flowers in spring, then small, dark purple berries.",
+  "mix": {
+   "karaka": "Karaka leaves are darker and longer, and it grows near the coast."
+  },
+  "latin": [
+   "Griselinia littoralis"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/210650489"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/400575"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Tim Park",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/353373"
+   },
+   {
+    "say": "Flowers and yellow stalk",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/188420038"
+   }
+  ]
+ },
+ {
+  "id": "tree-fuchsia",
+  "name": "Tree fuchsia",
+  "maori": "Kōtukutuku",
+  "form": "tree",
+  "leaf": [
+   "toothed",
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pale",
+   "bark"
+  ],
+  "colours": [
+   "purple",
+   "red"
+  ],
+  "where": [
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Thin, papery, orange-brown bark that hangs off in strips, on a twisted trunk.",
+  "look": "The largest fuchsia in the world, common beside streams. It drops many or all of its leaves in winter in colder places.",
+  "bloom": "Hanging flowers that turn from green to purple-red, with blue pollen, around August to December, then dark, juicy berries.",
+  "mix": {
+   "wineberry": "Wineberry leaves are heart-shaped with sharp teeth, and its bark does not peel."
+  },
+  "latin": [
+   "Fuchsia excorticata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/301835775"
+   },
+   {
+    "say": "Bark",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/209028534"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/30972152"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5395016"
+   }
+  ]
+ },
+ {
+  "id": "wineberry",
+  "name": "Wineberry",
+  "maori": "Makomako",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red",
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high",
+   "open"
+  ],
+  "tell": "Thin, heart-shaped leaves with sharp, uneven teeth and reddish stalks.",
+  "look": "A quick-growing small tree of slips, stream banks and clearings.",
+  "bloom": "Clouds of small pink flowers in spring, then red to black berries.",
+  "mix": {
+   "mahoe": "Māhoe leaves are longer and not heart-shaped, with fine, even teeth.",
+   "mountain-ribbonwood": "Mountain ribbonwood has large, white flowers, and star-shaped hairs on the leaves."
+  },
+  "latin": [
+   "Aristotelia serrata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/4739332"
+   },
+   {
+    "say": "A whole leaf",
+    "by": "danrob",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/64421997"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/410219161"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/116057164"
+   }
+  ]
+ },
+ {
+  "id": "lemonwood",
+  "name": "Lemonwood",
+  "maori": "Tarata",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "smell",
+   "wavy"
+  ],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Wavy-edged leaves with a pale middle vein, which smell of lemon when crushed.",
+  "look": "A tidy tree with light yellow-green leaves and pale bark.",
+  "bloom": "Bunches of scented yellow flowers in spring, then small green pods that turn black.",
+  "mix": {
+   "kohuhu": "Kōhūhū leaves are shorter and greyer, on black twigs, with no strong lemon smell."
+  },
+  "latin": [
+   "Pittosporum eugenioides"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/188331739"
+   },
+   {
+    "say": "Flowers",
+    "by": "Colin Meurk",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/404008118"
+   },
+   {
+    "say": "Seed pods",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5133201"
+   }
+  ]
+ },
+ {
+  "id": "kohuhu",
+  "name": "Kōhūhū",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "wavy"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low",
+   "open",
+   "high"
+  ],
+  "tell": "Dark, nearly black twigs against light green, wavy leaves.",
+  "look": "A small, bushy tree with pale, thin, shiny leaves.",
+  "bloom": "Tiny, dark red to black flowers in spring, scented at night, then round pods with sticky black seeds.",
+  "mix": {
+   "mapou": "Māpou twigs are red.",
+   "lemonwood": "Lemonwood leaves are longer, with a lemon smell."
+  },
+  "also": "Black matipo",
+  "latin": [
+   "Pittosporum tenuifolium"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and dark twigs",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/51191796"
+   },
+   {
+    "say": "Flowers",
+    "by": "Murray Dawson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/296411208"
+   },
+   {
+    "say": "Seed pods",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39192529"
+   }
+  ]
+ },
+ {
+  "id": "mapou",
+  "name": "Māpou",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "wavy",
+   "blotchy"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Red twigs and leaf stalks, and wavy leaves with small dots or purple spots.",
+  "look": "A small, bushy tree of drier bush and edges, with light, wavy leaves.",
+  "bloom": "Tiny whitish flowers along the twigs, then small dark berries packed close to the stem.",
+  "mix": {
+   "kohuhu": "Kōhūhū twigs are nearly black."
+  },
+  "also": "Red matipo",
+  "latin": [
+   "Myrsine australis"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and red twigs",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/38353456"
+   },
+   {
+    "say": "A twig in the hand",
+    "by": "Scott",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/67384097"
+   },
+   {
+    "say": "Flowers",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/68746794"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5078305"
+   }
+  ]
+ },
+ {
+  "id": "horopito",
+  "name": "Horopito",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pale",
+   "blotchy",
+   "smell"
+  ],
+  "colours": [
+   "purple",
+   "yellow"
+  ],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Yellow-green leaves blotched with red, and bluish-white underneath. A chewed bit of leaf is hot like pepper.",
+  "look": "A shrub or small tree of mountain bush, often thick where deer have eaten everything else.",
+  "bloom": "Small greenish-yellow flowers in spring, then dark red to black berries.",
+  "mix": {
+   "mapou": "Māpou leaves are wavy and green underneath, with red twigs."
+  },
+  "also": "Pepper tree",
+  "latin": [
+   "Pseudowintera colorata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/15547358"
+   },
+   {
+    "say": "Both sides of the leaves",
+    "by": "naturewatchwidow",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/108420987"
+   },
+   {
+    "say": "Flower",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1919046"
+   },
+   {
+    "say": "Berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/3121818"
+   }
+  ]
+ },
+ {
+  "id": "kawakawa",
+  "name": "Kawakawa",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "smell"
+  ],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Heart-shaped leaves full of caterpillar holes, on dark, jointed stems that zigzag.",
+  "look": "A shrub of shady, frost-free bush. The leaves have veins that spread from the stalk like the lines of a hand.",
+  "bloom": "Upright spikes like thin candles, which turn orange when ripe in summer.",
+  "mix": {
+   "wineberry": "Wineberry leaves have sharp teeth."
+  },
+  "latin": [
+   "Piper excelsum",
+   "Macropiper excelsum"
+  ],
+  "photos": [
+   {
+    "say": "Leaves with holes",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/2557765"
+   },
+   {
+    "say": "Leaves",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/359998508"
+   },
+   {
+    "say": "Fruit",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/193102756"
+   }
+  ]
+ },
+ {
+  "id": "kowhai",
+  "name": "Kōwhai",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "feather"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "Rows of tiny leaflets, and dry pods like strings of beads.",
+  "look": "A graceful tree of river banks, coasts and open bush, with many small, rounded leaflets. Several kinds look much the same.",
+  "bloom": "Hanging golden-yellow flowers from about July to November.",
+  "warn": "The hard yellow seeds are poisonous if they are crushed or chewed.",
+  "care": true,
+  "latin": [
+   "Sophora microphylla",
+   "Sophora tetraptera"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/254943979"
+   },
+   {
+    "say": "Flowers",
+    "by": "Joe Potter Butler",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/137121579"
+   },
+   {
+    "say": "Flowers close up",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/4076796"
+   },
+   {
+    "say": "Leaves and seed pods",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/76081515"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2651543"
+   }
+  ]
+ },
+ {
+  "id": "manuka",
+  "name": "Mānuka",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles",
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "prickly",
+   "smell",
+   "bark"
+  ],
+  "colours": [
+   "white",
+   "red"
+  ],
+  "where": [
+   "open",
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Small leaves that prick, and hard woody seed cups, as big as a pea, that stay on the twigs all year.",
+  "look": "A shrub or small tree of open, poor or wet ground, up to the edge of the tops.",
+  "bloom": "White flowers with a dark centre, sometimes pink, one by one along the twigs, mostly September to February.",
+  "mix": {
+   "kanuka": "Kānuka leaves are soft to grab, its flowers are smaller and in bunches, and its seed cups are tiny."
+  },
+  "also": "Tea tree",
+  "latin": [
+   "Leptospermum scoparium"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Joe Potter Butler",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/49775715"
+   },
+   {
+    "say": "Flowers",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/4397718"
+   },
+   {
+    "say": "Seed cups",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/251150728"
+   },
+   {
+    "say": "In flower",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/1720730"
+   }
+  ]
+ },
+ {
+  "id": "kanuka",
+  "name": "Kānuka",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "needles",
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "smell",
+   "bark"
+  ],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "open",
+   "low"
+  ],
+  "tell": "Small leaves that feel soft when you grab a handful.",
+  "look": "A taller tree than mānuka, often covering whole hillsides, with bark in long, thin strips.",
+  "bloom": "Small white flowers in thick bunches, mostly November to February. The tiny seed cups soon drop.",
+  "mix": {
+   "manuka": "Mānuka leaves prick, its flowers are bigger and single, and it keeps its hard seed cups."
+  },
+  "also": "White tea tree",
+  "latin": [
+   "Kunzea ericoides",
+   "Kunzea robusta",
+   "Kunzea serotina"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Angus Campbell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/220832212"
+   },
+   {
+    "say": "Flowers",
+    "by": "Chris Yesson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/281301580"
+   },
+   {
+    "say": "Trunks",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/36311016"
+   },
+   {
+    "say": "Trees shaped by wind",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/10286458"
+   }
+  ]
+ },
+ {
+  "id": "mountain-ribbonwood",
+  "name": "Mountain ribbonwood",
+  "maori": "Houhere",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "high",
+   "open"
+  ],
+  "tell": "Thin, heart-shaped, deeply toothed leaves with a long point.",
+  "look": "A small, soft-leaved tree of South Island mountain gullies and slips. It is one of the few native trees to lose all its leaves in winter.",
+  "bloom": "Large, white, cherry-like flowers from about December to March.",
+  "mix": {
+   "wineberry": "Wineberry has small pink flowers and reddish leaf stalks."
+  },
+  "isle": "S",
+  "latin": [
+   "Hoheria glabrata",
+   "Hoheria lyallii"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/258208109"
+   },
+   {
+    "say": "Flowers",
+    "by": "Lisa Bennett",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1377053"
+   },
+   {
+    "say": "Leaves up close",
+    "by": "Heidi Meudt",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/103560815"
+   },
+   {
+    "say": "Seed heads",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263461290"
+   }
+  ]
+ },
+ {
+  "id": "putaputaweta",
+  "name": "Marbleleaf",
+  "maori": "Putaputāwētā",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 2,
+  "signs": [
+   "blotchy"
+  ],
+  "colours": [
+   "white",
+   "purple"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Leaves marbled in light and dark green, on twigs that zigzag when young.",
+  "look": "A small tree of damp bush and stream sides. Wētā live in holes that pūriri moth grubs leave in the trunk.",
+  "bloom": "Flat bunches of small white flowers in spring and summer, then round black berries with a ring around them.",
+  "mix": {
+   "mahoe": "Māhoe leaves are longer and plain green."
+  },
+  "latin": [
+   "Carpodetus serratus"
+  ],
+  "photos": [
+   {
+    "say": "Marbled leaves",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/169312256"
+   },
+   {
+    "say": "Flowers",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/197675017"
+   },
+   {
+    "say": "Leaves of a young plant",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/164928448"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/24925733"
+   }
+  ]
+ },
+ {
+  "id": "rangiora",
+  "name": "Rangiora",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 4,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "A leaf as big as a plate and white as paper underneath.",
+  "look": "A shrub with very large, soft, pale green leaves, common on banks and bush edges.",
+  "bloom": "Big sprays of tiny cream flowers from about August to October.",
+  "warn": "Poisonous to eat. It is known for harming farm animals, and the young tips are the worst.",
+  "care": true,
+  "latin": [
+   "Brachyglottis repanda"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Rose Zappa",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/36810916"
+   },
+   {
+    "say": "Underside of a leaf",
+    "by": "Rose Zappa",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/36810916"
+   },
+   {
+    "say": "Flowers",
+    "by": "wild_wind",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/61929891"
+   }
+  ]
+ },
+ {
+  "id": "hangehange",
+  "name": "Hangehange",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Soft, shiny, light green leaves in pairs, with smooth edges and a pointed tip.",
+  "look": "A bushy shrub under the trees, very common in the northern half of the North Island.",
+  "bloom": "Tiny greenish-white, scented flowers along the twigs in spring, then small black pods.",
+  "mix": {
+   "mahoe": "Māhoe leaves are toothed and not in pairs.",
+   "karamu": "Karamū leaves are thicker and darker, with a small triangle on the stem between each pair."
+  },
+  "latin": [
+   "Geniostoma ligustrifolium",
+   "Geniostoma rupestre"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flowers",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/16545562"
+   },
+   {
+    "say": "Flowers",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/17892124"
+   },
+   {
+    "say": "Seed pods",
+    "by": "Cara-Lisa Schloots",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/106367006"
+   }
+  ]
+ },
+ {
+  "id": "karamu",
+  "name": "Karamū",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low",
+   "open",
+   "high"
+  ],
+  "tell": "Leaves in pairs, with a small triangular scale on the stem between them.",
+  "look": "A shrub or small tree with thick, glossy leaves, common in young bush. Shining karamū is shown here too.",
+  "bloom": "Thick bunches of orange-red berries, mostly in autumn and winter.",
+  "mix": {
+   "stinkwood": "Stinkwood has a rotten smell when a leaf is crushed.",
+   "hangehange": "Hangehange leaves are thinner, softer and lighter."
+  },
+  "latin": [
+   "Coprosma robusta",
+   "Coprosma lucida"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/415388647"
+   },
+   {
+    "say": "Upper side of a leaf",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/250240083"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39396635"
+   },
+   {
+    "say": "Tree with berries",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/270574269"
+   }
+  ]
+ },
+ {
+  "id": "stinkwood",
+  "name": "Stinkwood",
+  "maori": "Hūpiro",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs",
+   "smell"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "low"
+  ],
+  "tell": "Crush a leaf and it smells of rotten eggs or cabbage. The leaves are in pairs.",
+  "look": "A slender shrub of cool, wet bush, plain to look at.",
+  "bloom": "Orange-red berries, one at a time, in autumn.",
+  "mix": {
+   "karamu": "Karamū leaves are thicker and glossier, with no bad smell."
+  },
+  "latin": [
+   "Coprosma foetidissima"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/145645922"
+   },
+   {
+    "say": "Leaves in pairs",
+    "by": "Max G.W. Verheij",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/165228850"
+   },
+   {
+    "say": "Berries",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/343415490"
+   },
+   {
+    "say": "Flower",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/188490156"
+   }
+  ]
+ },
+ {
+  "id": "pigeonwood",
+  "name": "Pigeonwood",
+  "maori": "Porokaiwhiri",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Leaves in pairs with a few widely spaced teeth, and dark twigs.",
+  "look": "A small tree of damp lowland bush with dark, shiny leaves.",
+  "bloom": "Greenish flowers in spring, then bright orange-red berries that take about a year to ripen.",
+  "mix": {
+   "pukatea": "Pukatea grows much taller, with walls of root at its base, and has a tooth all the way round the leaf.",
+   "karamu": "Karamū leaves have no teeth."
+  },
+  "latin": [
+   "Hedycarya arborea"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Emily Roberts",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/158575321"
+   },
+   {
+    "say": "A whole leaf",
+    "by": "Shaun",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/107916628"
+   },
+   {
+    "say": "Berries",
+    "by": "Sarah Richardson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39670820"
+   },
+   {
+    "say": "Flowers",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/331376505"
+   }
+  ]
+ },
+ {
+  "id": "koromiko",
+  "name": "Koromiko",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "white",
+   "purple"
+  ],
+  "where": [
+   "open",
+   "low",
+   "high"
+  ],
+  "tell": "Long, narrow leaves, each pair at right angles to the next.",
+  "look": "A soft shrub of banks, slips and stream edges. There are about a hundred kinds of hebe, and this is the most common long-leaved one.",
+  "bloom": "White to pale purple spikes like a cat’s tail, mostly in summer and autumn.",
+  "also": "Hebe",
+  "latin": [
+   "Veronica stricta",
+   "Veronica salicifolia",
+   "Hebe stricta",
+   "Hebe salicifolia"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/343529"
+   },
+   {
+    "say": "Flowers",
+    "by": "Andy McKay",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/210441108"
+   },
+   {
+    "say": "Flower spikes",
+    "by": "marshall_nz",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/344632863"
+   },
+   {
+    "say": "Seed heads",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166368436"
+   }
+  ]
+ },
+ {
+  "id": "tutu",
+  "name": "Tutu",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "purple"
+  ],
+  "where": [
+   "open",
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Square stems, leaves in pairs with no stalk, and long, hanging strings of black berries.",
+  "look": "A soft, arching shrub of slips, stream beds and track edges. The leaves sit in pairs along drooping branches, so a branch can look like one big fern frond.",
+  "bloom": "Hanging tassels of tiny flowers in spring, then strings of shiny purple-black berries in summer and autumn.",
+  "mix": {
+   "koromiko": "Koromiko flowers stand out in spikes, and its stems are round."
+  },
+  "warn": "Deadly poisonous. Every part except the juice of the berries can kill, and the seeds inside the berries are among the worst. Never eat any of it.",
+  "care": true,
+  "latin": [
+   "Coriaria arborea"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/27525598"
+   },
+   {
+    "say": "Fruit",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/106422194"
+   },
+   {
+    "say": "Flowers",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/4924949"
+   },
+   {
+    "say": "Whole branch",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/26234929"
+   }
+  ]
+ },
+ {
+  "id": "tree-nettle",
+  "name": "Tree nettle",
+  "maori": "Ongaonga",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs",
+   "prickly"
+  ],
+  "colours": [],
+  "where": [
+   "low",
+   "open"
+  ],
+  "tell": "Pale, narrow, coarsely toothed leaves covered in stiff white spines.",
+  "look": "A tangled shrub of bush edges, river flats and clearings, up to 3 m high or more.",
+  "bloom": "Small green tassels.",
+  "warn": "Do not touch. A sting can hurt or feel numb for days. A lot of stings can upset balance and breathing. A hunter died after walking through it in the Ruahines in 1961, and it can kill dogs. If someone feels unwell after being stung, get medical help.",
+  "care": true,
+  "latin": [
+   "Urtica ferox"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and spines",
+    "by": "Jenny Saito",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/146099753"
+   },
+   {
+    "say": "Whole plant",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/36789082"
+   },
+   {
+    "say": "Stinging spines",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/336448045"
+   },
+   {
+    "say": "A thick patch",
+    "by": "Sarah Richardson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/35879811"
+   }
+  ]
+ },
+ {
+  "id": "leatherwood",
+  "name": "Leatherwood",
+  "maori": "Tūpare",
+  "form": "tree",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "red",
+   "yellow"
+  ],
+  "where": [
+   "tops",
+   "high"
+  ],
+  "tell": "Thick, stiff, saw-edged leaves with white or buff felt underneath.",
+  "look": "The tough, tangled scrub at the bush edge, worst in the Tararuas and Ruahines. The branches are springy and very hard to push through.",
+  "bloom": "Dark red to yellowish, button-like flowers in summer.",
+  "mix": {
+   "broadleaf": "Broadleaf leaves have smooth edges and are green underneath."
+  },
+  "latin": [
+   "Olearia colensoi"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Connor Sydney (Squid)",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/333691920"
+   },
+   {
+    "say": "Underside of a leaf",
+    "by": "Joe Potter Butler",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/11714342"
+   },
+   {
+    "say": "Flowers",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19526895"
+   },
+   {
+    "say": "Scrub on the tops",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/225460124"
+   }
+  ]
+ },
+ {
+  "id": "inaka",
+  "name": "Inaka",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "strap"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "tops",
+   "high"
+  ],
+  "tell": "Leaves like grass, on a woody shrub.",
+  "look": "A stiff shrub with upright branches, each ending in a brush of thin leaves. It can be green, bronze or reddish.",
+  "bloom": "Small white flowers in short spikes, in summer.",
+  "mix": {
+   "mountain-neinei": "Mountain neinei has much bigger heads, with leaves 30 cm or longer."
+  },
+  "also": "Grass tree",
+  "latin": [
+   "Dracophyllum longifolium"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/201216540"
+   },
+   {
+    "say": "Whole shrub",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/257501112"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2451762"
+   },
+   {
+    "say": "A twig in the hand",
+    "by": "Blaire Shadforth",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/332545218"
+   }
+  ]
+ },
+ {
+  "id": "mountain-neinei",
+  "name": "Mountain neinei",
+  "maori": "",
+  "form": "tree",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [
+   "bark"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "high",
+   "tops"
+  ],
+  "tell": "Big tufts like the top of a pineapple, with a pile of dead, curled leaves underneath.",
+  "look": "A small tree that looks as if it came from a children’s book, with bare branches like a candlestick.",
+  "bloom": "A tall, reddish spike from the middle of a tuft, in summer.",
+  "mix": {
+   "mountain-cabbage-tree": "Mountain cabbage tree has far wider leaves with a coloured middle rib.",
+   "inaka": "Inaka leaves are much shorter and thinner."
+  },
+  "also": "Pineapple tree",
+  "latin": [
+   "Dracophyllum traversii"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "sarah-wilcox",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/101176658"
+   },
+   {
+    "say": "Whole tree",
+    "by": "Hannah Rogers",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/232864960"
+   },
+   {
+    "say": "Flower spike",
+    "by": "Jonas Sielenkämper",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/253686420"
+   },
+   {
+    "say": "Branches",
+    "by": "Max G.W. Verheij",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/164288365"
+   }
+  ]
+ },
+ {
+  "id": "snowberry",
+  "name": "Snowberry",
+  "maori": "Koropuka",
+  "form": "small",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 1,
+  "signs": [],
+  "colours": [
+   "white",
+   "red"
+  ],
+  "where": [
+   "tops",
+   "high",
+   "open"
+  ],
+  "tell": "Stiff, round, finely toothed little leaves with fat white or pink berries.",
+  "look": "Small shrubs of the tops and open banks, from a flat mat to about waist high. Two kinds are shown here.",
+  "bloom": "Tiny white bells in summer, then white, pink or red berries in autumn.",
+  "latin": [
+   "Gaultheria depressa",
+   "Gaultheria antipoda"
+  ],
+  "photos": [
+   {
+    "say": "Bush snowberry",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1335275"
+   },
+   {
+    "say": "Mountain snowberry",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/72857023"
+   },
+   {
+    "say": "Flowers",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1055930"
+   },
+   {
+    "say": "A low mat",
+    "by": "naturewatchwidow",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19900757"
+   }
+  ]
+ },
+ {
+  "id": "supplejack",
+  "name": "Supplejack",
+  "maori": "Kareao",
+  "form": "climber",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Smooth, dark, jointed canes as thick as a finger, often with no leaves in sight.",
+  "look": "The black vines that tangle up lowland bush and catch your pack.",
+  "bloom": "Small greenish flowers in summer, then bright red berries through much of the year.",
+  "latin": [
+   "Ripogonum scandens"
+  ],
+  "photos": [
+   {
+    "say": "Stems",
+    "by": "Mark Roper",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/91195002"
+   },
+   {
+    "say": "Leaves",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/140310388"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/3969724"
+   },
+   {
+    "say": "Flowers",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/67105652"
+   }
+  ]
+ },
+ {
+  "id": "bush-lawyer",
+  "name": "Bush lawyer",
+  "maori": "Tātarāmoa",
+  "form": "climber",
+  "leaf": [
+   "fingers",
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [
+   "prickly"
+  ],
+  "colours": [
+   "white",
+   "yellow",
+   "red"
+  ],
+  "where": [
+   "low",
+   "high",
+   "open"
+  ],
+  "tell": "Three to five toothed leaflets, with small, hooked, backward prickles on the stems and stalks.",
+  "look": "Scrambling vines that will not let go once they have you. Several kinds look alike.",
+  "bloom": "Sprays of small white flowers in spring, then yellow to red berries like tiny blackberries.",
+  "mix": {
+   "clematis": "Clematis has three leaflets and no prickles."
+  },
+  "latin": [
+   "Rubus cissoides",
+   "Rubus australis",
+   "Rubus schmidelioides"
+  ],
+  "photos": [
+   {
+    "say": "Leaves and flowers",
+    "by": "Joe Potter Butler",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/17514459"
+   },
+   {
+    "say": "Narrow-leaved kind",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39440238"
+   },
+   {
+    "say": "Berries",
+    "by": "Archie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/339989077"
+   },
+   {
+    "say": "Another kind in flower",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8416244"
+   }
+  ]
+ },
+ {
+  "id": "kiekie",
+  "name": "Kiekie",
+  "maori": "",
+  "form": "climber",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "low",
+   "wet"
+  ],
+  "tell": "Long, narrow, finely toothed leaves in tufts, on thick, ringed stems that cling with roots.",
+  "look": "A thick climber that covers trunks and wet banks with bunches of long, drooping leaves.",
+  "bloom": "White, fleshy flower parts in spring, once a treat for Māori.",
+  "mix": {
+   "perching-lily": "Perching lilies sit in one big clump, with wider leaves and no climbing stem."
+  },
+  "latin": [
+   "Freycinetia banksii"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Rock McLaren",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/419442927"
+   },
+   {
+    "say": "Climbing a trunk",
+    "by": "Hannah Rogers",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/148910204"
+   },
+   {
+    "say": "Flower",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/16958094"
+   },
+   {
+    "say": "Fruit",
+    "by": "Sunita Singh",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/169143689"
+   }
+  ]
+ },
+ {
+  "id": "clematis",
+  "name": "Bush clematis",
+  "maori": "Puawānanga",
+  "form": "climber",
+  "leaf": [
+   "fingers",
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [
+   "pairs"
+  ],
+  "colours": [
+   "white"
+  ],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "Leaves in threes, each leaflet smooth and leathery, on a grooved, ropy stem.",
+  "look": "A vine that is hard to notice until it flowers over the tops of the trees.",
+  "bloom": "Large, starry white flowers from about August to November, then fluffy seed heads.",
+  "mix": {
+   "bush-lawyer": "Bush lawyer has hooked prickles."
+  },
+  "latin": [
+   "Clematis paniculata"
+  ],
+  "photos": [
+   {
+    "say": "Flowers",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/17052015"
+   },
+   {
+    "say": "Leaves",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/259159538"
+   },
+   {
+    "say": "Vine in flower",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1043789"
+   },
+   {
+    "say": "Seed heads",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/190882961"
+   }
+  ]
+ },
+ {
+  "id": "perching-lily",
+  "name": "Perching lily",
+  "maori": "Kahakaha",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "red",
+   "yellow"
+  ],
+  "where": [
+   "low"
+  ],
+  "tell": "Wide, arching leaves that are black at the base, where they hold water.",
+  "look": "Big, grassy clumps that sit in the forks of old trees like giant nests. You will also find them fallen on the track.",
+  "bloom": "Drooping yellowish sprays, then small red berries.",
+  "mix": {
+   "kiekie": "Kiekie has climbing stems and narrower leaves."
+  },
+  "latin": [
+   "Astelia hastata",
+   "Collospermum hastatum"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Katja Schulz",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/18048212"
+   },
+   {
+    "say": "Black leaf bases",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/14181018"
+   },
+   {
+    "say": "High on a trunk",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/165062230"
+   },
+   {
+    "say": "Flowers",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5166300"
+   },
+   {
+    "say": "Berries",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5784569"
+   }
+  ]
+ },
+ {
+  "id": "harakeke",
+  "name": "Flax",
+  "maori": "Harakeke",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "wet",
+   "open",
+   "low"
+  ],
+  "tell": "Seed pods that stand upright on a tall, dark stalk and are not twisted.",
+  "look": "Large, upright fans of stiff leaves up to 3 m long, mostly in wet ground.",
+  "bloom": "Dull red flowers in late spring and summer, busy with tūī.",
+  "mix": {
+   "mountain-flax": "Mountain flax is smaller and droopier, with long, twisted pods that hang down."
+  },
+  "latin": [
+   "Phormium tenax"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Colin Meurk",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/410889919"
+   },
+   {
+    "say": "Flowers",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/192313299"
+   },
+   {
+    "say": "Seed pods",
+    "by": "Arnim Littek",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/261071741"
+   },
+   {
+    "say": "A tūī on the flowers",
+    "by": "Lisa Bennett",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/1154424"
+   }
+  ]
+ },
+ {
+  "id": "mountain-flax",
+  "name": "Mountain flax",
+  "maori": "Wharariki",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "yellow",
+   "red"
+  ],
+  "where": [
+   "tops",
+   "high",
+   "open"
+  ],
+  "tell": "Long, twisted seed pods that hang down.",
+  "look": "A smaller, softer flax of mountains and cliffs, up to about 1.5 m, with drooping leaf tips.",
+  "bloom": "Yellow-green to orange flowers in late spring and summer.",
+  "mix": {
+   "harakeke": "Harakeke pods are shorter, straight and point up."
+  },
+  "latin": [
+   "Phormium colensoi",
+   "Phormium cookianum"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Matt Scott",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/380278452"
+   },
+   {
+    "say": "Seed pods",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5056246"
+   },
+   {
+    "say": "Flowers",
+    "by": "Lorraine Cook",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/393423577"
+   },
+   {
+    "say": "Young pods",
+    "by": "ronavery",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/335147230"
+   }
+  ]
+ },
+ {
+  "id": "toetoe",
+  "name": "Toetoe",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [
+   "prickly"
+  ],
+  "colours": [
+   "white",
+   "yellow"
+  ],
+  "where": [
+   "open",
+   "wet",
+   "low"
+  ],
+  "tell": "Plumes that droop to one side, in spring and summer.",
+  "look": "Tall clumps of grass with creamy plumes, on river banks, slips and dunes. The leaf edges cut.",
+  "bloom": "Golden to cream plumes from about September to February.",
+  "warn": "It is easily mixed up with pampas, a weed. Pampas has upright plumes, mostly from February to June, and its dead leaves curl up at the base. Its leaves tear easily and toetoe leaves do not.",
+  "latin": [
+   "Austroderia fulvida",
+   "Austroderia richardii",
+   "Austroderia toetoe"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "metanature",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/20199711"
+   },
+   {
+    "say": "Plumes",
+    "by": "Grey Smith",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/196693565"
+   },
+   {
+    "say": "Plumes up close",
+    "by": "metanature",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/20199711"
+   },
+   {
+    "say": "Leaves",
+    "by": "Matt Berger",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144689301"
+   }
+  ]
+ },
+ {
+  "id": "red-tussock",
+  "name": "Red tussock",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "tops",
+   "open",
+   "wet"
+  ],
+  "tell": "A coppery red-brown colour across the whole slope.",
+  "look": "Upright, fine-leaved tussock that covers wet flats and the Volcanic Plateau.",
+  "bloom": "Loose, open seed heads in some summers.",
+  "mix": {
+   "snow-tussock": "Snow tussock is greener or straw-coloured, with wider leaves that arch over."
+  },
+  "latin": [
+   "Chionochloa rubra"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/134967154"
+   },
+   {
+    "say": "Across a valley",
+    "by": "Alan Bell",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/324839866"
+   },
+   {
+    "say": "Whole plant",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/134967154"
+   },
+   {
+    "say": "Seed heads",
+    "by": "Emily Roberts",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/276503728"
+   }
+  ]
+ },
+ {
+  "id": "snow-tussock",
+  "name": "Snow tussock",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "tops"
+  ],
+  "tell": "Long green to straw-coloured leaves that arch over in a fountain.",
+  "look": "The big, arching tussocks of the tops, often waist high. Several kinds are shown together. Some plants are well over a hundred years old.",
+  "bloom": "Tall, open seed heads, plentiful only after some warm summers.",
+  "mix": {
+   "red-tussock": "Red tussock is thinner and coppery red."
+  },
+  "warn": "Tussock is very slippery to walk on when it is wet or has snow on it.",
+  "latin": [
+   "Chionochloa pallens",
+   "Chionochloa flavescens",
+   "Chionochloa rigida"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/229662241"
+   },
+   {
+    "say": "Across a slope",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/193110906"
+   },
+   {
+    "say": "Leaves",
+    "by": "Oscar Dove",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/229662241"
+   },
+   {
+    "say": "Seed heads",
+    "by": "Sue Carnahan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/150547758"
+   }
+  ]
+ },
+ {
+  "id": "speargrass",
+  "name": "Speargrass",
+  "maori": "Taramea",
+  "form": "small",
+  "leaf": [
+   "strap",
+   "feather"
+  ],
+  "long": 4,
+  "signs": [
+   "prickly"
+  ],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "tops",
+   "open"
+  ],
+  "tell": "Leaves like bayonets. If a tussock stabs you, it was this.",
+  "look": "A rosette of stiff, sharp blades, from a small tuft to a clump over 1 m across. It is a relative of the carrot.",
+  "bloom": "A tall, spiny, yellowish spike in summer, on some plants.",
+  "warn": "The points go through trousers and skin. Look before you put a hand down or sit.",
+  "care": true,
+  "latin": [
+   "Aciphylla squarrosa",
+   "Aciphylla colensoi",
+   "Aciphylla aurea",
+   "Aciphylla horrida"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant in flower",
+    "by": "Alice Shanks",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/385170"
+   },
+   {
+    "say": "Flower spike",
+    "by": "Cara-Lisa Schloots",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/9400039"
+   },
+   {
+    "say": "Leaves",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19836064"
+   },
+   {
+    "say": "In open country",
+    "by": "Jenny Saito",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/104507765"
+   }
+  ]
+ },
+ {
+  "id": "mountain-daisy",
+  "name": "Mountain daisy",
+  "maori": "Tikumu",
+  "form": "small",
+  "leaf": [
+   "strap",
+   "smooth"
+  ],
+  "long": 3,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "white",
+   "yellow"
+  ],
+  "where": [
+   "tops",
+   "open"
+  ],
+  "tell": "Long, pointed, silvery or green leaves with thick white felt underneath.",
+  "look": "Tufts of leathery leaves among the tussock. There are many kinds, and two of the largest and most common are shown here.",
+  "bloom": "White daisies with a yellow middle, mostly December to February.",
+  "mix": {
+   "speargrass": "Speargrass leaves are hard and sharp, with no felt."
+  },
+  "latin": [
+   "Celmisia spectabilis",
+   "Celmisia semicordata"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Matt Berger",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144647037"
+   },
+   {
+    "say": "Flowers",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/37702276"
+   },
+   {
+    "say": "Underside of a leaf",
+    "by": "Eric Knight",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/196079051"
+   },
+   {
+    "say": "In flower",
+    "by": "rempson",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/69844151"
+   },
+   {
+    "say": "Green-leaved kind",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166144861"
+   }
+  ]
+ },
+ {
+  "id": "north-island-edelweiss",
+  "name": "North Island edelweiss",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "white",
+   "yellow"
+  ],
+  "where": [
+   "tops"
+  ],
+  "tell": "Small, silver, woolly leaves packed along the stems.",
+  "look": "A low, silvery mat among rocks on the high tops, from Mount Hikurangi and the volcanoes to the Tararuas. It also grows in the Richmond Range near Nelson.",
+  "bloom": "White, flannel-like stars with a yellow middle, about November to March.",
+  "latin": [
+   "Leucogenes leontopodium"
+  ],
+  "photos": [
+   {
+    "say": "Flower and leaves",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/335334350"
+   },
+   {
+    "say": "Flowers",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/145564478"
+   },
+   {
+    "say": "Whole plant",
+    "by": "Peter de Lange",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/12698441"
+   },
+   {
+    "say": "Leaves",
+    "by": "Max G.W. Verheij",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/165282789"
+   }
+  ]
+ },
+ {
+  "id": "south-island-edelweiss",
+  "name": "South Island edelweiss",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 1,
+  "signs": [
+   "pale"
+  ],
+  "colours": [
+   "white",
+   "yellow"
+  ],
+  "where": [
+   "tops"
+  ],
+  "tell": "Tiny, silver, woolly leaves packed along the stems.",
+  "look": "A low, silvery mat among rocks on South Island mountains.",
+  "bloom": "White, flannel-like stars with a yellow middle, about November to February.",
+  "isle": "S",
+  "latin": [
+   "Leucogenes grandiceps"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19890551"
+   },
+   {
+    "say": "Flowers",
+    "by": "Christine Braaten",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/146934406"
+   },
+   {
+    "say": "Leaves",
+    "by": "Alex Fergus",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/4280802"
+   },
+   {
+    "say": "Flowers up close",
+    "by": "Jonas Sielenkämper",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/266192897"
+   }
+  ]
+ },
+ {
+  "id": "mount-cook-lily",
+  "name": "Mount Cook lily",
+  "maori": "",
+  "form": "small",
+  "leaf": [
+   "smooth",
+   "toothed"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [
+   "white",
+   "yellow"
+  ],
+  "where": [
+   "tops",
+   "high",
+   "wet"
+  ],
+  "tell": "Round, glossy leaves like saucers, with the stalk joined at the middle.",
+  "look": "Not a lily but the largest buttercup in the world. It grows beside streams and in damp hollows in the mountains of the South Island and on Stewart Island.",
+  "bloom": "Large, white flowers with a yellow middle, from about October to January.",
+  "mix": {
+   "mountain-buttercup": "Mountain buttercup flowers are yellow, and its leaf stalk joins at the edge."
+  },
+  "also": "Giant buttercup",
+  "isle": "S",
+  "latin": [
+   "Ranunculus lyallii"
+  ],
+  "photos": [
+   {
+    "say": "Leaf",
+    "by": "Tyler McBeth",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/143593648"
+   },
+   {
+    "say": "Flowers",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/263593201"
+   },
+   {
+    "say": "Whole plant",
+    "by": "anguspritchard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/193904677"
+   },
+   {
+    "say": "Leaves",
+    "by": "naturewatchwidow",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/150541391"
+   }
+  ]
+ },
+ {
+  "id": "mountain-buttercup",
+  "name": "Mountain buttercup",
+  "maori": "Korikori",
+  "form": "small",
+  "leaf": [
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "yellow"
+  ],
+  "where": [
+   "tops"
+  ],
+  "tell": "Round, dark green leaves with a scalloped, hairy edge.",
+  "look": "A big buttercup of damp, sheltered spots on the tops, from Mount Hikurangi south to about mid Canterbury.",
+  "bloom": "Shiny yellow flowers up to 5 cm across, about October to December.",
+  "mix": {
+   "mount-cook-lily": "Mount Cook lily has white flowers, and saucer-like leaves."
+  },
+  "latin": [
+   "Ranunculus insignis"
+  ],
+  "photos": [
+   {
+    "say": "Leaf",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/294198871"
+   },
+   {
+    "say": "Flowers",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/331178249"
+   },
+   {
+    "say": "Whole plant",
+    "by": "Joe Dillon",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/102145076"
+   },
+   {
+    "say": "Flower up close",
+    "by": "Duncan Cunningham",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/97941351"
+   }
+  ]
+ },
+ {
+  "id": "hook-grass",
+  "name": "Hook grass",
+  "maori": "Matau-a-Māui",
+  "form": "small",
+  "leaf": [
+   "strap"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Thin, upright, dark seed heads, with a tiny hook on every seed.",
+  "look": "A tuft of thin, green or reddish leaves beside bush tracks. You notice it when it pulls the hairs on your legs.",
+  "bloom": "Seed heads in spring and summer. Gaiters or long trousers keep the hooks off.",
+  "latin": [
+   "Carex uncinata",
+   "Uncinia uncinata"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/276798149"
+   },
+   {
+    "say": "Seed head",
+    "by": "Hannah Rogers",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/109074921"
+   },
+   {
+    "say": "Hooks up close",
+    "by": "Emily Roberts",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/354224453"
+   },
+   {
+    "say": "Seed heads",
+    "by": "cheryl_bee_right",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19322708"
+   }
+  ]
+ },
+ {
+  "id": "bidibid",
+  "name": "Bidibid",
+  "maori": "Piripiri",
+  "form": "small",
+  "leaf": [
+   "feather",
+   "toothed"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [
+   "red"
+  ],
+  "where": [
+   "open",
+   "low",
+   "high",
+   "tops"
+  ],
+  "tell": "Round, burr-like seed heads that stick to socks and laces.",
+  "look": "A creeping mat on tracks and clearings, with small, toothed leaflets.",
+  "bloom": "Round green to reddish heads in summer.",
+  "latin": [
+   "Acaena anserinifolia",
+   "Acaena novae-zelandiae"
+  ],
+  "photos": [
+   {
+    "say": "Leaves",
+    "by": "Saryu Mae 前 朝琉",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/197327868"
+   },
+   {
+    "say": "Seed head",
+    "by": "Arnim Littek",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144124771"
+   },
+   {
+    "say": "A whole mat",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/19867374"
+   },
+   {
+    "say": "Seed heads",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/256360949"
+   }
+  ]
+ },
+ {
+  "id": "silver-fern",
+  "name": "Silver fern",
+  "maori": "Ponga",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [
+   "pale"
+  ],
+  "colours": [],
+  "where": [
+   "low"
+  ],
+  "tell": "Turn over a frond: it is silvery white underneath. Very young plants are green.",
+  "look": "The national emblem. A tree fern up to about 10 m, usually in drier bush than mamaku.",
+  "bloom": "Ferns have no flowers. The brown dots under a frond hold spores.",
+  "mix": {
+   "mamaku": "Mamaku is taller, with thick black stalks.",
+   "wheki": "Whekī fronds are harsh and green underneath, with a skirt of brown dead ones."
+  },
+  "latin": [
+   "Alsophila dealbata",
+   "Cyathea dealbata"
+  ],
+  "photos": [
+   {
+    "say": "Fronds",
+    "by": "Jenny Christianson",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/27364072"
+   },
+   {
+    "say": "Underside of a frond",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/164928630"
+   },
+   {
+    "say": "Trunk and crown",
+    "by": "Jon Sullivan",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/340895"
+   },
+   {
+    "say": "Upper side of the fronds",
+    "by": "Ian Armitage",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/105626607"
+   }
+  ]
+ },
+ {
+  "id": "mamaku",
+  "name": "Mamaku",
+  "maori": "",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "wet"
+  ],
+  "tell": "Thick, black frond stalks, and six-sided scars on the trunk where old fronds dropped off.",
+  "look": "The tallest tree fern here, up to 20 m, with huge, arching fronds. It is common in wet gullies.",
+  "bloom": "Ferns have no flowers. The brown dots under a frond hold spores.",
+  "mix": {
+   "silver-fern": "Silver fern is white underneath.",
+   "wheki": "Whekī is thinner and shorter, and keeps its dead fronds."
+  },
+  "also": "Black tree fern",
+  "latin": [
+   "Sphaeropteris medullaris",
+   "Cyathea medullaris"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/2861532"
+   },
+   {
+    "say": "Black stalks",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/32256842"
+   },
+   {
+    "say": "Frond up close",
+    "by": "Ian Armitage",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/70079886"
+   },
+   {
+    "say": "New frond",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/32256842"
+   }
+  ]
+ },
+ {
+  "id": "wheki",
+  "name": "Whekī",
+  "maori": "",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [
+   "prickly"
+  ],
+  "colours": [],
+  "where": [
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Harsh, rough fronds and a ragged skirt of dead brown ones. The stalk bases left on the trunk look like pegs.",
+  "look": "A thin tree fern, often in groups that have spread from the same roots.",
+  "bloom": "Ferns have no flowers. The spores are at the edges of the frond.",
+  "mix": {
+   "silver-fern": "Silver fern is white underneath and softer."
+  },
+  "also": "Rough tree fern",
+  "latin": [
+   "Dicksonia squarrosa"
+  ],
+  "photos": [
+   {
+    "say": "Skirt of dead fronds",
+    "by": "Mark",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/23015584"
+   },
+   {
+    "say": "Frond",
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/220822483"
+   },
+   {
+    "say": "Whole plants",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/8738290"
+   },
+   {
+    "say": "Hairy stalk",
+    "by": "Corin",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/343440447"
+   }
+  ]
+ },
+ {
+  "id": "crown-fern",
+  "name": "Crown fern",
+  "maori": "Piupiu or petipeti",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [
+   "pale"
+  ],
+  "colours": [],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "A tidy, bright green shuttlecock, paler underneath, with thin, upright, dark fronds in the middle.",
+  "look": "Neat crowns of fronds that carpet whole hillsides of beech bush, partly because deer do not eat it.",
+  "bloom": "Ferns have no flowers. The thin middle fronds carry the spores.",
+  "mix": {
+   "kiokio": "Kiokio fronds hang down from banks, are wider and are often pinkish when young."
+  },
+  "latin": [
+   "Lomaria discolor",
+   "Blechnum discolor"
+  ],
+  "photos": [
+   {
+    "say": "Whole plant",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/5101823"
+   },
+   {
+    "say": "Underside of a frond",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/183308095"
+   },
+   {
+    "say": "With a skirt of dead fronds",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/30464254"
+   },
+   {
+    "say": "From above",
+    "by": "Leon Perrie",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/51877591"
+   }
+  ]
+ },
+ {
+  "id": "kiokio",
+  "name": "Kiokio",
+  "maori": "",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "high",
+   "wet",
+   "open"
+  ],
+  "tell": "Long, leathery, drooping fronds, pink or red when new.",
+  "look": "The big fern that hangs from track cuttings and wet banks, with fronds up to 2 m or more.",
+  "bloom": "Ferns have no flowers. Separate thin, dark fronds carry the spores.",
+  "mix": {
+   "crown-fern": "Crown fern stands up in a crown on the forest floor."
+  },
+  "latin": [
+   "Parablechnum novae-zelandiae",
+   "Blechnum novae-zelandiae"
+  ],
+  "photos": [
+   {
+    "say": "Frond",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/37644368"
+   },
+   {
+    "say": "Hanging from a bank",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/254774486"
+   },
+   {
+    "say": "Spore-bearing frond",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/165821568"
+   },
+   {
+    "say": "Frond up close",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/169306461"
+   }
+  ]
+ },
+ {
+  "id": "hen-and-chickens-fern",
+  "name": "Hen and chickens fern",
+  "maori": "Mouku or pikopiko",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "high",
+   "wet"
+  ],
+  "tell": "Baby ferns growing on top of the fronds. They drop off and take root.",
+  "look": "A soft, drooping, bright green fern of damp, shady gullies.",
+  "bloom": "Ferns have no flowers. The spores are in short brown lines under the frond.",
+  "latin": [
+   "Asplenium bulbiferum"
+  ],
+  "photos": [
+   {
+    "say": "Fronds with baby ferns",
+    "by": "Kris Connor",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/174008874"
+   },
+   {
+    "say": "Frond",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/6245649"
+   },
+   {
+    "say": "Baby ferns up close",
+    "by": "John Barnett",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/201742178"
+   },
+   {
+    "say": "Underside of a frond",
+    "by": "Jacqui Geux",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/15958838"
+   }
+  ]
+ },
+ {
+  "id": "kidney-fern",
+  "name": "Kidney fern",
+  "maori": "Raurenga",
+  "form": "fern",
+  "leaf": [
+   "smooth"
+  ],
+  "long": 2,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "high"
+  ],
+  "tell": "A single, thin, kidney-shaped frond on a wiry stalk.",
+  "look": "Round, see-through fronds a few centimetres across, in mats on trunks, logs and banks. They curl up in dry weather and open again in the rain.",
+  "bloom": "Ferns have no flowers. The spores are in tiny cups around the edge.",
+  "latin": [
+   "Hymenophyllum nephrophyllum",
+   "Trichomanes reniforme",
+   "Cardiomanes reniforme"
+  ],
+  "photos": [
+   {
+    "say": "Fronds",
+    "by": "Brett Sandford",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/27491377"
+   },
+   {
+    "say": "Whole frond",
+    "by": "Michael Berardozzi",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/403415663"
+   },
+   {
+    "say": "Spore cups",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/309592972"
+   },
+   {
+    "say": "On a trunk",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/309592972"
+   }
+  ]
+ },
+ {
+  "id": "prince-of-wales-feathers",
+  "name": "Prince of Wales feathers",
+  "maori": "Ngutungutu kiwi",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "high",
+   "low",
+   "wet"
+  ],
+  "tell": "Thick, soft, dark green plumes, fluffy like feathers, that taper almost to the ground.",
+  "look": "One of the most beautiful ferns here, in dark, wet bush, sometimes on a short trunk.",
+  "bloom": "Ferns have no flowers. The spores are scattered under the frond.",
+  "latin": [
+   "Leptopteris superba"
+  ],
+  "photos": [
+   {
+    "say": "Whole plants",
+    "by": "Chris Ecroyd",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/338163125"
+   },
+   {
+    "say": "Frond",
+    "by": "Matt Berger",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/144654660"
+   },
+   {
+    "say": "Frond up close",
+    "by": "Joey Santore",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/166339266"
+   },
+   {
+    "say": "A frond in the hand",
+    "by": "taylajane",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/104751400"
+   }
+  ]
+ },
+ {
+  "id": "hounds-tongue",
+  "name": "Hound’s tongue fern",
+  "maori": "Kōwaowao",
+  "form": "fern",
+  "leaf": [
+   "smooth",
+   "feather"
+  ],
+  "long": 3,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "low",
+   "high",
+   "open"
+  ],
+  "tell": "Leathery, glossy fronds with raised dots, on a creeping green stem.",
+  "look": "A shiny fern that creeps over trunks, rocks and the ground. Some fronds are a single tongue and others are cut into fingers, on the same plant.",
+  "bloom": "Ferns have no flowers. The round, orange-brown dots under a frond hold the spores.",
+  "latin": [
+   "Lecanopteris pustulata",
+   "Microsorum pustulatum",
+   "Zealandia pustulata"
+  ],
+  "photos": [
+   {
+    "say": "Frond",
+    "by": "William Harland",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/266519147"
+   },
+   {
+    "say": "Single-tongue fronds",
+    "by": "Dave Boyle",
+    "lic": "CC0",
+    "src": "https://www.inaturalist.org/observations/130226656"
+   },
+   {
+    "say": "Spore dots",
+    "by": "Ian Armitage",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/128393208"
+   },
+   {
+    "say": "Whole plant",
+    "by": "Tim Park",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/12071330"
+   }
+  ]
+ },
+ {
+  "id": "bracken",
+  "name": "Bracken",
+  "maori": "Rārahu or aruhe",
+  "form": "fern",
+  "leaf": [
+   "feather"
+  ],
+  "long": 4,
+  "signs": [],
+  "colours": [],
+  "where": [
+   "open",
+   "low"
+  ],
+  "tell": "Hard, wiry, branching fronds that come up one by one, not from a crown.",
+  "look": "The tough fern of open hills and old burns, growing in thick patches up to 3 m high.",
+  "bloom": "Ferns have no flowers. The spores are under the rolled edges of the frond.",
+  "warn": "Do not eat it. Bracken contains a substance that can cause cancer.",
+  "care": true,
+  "latin": [
+   "Pteridium esculentum"
+  ],
+  "photos": [
+   {
+    "say": "A thick patch",
+    "by": "John Barkla",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/39311013"
+   },
+   {
+    "say": "Frond",
+    "by": "Julien Renoult",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/202466054"
+   },
+   {
+    "say": "Frond up close",
+    "by": "Julien Renoult",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/202466054"
+   },
+   {
+    "say": "Turning brown",
+    "by": "Tom Beard",
+    "lic": "CC BY 4.0",
+    "src": "https://www.inaturalist.org/observations/254142423"
+   }
+  ]
+ }
+]

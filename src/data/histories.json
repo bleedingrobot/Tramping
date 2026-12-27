@@ -1,0 +1,1223 @@
+{
+ "tararua/field-hut": {
+  "about": "The oldest hut left in the country that was built for trampers. It is named after William Field, the local MP and the club's first president, who put money towards it.",
+  "years": [
+   [
+    "1924",
+    "Joe Gibbs and a mate built it for the Tararua Tramping Club for £460. They pit-sawed the frame from trees felled around the site, and packhorses brought in the rest. It opened that October, before it was finished."
+   ],
+   [
+    "1982",
+    "The club gave it a major overhaul."
+   ],
+   [
+    "1990s",
+    "The Department of Conservation proposed replacing it with a bunk hut. The club objected, and a conservation report in 1996 led to it being kept."
+   ],
+   [
+    "2003",
+    "DOC gave it a second major overhaul."
+   ],
+   [
+    "2024",
+    "It turned 100, and was listed as a Category 1 historic place."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Field Hut",
+    "url": "https://www.doc.govt.nz/link/e057fc3ac9ae49c389ed7fd5879bb52f.aspx"
+   },
+   {
+    "name": "Tararua Tramping Club: Field Hut",
+    "url": "https://www.ttc.org.nz/TTC/FieldHut",
+    "club": true
+   },
+   {
+    "name": "Tararua Tramping Club: Field Hut's 80th birthday, by Hugh Barr",
+    "url": "https://ttc.org.nz/TararuaHistory/FieldHut80th",
+    "club": true
+   },
+   {
+    "name": "Wikipedia: Field Hut",
+    "url": "https://en.wikipedia.org/wiki/Field_Hut"
+   }
+  ]
+ },
+ "tararua/kime-hut": {
+  "about": "In the 1930s the first hut here was a popular base for skiing.",
+  "years": [
+   [
+    "1922",
+    "In June, Esmond Kime was caught in bad weather near Mount Hector on a winter crossing. Searchers found him alive and carried him to Alpha Hut, where he died. He was 24. The inquest called for a shelter on the tops."
+   ],
+   [
+    "1930",
+    "Kime Memorial Hut opened on 1 June, with 39 trampers there. Joe Gibbs built it, partly from timber pit-sawn down at Field Hut and packed up by horse. Kime's father gave £50 towards a shelter."
+   ],
+   [
+    "1978",
+    "A second hut replaced it, built by the Tararua Tramping Club with help from the Forest Service."
+   ],
+   [
+    "2014",
+    "The third and present hut was finished, just south of the second."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kime Hut",
+    "url": "https://www.doc.govt.nz/link/288179e330904c9cb61d276910e0189d.aspx"
+   },
+   {
+    "name": "Tararua Tramping Club: Kime Hut",
+    "url": "https://www.ttc.org.nz/TTC/KimeHut",
+    "club": true
+   },
+   {
+    "name": "Tararua Tramping Club: Who was E J Kime?, by Paul Maxim",
+    "url": "https://ttc.org.nz/TararuaHistory/WhoWasEJKime",
+    "club": true
+   },
+   {
+    "name": "Tararua Tramping Club: the club's huts",
+    "url": "https://ttc.org.nz/TTC/Huts",
+    "club": true
+   },
+   {
+    "name": "Tararua Footprints: Ōtaki River",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/%c5%8ctakiRiverSystem",
+    "club": true
+   }
+  ]
+ },
+ "tararua/cone-hut": {
+  "about": "One of the best slab huts still standing in New Zealand. Hardly anyone was building this way by the 1940s.",
+  "years": [
+   [
+    "1945",
+    "Tararua Tramping Club members built it between June and November from tōtara, with the frame shaped by adze and the walls split into slabs. Some slabs came from an older, derelict hut nearby."
+   ],
+   [
+    "1946",
+    "It was officially opened in March."
+   ],
+   [
+    "1989",
+    "It had fallen into disrepair, so the club, with help from DOC, rebuilt it in the same way with the same materials."
+   ],
+   [
+    "2015",
+    "After vandals left paint and rubbish inside, the club and DOC repaired it. A wooden floor replaced the dirt one, and slabs from the old Baines Hut in the Ōrongorongo Valley went into a new woodshed."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Cone Hut",
+    "url": "https://www.doc.govt.nz/link/3fa18916dcd64eaeb895543adb690237.aspx"
+   },
+   {
+    "name": "Tararua Tramping Club: Cone Hut",
+    "url": "https://www.ttc.org.nz/TTC/ConeHut",
+    "club": true
+   },
+   {
+    "name": "DOC: Cone Hut, 2015",
+    "url": "https://blog.doc.govt.nz/2015/07/21/cone-hut-tararua/"
+   },
+   {
+    "name": "Tararua Footprints: Tauwharenīkau Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/Tauwharen%c4%abkauValley",
+    "club": true
+   }
+  ]
+ },
+ "tararua/alpha-hut": {
+  "years": [
+   [
+    "1915",
+    "The first hut was built around Easter, with materials brought in by packhorse."
+   ],
+   [
+    "1922",
+    "Esmond Kime, who Kime Hut is named after, was carried here from near Mount Hector and died in the hut."
+   ],
+   [
+    "1923",
+    "Joe Gibbs, who built Field Hut the next year, helped to extend it."
+   ],
+   [
+    "1953",
+    "A second hut opened. Its materials were dropped from an Aerovan, a small cargo plane, and the first hut was pulled down."
+   ],
+   [
+    "1982",
+    "The second hut burnt down in September."
+   ],
+   [
+    "1983",
+    "The Forest Service built the present hut. It was extended in 1996."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Alpha Hut",
+    "url": "https://www.doc.govt.nz/link/647bef697fa7478abf305f9750224441.aspx"
+   },
+   {
+    "name": "Tararua Tramping Club: Joe Gibbs",
+    "url": "https://ttc.org.nz/TararuaHistory/JoeGibbs",
+    "club": true
+   },
+   {
+    "name": "Tararua Tramping Club: Who was E J Kime?, by Paul Maxim",
+    "url": "https://ttc.org.nz/TararuaHistory/WhoWasEJKime",
+    "club": true
+   }
+  ]
+ },
+ "tararua/powell-hut": {
+  "about": "This is the fourth Powell Hut.",
+  "years": [
+   [
+    "1939",
+    "The first hut opened in May, with about 120 people there."
+   ],
+   [
+    "1981",
+    "The Hutt Valley Tramping Club rebuilt it."
+   ],
+   [
+    "1999",
+    "The second hut burnt down on 17 May. A third was ready the next year."
+   ],
+   [
+    "2019",
+    "The third hut let in water, which had weakened it, so it was replaced. The present hut opened in July."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Powell Hut, a Wairarapa icon",
+    "url": "https://blog.doc.govt.nz/2018/10/05/powell-hut-a-wairarapa-icon/"
+   },
+   {
+    "name": "Hut Bagger: Powell Hut",
+    "url": "https://hutbagger.co.nz/huts/powell-hut"
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Powell Hut rebuild",
+    "url": "https://wtmc.org.nz/ruapehu-lodge/powell-hut-tararua-range-the-2019-rebuild-from-start-to-finish/"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/waiopehu-hut": {
+  "years": [
+   [
+    "1928",
+    "The Levin Waiopehu Tramping Club built the first hut."
+   ],
+   [
+    "1936",
+    "A severe storm destroyed it."
+   ],
+   [
+    "1947",
+    "A second hut opened on 17 May."
+   ],
+   [
+    "2002",
+    "The present hut opened on 11 May, on a new site a little further up the ridge."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waiopehu Hut",
+    "url": "https://www.doc.govt.nz/link/803ae819bc854ab3b30b982adccc0fe9.aspx"
+   }
+  ]
+ },
+ "tararua/te-matawai-hut": {
+  "years": [
+   [
+    "1932",
+    "The Manawatū Tramping Club built the first hut."
+   ],
+   [
+    "1946",
+    "At Easter 40 trampers and four deerstalkers packed in, the Levin Chronicle reported."
+   ],
+   [
+    "1974",
+    "The Forest Service built the present hut between April and June, and kept the name."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Te Matawai Hut",
+    "url": "https://hutbagger.co.nz/huts/te-matawai-hut"
+   },
+   {
+    "name": "The Chronicle, Levin, 27 April 1946",
+    "url": "https://dynamic-rsnz.natlib.govt.nz/newspapers/CHRONL19460427.2.14"
+   }
+  ]
+ },
+ "tararua/anderson-memorial-hut": {
+  "about": "In its first days, two hunters based here made 2.6 kills a day, the best the government's hunters had managed in the Tararuas.",
+  "years": [
+   [
+    "1946",
+    "The first hut was built in four days in January, from materials dropped by plane. It was the trial that showed remote huts could be built that way. DOC's page for the hut dates it to 1948."
+   ],
+   [
+    "1947",
+    "Oliver Anderson, the pilot it is named after, died dropping supplies in Fiordland."
+   ],
+   [
+    "1978",
+    "The present hut was built, largely from the dismantled Mid Ōtaki Hut. Other sources say 1979."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Anderson Memorial Hut",
+    "url": "https://www.doc.govt.nz/link/0ddef54a7857433e897ac3388571f8db.aspx"
+   },
+   {
+    "name": "DOC: Wild Animal Control Huts, a heritage study",
+    "url": "https://www.doc.govt.nz/documents/conservation/historic/topics/wac-huts/wac-huts.pdf"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/waitewaewae-hut": {
+  "years": [
+   [
+    "1936",
+    "Whareiti Bivvy, the first shelter in the area, was built where the hut stands now."
+   ],
+   [
+    "1950",
+    "The Hutt Valley Tramping Club built the first Waitewaewae Hut, 2 km further up the river."
+   ],
+   [
+    "1991",
+    "The present hut was built to replace it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Waitewaewae Hut",
+    "url": "https://www.doc.govt.nz/link/4e1856fd54044be991707b85d4f9fd0a.aspx"
+   }
+  ]
+ },
+ "tararua/sayer-hut": {
+  "about": "Probably the oldest hut in the Tararuas. It was built for farming, not tramping. Its walls and roof were once tōtara shingles, and some may still be seen on the walls.",
+  "years": [
+   [
+    "1909",
+    "Richard Sayer and family built it, club trip reports say. Tararua Footprints gives that date to an earlier hut on the flats, Black Whare, so the year is not certain."
+   ],
+   [
+    "1940s",
+    "The Sayers grazed Tōtara Flats until late in the decade, with packhorses supplying the hut."
+   ],
+   [
+    "2022",
+    "Members of the Sayer family put new cladding on it, with a Backcountry Trust grant."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Tararua Tramper, July 2007: Sayers Hut, by Dave Reynolds",
+    "url": "https://ttc.org.nz/TripReports/2007-05-20-SayersHut",
+    "club": true
+   },
+   {
+    "name": "Tararua Footprints: Waiohine Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/WaiohineValley",
+    "club": true
+   },
+   {
+    "name": "Wellington Tramping and Mountaineering Club: Is Sayer Hut the oldest?",
+    "url": "https://reports.wtmc.org.nz/reports/2016-10-00_is-sayer-hut-the-oldest-hut-in"
+   }
+  ]
+ },
+ "tararua/totara-flats-hut": {
+  "years": [
+   [
+    "2003",
+    "The present hut was built late in the summer, close to where the first one stood. It is the third Tōtara Flats Hut."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Totara Flats Hut",
+    "url": "https://hutbagger.co.nz/huts/totara-flats-hut"
+   }
+  ]
+ },
+ "tararua/tutuwai-hut": {
+  "years": [
+   [
+    "1949",
+    "The Alloway-Dickson Hut, further down the valley, was built in memory of two trampers killed in 1947."
+   ],
+   [
+    "1972",
+    "The Forest Service finished Tutuwai Hut in April to replace it."
+   ],
+   [
+    "2025",
+    "Volunteers repainted the whole hut in February."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Tutuwai Hut",
+    "url": "https://hutbagger.co.nz/huts/tutuwai-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/mitre-flats-hut": {
+  "years": [
+   [
+    "1934",
+    "The Masterton Tramping Club finished the first hut."
+   ],
+   [
+    "1952",
+    "The Masterton YMCA Tramping Club built the second."
+   ],
+   [
+    "1988",
+    "The third and present hut opened."
+   ],
+   [
+    "2022",
+    "Volunteers replaced the roof."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Mitre Flats Hut",
+    "url": "https://hutbagger.co.nz/huts/mitre-flats-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/jumbo-hut": {
+  "years": [
+   [
+    "1961",
+    "The Forest Service built Angle Knob Hut, further along the tops."
+   ],
+   [
+    "1980",
+    "The wind blew Angle Knob Hut off its foundations in May."
+   ],
+   [
+    "1982",
+    "Jumbo Hut was built to replace it. Another source says 1981."
+   ],
+   [
+    "1992",
+    "It was extended to 20 bunks."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Jumbo Hut",
+    "url": "https://hutbagger.co.nz/huts/jumbo-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/atiwhakatu-hut": {
+  "years": [
+   [
+    "1968",
+    "The Masterton Tramping Club and the Forest Service built the first hut."
+   ],
+   [
+    "2009",
+    "DOC built the present hut on the same site."
+   ],
+   [
+    "2013",
+    "A bunkroom was added."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Atiwhakatu Hut",
+    "url": "https://hutbagger.co.nz/huts/atiwhakatu-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/blue-range-hut": {
+  "about": "Many of its signs came from the old Masterton hospital, so the bunks are for \"patients only\".",
+  "years": [
+   [
+    "1958",
+    "The Masterton Tramping Club and the Forest Service finished building it. The club still owns and looks after it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Blue Range Hut",
+    "url": "https://hutbagger.co.nz/huts/blue-range-hut"
+   },
+   {
+    "name": "DOC: Blue Range Hut",
+    "url": "https://blog.doc.govt.nz/2014/04/24/blue-range-hut/"
+   }
+  ]
+ },
+ "tararua/arete-hut": {
+  "years": [
+   [
+    "1960s",
+    "The Forest Service built a bivvy 200 m from here. It blew away."
+   ],
+   [
+    "1984",
+    "A second hut was flown in."
+   ],
+   [
+    "2007",
+    "The present hut was built in Auckland and flown in by helicopter to replace it, as the second hut was always damp."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Arete Hut",
+    "url": "https://hutbagger.co.nz/huts/arete-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/arete-forks-hut": {
+  "years": [
+   [
+    "1960",
+    "The Forest Service built it."
+   ],
+   [
+    "2014",
+    "It was painted rescue orange."
+   ],
+   [
+    "2016",
+    "The open fire was put back in."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Arete Forks Hut",
+    "url": "https://hutbagger.co.nz/huts/arete-forks-hut"
+   }
+  ]
+ },
+ "tararua/aokaparangi-hut": {
+  "years": [
+   [
+    "1963",
+    "The Forest Service built the first bivvy."
+   ],
+   [
+    "2008",
+    "The present two-bunk hut replaced it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/dundas-hut": {
+  "about": "Two peaks here, Dundas and Pukemoremore, swapped names on the map in about 1960. The hut was first called Pukemoremore Hut.",
+  "years": [
+   [
+    "1961",
+    "A Forest Service team led by ranger Chris Main built it in March. The weather was so bad that it took three attempts to finish."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Dundas Hut",
+    "url": "https://hutbagger.co.nz/huts/dundas-hut"
+   },
+   {
+    "name": "Tararua Footprints: Ruamāhanga Valley",
+    "url": "https://www.ttc.org.nz/TararuaFootprints/RuamahangaValley",
+    "club": true
+   }
+  ]
+ },
+ "tararua/carkeek-hut": {
+  "years": [
+   [
+    "1963",
+    "The Forest Service finished building it."
+   ],
+   [
+    "2018",
+    "It was painted its original Forest Service orange again."
+   ],
+   [
+    "2024",
+    "Volunteers replaced the back window."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Carkeek Hut",
+    "url": "https://hutbagger.co.nz/huts/carkeek-hut"
+   }
+  ]
+ },
+ "tararua/cattle-ridge-hut": {
+  "about": "It is named after cattle that escaped into the hills.",
+  "years": [
+   [
+    "1960",
+    "The Forest Service built it for deer control."
+   ],
+   [
+    "2012",
+    "DOC planned to remove it, but people objected and it was saved."
+   ],
+   [
+    "2017",
+    "DOC builders insulated, double glazed and extended it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Cattle Ridge Hut",
+    "url": "https://hutbagger.co.nz/huts/cattle-ridge-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/cow-creek-hut": {
+  "years": [
+   [
+    "1960",
+    "The Forest Service built it in November, one of 14 six-bunk huts of the same design in the Tararuas."
+   ],
+   [
+    "1980s",
+    "The locked bivvy beside it, where deer cullers kept food and gear, was removed. It was used again in 1998 as Jacs Biv."
+   ],
+   [
+    "2021",
+    "Volunteers repainted it rescue orange."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Cow Creek Hut",
+    "url": "https://hutbagger.co.nz/huts/cow-creek-hut"
+   }
+  ]
+ },
+ "tararua/dorset-ridge-hut": {
+  "years": [
+   [
+    "1955",
+    "The first hut was built on the next spur to the east."
+   ],
+   [
+    "1968",
+    "The Forest Service built the present hut."
+   ],
+   [
+    "2023",
+    "Volunteers repainted it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Dorset Ridge Hut",
+    "url": "https://hutbagger.co.nz/huts/dorset-ridge-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/dracophyllum-hut": {
+  "about": "This hut has had three homes and at least three names.",
+  "years": [
+   [
+    "1966",
+    "The Forest Service built the first Dracophyllum Bivvy."
+   ],
+   [
+    "1984",
+    "The shelter that is here now stood on Neill Ridge, as Winchcombe Bivvy."
+   ],
+   [
+    "1988",
+    "It was moved to Renata Forks, where it housed pest hunters for ten years."
+   ],
+   [
+    "2000",
+    "It was flown here on 17 April to replace the first bivvy."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Dracophyllum Hut",
+    "url": "https://hutbagger.co.nz/huts/dracophyllum-hut"
+   }
+  ]
+ },
+ "tararua/winchcombe-bivvy": {
+  "years": [
+   [
+    "1984",
+    "An earlier Winchcombe Bivvy stood on Neill Ridge until 1988. It is now Dracophyllum Hut."
+   ],
+   [
+    "2021",
+    "Volunteers built the present bivvy with a Backcountry Trust grant. It copies the \"dogbox\" design the Forest Service used from the 1950s to the 1970s."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Winchcombe Bivvy",
+    "url": "https://www.doc.govt.nz/link/b821a863b6be4eed992cf6e81edc58cf.aspx"
+   },
+   {
+    "name": "Hut Bagger: Dracophyllum Hut",
+    "url": "https://hutbagger.co.nz/huts/dracophyllum-hut"
+   }
+  ]
+ },
+ "tararua/elder-hut": {
+  "about": "It is named after Norman Elder (1896 to 1974), a Wellington-born teacher and tramper who served in the First World War.",
+  "years": [
+   [
+    "1963",
+    "The Forest Service built Elder Bivvy, on the south side of the high point."
+   ],
+   [
+    "2006",
+    "The hut opened on 18 March to replace it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Elder Hut",
+    "url": "https://hutbagger.co.nz/huts/elder-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/herepai-hut": {
+  "years": [
+   [
+    "1977",
+    "Pūtara Hut burnt down."
+   ],
+   [
+    "1980",
+    "The Forest Service built Herepai Hut in February to replace it, with help from the Bush Tramping Club."
+   ],
+   [
+    "2022",
+    "Volunteers replaced the roof and floor and repainted it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Herepai Hut",
+    "url": "https://hutbagger.co.nz/huts/herepai-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/kapakapanui-hut": {
+  "years": [
+   [
+    "1967",
+    "The Kāpiti branch of the Deerstalkers' Association finished building it."
+   ],
+   [
+    "2019",
+    "Branch members restored it, with money from the Backcountry Trust."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Kapakapanui Hut",
+    "url": "https://hutbagger.co.nz/huts/kapakapanui-hut"
+   }
+  ]
+ },
+ "tararua/mangahao-flats-hut": {
+  "years": [
+   [
+    "1947",
+    "The first shelter at Avalanche Flats, further up the valley, was a bivvy. The Manawatū Tramping Club built a hut there in 1952."
+   ],
+   [
+    "1992",
+    "Mangahao Flats Hut was built to replace it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Mangahao Flats Hut",
+    "url": "https://hutbagger.co.nz/huts/mangahao-flats-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/maungahuka-hut": {
+  "years": [
+   [
+    "1962",
+    "The Forest Service built the first hut, with six bunks. Its deer cullers used it until about 1980."
+   ],
+   [
+    "1994",
+    "One of the cullers was married in the hut."
+   ],
+   [
+    "2006",
+    "The present ten-bunk hut replaced it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Maungahuka Hut",
+    "url": "https://www.doc.govt.nz/link/35f2ee6fe53442adb7f184e7c87e16b9.aspx"
+   },
+   {
+    "name": "DOC: Wild Animal Control Huts, a heritage study",
+    "url": "https://www.doc.govt.nz/documents/conservation/historic/topics/wac-huts/wac-huts.pdf"
+   }
+  ]
+ },
+ "tararua/mcgregor-bivvy": {
+  "years": [
+   [
+    "1963",
+    "The Forest Service built it as a two-person \"dogbox\"."
+   ],
+   [
+    "2022",
+    "Volunteers repainted it and closed in the base to keep the damp out of the floor."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: McGregor Bivvy",
+    "url": "https://hutbagger.co.nz/huts/mcgregor-bivvy"
+   }
+  ]
+ },
+ "tararua/mid-king-bivvy": {
+  "years": [
+   [
+    "1968",
+    "The Forest Service built it."
+   ],
+   [
+    "2023",
+    "Volunteers repainted it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Mid King Bivvy",
+    "url": "https://hutbagger.co.nz/huts/mid-king-bivvy"
+   }
+  ]
+ },
+ "tararua/mid-waiohine-hut": {
+  "years": [
+   [
+    "1962",
+    "Forest Service ranger Noel Fraser built it for deer and goat control. Cullers used it every summer until about 1987."
+   ],
+   [
+    "2017",
+    "Volunteers replaced the roof."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Mid Waiohine Hut",
+    "url": "https://hutbagger.co.nz/huts/mid-waiohine-hut"
+   },
+   {
+    "name": "DOC: Wild Animal Control Huts, a heritage study",
+    "url": "https://www.doc.govt.nz/documents/conservation/historic/topics/wac-huts/wac-huts.pdf"
+   }
+  ]
+ },
+ "tararua/neill-forks-hut": {
+  "years": [
+   [
+    "1963",
+    "The Forest Service built it, to its standard six-bunk design. The Wairarapa branch of the Deerstalkers' Association looks after it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Neill Forks Hut",
+    "url": "https://hutbagger.co.nz/huts/neill-forks-hut"
+   }
+  ]
+ },
+ "tararua/nichols-hut": {
+  "years": [
+   [
+    "1963",
+    "The Forest Service built it."
+   ],
+   [
+    "1981",
+    "It was completely rebuilt, because the floor sloped."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Nichols Hut",
+    "url": "https://hutbagger.co.nz/huts/nichols-hut"
+   }
+  ]
+ },
+ "tararua/north-ohau-hut": {
+  "years": [
+   [
+    "2006",
+    "It opened on 3 June. DOC, the Horowhenua Hunting Club and Levin businesses built it together."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: North Ohau Hut",
+    "url": "https://hutbagger.co.nz/huts/north-ohau-hut"
+   }
+  ]
+ },
+ "tararua/south-ohau-hut": {
+  "years": [
+   [
+    "2008",
+    "DOC built it, right beside the site of an old Levin Waiopehu Tramping Club hut."
+   ],
+   [
+    "2021",
+    "Someone shot holes in the roof. Volunteers replaced 13 of its 20 roofing sheets that December."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: South Ohau Hut",
+    "url": "https://hutbagger.co.nz/huts/south-ohau-hut"
+   }
+  ]
+ },
+ "tararua/island-forks-hut": {
+  "years": [
+   [
+    "2000",
+    "The old bivvy here was flown out in April. The hut that replaced it came from Ngapuketurua Stream, known locally as Weasel Creek."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Island Forks Hut",
+    "url": "https://hutbagger.co.nz/huts/island-forks-hut"
+   }
+  ]
+ },
+ "tararua/penn-creek-hut": {
+  "years": [
+   [
+    "1967",
+    "The Forest Service built it to replace a tent camp that deer cullers used."
+   ],
+   [
+    "2023",
+    "Volunteers painted it its original Forest Service orange."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Penn Creek Hut",
+    "url": "https://hutbagger.co.nz/huts/penn-creek-hut"
+   }
+  ]
+ },
+ "tararua/renata-hut": {
+  "years": [
+   [
+    "1956",
+    "It opened on 19 May, with 40 people there. The Wellington Catholic Tramping Club built it."
+   ],
+   [
+    "2020",
+    "Former Forest Service deer cullers finished renovating it, with a new roof, linings and deck."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Renata Hut",
+    "url": "https://hutbagger.co.nz/huts/renata-hut"
+   }
+  ]
+ },
+ "tararua/roaring-stag-lodge": {
+  "years": [
+   [
+    "1960s",
+    "The first hut was built by the river. By 2005 the Tararua Tramping Club called it a \"homely classic\", with an open fire."
+   ],
+   [
+    "2005",
+    "The present lodge opened on 6 August. DOC and the Deerstalkers' Association built it together."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Roaring Stag Lodge",
+    "url": "https://hutbagger.co.nz/huts/roaring-stag-hut"
+   },
+   {
+    "name": "Tararua Tramper: Roaring Stag swansong, by Vicki Wogan",
+    "url": "https://ttc.org.nz/TripReports/2005-03-12RoaringStagSwansong",
+    "club": true
+   }
+  ]
+ },
+ "tararua/waiotauru-hut": {
+  "years": [
+   [
+    "2019",
+    "A four-wheel-drive group, the Akatarawa Recreational Access Committee, built it on the concrete foundation of the derelict hut it replaced."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Waiotauru Hut",
+    "url": "https://hutbagger.co.nz/huts/waiotauru-hut-2"
+   }
+  ]
+ },
+ "tararua/tarn-ridge-hut": {
+  "years": [
+   [
+    "1993",
+    "DOC rangers built it to replace the Basil Blatchford Memorial Hut, which stood about 1.5 km further north along the ridge."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Tarn Ridge Hut",
+    "url": "https://hutbagger.co.nz/huts/tarn-ridge-hut"
+   }
+  ]
+ },
+ "tararua/burn-hut": {
+  "years": [
+   [
+    "1972",
+    "The first hut opened."
+   ],
+   [
+    "2002",
+    "The Horowhenua Hunting Club built the present hut in March, further south along the ridge."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Burn Hut",
+    "url": "https://hutbagger.co.nz/huts/burn-hut"
+   },
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "tararua/parawai-lodge": {
+  "years": [
+   [
+    "1986",
+    "The Parawai Tramping Club moved its hut here from the other side of the Waiotauru River. DOC took it over later."
+   ],
+   [
+    "2018",
+    "Club members came back and spent 237 hours cleaning, painting and repairing it."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Hut makeover at Parawai Lodge",
+    "url": "https://blog.doc.govt.nz/2018/04/29/hut-makeover-at-parawai-lodge/"
+   }
+  ]
+ },
+ "tararua/holdsworth-lodge": {
+  "years": [
+   [
+    "1967",
+    "The lodge opened."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Andrew & Nic's Adventures: Tararua huts",
+    "url": "https://andrew-nic.blogspot.com/p/tararua-huts.html"
+   }
+  ]
+ },
+ "aorangi/kawakawa-hut": {
+  "about": "Its walls are lined with corrugated cardboard to keep the warmth in.",
+  "years": [
+   [
+    "1965",
+    "The Forest Service built it for pest control. It was designed to be moved by helicopter but was too heavy, so the army brought it here."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Kawakawa Hut",
+    "url": "https://www.doc.govt.nz/link/17a2db4003a14625afc953613ee64e7b.aspx"
+   }
+  ]
+ },
+ "aorangi/mangatoetoe-hut": {
+  "years": [
+   [
+    "1978",
+    "The Forest Service built it. It was meant to be a shelter at Te Kōpi, but the coast there eroded, so it was redesigned as a hut. Everything had to be carried the last 600 m."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Mangatoetoe Hut",
+    "url": "https://www.doc.govt.nz/link/204af8bdde6b432799eee7b1ed1218fa.aspx"
+   }
+  ]
+ },
+ "aorangi/pararaki-hut": {
+  "about": "Scientists studied possums from here every winter for about 25 years.",
+  "years": [
+   [
+    "1964",
+    "The Forest Service built it for pest control. DOC's heritage study says 1966."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Pararaki Hut",
+    "url": "https://www.doc.govt.nz/link/fd6daa8e90724945a39e3d5dc4017909.aspx"
+   },
+   {
+    "name": "DOC: Wild Animal Control Huts, a heritage study",
+    "url": "https://www.doc.govt.nz/documents/conservation/historic/topics/wac-huts/wac-huts.pdf"
+   }
+  ]
+ },
+ "aorangi/washpool-hut": {
+  "years": [
+   [
+    "1962",
+    "The Forest Service built it for pest control. Soon after, a large rimu fell through the middle and destroyed it, so it had to be built again."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "DOC: Washpool Hut",
+    "url": "https://www.doc.govt.nz/link/7fc78501048649ecb35bfc9b836024b8.aspx"
+   }
+  ]
+ },
+ "aorangi/sutherlands-hut": {
+  "years": [
+   [
+    "1949",
+    "It was built for musterers and shearers on the farm of brothers Ross and Ian Sutherland. A kitchen was added in 1951."
+   ],
+   [
+    "2024",
+    "It was refurbished in September, with a log burner in place of the open fire."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Sutherlands Hut",
+    "url": "https://hutbagger.co.nz/huts/sutherlands-hut"
+   }
+  ]
+ },
+ "aorangi/tauanui-hut": {
+  "years": [
+   [
+    "1966",
+    "The Forest Service built it."
+   ],
+   [
+    "2022",
+    "Volunteers painted it its original Forest Service orange, after the floor by the fire was replaced."
+   ]
+  ],
+  "sources": [
+   {
+    "name": "Hut Bagger: Tauanui Hut",
+    "url": "https://hutbagger.co.nz/huts/tauanui-hut"
+   }
+  ]
+ }
+}
