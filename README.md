@@ -379,6 +379,15 @@ A tap on bare ground, on either map, says what it is made of, how old it is and 
 
 `scripts/bake_rock.py` builds `public/rock/<area>.json` for every map, between the hut areas too, from GNS Science's Geological Map of New Zealand 1:250 000 (4th edition, 2023, CC BY 4.0). Lines between rocks are eased by up to 40 m, together, so that no gaps open. The ages, names and notes are GNS's. The plain names and the words on how each kind formed are this site's own: `kindOf` picks one from the main rock and how loose ground got there, and a test fails if a rock has none. Sandstone and mudstone in the country's basement are called greywacke and argillite, except in the Murihiku Terrane. Lakes and glaciers have no rock on the map. Edges can be a few hundred metres out, and the pages say so.
 
+## Ice Age and lost birds
+The Ice Age switch (in Layers) lays the ice of about 20,000 years ago on both maps. On the 3D map a slider melts it down to today, forest turns to brown grass and shrubs, and the tops go white above the snow line of the time (`snowAt` in `src/ice.js`). Tapping the ice says how deep it was. The Ice Age page (under Explore) has a picture of the whole country with the sea 120 m lower, and 23 lost birds drawn to scale beside a person. Hut pages say what lay over the hut and which of the birds lived there. The hut page part and the Explore button share a switch of their own.
+
+`scripts/bake_ice.py` builds `public/ice/<area>.png`, `public/ice/nz.png` (for the land beyond the area), `public/art/ice-age.webp` and `src/data/ice.json`. Its opening comment says where the ice comes from and why. The South Island needs a file that has to be downloaded in a browser. Until it is given one, `ice.json` says `"alps": false` and the pages say that the ice of the Southern Alps is still to come.
+
+- Ruapehu and Tongariro come from a simple ice flow model made for this site. The two Tararua glaciers are drawn to published sizes, not copied from a published outline.
+- `src/data/lostbirds.json` holds what is said about each bird, summed up from New Zealand Birds Online. Where they lived is by broad region and height, not by fossil finds at each hut. The outlines in `src/look/lostshapes.js` are our own.
+- `src/look/iceage.js` paints the 3D ice. The ice stands on the ground as a number at each corner of it, so moving the slider rebuilds nothing.
+
 ## Offline and topo maps
 
 `src/sw.js` keeps the site itself, so it opens with no reception. `src/areas.js` remembers which areas are kept on the device: the four home ranges until someone changes it on that map's page. A kept area has its 3D map, paintings, tracks and topo map saved by itself, unless the device is on mobile data or has data saving on; the others are fetched as they are looked at. What has been looked at stays on the device: `src/sw.js` keeps the 3D maps, paintings and tracks, and `src/seen.js` keeps topo tiles, today's and MapsPast's, until someone clears them. Only a full device lets go of the longest unseen. Those tiles don't count as a saved area, and a new edition of an area replaces them as they are looked at again. That page can also save the whole country, and its **Download everything** button adds the old maps and full copies of the person's own photos. After that, whatever is new on the site saves by itself on Wi-Fi.
@@ -453,6 +462,8 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
 - Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
 - Tararua Footprints: text by Merv Rodgers, given to the Tararua Tramping Club, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), used with the club's permission, so not for commercial use.
+- Ice Age ice, South Island: James, W., Quincey, D., Carrivick, J. and Glasser, N. (2019), https://doi.org/10.17632/78djdtkpgv.1, CC BY 4.0, simplified. Snow line at Ruapehu: Eaves and others (2016), https://doi.org/10.5194/cp-12-943-2016. Tararua glaciers: sizes from Brook and Kirkbride (2018).
+- Lost birds: facts from New Zealand Birds Online, https://nzbirdsonline.org.nz, in our own words.
 - Rock: GNS Science. Heron, D.W. (custodian) 2023, Geological Map of New Zealand 1:250 000 (4th ed.), https://doi.org/10.21420/5XTJ-5718, CC BY 4.0, simplified.
 - Unofficial routes: © OpenStreetMap contributors, by way of Overture Maps. This puts the files in `public/range/` under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Place name stories: the [New Zealand Gazetteer](https://gazetteer.linz.govt.nz/), New Zealand Geographic Board and LINZ, CC BY 4.0. `scripts/names.py` cuts office notes and leaves out what the register quotes from A.W. Reed and Peter Dowling's book, which is still in copyright: those names link to the register instead.

@@ -34,6 +34,7 @@ export const LAYERS = [
   ['Colour the ground', [
     ['land', 'Access land', '<path d="M3 20V7M21 20V7M3 10h18M3 15h18M8 10v5M16 10v5"/>'],
     ['signal', 'Phone signal', '<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>'],
+    ['iceage', 'Ice Age', '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5M3.8 11 7 9.2V5.6M20.2 13 17 14.8v3.6M20.2 11 17 9.2V5.6M3.8 13 7 14.8v3.6"/>'],
     ['rockmap', 'Rock', '<path d="M2 8q5-4 10 0t10 0M2 13.5q5-4 10 0t10 0M2 19q5-4 10 0t10 0"/>'],
   ]],
 ];

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import grid from '../data/beyond.json' with { type: 'json' };
 import { grab } from '../early.js';
 import { leanOf } from './ink.js';
+import { iceOf } from './iceage.js';
 import { readHeights } from '../heights.js';
 
 const { x0: X0, y0: Y0, side: SIDE, cols: COLS, rows: ROWS } = grid;
@@ -23,7 +24,7 @@ export async function loadPicture(url) {
 }
 
 /** `indexes` are the triangles of a tile of `ch` cells at each level of detail, and dress(shader, own) gives the ground its light. */
-export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redraw }) {
+export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, iceUp, redraw }) {
   const group = new THREE.Group(), url = (name) => `${import.meta.env.BASE_URL}terrain/nz/${name}`;
   group.visible = false;
   scene.add(group);
@@ -31,6 +32,7 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
   const blank = (v) => { const t = new THREE.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); t.needsUpdate = true; return t; };
   const grey = blank(128), white = blank(255);
   const all = { dawn: null, swiss: null, plain: null, slope: null }, asked = {}; // the pictures of the whole country
+  let ice = null; // metres of ice on the same grid as the heights
   let heights = null, kind = 'dawn', region = null, tiles = [], checked = 0;
   const picture = async (name, colour) => {
     const t = await loadPicture(url(name));
@@ -97,7 +99,8 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
     if (!heights || !region) return 0;
     const [px, pz] = toLocal(x, z), u = Math.min(W - 1.001, Math.max(0, px / CELL)), v = Math.min(H - 1.001, Math.max(0, pz / CELL));
     const c = u | 0, r = v | 0, fu = u - c, fv = v - r, i = r * W + c;
-    return (heights[i] * (1 - fu) + heights[i + 1] * fu) * (1 - fv) + (heights[i + W] * (1 - fu) + heights[i + W + 1] * fu) * fv;
+    const at = (a) => (a[i] * (1 - fu) + a[i + 1] * fu) * (1 - fv) + (a[i + W] * (1 - fu) + a[i + W + 1] * fu) * fv, up = iceUp.value;
+    return at(heights) + (ice && up ? at(ice) * up : 0);
   }
   function layOut() {
     const far = 8 * SIDE, w = COLS * SIDE, h = ROWS * SIDE;
@@ -116,6 +119,8 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
   const flat = (a, d, b, e) => new Float32Array([a, -SEA, d, a, -SEA, e, b, -SEA, d, b, -SEA, e]);
   /** Which way the ground slopes, for the treasure map's pen. */
   const lean = (t) => { if (t.land && !t.mesh.geometry.attributes.lean) t.mesh.geometry.setAttribute('lean', leanOf({ data: heights, w: W, h: H }, CELL * 117, t.r, t.c, ch)); };
+  /** The ice of an Ice Age on a square of ground. */
+  const freeze = (t) => { if (!ice || !t.land || t.mesh.geometry.attributes.ice) return; const a = iceOf(ice, { data: heights, w: W, h: H }, CELL * group.scale.x, t.r, t.c, ch, lift); if (a) t.mesh.geometry.setAttribute('ice', a); };
   function build(t) {
     const g = new THREE.BufferGeometry(), row = ch + 1;
     let pos;
@@ -134,6 +139,7 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
     t.mesh = new THREE.Mesh(g, t.cell.mat);
     group.add(t.mesh);
     if (kind === 'plain') lean(t);
+    freeze(t);
   }
 
   let starting = null;
@@ -160,6 +166,8 @@ export function createBeyond({ scene, sky, dress, indexes, ch, lift, small, redr
       starting.catch(() => { starting = null; });
       return starting;
     },
+    /** Metres of ice on the grid of heights. */
+    setIce(data) { if (ice || data.length !== W * H) return; ice = data; for (const t of tiles) if (t.mesh) freeze(t); },
     setStyle(style) {
       const next = { swiss: 'swiss', treasure: 'plain' }[style] ?? 'dawn';
       if (next === kind) return;

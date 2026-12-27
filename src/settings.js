@@ -4,9 +4,9 @@ import { low } from './low.js';
 
 /** Which page each switch is on. */
 export const GROUPS = {
-  map: ['names', 'waters', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'bridges', 'trout', 'caves', 'coast', 'relics', 'lost', 'korero', 'wrecks', 'trees', 'strange', 'secrets', 'land', 'signal', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
+  map: ['names', 'waters', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'bridges', 'trout', 'caves', 'coast', 'relics', 'lost', 'korero', 'wrecks', 'trees', 'strange', 'secrets', 'land', 'signal', 'iceage', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
-  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'plants', 'histories', 'footprints', 'reports', 'then'],
+  huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'lostbirds', 'plants', 'histories', 'footprints', 'reports', 'then'],
   extras: ['today', 'memories', 'around', 'badges', 'explorers', 'araroa', 'year', 'lines'],
   play: ['flyshots', 'music', 'stats', 'saver'],
   downloads: ['old'],

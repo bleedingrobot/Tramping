@@ -329,7 +329,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 .saving #night{display:none}
 
 /* Public access land */
-html:not([data-land=on]) .landcredit,html:not([data-signal=on]) .signalcredit{display:none}
+html:not([data-land=on]) .landcredit,html:not([data-iceage=on]) .icecredit,html:not([data-signal=on]) .signalcredit{display:none}
 .lot{display:inline-block;width:18px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--c) 55%,#fff);border:2px solid var(--c);vertical-align:-3px;margin-right:8px;flex:none}
 .landkey{list-style:none;padding:0;margin:0}.landkey li{display:flex;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule)}.landkey .lot{margin-top:3px}.landkey b{display:block;font:600 19px/1.2 var(--h)}.landkey small{display:block}
 .offland{padding:12px 14px;margin:14px 0;background:var(--bush2);border-left:4px solid var(--hut);border-radius:3px;color:var(--tus)}.offland h3{margin:0 0 6px}.offland ul{margin:0 0 6px;padding-left:18px;list-style:disc}.offland p{margin:0}
@@ -539,3 +539,14 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 .saving .areaname,.fly .areaname{display:none!important}
 [data-map=treasure] .areaname{z-index:6000}[data-map=treasure] nav button{font-size:17px}[data-map=treasure] #tools #sos{font-family:"Barlow Condensed",sans-serif}
 [data-map=treasure] #load{color:#3a2212}
+/* The Ice Age */
+#icebar{position:fixed;z-index:1;left:calc(var(--sheet) + 16px);top:16px;width:min(430px,calc(100vw - var(--sheet) - 92px));padding:10px 14px;border-radius:6px;background:var(--bush);box-shadow:0 4px 18px #0005}
+#icebar[hidden],.topo #icebar,.fly #icebar,.placing #icebar,.saving #icebar,.filming #icebar,#skybar:not([hidden])~#icebar{display:none}
+#icebar output{font:700 21px/28px var(--h)}#icebar button{border:0;background:none;color:var(--link);font:600 16px/28px var(--h);cursor:pointer}#icebar [data-iceage]{float:right;margin:-8px 4px -8px 0;padding:8px 4px;text-decoration:underline}
+#icebar .ends{display:flex;align-items:center;gap:10px;font-size:15px;clear:both}#icebar input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--tus)}
+#icebar [data-shutice]{float:right;width:44px;height:44px;margin:-8px -8px;display:grid;place-items:center}#icebar [data-shutice] svg{width:22px;fill:none;stroke:var(--tus);stroke-width:2.2;stroke-linecap:round}
+@media(max-width:760px){#icebar{left:10px;top:10px;width:calc(100vw - 82px);padding:8px 10px 4px}}
+.sizes{display:block;height:150px;margin:0 auto}.sizebox{margin:12px -20px;padding:12px 20px;overflow-x:auto;background:var(--bush2)}.sizes path{fill:var(--tus)}.sizes .me path{fill:var(--dim);opacity:.8}.sizes .floor{fill:none;stroke:var(--rule);stroke-width:1.5}
+.bygone .who{display:flex;align-items:center;gap:12px;min-height:56px}.lostface{flex:0 0 46px;display:grid;place-items:center}.lostface svg{height:38px;max-width:46px;fill:var(--tus)}
+[data-map=treasure] #icebar output{font-size:19px}[data-map=treasure] #icebar [data-iceage]{font-size:14px}
+.icepic{display:block;width:100%;height:auto;margin:12px 0 6px;border-radius:4px}
