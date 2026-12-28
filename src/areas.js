@@ -1,6 +1,6 @@
 // Which areas of the country this device keeps for use without reception. The four home ranges, until someone changes it.
 import { MAPS, REGIONS } from './geo.js';
-import { oldPacks } from './old.js';
+import { fillPack, oldPacks } from './old.js';
 
 export const HOME = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
 const KEY = 'areas';
@@ -29,10 +29,10 @@ export const keptSheets = () => MAPS.filter((r) => kept.has(r.id)).map((r) => r.
 export const closer = (id) => `more-${id}`;
 /** The packs that make up today's topo map of an area. */
 export const packsOf = (id) => [id, closer(id)];
-/** The topo packs to keep: all of those, and the map of the rest of the country (28 MB), so that scrolling away from them never meets a blank. The old maps of the home areas come last. */
-export const keptMaps = () => { const ids = keptSheets(); return ids.length ? [...ids, 'nz', 'nz-between', ...ids.map(closer), ...(withOld ? oldPacks(ids.filter((id) => HOME.includes(id))) : [])] : []; };
+/** The topo packs to keep: all of those, and the map of the rest of the country (28 MB), so that scrolling away from them never meets a blank. The old maps of the home areas come last, after the whole country's from far out. */
+export const keptMaps = () => { const ids = keptSheets(); return ids.length ? [...ids, 'nz', 'nz-between', ...ids.map(closer), ...(withOld ? [fillPack('nz'), ...oldPacks(ids.filter((id) => HOME.includes(id)))] : [])] : []; };
 /** The old maps of the whole country. The packs share out the tiles where areas overlap, so only all of them together leave no holes. */
-export const oldMaps = () => oldPacks(MAPS.map((r) => r.id));
+export const oldMaps = () => [fillPack('nz'), ...oldPacks(MAPS.map((r) => r.id))];
 /** Every pack this device is to hold, in the order to save them: the old maps of the whole country come after all of today's. */
 export const allMaps = () => [...new Set([...keptMaps(), ...(withOld && everyOld ? oldMaps() : [])])];
 /** Every pack there is, old and new: the whole country. */

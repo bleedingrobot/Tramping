@@ -4,11 +4,12 @@
 // Beside the areas are "nz" and "nz-between", the wider map under and between them (scripts/pack_country.py),
 // and one for each sheet between the hut areas (scripts/pack_gaps.py).
 // "more-<area>" has the closer tiles that an area's own pack leaves out, away from its huts (scripts/pack_closer.py).
-// "old-<area>-<year>" packs are the old maps (scripts/pack_old.py). Closer in than they go, those come from MapsPast.
+// "old-<area>-<year>" packs are the old maps (scripts/pack_old.py), and "old-<area>-fill" what goes in their gaps
+// (scripts/fill_old.py). Closer in than they go, old maps come from MapsPast.
 // v is the edition of one area. A new edition is saved in full before it replaces the one on this device.
 import { GAPS, REGIONS } from './geo.js';
-import { oldPacks, oldTile } from './old.js';
-import { closer } from './areas.js';
+import { isYear, oldPacks, oldPlaces, oldTile } from './old.js';
+import { HOME, closer } from './areas.js';
 import { dropSeen, getSeen, isFull, makeRoom, openSeen, putSeen } from './seen.js';
 
 const BASE = `${import.meta.env?.VITE_TOPO_URL || '/topo'}/`;
@@ -125,10 +126,20 @@ async function heldTile(id, key) {
   return null;
 }
 const seenTile = async (key) => { const had = await getSeen(key), blob = had && await sound(had.blob); return blob && { v: had.v, blob }; };
-const CLEAR = 2; // the edition of tiles from MapsPast: until 26 December 2026 they were kept with white between the sheets
+const FILLED = 3; // the edition of tiles from MapsPast: until 29 December 2026 they were kept with the gaps between sheets
+/** A tile from one of the packs over the network, or as it was when last looked at. */
+async function awayTile(id, key, signal) {
+  const had = await seenTile(`${id}/${key}`);
+  if (had?.v === live[id].v) return had.blob;
+  const job = fetchTile(id, key, signal);
+  // A tile of an older edition stands in when the new one can't be had, or is slow to come.
+  return had ? Promise.race([job.catch(() => had.blob), new Promise((ok) => setTimeout(ok, 4000, had.blob))]) : job;
+}
 /** One tile, from today's map or from an old one. */
 export async function tile(key, signal, year = null) {
-  const at = key.split('/').map(Number), near = year ? oldPacks(areasAt(...at), [year]) : packsAt(...at);
+  const at = key.split('/').map(Number);
+  if (year) return pastTile(key, at, signal, year);
+  const near = packsAt(...at);
   for (const id of near) {
     if (!held[id]) continue;
     try {
@@ -139,25 +150,39 @@ export async function tile(key, signal, year = null) {
   let missed = null;
   for (const id of near) {
     if (!live[id]) continue;
-    const had = await seenTile(`${id}/${key}`);
-    if (had?.v === live[id].v) return had.blob;
-    let blob = fetchTile(id, key, signal);
-    // A tile of an older edition stands in when the new one can't be had, or is slow to come.
-    if (had) blob = Promise.race([blob.catch(() => had.blob), new Promise((ok) => setTimeout(ok, 4000, had.blob))]);
-    try { blob = await blob; } catch (e) { if (signal?.aborted) throw e; missed = e; continue; }
+    try {
+      const blob = await awayTile(id, key, signal);
+      if (blob) return blob;
+    } catch (e) { if (signal?.aborted) throw e; missed = e; }
+  }
+  if (missed) throw missed;
+  return null;
+}
+/** One tile of an old map. A later pack in the list can be from another year, so each is looked in before the next, and a year that can't be had is never passed over for one that can. */
+async function pastTile(key, at, signal, year) {
+  const saved = (id) => whole(held[`old-${id}-${year}`]), around = areasAt(...at), own = at[0] < 14 && around.find((id) => HOME.includes(id) && saved(id));
+  const areas = own ? [own] : around.sort((a, b) => saved(b) - saved(a)); // a home area's packs have all of its tiles out to zoom 13. The others share theirs out
+  const places = oldPlaces(year, key, areas);
+  let missed = null, of = null;
+  for (const [id, k, from] of places) {
+    if (missed && from !== of) break;
+    of = from;
+    let blob = null;
+    try { blob = held[id] && await inTime(heldTile(id, k)); } catch { /* can't be read just now, so look elsewhere */ }
+    if (!blob && live[id] && !whole(held[id])) try { blob = await awayTile(id, k, signal); } catch (e) { if (signal?.aborted) throw e; missed = e; }
     if (blob) return blob;
   }
   if (missed) throw missed;
-  if (!year || (at[0] < 14 && near.some((id) => live[id] || held[id]))) return null; // the packs have zoom 14 beside the tracks only
+  if (at[0] < 14 && places.some(([id]) => live[id] || held[id])) return null; // the packs have zoom 14 beside the tracks only
   const name = `mapspast/${year}/${key}`, had = await seenTile(name);
-  if (had && (had.v === CLEAR || !navigator.onLine)) return had.blob;
+  if (had && (had.v === FILLED || !navigator.onLine)) return had.blob;
   const blob = await oldTile(year, key, signal);
-  if (blob) putSeen(name, blob, CLEAR);
+  if (blob) putSeen(name, blob, FILLED);
   return blob;
 }
 
 /** Whether old maps of any of these areas are saved on this device. */
-export const hasOld = (areas) => oldPacks(areas).some((id) => whole(held[id]));
+export const hasOld = (areas) => oldPacks(areas).some((id) => isYear(id) && whole(held[id]));
 
 /** Bytes saved and wanted for the areas named. An older edition that is all here counts, as it works. */
 export function progress(ids) {
