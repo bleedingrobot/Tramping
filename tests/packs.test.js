@@ -45,7 +45,7 @@ test('the closer tiles of an area are saved with it and looked for after its own
 test('the old maps of the whole country are only saved once asked for, after all of today\'s', () => {
   const ids = MAPS.map((r) => r.id), others = ids.filter((id) => !HOME.includes(id)), old = (list) => list.filter((id) => id.startsWith('old-'));
   keepAreas(others, true);
-  assert.equal(old(allMaps()).length, 4 * HOME.length);
+  assert.equal(old(allMaps()).length, 5 * HOME.length + 1); // four years, what fills them, and the country from far out
   keepEveryOld(true);
   const all = allMaps();
   assert.deepEqual(all.slice(0, keptMaps().length), keptMaps());
