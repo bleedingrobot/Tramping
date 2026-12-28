@@ -158,6 +158,19 @@ export async function tile(key, signal, year = null) {
   if (missed) throw missed;
   return null;
 }
+export const WIDEST = 5; // the furthest out there are tiles for
+/** A tile, or the wider one that takes it in where the maps have no closer look, or it can't be fetched. up is how many zooms out it came from, and missed whether a closer one could not be had. */
+export async function nearestTile(z, x, y, signal, year) {
+  let missed = null;
+  for (let up = 0; up < 6 && z - up >= WIDEST; up++) {
+    try {
+      const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal, year);
+      if (blob) return { blob, up, missed: !!missed };
+    } catch (e) { if (signal?.aborted) throw e; missed = e; }
+  }
+  if (missed) throw missed;
+  return null;
+}
 /** One tile of an old map. A later pack in the list can be from another year, so each is looked in before the next, and a year that can't be had is never passed over for one that can. */
 async function pastTile(key, at, signal, year) {
   const saved = (id) => whole(held[`old-${id}-${year}`]), around = areasAt(...at), own = at[0] < 14 && around.find((id) => HOME.includes(id) && saved(id));
