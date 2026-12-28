@@ -33,6 +33,7 @@ const ICONS = {
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
   backup: '<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>',
   sos: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.3"/>',
+  tour: '<path d="M12 21V4M12 5h7l2.5 2.5L19 10h-7M12 11H5l-2.5 2.5L5 16h7"/>',
   links: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 const GO = '<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -55,6 +56,7 @@ function first(notes) {
     <h3>If things go wrong</h3><ul class="setlist">${row('data-sos="first"', 'sos', 'Emergency guide', 'Your grid reference to read out, and what to do')}</ul>
     <h3>Show and hide</h3><ul class="setlist">${['map', 'light', 'huts', 'extras', 'play'].map(page).join('')}</ul>
     <h3>You and your record</h3><ul class="setlist">${['account', 'links', 'backup'].map(page).join('')}</ul>
+    <h3>New here?</h3><ul class="setlist">${row('data-starttour', 'tour', 'Welcome tour', 'A quick look at huts, plans and saving maps')}</ul>
     <button class="link" data-lookreset>Put the map style and switches back to how they started</button>`;
 }
 

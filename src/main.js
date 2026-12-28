@@ -95,6 +95,7 @@ import { createForecast } from './forecast.js';
 import { createReady } from './ready.js';
 import { createSos } from './sos.js';
 import { createMenus } from './menu.js';
+import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
@@ -881,7 +882,7 @@ const forecast = createForecast({
   esc, metres, huts, badge, links: check.links,
   redraw: () => { if (!ui.open && ui.tab === 'weather') { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } },
 });
-const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); if (location.hash === '#emergency') openSos(); }; // so the tab can have its own icon on a home screen
+const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); if (location.hash === '#emergency') openSos(); if (location.hash === '#tour') { history.replaceState(history.state, '', location.pathname); setTimeout(startTour); } }; // so the tab can have its own icon on a home screen
 
 // ---- Getting ready to go ---------------------------------------------------
 const soon = () => { // plans with a day still to come that the forecast reaches
@@ -1689,6 +1690,7 @@ function synced(recordChanged) {
   tellSettings();
   if (account.email !== garminFor) { garminFor = account.email; garmin.refresh(); }
   if (account.status === 'ok') { share.refresh(); if (onWifi()) saveMine(); }
+  if (account.status === 'ok') welcome(); // signed in, and there turned out to be nothing in the record
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
   if (!recordChanged) return;
@@ -2444,6 +2446,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.unjoin) { for (const t of runsNow().find((r) => r[0].id === d.unjoin).slice(1)) t.apart = true; keep(); return draw(); }
   if ('split' in d) return splitTramp(ui.open.tramp);
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('starttour' in d) return startTour();
   if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan }, from: ui.open?.settings ? ui.open : null }); }
   if ('getready' in d) return ready.go();
   if ('around' in d) return around.open(ui.open.hut);
@@ -2832,6 +2835,7 @@ const COVERS = {
   around: [() => !$('around').hidden, () => $('around').querySelector('.shut').click()], night: [() => !$('night').hidden, () => $('night').querySelector('.shut').click()],
   same: [() => !$('same').hidden, () => thenNow.shut()], film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
   saver: [() => document.body.classList.contains('saving'), () => saver.stop()], menu: [() => menu.isOpen(), () => menu.close()], placing: [() => placer.isPlacing(), () => placer.choose(null)],
+  tour: [() => tour.isOn(), () => tour.shut()],
 };
 let wasTopo = false;
 const trail = createTrail({
@@ -2858,7 +2862,28 @@ $('body').addEventListener('scroll', () => trail.scrolled($('body').scrollTop), 
 let settling;
 const watchCovers = new MutationObserver(() => { clearTimeout(settling); settling = setTimeout(trail.note, 60); }); // once all of a change is in
 watchCovers.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-for (const id of ['viewer', 'reader', 'same', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
+for (const id of ['viewer', 'reader', 'same', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu', 'tour']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
+
+// ---- The welcome tour --------------------------------------------------------
+const TOURED = 'toured';
+const tour = createTour({
+  box: $('tour'), panel, narrow: () => innerWidth <= 760, ended: () => go(null, 'huts'),
+  go(open, tab) { go(open, tab); if (innerWidth <= 760) snap(stops()[1]); },
+});
+/** Marks the tour as seen first, so that it never comes up twice by itself. False if this browser cannot remember that. */
+function markToured() { try { localStorage.setItem(TOURED, '1'); return true; } catch { return false; } }
+function startTour() {
+  for (const [up, away] of Object.values(COVERS)) if (up()) away();
+  markToured();
+  tour.start();
+}
+/** Opens the tour for someone new. Whoever is signed in waits for their record to arrive first. */
+function welcome() {
+  if (account.email && account.status !== 'ok') return;
+  let seen = true;
+  try { seen = !!localStorage.getItem(TOURED); } catch { /* storage blocked, so it would come up at every visit */ }
+  if (isNew(state, { seen, address: location.hash, open: ui.open }) && !Object.values(COVERS).some(([up]) => up()) && markToured()) startTour();
+}
 
 let drag = null;
 grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
@@ -2923,6 +2948,7 @@ async function start() {
   atAddress();
   addEventListener('hashchange', atAddress);
   trail.start();
+  welcome();
   listen(() => synced(true));
   alerts.load().catch(() => {});
   const freshen = () => { if (!document.hidden && !low.on) ready.quietly().catch(() => {}); };
