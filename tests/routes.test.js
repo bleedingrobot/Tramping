@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds } from '../src/network.js';
-import { against, arrows, cleanRoute, endsIn, facing, readNotes, routeFrom, routesOn, setNotes, turnRound, wholeWay } from '../src/routes.js';
+import { against, arrows, cleanRoute, endsIn, facing, pointed, readNotes, routeFrom, sections, routesOn, setNotes, turnRound, wholeWay } from '../src/routes.js';
 import { readRecording } from '../src/tracks.js';
 import { campsOn } from '../src/camps.js';
 import * as store from '../src/store.js';
+import { distance } from '../src/geo.js';
 import given from '../src/data/guided.json' with { type: 'json' };
 import huts from '../src/data/huts.json' with { type: 'json' };
 
@@ -49,7 +50,7 @@ test('climb and hours swap over when a route is turned round', async () => {
   assert.ok(Math.abs(one.back - other.hours) < 1e-9);
 });
 test('a plan joins a route to the tracks at its ends, both ways, and knows when it goes against it', async () => {
-  const r = facing(await route()), n = join(net(), [r]), there = findWay(n, 'car', 'end'), back = findWay(n, 'end', 'car');
+  const r = facing(await route({ notes: 'Up the spur.' })), n = join(net(), [r]), there = findWay(n, 'car', 'end'), back = findWay(n, 'end', 'car');
   assert.ok(there && back);
   const on = routesOn([r], [{ day: 0, way: there }]), off = routesOn([r], [{ day: 1, way: back }]);
   assert.deepEqual([on[0].back, off[0].back], [false, true]);
@@ -105,4 +106,63 @@ test('a route is kept, synced and backed up like the rest of the record', async 
   assert.notEqual(store.state.sync['guide/gr-test'][0], print, 'turning it round counts as a change');
   assert.ok(store.applyItem({ kind: 'guide', id: r.id, edited: Date.now() + 1e6, deleted: true }, ids));
   assert.equal(store.state.guides.length, 0);
+});
+
+const seg = (...points) => `<trkseg>${points.map(([a, b]) => `<trkpt lat="${a}" lon="${b}"><ele>100</ele></trkpt>`).join('')}</trkseg>`;
+test('a file of tracks that branch comes in as a section for each stretch between junctions', async () => {
+  const [rec] = await readRecording('x.gpx', gpx(`<trk><name>The lot</name>${seg([-41, 175], [-41, 175.01], [-41, 175.02])}${seg([-41.01, 175.01], [-41.0001, 175.01])}</trk>`));
+  const all = sections(rec, [{ name: 'The Hut', lat: -41, lon: 175.0201 }]);
+  assert.deepEqual(all.map((r) => [r.from, r.to]), [['Junction 1', 'Junction 2'], ['Junction 2', 'The Hut'], ['Junction 3', 'Junction 2']]);
+  assert.ok(all.every((r) => r.set === 'The lot' && !r.pieces));
+});
+test('pieces that only follow on from each other are one route, and a plain file is left alone', async () => {
+  const [rec] = await readRecording('x.gpx', gpx(`<trk><name>One</name>${seg([-41, 175], [-41, 175.01])}${seg([-41, 175.0101], [-41, 175.02])}</trk>`));
+  assert.deepEqual(sections(rec).map((r) => [r.name, r.points.length]), [['One', 4]]);
+  const [plain] = await readRecording('x.gpx', file);
+  assert.equal(sections(plain)[0], plain);
+});
+test('a track that is in the file twice comes in once, and a wandering recording is steadied', async () => {
+  const a = [[-41, 175], [-41, 175.01], [-41, 175.02]], b = [[-41, 175.02], [-41.01, 175.02]], walked = Array.from({ length: 101 }, (_, i) => [-41.01 - i * 0.0001, 175.02 + (i % 2) * 0.00004]);
+  const [rec] = await readRecording('x.gpx', gpx(`<trk><name>Twice</name>${seg(...a)}${seg(...b)}${seg(...walked)}${seg([-41, 175.02], [-41, 175.04])}${seg(...a)}${seg(...[...b].reverse())}</trk>`));
+  const all = sections(rec), long = (ps) => ps.slice(1).reduce((n, p, i) => n + distance(ps[i][0], ps[i][1], p[0], p[1]), 0);
+  assert.equal(all.length, 4);
+  assert.deepEqual(all[0].points.length, 3);
+  assert.ok(all[2].points.length < 45 && long(all[2].points) < long(walked), 'fewer points, and shorter');
+  assert.deepEqual([all[2].points[0], all[2].points.at(-1)].map((p) => p.slice(0, 2)), [walked[0], walked.at(-1)].map((p) => p.map((x) => +x.toFixed(5))));
+});
+test('a route with no direction and no words has no arrows and gives no warning', async () => {
+  const bare = facing(await route()), told = facing(await route({ notes: 'Up.' }));
+  assert.deepEqual([bare, told, { ...bare, way: 'either' }, { ...bare, way: 'one' }].map(pointed), [false, true, false, true]);
+  assert.equal(against({ r: bare, back: true }), '');
+});
+test('a direction works on a track the map already has, without a second line for plans', () => {
+  const n = net(), line = n.lines[0], r = facing(cleanRoute({ id: 'gr-over', name: 'Low Road', region: 'tararua', from: 'a', to: 'b', way: 'one', points: line.points.map((p) => [...p, 100]) }));
+  join(n, [r]);
+  assert.ok(n.mapped.has('gr-over'));
+  n.places.fork = 2;
+  const up = findWay(n, 'car', 'fork'), down = findWay(n, 'fork', 'car');
+  assert.deepEqual([up.unofficialKm, down.unofficialKm], [0, 0]);
+  assert.equal(routesOn([r], [{ day: 0, way: up }])[0].back, false);
+  assert.match(against(routesOn([r], [{ day: 0, way: down }])[0]), /wrong way/);
+});
+test('the Mangahao sections meet, and join Dam No. 1 to Burn Hut by College Creek', () => {
+  const rs = given.filter((x) => /Massey Knob/.test(x.set)).map((x) => facing(cleanRoute(x)));
+  assert.equal(rs.length, 8);
+  assert.deepEqual(rs.filter((r) => r.way).map((r) => [r.id, r.way]), [['rg-650-2', 'either'], ['rg-650-4', 'either'], ['rg-650-8', 'either']]);
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(rs)]); joinRoutes(n, rs, near);
+  const w = findWay(n, 'rg-650-8/start', 'tararua/burn-hut');
+  assert.ok(w.km > 5.5 && w.km < 7, `${w.km}`);
+  assert.deepEqual(routesOn(rs, [{ day: 0, way: w }]).map((x) => [x.r.id, x.back]), [['rg-650-8', false], ['rg-650-4', true], ['rg-650-2', true]]);
+  assert.ok(findWay(n, 'tararua/burn-hut', 'rg-650-7/finish').unofficialKm > 4, 'Massey Knob has no other track');
+});
+test('the Putara Road sections join Herepai Hut to the main range and to the Mangahao River', () => {
+  const rs = given.filter((x) => /Putara/.test(x.set)).map((x) => facing(cleanRoute(x))), all = given.map((x) => facing(cleanRoute(x)));
+  assert.deepEqual(rs.map((r) => r.way), ['either', '', 'either', 'either', '', 'either', '', '', '']);
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(all)]); joinRoutes(n, all, near);
+  const w = findWay(n, 'tararua/herepai-hut', 'rg-713-8/finish');
+  assert.ok(w.km > 6 && w.km < 10, `${w.km}`);
+  assert.deepEqual(routesOn(all, [{ day: 0, way: w }]).map((x) => [x.r.id, x.back]), [['rg-713-3', false], ['rg-713-4', false], ['rg-713-6', false], ['rg-713-8', false]]);
+  assert.ok(n.mapped.has('rg-713-9') && n.mapped.has('rg-713-1'), 'the valley track and the road end track were on the map already');
 });

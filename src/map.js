@@ -1101,7 +1101,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       const mid = r.points[r.points.length >> 1];
       if (!onMap(region.id, mid[0], mid[1])) continue;
       add(rope, trace(r.points, 40));
-      if (r.way === 'either') continue;
+      if (!r.pointed) continue;
       const wide = 111320 * Math.cos(mid[0] * Math.PI / 180), flat = r.points.map((p) => [(p[1] - mid[1]) * wide, (mid[0] - p[0]) * 111320]);
       for (const a of arrows(flat, r.way === 'one' ? 350 : 800, 95)) add(heads, a.map(([x, y]) => place(mid[0] - y / 111320, mid[1] + x / wide, 55)));
     }

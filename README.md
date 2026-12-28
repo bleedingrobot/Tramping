@@ -326,6 +326,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 `src/routes.js` holds the rules. A GPX file has its points in order but does not say which way the guide's words go, or whether the other way is safe. So `way` is `one`, `better`, `either` or empty for "not said", and is only ever set by a person: never guess it. Pasting the guide's words turns the route round if their "From A to B" goes the other way from the file. `joinRoutes` in `src/network.js` puts routes on the network for plans. Going against a one way route costs a plan so much that it is only used when nothing else joins the stops, and plans and trip sheets warn whenever they go against the arrows. Trip ideas don't use guided routes.
 
+A file can hold a network of tracks that branch, as pieces in no order and pointing any way. `sections` cuts it into one route for each stretch between junctions, kept together by `set`, so that each has its own direction. A piece that is in the file twice is taken once, and one recorded by walking, with a point every few steps, is thinned so that its wobbles don't add distance. A route with no direction and no words has no arrows and gives no warnings. Stretches that the map already has as tracks are not added to the network again. A direction on one of those still gives a warning (`runsAlong`), but does not make plans look for another way.
+
 Routes people add are kept in their record and synced as `guide` items. `src/data/guided.json` holds the ones that come with the site, for everyone. A file whose creator is routeguides.co.nz is never taken as a tramp, so it bags no huts.
 
 ## Tararua Footprints
@@ -480,7 +482,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Plane wrecks: in our own words from the sources named on each page. The places of the Shingle Slip Knob and Fighting Bay wrecks: LINZ, CC BY 4.0.
 - Track lines, roads and topo maps: LINZ, CC BY 4.0. More track lines: Crown Copyright, Department of Conservation Te Papa Atawhai, CC BY.
 - Tracks to Carkeek Hut and along lower Dorset Ridge: NZ Route Guides.
-- Guided route from Waiohine Pinnacles to Carkeek Hut, line and words: madpom, NZ Route Guides, with the site owner's permission.
+- Guided routes from Waiohine Pinnacles to Carkeek Hut (line and words) and around the Mangahao dams, Burn Hut, Massey Knob, Putara Road, East Peak and Mangahao Flats Hut (lines): madpom, NZ Route Guides, with the site owner's permission. Directions, where given: Tararua Footprints.
 - Tararua Footprints: text by Merv Rodgers, given to the Tararua Tramping Club, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), used with the club's permission, so not for commercial use.
 - Ice Age ice, South Island: James, W., Quincey, D., Carrivick, J. and Glasser, N. (2019), https://doi.org/10.17632/78djdtkpgv.1, CC BY 4.0, simplified. Snow line at Ruapehu: Eaves and others (2016), https://doi.org/10.5194/cp-12-943-2016. Tararua glaciers: sizes from Brook and Kirkbride (2018).
 - Lost birds: facts from New Zealand Birds Online, https://nzbirdsonline.org.nz, in our own words.
