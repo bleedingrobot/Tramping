@@ -223,3 +223,12 @@ test('a stretch the guide says is slow takes the guide\'s time, in the direction
   useTimes(n, 'tararua');
   assert.equal(all(), once, 'doing it again adds nothing');
 });
+
+test('McGregor Bivvy is reached from the main ridge, and Mitre Flats Hut from Blue Range over Te Mara', () => {
+  const routes = given.map(cleanRoute).map(facing), near = huts.filter((h) => h.region === 'tararua'), n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))));
+  joinCamps(n, routeEnds(routes));
+  joinRoutes(n, routes, near);
+  const bivvy = findWay(n, 'tararua/jumbo-hut', 'tararua/mcgregor-bivvy'), over = findWay(n, 'tararua/mitre-flats-hut', 'tararua/blue-range-hut');
+  assert.ok(bivvy.km < 6 && bivvy.names.includes('McGregor Bivvy to McGregor Bivvy turn-off'), `${bivvy.km} km`);
+  assert.ok(over.km < 8 && over.up > 800, `${over.km} km, ${over.up} m`);
+});
