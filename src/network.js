@@ -103,11 +103,15 @@ export const routeEnds = (routes) => routes.flatMap((r) => [[0, 'start'], [r.poi
 export function joinRoutes(net, routes, stops) {
   for (const id of net.lent ?? []) delete net.places[id];
   net.lent = [];
+  net.mapped = new Set(); // routes that are all on tracks the map has already
   const at = new Map();
   for (const l of net.lines) if (l.kind !== 'closed') { at.set(l.a, l.points[0]); at.set(l.b, l.points.at(-1)); }
   const step = (from, s) => { if (!net.beside.has(from)) net.beside.set(from, []); net.beside.get(from).push(s); };
-  const ends = routeEnds(routes);
+  const ends = routeEnds(routes), open = net.lines.filter((l) => l.kind !== 'closed').map((l) => ({ points: l.points, box: [0, 1].map((k) => [Math.min(...l.points.map((p) => p[k])) - 0.001, Math.max(...l.points.map((p) => p[k])) + 0.001]) }));
+  /** Whether a stretch follows tracks that are there already. Those are left as they are, so that a plan has no second line beside them to choose. */
+  const had = (points) => points.every((p, i) => [0, 0.5].every((f) => { const q = points[i + 1] ?? p, x = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; return open.some((l) => l.box.every(([lo, hi], k) => x[k] >= lo && x[k] <= hi) && nearestOn(l.points, x[0], x[1]).m <= MEETS); }));
   for (const r of routes) {
+    for (const end of ['start', 'finish']) if (net.places[`${r.id}/${end}`] === undefined) { net.places[`${r.id}/${end}`] = `camp ${r.id}/${end}`; net.lent.push(`${r.id}/${end}`); } // one with no track near it
     const last = r.points.length - 1, box = [0, 1].map((k) => [Math.min(...r.points.map((p) => p[k])) - 0.003, Math.max(...r.points.map((p) => p[k])) + 0.003]), near = (p) => box.every(([lo, hi], k) => p[k] >= lo && p[k] <= hi);
     const joins = [];
     const meet = (key, p, reach) => { if (!near(p)) return false; const on = nearestOn(r.points, p[0], p[1]); if (on.m <= reach) joins.push({ ...on, key, p }); return on.m <= reach; };
@@ -120,20 +124,22 @@ export function joinRoutes(net, routes, stops) {
     const spots = [{ i: 0, f: 0, key: `camp ${r.id}/start` }, ...joins.sort((a, b) => a.i + a.f - b.i - b.f), { i: last, f: 0, key: `camp ${r.id}/finish` }];
     const spot = ({ i, f }) => { const p = r.points[i], q = r.points[i + 1] ?? p; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; };
     const link = (x, y, e, there, back) => { step(x, { to: y, e, back: false, up: e.up, ...there }); step(y, { to: x, e, back: true, up: e.down, ...back }); };
-    let on = { ...spots[0], p: spot(spots[0]) };
+    let on = { ...spots[0], p: spot(spots[0]) }, fresh = false;
     for (const [n, s] of spots.entries()) {
       if (!n) continue;
       const p = spot(s), end = n === spots.length - 1;
       if (end || apart(on.p, p) > SAME) {
         const { back, hours, ...leg } = r.legs(on, s), key = end ? s.key : `${r.id} ${n}`;
         const e = { a: on.key, b: key, kind: 'guide', name: r.name, guided: r.id, points: [on.p, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => [q[0], q[1]]), p], ...leg };
-        if (!(leg.top?.[2] > ALPINE)) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
+        if (!had(e.points)) fresh = true;
+        if (!(leg.top?.[2] > ALPINE) && !had(e.points)) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
         on = { ...s, key, p };
       }
       if (!s.p) continue;
       const km = apart(s.p, on.p) / 1000, hours = walkHours('guide', km, 0, 0);
       link(on.key, s.key, { a: on.key, b: s.key, kind: 'guide', name: r.name, km, up: 0, down: 0, top: null, points: [on.p, s.p] }, { hours }, { hours });
     }
+    if (!fresh) net.mapped.add(r.id);
   }
 }
 

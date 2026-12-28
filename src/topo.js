@@ -128,7 +128,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   function drawArrows() {
     heads.clearLayers();
     if (map.getZoom() < 10.5) return;
-    for (const r of guided) if (r.way !== 'either') {
+    for (const r of guided) if (r.pointed) {
       const flat = r.points.map((p) => { const q = map.project([p[0], p[1]]); return [q.x, q.y]; });
       for (const a of arrows(flat, r.way === 'one' ? 46 : 100, 7)) L.polygon(a.map((q) => map.unproject(q)), { renderer: nib, pane: 'arrows', color: '#fff', weight: 2, fillColor: '#00606b', fillOpacity: 1, interactive: false }).addTo(heads);
     }
@@ -360,7 +360,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       }
       if (news.length) walked.eachLayer((l) => l.bringToFront());
     },
-    /** routes: [{ points, way, label }], the way the guide goes. */
+    /** routes: [{ points, way, pointed, label }], the way the guide goes. Only the ones that are pointed have arrows. */
     setGuided(routes) {
       guided = routes; led.clearLayers();
       for (const r of routes) {

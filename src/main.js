@@ -85,6 +85,7 @@ import { middleOfTrack, placeAt, placeWords } from './whereabouts.js';
 import { createPlacer } from './placer.js';
 import { createTrail } from './trail.js';
 import { createGuided } from './guided.js';
+import { pointed } from './routes.js';
 import { createRock } from './rock.js';
 import { createIce } from './ice.js';
 import { createLand, landAt, loadLand, stretches } from './land.js';
@@ -1209,7 +1210,7 @@ function wayOf(l, region) {
   const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
   if (!from || !to) return null;
   const key = `${region}|${from.id}|${to.id}`;
-  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region) ?? findWay(networks[region], from.id, to.id));
+  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region, networks[region].mapped) ?? findWay(networks[region], from.id, to.id));
   return ways.get(key);
 }
 const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
@@ -1382,10 +1383,11 @@ async function recolour() {
 }
 // ---- Guided routes ---------------------------------------------------------
 const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted });
-const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, label: guided.label(r) })) : []);
+const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
   if (!r) return;
+  if (Array.isArray(r)) { if (!look.guided) { setLook('guided', true); drawGuided(); } if (innerWidth <= 760) snap(stops()[0]); return show('frame', r.flatMap((x) => x.points)); } // the sections of one file
   if (!look.guided) { setLook('guided', true); drawGuided(); }
   if (r.region !== ui.region) { ui.open = null; await setRegion(r.region); }
   if (ui.open?.groute !== r.id) go({ groute: r.id }, 'plan');
@@ -1415,11 +1417,12 @@ async function addRoutes(files) {
   for (const f of files) try { recs.push(...await readRecording(f.name, await f.arrayBuffer())); } catch (e) { notes.push(`${f.name}: ${e.message}`); }
   await takeRoutes(recs, notes);
 }
-async function takeRoutes(recs, notes) {
+async function takeRoutes(files, notes) {
+  const recs = guided.split(files);
   for (const r of recs) if (r.points.some((p) => p[2] == null)) await addHeights(r); // the climb decides the hours each way
   const last = guided.add(recs, notes);
   if (last && recs.length === 1) await openRoute(last); else go({ groutes: true }, 'plan');
-  if (last && recs.length > 1) notes.unshift(`${plural(recs.length, 'route')} read.`);
+  if (last && recs.length > 1) notes.unshift(`${plural(recs.length, recs.some((r) => r.set) ? 'section' : 'route')} read.`);
   ui.msg = notes.length ? `<div class="msg" role="status">${notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : '';
   draw();
 }
@@ -1713,7 +1716,7 @@ async function addFiles(files) {
   if (restored) rerouted();
   const routes = recs.filter((r) => r.guided), walked = recs.filter((r) => !r.guided); // a route to follow is not a tramp, and must not bag its huts
   if (routes.length && !walked.length && !restored) return takeRoutes(routes, notes);
-  if (routes.length) { guided.add(routes, notes); notes.push(`${plural(routes.length, 'guided route')} read. They are under Guided routes on the Plan tab.`); }
+  if (routes.length) { guided.add(guided.split(routes), notes); notes.push(`${plural(routes.length, 'guided route')} read. They are under Guided routes on the Plan tab.`); }
   await addRecordings(walked, notes, restored);
 }
 /** Adds recordings as tramps and bags the huts they passed. notes are things to tell the person. */

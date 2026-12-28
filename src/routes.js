@@ -5,18 +5,20 @@ import { walkHours } from './network.js';
 
 /** What is known of the direction. '' means that nobody has said: the notes are for the way the arrows go, and that is all. */
 export const WAYS = {
-  '': ['Not said', 'The notes are written for the way the arrows go. Nothing here says whether the other way is all right.'],
+  '': ['Not said', 'The notes are written for the way the arrows go. Nothing here says whether the other way is all right.', 'Nobody has said yet, so the map has no arrows.'],
   one: ['One way', 'Don\'t go against the arrows.'],
   better: ['Better this way', 'It can be done the other way, but this way is better.'],
   either: ['Either way', 'It is fine in both directions, so the map has no arrows.'],
 };
+/** Whether the map shows arrows: when someone has said which way, or there are words written for one way. */
+export const pointed = (r) => r.way === 'one' || r.way === 'better' || (r.way === '' && !!r.notes);
 const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
 /** A route from a backup or another device, with anything odd taken out, or null. points: [lat, lon, metres or null], in the order of the file. */
 export function cleanRoute(r) {
   if (!r || typeof r !== 'object' || !/^[a-z0-9-]{4,40}$/.test(r.id) || !Array.isArray(r.points) || r.points.length < 2 || r.points.length > 20000) return null;
   if (!r.points.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180)) return null;
   return {
-    id: r.id, name: str(r.name, 200), region: str(r.region, 20), from: str(r.from, 100), to: str(r.to, 100), way: Object.hasOwn(WAYS, r.way) ? r.way : '', why: str(r.why, 1000), notes: str(r.notes, 20000),
+    id: r.id, name: str(r.name, 200), set: str(r.set, 200), region: str(r.region, 20), from: str(r.from, 100), to: str(r.to, 100), way: Object.hasOwn(WAYS, r.way) ? r.way : '', why: str(r.why, 1000), notes: str(r.notes, 20000),
     hours: +r.hours > 0 && +r.hours < 200 ? +r.hours : 0, flip: r.flip === true, rough: r.rough === true, by: str(r.by, 100), src: /^https:\/\/www\.routeguides\.co\.nz\/routes\/-?\d+$/.test(r.src) ? r.src : '',
     points: r.points.map((p) => [p[0], p[1], Number.isFinite(p[2]) ? p[2] : null]),
   };
@@ -50,9 +52,42 @@ export function turnRound(r) {
   [r.from, r.to, r.flip] = [r.to, r.from, !r.flip];
 }
 /** A new route from a file that has been read. */
-export function routeFrom({ name, points, src = '', by = '', guided = false }, id, region) {
+export function routeFrom({ name, points, src = '', by = '', guided = false, set = '', from, to }, id, region) {
   const ends = endsIn(name);
-  return cleanRoute({ id, name, region, from: ends?.from ?? 'Start', to: ends?.to ?? 'Finish', rough: guided, by, src, points: points.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5), p[2] == null ? null : Math.round(p[2])]) });
+  return cleanRoute({ id, name, region, set, from: from ?? ends?.from ?? 'Start', to: to ?? ends?.to ?? 'Finish', rough: guided, by, src, points: points.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5), p[2] == null ? null : Math.round(p[2])]) });
+}
+
+const TOUCH = 40, PLACE = 150; // metres: ends of pieces this close are one junction, and a place this close to it names it
+const apart = (p, q) => distance(p[0], p[1], q[0], q[1]);
+/**
+ * A file can hold a whole network of tracks as pieces that meet, in no order and pointing any way. This gives a recording for each section
+ * between junctions, so that each can have a direction of its own. Pieces that only follow on from each other are one route.
+ * places: what the site knows, to name the junctions by.
+ */
+export function sections(rec, places = []) {
+  if (!rec.pieces) return [rec];
+  const { pieces, ...rest } = rec, ends = (p) => [p[0], p.at(-1)];
+  const met = (p) => pieces.flatMap(ends).filter((q) => apart(p, q) <= TOUCH).length;
+  if (pieces.every((p, i) => (!i || (apart(pieces[i - 1].at(-1), p[0]) <= TOUCH && met(p[0]) === 2)) && !pieces.some((o) => o !== p && ends(o).some((q) => inside(p, q)))) && met(pieces[0][0]) === 1) return [{ ...rest, points: pieces.flat() }];
+  const cut = pieces.flatMap((p) => {
+    const at = [...new Set(pieces.filter((o) => o !== p).flatMap(ends).map((q) => inside(p, q)).filter(Boolean))].sort((a, b) => a - b);
+    return [0, ...at].map((n, i) => p.slice(n, (at[i] ?? p.length - 1) + 1));
+  });
+  const spots = [];
+  const name = (p) => {
+    const had = spots.find((s) => apart(s.p, p) <= TOUCH);
+    if (had) return had.name;
+    const near = places.map((q) => [distance(p[0], p[1], q.lat, q.lon), q.name]).filter(([m]) => m < PLACE).sort((a, b) => a[0] - b[0])[0]?.[1];
+    spots.push({ p, name: near ?? `Junction ${spots.filter((s) => s.own).length + 1}`, own: !near });
+    return spots.at(-1).name;
+  };
+  return cut.map((points) => { const from = name(points[0]), to = name(points.at(-1)); return { ...rest, name: `${from} to ${to}`, from, to, set: rec.name, points }; });
+}
+/** The point of a line that a place is at, away from both its ends, or 0. */
+function inside(points, q) {
+  let best = 0, m = TOUCH;
+  points.forEach((p, i) => { const d = apart(p, q); if (d < m) { m = d; best = i; } });
+  return best && apart(points[best], points[0]) > TOUCH * 2 && apart(points[best], points.at(-1)) > TOUCH * 2 ? best : 0;
 }
 
 const JITTER = 8; // metres of climb that count, as heights along a ridge are never quite right
@@ -89,20 +124,52 @@ export function wholeWay(routes, from, to) {
   const join = (p, q) => (distance(p.lat, p.lon, q[0], q[1]) > 1 ? [[p.lat, p.lon]] : []), points = [...join(from, r.points[0]), ...r.points.map((p) => [p[0], p[1]]), ...join(to, r.points.at(-1))];
   return { parts: [{ points, formed: false, unofficial: true, hours: r.hours, guided: r.id, back: false }], top: r.top, hours: r.hours, km: r.km, up: r.up, routeKm: r.km, unofficialKm: r.km, names: [r.name] };
 }
+const BESIDE = 60, STRETCH = 0.5; // metres from a route that count as on it, and the km along it before a plan is taken to follow it
+/** Whether some of a line runs along a route, for the parts of routes that are tracks the map already had: { back, at }, where at is the point it is met at, or null. */
+function runsAlong(r, points) {
+  const wide = 111320 * Math.cos(r.points[0][0] * Math.PI / 180), xy = (p) => [p[1] * wide, p[0] * 111320], line = r.points.map(xy);
+  const box = [0, 1].map((k) => [Math.min(...line.map((p) => p[k])) - BESIDE, Math.max(...line.map((p) => p[k])) + BESIDE]), on = [];
+  let first = -1;
+  const look = (p) => {
+    if (box.some(([lo, hi], k) => p[k] < lo || p[k] > hi)) return;
+    let m = BESIDE, along = null, run = 0;
+    for (let i = 1; i < line.length; i++) {
+      const [ax, ay] = line[i - 1], dx = line[i][0] - ax, dy = line[i][1] - ay, len = Math.hypot(dx, dy), f = len ? Math.min(1, Math.max(0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / len ** 2)) : 0, d = Math.hypot(p[0] - ax - dx * f, p[1] - ay - dy * f);
+      if (d < m) { m = d; along = run + len * f; }
+      run += len;
+    }
+    if (along !== null) on.push(along / 1000);
+  };
+  points.map(xy).forEach((p, i, all) => { // far points are looked at in between too
+    if (i) { const q = all[i - 1], n = Math.floor(Math.hypot(p[0] - q[0], p[1] - q[1]) / 50); for (let k = 1; k <= n; k++) look([q[0] + (p[0] - q[0]) * k / (n + 1), q[1] + (p[1] - q[1]) * k / (n + 1)]); }
+    const n = on.length;
+    look(p);
+    if (on.length > n && first < 0) first = i;
+  });
+  const gone = on.length ? on.at(-1) - on[0] : 0; // there and back again comes to nothing, and goes both ways anyway
+  return Math.abs(gone) >= Math.min(STRETCH, r.km * 0.6) ? { back: gone < 0, at: first } : null;
+}
 /** The guided routes a plan uses, in order: [{ r, back, days }]. legs: [{ day, way }]. */
 export function routesOn(routes, legs) {
   const out = [];
-  for (const { day, way } of legs) for (const p of way?.parts ?? []) {
-    const r = p.guided && routes.find((x) => x.id === p.guided);
-    if (!r) continue;
-    const had = out.find((x) => x.r === r && x.back === p.back);
-    if (!had) out.push({ r, back: p.back, days: [day] }); else if (!had.days.includes(day)) had.days.push(day);
+  const add = (r, back, day) => {
+    const had = out.find((x) => x.r === r && x.back === back);
+    if (!had) out.push({ r, back, days: [day] }); else if (!had.days.includes(day)) had.days.push(day);
+  };
+  for (const { day, way } of legs) {
+    if (!way) continue;
+    const used = new Set(), met = [];
+    let at = 0;
+    for (const p of way.parts) { const r = p.guided && routes.find((x) => x.id === p.guided); if (r) { used.add(r); met.push({ r, back: p.back, at }); } at += p.points.length; }
+    const points = way.parts.flatMap((p) => p.points);
+    for (const r of routes) if (!used.has(r) && (r.way || r.notes)) { const on = runsAlong(r, points); if (on) met.push({ r, ...on }); }
+    for (const x of met.sort((a, b) => a.at - b.at)) add(x.r, x.back, day);
   }
   return out;
 }
 /** What to say about going against a route, or ''. */
 export function against({ r, back }) {
-  if (!back || r.way === 'either') return '';
+  if (!back || !pointed(r)) return '';
   const it = `${r.from} to ${r.to}`, why = r.why ? ` ${r.why.trim().replace(/([^.!?])$/, '$1.')}` : '';
   if (r.way === 'one') return `This goes the wrong way along a one way route, which runs from ${it}.${why}`;
   if (r.way === 'better') return `This goes against a guided route that is better from ${it}.${why}`;
