@@ -207,11 +207,13 @@ test('a stretch the guide says is slow takes the guide\'s time, in the direction
   joinCamps(n, [...campsOn('tararua'), ...routeEnds(routes), ...timeEnds('tararua')]);
   joinRoutes(n, routes, [...near, ...campsOn('tararua'), ...timeEnds('tararua')]);
   const go = (a, b) => findWay(n, `tararua/${a}`, `tararua/${b}`), plain = go('cow-creek-hut', 'mitre-flats-hut').hours;
-  assert.ok(go('cow-creek-hut', 'arete-forks-hut').hours < 3);
+  const before = go('cow-creek-hut', 'arete-forks-hut');
+  assert.ok(before.hours < 3);
   const all = () => JSON.stringify([...n.steps.values(), ...n.beside.values()].flat().map((s) => [s.hours, s.cost]));
   useTimes(n, 'tararua');
   const once = all();
-  for (const [a, b] of [['cow-creek-hut', 'arete-forks-hut'], ['arete-forks-hut', 'cow-creek-hut']]) assert.ok(go(a, b).hours >= 4 && go(a, b).hours <= 5, `${a} to ${b}: ${go(a, b).hours}`);
+  assert.equal(go('cow-creek-hut', 'arete-forks-hut').km, before.km, 'the way itself stays the same');
+  for (const [a, b] of [['cow-creek-hut', 'arete-forks-hut'], ['arete-forks-hut', 'cow-creek-hut']]) assert.equal(go(a, b).hours.toFixed(1), '4.5');
   assert.equal(go('dundas-hut', 'cattle-ridge-hut').hours.toFixed(1), '4.5');
   assert.match(timedBy(go('dundas-hut', 'cattle-ridge-hut')), /^Tararua Footprints \(section 2\.8\)$/);
   assert.equal(go('atiwhakatu-hut', 'jumbo-hut').hours.toFixed(1), '2.0');

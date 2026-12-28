@@ -25,8 +25,8 @@ export function useTimes(net, region) {
       if (shared < 0.01) continue;
       s.sum ??= { hours: s.hours, cost: s.cost };
       const extra = s.hours * Math.min(1, shared) * longer;
+      s.cost ??= s.hours; // the way chosen stays the same, or a plan would swap to a line drawn beside the slow track, which is just as slow
       s.hours += extra;
-      if (s.cost !== undefined) s.cost += extra;
       s.timed = { ...s.timed, [t.no]: (s.timed?.[t.no] ?? 0) + extra };
     }
   }
