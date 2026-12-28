@@ -78,7 +78,7 @@ test('a hut with no other track is reached by a route, and let go when the route
 });
 test('Carkeek Ridge goes from the Pinnacles to the hut, as its guide does, and joins the main range', () => {
   const r = facing(cleanRoute(given.find((x) => x.id === 'rg-679'))), hut = huts.find((h) => h.name === 'Carkeek Hut');
-  assert.deepEqual([r.from, r.to, Math.round(r.up), Math.round(r.down), r.hours, r.way, r.rough], ['Waiohine Pinnacles', 'Carkeek Hut', 257, 618, 3, '', true]);
+  assert.deepEqual([r.from, r.to, Math.round(r.up), Math.round(r.down), r.hours, r.way, r.rough], ['Waiohine Pinnacles', 'Carkeek Hut', 257, 618, 3, 'either', true]);
   const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
   joinCamps(n, [...campsOn('tararua'), ...routeEnds([r])]); joinRoutes(n, [r], near);
   const w = findWay(n, 'tararua/tarn-ridge-hut', hut.id), on = routesOn([r], [{ day: 0, way: w }]);
@@ -149,7 +149,7 @@ test('a direction works on a track the map already has, without a second line fo
 test('the Mangahao sections meet, and join Dam No. 1 to Burn Hut by College Creek', () => {
   const rs = given.filter((x) => /Massey Knob/.test(x.set)).map((x) => facing(cleanRoute(x)));
   assert.equal(rs.length, 8);
-  assert.ok(rs.every((r) => r.way === 'either' && r.why), 'James2 or the club says so for each');
+  assert.ok(rs.every((r) => r.way === 'either'), 'James2: always fine both ways');
   const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
   joinCamps(n, [...campsOn('tararua'), ...routeEnds(rs)]); joinRoutes(n, rs, near);
   const w = findWay(n, 'rg-650-8/start', 'tararua/burn-hut');
@@ -190,7 +190,7 @@ test('the Waiopehu to Mitre Flats sections join the Oriwa Ridge and the upper Ot
   assert.ok(oriwa.km > 5 && oriwa.km < 8, `${oriwa.km}`);
 });
 test('every section that comes with the site starts and ends at the huts and peaks it is named for', () => {
-  const { peaks } = JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))), spots = [...huts.map((h) => [h.name, h.lat, h.lon, 150]), ...peaks.map(([name, lat, lon]) => [name, lat, lon, 260])];
+  const peaks = ['tararua', 'remutaka'].flatMap((id) => JSON.parse(readFileSync(new URL(`../public/range/${id}.json`, import.meta.url))).peaks), spots = [...huts.map((h) => [h.name, h.lat, h.lon, 150]), ...peaks.map(([name, lat, lon]) => [name, lat, lon, 260])];
   let checked = 0;
   for (const r of given.map((x) => facing(cleanRoute(x)))) for (const [name, p] of [[r.from, r.points[0]], [r.to, r.points.at(-1)]]) {
     const same = spots.filter((s) => s[0] === name);
@@ -231,4 +231,15 @@ test('McGregor Bivvy is reached from the main ridge, and Mitre Flats Hut from Bl
   const bivvy = findWay(n, 'tararua/jumbo-hut', 'tararua/mcgregor-bivvy'), over = findWay(n, 'tararua/mitre-flats-hut', 'tararua/blue-range-hut');
   assert.ok(bivvy.km < 6 && bivvy.names.includes('McGregor Bivvy to McGregor Bivvy turn-off'), `${bivvy.km} km`);
   assert.ok(over.km < 8 && over.up > 800, `${over.km} km, ${over.up} m`);
+});
+
+test('the Remutaka sections join up with the huts there, and none of the site\'s routes says its direction is a guess', () => {
+  const routes = given.map(cleanRoute).map(facing), mine = routes.filter((r) => r.region === 'remutaka'), near = huts.filter((h) => h.region === 'remutaka'), n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/remutaka.json', import.meta.url))));
+  joinCamps(n, [...campsOn('remutaka'), ...routeEnds(mine)]);
+  joinRoutes(n, mine, [...near, ...campsOn('remutaka')]);
+  const boar = findWay(n, 'remutaka/raukawa-lodge', 'remutaka/boar-inn'), over = findWay(n, 'remutaka/waiorongomai-hut', 'remutaka/papatahi-hut'), head = findWay(n, 'rg-77-1/start', 'remutaka/waiorongomai-hut');
+  assert.ok(boar.km < 1, `${boar.km}`);
+  assert.ok(over.km < 14 && over.up > 1000, `${over.km} km, ${over.up} m`);
+  assert.ok(head.km > 19 && head.km < 21, `${head.km}`);
+  for (const r of routes) { assert.equal(r.way, 'either', r.name); assert.doesNotMatch(r.why, /Assumed|Nobody has said/, r.name); }
 });
