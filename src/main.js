@@ -41,6 +41,7 @@ import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
+import { timeEnds, timedBy, useTimes } from './guidetimes.js';
 import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
@@ -1242,7 +1243,7 @@ function wayOf(l, region) {
   const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
   if (!from || !to) return null;
   const key = `${region}|${from.id}|${to.id}`;
-  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region, networks[region].mapped) ?? findWay(networks[region], from.id, to.id));
+  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region, networks[region]) ?? findWay(networks[region], from.id, to.id));
   return ways.get(key);
 }
 const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
@@ -1258,7 +1259,7 @@ const dayFacts = (p, i) => (p.days[i].legs.filter((l) => l.to).length > 1 ? wayF
 function wayNote(l, region) {
   const w = wayOf(l, region);
   if (!w) return '';
-  return `By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}`;
+  return `By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
 }
 function planLines(p) {
   const near = nearPlaces(p.region);
@@ -1439,7 +1440,7 @@ async function recolour() {
   tellWalked();
 }
 // ---- Guided routes ---------------------------------------------------------
-const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped?.has(r.id) ? [findWay(net, `${r.id}/start`, `${r.id}/finish`), findWay(net, `${r.id}/finish`, `${r.id}/start`)] : null; } });
+const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped ? { mapped: net.mapped.has(r.id), there: findWay(net, `${r.id}/start`, `${r.id}/finish`), back: findWay(net, `${r.id}/finish`, `${r.id}/start`) } : null; } });
 const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
@@ -1539,8 +1540,9 @@ function newTrack(t) {
 /** Puts an area's campsites and guided routes on its tracks. */
 function joinUp(id) {
   const routes = guided.list(id);
-  joinCamps(networks[id], [...campsOn(id), ...routeEnds(routes)]);
-  joinRoutes(networks[id], routes, [...nearHuts(id), ...campsOn(id)]);
+  joinCamps(networks[id], [...campsOn(id), ...routeEnds(routes), ...timeEnds(id)]);
+  joinRoutes(networks[id], routes, [...nearHuts(id), ...campsOn(id), ...timeEnds(id)]);
+  useTimes(networks[id], id);
 }
 /** Takes in guided routes that have come, gone or been changed. */
 function rerouted() {

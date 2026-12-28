@@ -1,0 +1,16 @@
+[
+{"region": "tararua", "no": "2.7", "from": "tararua/roaring-stag-lodge", "to": "tararua/cattle-ridge-hut", "there": 2, "back": 1.5},
+{"region": "tararua", "no": "2.8", "from": "tararua/cattle-ridge-hut", "to": "tararua/dundas-hut", "there": 4.5, "back": 4.5},
+{"region": "tararua", "no": "5.1", "from": "tararua/the-pines", "to": "tararua/mitre-flats-hut", "there": 3.75, "back": 3},
+{"region": "tararua", "no": "5.5", "from": "tararua/mitre-flats-hut", "to": [-40.8507, 175.4617], "there": 2.5, "back": 2.5},
+{"region": "tararua", "no": "5.14", "from": "tararua/cow-creek-hut", "to": "tararua/arete-forks-hut", "there": 4.5, "back": 4.5},
+{"region": "tararua", "no": "5.17", "from": "tararua/arete-forks-hut", "to": [-40.76433, 175.43183], "there": 2.5},
+{"region": "tararua", "no": "6.7", "from": "tararua/atiwhakatu-hut", "to": "tararua/jumbo-hut", "there": 2, "back": 1.5},
+{"region": "tararua", "no": "9.16", "from": "tararua/neill-forks-hut", "to": [-40.94152, 175.36481], "there": 1.5, "back": 1.25},
+{"region": "tararua", "no": "9.19", "from": "tararua/neill-forks-hut", "to": [-40.91452, 175.33376], "there": 3.5},
+{"region": "tararua", "no": "9.20", "from": "tararua/mid-waiohine-hut", "to": [-40.87351, 175.41682], "there": 3, "back": 2},
+{"region": "tararua", "no": "9.21", "from": "tararua/mid-waiohine-hut", "to": [-40.88655, 175.35726], "there": 3, "back": 2},
+{"region": "tararua", "no": "14.13", "from": [-40.72999, 175.35594], "to": [-40.74979, 175.34867], "there": 2.5, "back": 2.5},
+{"region": "tararua", "no": "18.5", "from": [-40.69638, 175.38584], "to": "tararua/north-ohau-hut", "there": 1.25},
+{"region": "tararua", "no": "20.8", "from": [-40.78434, 175.37872], "to": "tararua/dracophyllum-hut", "there": 1.5}
+]
