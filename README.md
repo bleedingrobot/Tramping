@@ -4,6 +4,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 
 - **Huts:** 936 huts in 33 areas. Tapping the area's name at the top opens a map of the country, and typing a name finds a hut anywhere. Tap the hut icon to bag one, then add a date, notes, who you went with and what shape the hut was in. Each bagged hut counts its visits: recorded tramps that pass it are counted by themselves, and others can be added by hand (`src/visits.js`). Dates within three days are one visit, and the hut totals still count each hut once.
 - **Plan:** days, stops and hours, with daily totals, distance and climb along the tracks, and how many new huts the trip adds.
+- **Steepness and climbs:** both maps can be coloured by how steep the ground is, and a plan shows the shape of its way with its hardest climbs, marked on the maps too (`src/steep.js`).
 - **Hidden for now:** "Find my next trip" (`FIND_NEXT`), Finish an area (`FEWEST_TRIPS`), and Food and fuel with the gear list weights (`FOOD_AND_FUEL`). Set these in `src/main.js` to `true` to show them.
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
@@ -377,6 +378,14 @@ An optional layer like the one for access land, off until it is switched on in S
 
 `scripts/bake_signal.py` builds `public/signal/<area>.json` for every map, the sheets included. It works out which ground has a clear line to a cell tower on OpenStreetMap: likely within 15 km, possible within 35. On farmland it adds the networks' own coverage from the Commerce Commission, which is updated about once a year and only downloads in a browser. That file marks whole parcels of land, so it calls all of a forest park uncovered, tops included: never use it on conservation land. The script's notes say how the result was checked. It is an estimate, so the wording is always "likely", "possible" and "none expected", with the advice to carry a beacon. Keep it that way.
 
+## Steepness and climbs
+
+An optional layer, off until it is switched on in Layers, Settings or from a plan. It takes turns with access land and rock colours (`WASHES` in `src/main.js`), as each colours the whole ground. It comes to both maps through `setLand`, with `paintSteep` as its painter. The colours leave out hut orange so that walked tracks stay clear. They are worked out from the smoothed slope as each tile is drawn, so `BANDS` can be changed without baking anything.
+
+`scripts/bake_steep.py` builds `public/steep/`: the slope of every area and sheet in strips, the whole country at an eighth of the detail for when the map is far out, and the heights along every track. Run it after baking the tracks, or a test fails. `src/steep.js` keeps six areas in memory at most, because a large one takes 28 MB.
+
+A plan's climbs come from those heights. A climb is 100 m or more up without losing more than 40 m on the way, trimmed to where it is steep, and it counts for its height less 7% of its length. Guided routes use the heights saved with them. The heights come from 20 m contours, so low bluffs are missing: the wording says effort, never safety or avalanche danger. Keep it that way.
+
 ## What rock is this?
 
 A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs and tramps still come first.
@@ -422,6 +431,7 @@ python scripts/bake_terrain.py                   # or name ranges to bake just t
 LINZ_KEY=... python scripts/bake_tracks.py       # about 4,000 requests the first time
 python scripts/join_tracks.py                    # short missing pieces, always after bake_tracks.py
 LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the sheets in gaps.json, after bake_terrain.py
+python scripts/bake_steep.py                     # steepness and the heights along tracks, after bake_gaps.py as well
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data

@@ -650,7 +650,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     strange: { label: (h) => h.name, told: strangeTold, sign: strangeSign, tap: (h) => onStrange(h) },
     lost: { label: lostTitle, told: (h) => `${h.name || 'Unnamed'}, lost hut`, sign: lostSign, tap: (h) => onLost(h) },
     korero: { label: (h) => h.name, told: (h) => `${h.name}, a Māori story`, sign: koreroSign, tap: (h) => onKorero(h) },
-    step: { label: stepTitle, told: (h) => `${h.no}, ${h.name}`, sign: stepSign, tap: (h) => onStep(h) },
+    step: { label: stepTitle, told: (h) => `${h.climb ? 'Climb ' : ''}${h.no}, ${h.name}`, sign: stepSign, tap: (h) => onStep(h) },
     wreck: { label: (h) => h.name, told: (h) => `${h.name}, plane wreck`, sign: wreckSign, tap: (h) => onWreck(h) },
     tree: { label: (h) => h.name, told: (h) => `${h.name}, giant or famous tree`, sign: treeSign, tap: (h) => onTree(h) },
     secret: { label: spotTitle, told: (h) => `${spotTitle(h)}, mystery spot you have found`, sign: spotSign, tap: (h) => onSecret(h) },
@@ -1021,8 +1021,8 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     if (!region) return;
     const color = wayColour(), dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way, tint } of legs) {
-      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }); // an edge, so that any colour shows on any ground
-      if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) });
+      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
+      if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) }).renderOrder = tint ? 3 : 0; // a climb lies over the plan it is part of
       else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color, linewidth: 2, depthTest: false, ...dash });
     }
   }
