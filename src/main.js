@@ -111,6 +111,7 @@ import { createShare } from './share.js';
 import { bookPages, drawPages, storyPages } from './yearbook.js';
 import { dropSeen, seenSize } from './seen.js';
 import { drawWay } from './waymap.js';
+import { createPaper } from './papermap.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -271,7 +272,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'explore']) $(`t-${t}`).setAttribute('aria-selected', (ui.tab === 'garmin' ? 'tramps' : ui.tab) === t); // Garmin is a page of the Tramps tab
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.paper ? paperMaps.view(open.paper) : open?.home ? homeView(open.home) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView, explore: exploreView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -846,6 +847,7 @@ function planView(p) {
       ${tile('data-gear', '<path d="M8 8V5.5a4 4 0 0 1 8 0V8M5 21V11a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10zM9 21v-6h6v6"/>', 'Gear list', p.gear?.length ? `${p.gear.filter((g) => g.packed).length} of ${p.gear.length} packed` : '')}
       ${tile('data-home', '<path d="M12 4 3 11.5h3V20h12v-8.5h3zM10 20v-5h4v5"/>', 'Someone at home', homeNote(p).replace(/^: (.)/, (_, c) => c.toUpperCase()))}
       ${tile('data-sheet', '<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/>', 'Trip sheet', 'To print')}
+      ${tile('data-papermaps', '<path d="M3 6l6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5zM9 3.5V18M15 6v14.5"/>', 'Paper maps', 'A4 topo pages')}
       ${tile('data-watch', '<circle cx="12" cy="12" r="5.5"/><path d="M9 7l.7-4h4.6L15 7M9 17l.7 4h4.6L15 17M12 9.5V12l1.5 1"/>', 'Send to your watch')}
       ${tile(`data-today="${esc(p.id)}"`, '<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>', 'Today page', 'While you walk')}
       ${FOOD_AND_FUEL ? tile('data-food', '<path d="M4 11h16l-1.5 9h-13zM8 11c0-5 8-5 8 0"/>', 'Food and fuel', p.load ? plural(p.load.people, 'person').replace('persons', 'people') : '') : ''}
@@ -859,7 +861,7 @@ const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion,
   hutOf: (id) => byId(huts, id), isShut, alerts: () => alerts, tidesOn: (p) => tides.onPlan(p), redraw: () => { if (ui.open?.check) draw(); },
 });
-const openPlan = () => ui.open?.plan ?? ui.open?.today ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.load ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
+const openPlan = () => ui.open?.plan ?? ui.open?.today ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.load ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.paper ?? ui.open?.home ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
 // ---- Where to next? --------------------------------------------------------
 const finish = createFinish({ esc, plural, hrs, metres, carNote, huts, networks, near: nearHuts, isBagged, isShut, pace: myPace, areaName, startName, startOf, tripPlan, planLines, closed: CLOSED_AT });
@@ -993,6 +995,29 @@ function printSheet(p) {
   addEventListener('afterprint', () => { document.title = title; }, { once: true });
   print();
 }
+
+// ---- Paper maps ------------------------------------------------------------
+/** Prints whole A4 pages, right to the paper's edge. */
+function printPages(html, name) {
+  const title = document.title, whole = Object.assign(document.createElement('style'), { textContent: '@page{size:A4 portrait;margin:0}' });
+  $('print').className = '';
+  $('print').innerHTML = html;
+  document.head.append(whole);
+  document.title = name; // the name a saved PDF gets
+  addEventListener('afterprint', () => { document.title = title; $('print').innerHTML = ''; $('print').className = 'paper'; whole.remove(); }, { once: true });
+  Promise.all([...$('print').querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => print());
+}
+const paperMaps = createPaper({
+  esc, plural, print: printPages, fileName: (s) => fileName(s),
+  redraw: () => { if (ui.open?.paper) redrawHere(); },
+  save: (blob, name) => { download(blob, name); toast('Maps saved', 'Open the PDF from your downloads to print it.'); },
+  trip(p) {
+    if (!networks[p.region]) return null;
+    const f = sheetFacts(p);
+    return { region: p.region, name: p.name || 'Tramping trip', dates: f.dates, days: f.days.map(({ title, way, facts }) => ({ title, way, facts })), lines: f.lines, stops: f.stops, unofficial: f.unofficial };
+  },
+  gaps: (p) => courseGaps(courseFor(p), 'It is dotted on the map and only joins two places, so don\'t follow it on the ground'),
+});
 
 // ---- Someone at home -------------------------------------------------------
 const share = createShare({ toast, redraw: () => { const at = $('body').scrollTop; if (!$('body').contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') { draw(); $('body').scrollTop = at; } }, prepare: (kind) => (kind === 'trip' ? tripLink() : storyLink()) });
@@ -1175,6 +1200,10 @@ document.addEventListener('visibilitychange', tickToday);
 // ---- A course for a watch ------------------------------------------------
 /** The whole plan as a line to follow, or one day of it. */
 const courseFor = (p, day = null) => courseOf(planLegs(p).filter((l) => day === null || l.day === day), (x) => hutIds.has(x.id));
+/** What a plan's line leaves out or only guesses at. */
+const courseGaps = (all, straight) => `${all.straight.length ? `<p class="access"><b>Part of this has no mapped track.</b> ${straight}: ${all.straight.map(([a, b]) => esc(`${a} to ${b}`)).join('; ')}.</p>` : ''}
+    ${all.unknown.length ? `<p class="access"><b>Left out, as the map doesn't have ${all.unknown.length === 1 ? 'it' : 'them'}:</b> ${all.unknown.map(esc).join(', ')}.</p>` : ''}
+    ${all.blank.length ? `<p class="access"><b>This is not the whole way yet.</b> The plan has a stop missing ${esc(all.blank.join(' and '))}. Fill it in to get that part too.</p>` : ''}`;
 function watchView(p) {
   const back = '<button class="back" data-toplan>Back to the plan</button><h2>Send to your watch</h2>';
   if (!networks[p.region]) return `${back}<p>The tracks are still loading. If you have no reception and this area is not saved, try again when you are online.</p>`;
@@ -1182,9 +1211,7 @@ function watchView(p) {
   const days = p.days.length > 1 ? p.days.map((_, i) => [i, courseFor(p, i)]).filter(([, c]) => c.points.length > 1) : [];
   if (all.points.length < 2) return `${back}<p>A course needs at least two places. Fill in where you start or finish in the plan first, such as a road end.</p>`;
   return `${back}<p>Save the way as a GPX file and Garmin Connect makes it a course, which the watch can follow with no reception.</p>
-    ${all.straight.length ? `<p class="access"><b>Part of this has no mapped track.</b> The course is only a straight line here, so don't follow it on the ground: ${all.straight.map(([a, b]) => esc(`${a} to ${b}`)).join('; ')}.</p>` : ''}
-    ${all.unknown.length ? `<p class="access"><b>Left out, as the map doesn't have ${all.unknown.length === 1 ? 'it' : 'them'}:</b> ${all.unknown.map(esc).join(', ')}.</p>` : ''}
-    ${all.blank.length ? `<p class="access"><b>This is not the whole way yet.</b> The plan has a stop missing ${esc(all.blank.join(' and '))}. Fill it in to get that part too.</p>` : ''}
+    ${courseGaps(all, 'The course is only a straight line here, so don\'t follow it on the ground')}
     <button class="go" data-gpx="all">Save ${days.length > 1 ? 'the whole trip' : 'the course'}, ${far(all)}</button>
     ${days.length > 1 ? `<h3>Or a day at a time</h3><p>The watch then counts down to that night's hut.</p>${days.map(([i, c]) => `<button class="alt" data-gpx="${i}">Day ${i + 1}: ${esc(`${c.stops[0].name} to ${endOf(p, i)}`)}, ${far(c)}</button>`).join('')}` : ''}
     <h3>On your phone</h3><ol><li>Save the course here.</li><li>Open the Files app, then Downloads, and tap the file. Choose Garmin Connect.</li><li>Pick hiking as the type and save it.</li><li>In the course, choose Send to Device and pick your watch, then sync.</li></ol>
@@ -2491,10 +2518,12 @@ $('panel').addEventListener('click', async (e) => {
   if (d.gpx) return saveCourse(ui.open.watch, d.gpx);
   if ('sharesheet' in d) return shareSheet(sheet);
   if ('printsheet' in d) return printSheet(sheet);
+  if (ui.open?.paper && paperMaps.press(d, ui.open.paper)) return;
   if (!plan) return;
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
   if ('watch' in d) return go({ watch: plan }, 'plan');
+  if ('papermaps' in d) return go({ paper: plan }, 'plan');
   if ('home' in d) { if (plan.start && !plan.alarm) { Object.assign(plan, usualTimes(plan)); keep(); } return go({ home: plan }, 'plan'); }
   if ('gocheck' in d) return go({ check: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
