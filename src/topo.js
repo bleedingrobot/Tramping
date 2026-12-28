@@ -29,6 +29,8 @@ import { spotSign, title as spotTitle } from './mystery.js';
 import { troutSign } from './trout.js';
 import { coastSign, title as coastTitle, what as coastWhat } from './coast.js';
 import { arrows } from './routes.js';
+import { createTurner } from './turn.js';
+import { fit } from './angles.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
@@ -93,10 +95,16 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
+  /** The middle of what the panel leaves in sight, on the screen. */
+  function middle() {
+    const { width: w, height: h } = turner.screen(), phone = innerWidth <= 760;
+    return [(w + (phone ? 0 : panel.offsetWidth)) / 2, (h - (phone ? Math.min(height(), h * 0.56) : 0)) / 2];
+  }
+  const turner = map.turner = createTurner(map, { middle, onTurn, onRest: () => { drawWaters(); pitch(); } });
   const layer = new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 3 }).addTo(map);
   layer.on('tileunload', (e) => e.tile.stop.abort());
   const land = new LandLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 2 });
@@ -109,7 +117,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     const words = L.popup({ autoPanPaddingTopLeft: [20, 60] }).setContent(label);
     return layer.on('click', (e) => { L.DomEvent.stop(e); if (!onTramp(tapped(e))) words.setLatLng(e.latlng).openOn(map); }).on('remove', () => words.close());
   }
-  const old = createSweep({ map, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
+  const old = createSweep({ map, turner, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), led = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
   const lines = L.layerGroup().addTo(map), marks = new Map();
   // ---- Guided routes -----------------------------------------------------
@@ -127,10 +135,15 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   }
   map.on('zoomend', drawArrows);
 
-  const pad = () => (innerWidth <= 760 ? { paddingTopLeft: [30, 40], paddingBottomRight: [70, height() + 20] } : { paddingTopLeft: [panel.offsetWidth + 40, 40], paddingBottomRight: [80, 40] });
+  /** Shows all of some places, in the part of the map the panel leaves clear. */
+  function show(points, { most = map.getMaxZoom(), ...opts } = {}) {
+    const { width: w, height: h } = turner.screen(), room = innerWidth <= 760 ? [30, 40, w - 70, h - height() - 20] : [panel.offsetWidth + 40, 40, w - 80, h - 40];
+    const { zoom, middle: [x, y] } = fit(points.map((p) => { const q = map.project(p, 0); return [q.x, q.y]; }), room, [w, h], turner.angle, { most, least: map.getMinZoom(), step: map.options.zoomSnap });
+    map.setView(map.unproject([x, y], 0), zoom, opts);
+  }
   function centre(ll, zoom = map.getZoom(), animate = true) {
     const shift = innerWidth <= 760 ? L.point(0, height() / 2) : L.point(-panel.offsetWidth / 2, 0);
-    map.setView(map.unproject(map.project(ll, zoom).add(shift), zoom), zoom, { animate });
+    map.setView(map.unproject(map.project(ll, zoom).add(turner.back(shift)), zoom), zoom, { animate });
   }
   const line = (pts, opts) => {
     L.polyline(pts, { color: '#fff', weight: 8, opacity: 0.85, interactive: false }).addTo(lines);
@@ -150,7 +163,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     if (go) centre(at, Math.max(map.getZoom(), 14)); else if (follow) centre(at);
     const el = dot.getElement();
     el.classList.toggle('moving', fix.heading !== null);
-    if (fix.heading !== null) el.firstChild.style.transform = `rotate(${fix.heading}deg)`;
+    if (fix.heading !== null) el.firstChild.style.transform = `rotate(calc(${fix.heading}deg + var(--turn, 0deg)))`;
   }
   // ---- Huts --------------------------------------------------------------
   let all = [], paint = { isBagged: () => false, openId: null };
@@ -193,14 +206,14 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     written.clearLayers();
     const zoom = map.getZoom();
     if (zoom >= PRINTED || !waters.length) return;
-    const size = map.getSize(), near = map.getBounds(), far = 156543 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** zoom * 700; // about how far off the 3D map would be
+    const size = turner.screen(), near = map.getBounds(), far = 156543 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** zoom * 700; // about how far off the 3D map would be
     const seen = waters.filter((w) => far < reach(w) && near.contains([w.lat, w.lon])).map((w) => {
-      const p = map.latLngToContainerPoint([w.lat, w.lon]), deg = w.turn === null ? 0 : upright(w.turn - 90);
+      const p = turner.toScreen(map.latLngToContainerPoint([w.lat, w.lon])), deg = w.turn === null ? 0 : upright(w.turn - 90 + turner.angle * 180 / Math.PI);
       return { w, deg, p, x: p.x, y: p.y, d: far, state: { on: false, off: -Infinity } };
     });
-    const boxes = [...marks.keys()].map((id) => { const p = map.latLngToContainerPoint(marks.get(id).getLatLng()); return [p.x - 13, p.y - 13, p.x + 13, p.y + 13, null]; });
+    const boxes = [...marks.keys()].map((id) => { const p = turner.toScreen(map.latLngToContainerPoint(marks.get(id).getLatLng())); return [p.x - 13, p.y - 13, p.x + 13, p.y + 13, null]; });
     for (const b of document.querySelectorAll('#tools button, #lowbar')) { const r = b.getBoundingClientRect(); if (r.width) boxes.push([r.left, r.top, r.right, r.bottom, null]); }
-    for (const { w, deg, p, x, y } of choose(seen, boxes, { inside: [0, 0, size.x, size.y], most: innerWidth <= 760 ? 22 : 45, now: 0 })) {
+    for (const { w, deg, p, x, y } of choose(seen, boxes, { inside: [0, 0, size.width, size.height], most: innerWidth <= 760 ? 22 : 45, now: 0 })) {
       const el = write(w);
       slant(el, deg);
       L.marker([w.lat, w.lon], { pane: 'waters', interactive: false, keyboard: false, icon: L.divIcon({ className: 'waterpin', html: el, iconSize: [0, 0], iconAnchor: [p.x - x, p.y - y] }) }).addTo(written);
@@ -237,7 +250,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     for (const t of pitched) {
       t.by ??= [...all.map((h) => [h, 0]), ...ended.map((e) => [e, 12])].filter(([p]) => Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
       if (!t.by.length) continue;
-      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = map.project([p.lat, p.lon]); return [q.x - at.x, q.y - up - at.y + 12]; }); // from the middle of the tent to the middle of each
+      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = turner.spun(map.project([p.lat, p.lon]).subtract(at)); return [q.x, q.y - up + 12]; }); // from the middle of the tent to the middle of each
       const step = !close ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
       if (step !== t.step) { t.step = step; t.m.setIcon(tentIcon(step)); }
     }
@@ -312,10 +325,11 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
     setRegion(id) {
-      map.fitBounds(boxOf(MAPS.find((r) => r.id === id)), { ...pad(), animate: false });
+      const b = boxOf(MAPS.find((r) => r.id === id));
+      show([b.getNorthWest(), b.getNorthEast(), b.getSouthEast(), b.getSouthWest()], { animate: false });
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
-    frame: (points) => map.fitBounds(L.latLngBounds(points.map((p) => [p[0], p[1]])), { ...pad(), maxZoom: 15 }),
+    frame: (points) => show(points.map((p) => [p[0], p[1]]), { most: 15 }),
     showTracks(tracks, faint = false) {
       lines.clearLayers();
       for (const t of tracks) { const pts = t.map((p) => [p[0], p[1]]); if (faint) L.polyline(pts, { renderer: brush, color: '#d6400f', weight: 1.5, opacity: 0.6, interactive: false }).addTo(lines); else line(pts); }
@@ -369,12 +383,15 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
     /** The place in the middle of what the panel leaves in sight, and how many metres of land are in view. */
     inSight() {
-      const phone = innerWidth <= 760, size = map.getSize(), c = map.containerPointToLatLng([(size.x + (phone ? 0 : panel.offsetWidth)) / 2, (size.y - (phone ? Math.min(height(), size.y * 0.56) : 0)) / 2]);
-      return { lat: c.lat, lon: c.lng, wide: map.distance(map.containerPointToLatLng([0, size.y / 2]), map.containerPointToLatLng([size.x, size.y / 2])) };
+      const at = (x, y) => map.containerPointToLatLng(turner.toBox([x, y])), c = at(...middle()), { width: w, height: h } = turner.screen();
+      return { lat: c.lat, lon: c.lng, wide: map.distance(at(0, h / 2), at(w, h / 2)) };
     },
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
-    resize: () => map.invalidateSize({ animate: false }),
+    resize: turner.size,
+    /** Turns it a little further clockwise, or back to north up. */
+    rotate: () => turner.by(Math.PI / 4),
+    north: (jump) => turner.to(0, jump),
     old,
     setHere,
   };

@@ -7,8 +7,8 @@ const $ = (id) => document.getElementById(id);
 const EDGE = 26; // px the line keeps from the sides, so its handle can always be reached
 const BUTTONS = 62; // px the map buttons take up on the right
 
-/** tiles(year) makes the layer for a year, in the pane "old". */
-export function createSweep({ map, height, tiles }) {
+/** turner knows which way round the map is, and tiles(year) makes the layer for a year, in the pane "old". */
+export function createSweep({ map, turner, height, tiles }) {
   const pane = map.createPane('old'), line = $('sweep'), bar = $('years');
   pane.style.zIndex = 250; // over today's map, under tracks and huts
   const paper = pane.appendChild(L.DomUtil.create('div', 'oldpaper')); // so today's map never shows through while old tiles load
@@ -17,19 +17,20 @@ export function createSweep({ map, height, tiles }) {
 
   const phone = () => innerWidth <= 760;
   /** The part of the map that is not under the panel. */
-  const room = () => { const left = phone() ? 0 : $('panel').offsetWidth; return { left, width: map.getSize().x - left, bottom: phone() ? height() : 0 }; };
+  const room = () => { const left = phone() ? 0 : $('panel').offsetWidth; return { left, width: turner.screen().width - left, bottom: phone() ? height() : 0 }; };
   function place() {
     if (!on) return;
-    const { left, width, bottom } = room(), x = Math.round(left + Math.min(width - EDGE - BUTTONS, Math.max(EDGE, width * share))), size = map.getSize();
-    const a = map.containerPointToLayerPoint([-size.x, -size.y]), b = map.containerPointToLayerPoint([size.x * 2, size.y * 2]), m = map.containerPointToLayerPoint([x, 0]).x;
-    const part = (l, r) => `polygon(${l}px ${a.y}px,${r}px ${a.y}px,${r}px ${b.y}px,${l}px ${b.y}px)`;
-    pane.style.clipPath = part(a.x, m);
+    const { left, width, bottom } = room(), x = Math.round(left + Math.min(width - EDGE - BUTTONS, Math.max(EDGE, width * share))), { width: w, height: h } = turner.screen(), size = map.getSize();
+    const a = map.containerPointToLayerPoint([-size.x, -size.y]), b = map.containerPointToLayerPoint([size.x * 2, size.y * 2]);
+    const corner = (x, y) => { const p = map.containerPointToLayerPoint(turner.toBox([x, y])); return `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`; };
+    const part = (l, r) => `polygon(${corner(l, -h)},${corner(r, -h)},${corner(r, 2 * h)},${corner(l, 2 * h)})`; // straight up the screen, however the map is turned
+    pane.style.clipPath = part(-w, x);
     L.DomUtil.setPosition(paper, a);
     paper.style.width = `${b.x - a.x}px`; paper.style.height = `${b.y - a.y}px`;
     paper.hidden = false;
-    map.getPane('overlayPane').style.clipPath = part(m, b.x); // today's tracks would hide the old ones
+    map.getPane('overlayPane').style.clipPath = part(x, 2 * w); // today's tracks would hide the old ones
     line.style.left = `${x}px`;
-    line.style.setProperty('--mid', `${(size.y - bottom) / 2}px`);
+    line.style.setProperty('--mid', `${(h - bottom) / 2}px`);
     line.classList.toggle('atleft', x - left < 110); // no room for a label on that side
     line.classList.toggle('atright', left + width - x < 110 + BUTTONS);
     line.setAttribute('aria-valuenow', Math.round(share * 100));
@@ -39,7 +40,7 @@ export function createSweep({ map, height, tiles }) {
   /** What the year's map is, or why there is none to see. */
   function note() {
     if (!on) return;
-    const { left, width, bottom } = room(), size = map.getSize(), c = map.containerPointToLatLng([left + width / 2, (size.y - bottom) / 2]);
+    const { left, width, bottom } = room(), c = map.containerPointToLatLng(turner.toBox([left + width / 2, (turner.screen().height - bottom) / 2]));
     const n = 2 ** 12, r = c.lat * Math.PI / 180, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n);
     const here = navigator.onLine || hasOld(areasAt(12, x, y));
     $('yearnote').textContent = here ? YEARS.find(([k]) => k === year)[1] : 'With no reception, only old maps you have already looked at here will show.';

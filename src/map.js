@@ -2,6 +2,7 @@ import { steady, fresh, rank, REST } from './steady.js';
 import { createPace } from './pace.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
+import { onTwist } from './twist.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -1207,21 +1208,15 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     dirty = true;
   }
   const el = renderer.domElement;
-  // Touch screens: the controls already pinch and tilt, and this adds the twist.
-  const fingers = new Map();
-  let twist = null;
-  const slant = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
-  const touch = (e) => { if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); return true; } };
-  el.addEventListener('pointerdown', (e) => { if (touch(e)) twist = fingers.size === 2 ? { was: slant(), sum: 0 } : null; });
-  addEventListener('pointermove', (e) => {
-    if (!fingers.has(e.pointerId)) return;
-    touch(e);
-    if (!twist || fingers.size !== 2) return;
-    const now = slant(), by = Math.atan2(Math.sin(now - twist.was), Math.cos(now - twist.was));
-    twist.was = now; twist.sum += by;
-    if (Math.abs(twist.sum) > 0.12) spin(by); // a plain pinch is never quite straight
+  onTwist(el, {
+    spin,
+    pinch(ratio) {
+      if (fly || drift) return;
+      const far = camera.position.distanceTo(ctl.target), to = THREE.MathUtils.clamp(far / ratio, ctl.minDistance, ctl.maxDistance);
+      camera.position.sub(ctl.target).multiplyScalar(to / far).add(ctl.target);
+      dirty = true;
+    },
   });
-  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { fingers.delete(e.pointerId); twist = null; });
   // A tap on the ground, not the end of a drag or a pinch.
   let down = null;
   el.addEventListener('pointerdown', (e) => { down = down && e.pointerType === 'touch' && !e.isPrimary ? null : e; });
@@ -1244,28 +1239,6 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { held = null; }, true);
   marks.addEventListener('click', (e) => { if (dragged && e.detail) e.stopPropagation(); }, true);
   marks.addEventListener('wheel', (e) => { e.preventDefault(); el.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
-  // Trackpads: Chrome and Firefox don't tell pages about a twist, so two fingers sideways turn the map there. Up and down still zooms.
-  let swipe = { at: 0, side: false };
-  el.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return; // a pinch
-    if (e.timeStamp - swipe.at > 180) swipe.side = Math.abs(e.deltaX) > Math.abs(e.deltaY); // one swipe does one thing
-    swipe.at = e.timeStamp;
-    if (!swipe.side) return;
-    e.preventDefault(); e.stopImmediatePropagation(); // and not the browser's own swipe back a page
-    spin(e.deltaX * (e.deltaMode === 1 ? 0.06 : 0.0035));
-  }, { passive: false, capture: true });
-  // Safari does tell pages about a twist, and about a pinch in the same way.
-  let hold = null;
-  el.addEventListener('gesturestart', (e) => { e.preventDefault(); if (!fingers.size) hold = { turn: e.rotation, size: e.scale }; });
-  el.addEventListener('gesturechange', (e) => {
-    e.preventDefault();
-    if (!hold || fly || drift) return;
-    spin((e.rotation - hold.turn) * Math.PI / 180);
-    const far = camera.position.distanceTo(ctl.target), to = THREE.MathUtils.clamp(far * hold.size / e.scale, ctl.minDistance, ctl.maxDistance);
-    camera.position.sub(ctl.target).multiplyScalar(to / far).add(ctl.target);
-    hold = { turn: e.rotation, size: e.scale }; dirty = true;
-  });
-  el.addEventListener('gestureend', (e) => { e.preventDefault(); hold = null; });
 
   // ---- Video -------------------------------------------------------------
   /** Draws at the video's size and hands over every picture with the huts in it, until called with null. */
