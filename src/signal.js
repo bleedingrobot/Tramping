@@ -3,7 +3,7 @@ import { distance, regionById } from './geo.js';
 
 const WORLD = 256 * 4096; // zoom 12 pixels, the measure the areas are cut in
 const SHORT = 0.15; // km: the shortest stretch of a way worth telling
-export const COLOR = '#1d4ed8';
+export const COLOR = '#1d4ed8', PALE = '#dbe6fb';
 
 const project = (lat, lon) => {
   const s = Math.sin(lat * Math.PI / 180);
@@ -104,22 +104,29 @@ function mask(area, least) {
   }
   return masks.get(area)[least];
 }
-/** Stripes that repeat every 16 dots, so that tiles of 256 match up. wash and stripe are how strong each part is, and 0 stripe is plain. */
-function pattern(ctx, { wash, stripe, dot }) {
-  const c = document.createElement('canvas'), q = c.getContext('2d'), size = c.width = c.height = 16 * dot, ink = q.createImageData(size, size);
-  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) ink.data[(j * size + i) * 4 + 3] = 255 * (stripe && (i + j) % (size / 2) < 1.6 * dot ? stripe : wash);
-  q.putImageData(ink, 0, 0);
+/** The key's two patterns: blue stripes on a pale tint where a signal is likely, and blue dots with a pale rim where it is possible. They repeat every 16 dots, so that tiles of 256 match up. */
+function pattern(ctx, least, dot) {
+  const c = document.createElement('canvas'), q = c.getContext('2d'), size = c.width = c.height = 16 * dot;
+  q.scale(dot, dot);
+  if (least === 2) {
+    q.fillStyle = PALE; q.globalAlpha = 0.4; q.fillRect(0, 0, 16, 16);
+    q.globalAlpha = 0.85; q.strokeStyle = COLOR; q.lineWidth = 2.2;
+    q.beginPath(); for (let k = 0; k <= 40; k += 8) { q.moveTo(k + 4, -4); q.lineTo(k - 20, 20); } q.stroke();
+  } else for (const [r, ink, strong] of [[3.1, PALE, 0.8], [2.1, COLOR, 1]]) {
+    q.fillStyle = ink; q.globalAlpha = strong;
+    for (const [x, y] of [[4, 4], [12, 12]]) { q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); }
+  }
   return ctx.createPattern(c, 'repeat');
 }
 /**
  * Paints the signal over a canvas whose top left is at (x, y) and which has `scale` dots to a zoom 12 pixel. `dot` is how many dots make
- * one on the screen. Stripes tell it from the plain colours of access land, on a tint where it is likely. Returns whether anything was there to paint.
+ * one on the screen. The 3D map draws the same patterns with signalShader.
  */
-export function paintSignal(ctx, areas, { x, y, scale, dot = 1, maybe = { wash: 0, stripe: 0.4 }, likely = { wash: 0.2, stripe: 0.5 } }) {
+export function paintSignal(ctx, areas, { x, y, scale, dot = 1 }) {
   const { width: w, height: h } = ctx.canvas;
   const seen = areas.filter((a) => a.x0 < x + w / scale && a.y0 < y + h / scale && a.x0 + a.w * a.step > x && a.y0 + a.h * a.step > y);
-  if (!seen.length) return false;
-  const part = (least, look) => {
+  if (!seen.length) return;
+  const part = (least) => {
     const c = document.createElement('canvas'), on = c.getContext('2d');
     c.width = w; c.height = h;
     for (const a of seen) { // only the part in view, with a square to spare so that neighbouring tiles meet
@@ -127,18 +134,42 @@ export function paintSignal(ctx, areas, { x, y, scale, dot = 1, maybe = { wash: 
       const wide = Math.min(a.w - l, Math.ceil(w / k) + 3), high = Math.min(a.h - t, Math.ceil(h / k) + 3);
       on.drawImage(mask(a, least), l, t, wide, high, (a.x0 + l * a.step - x) * scale, (a.y0 + t * a.step - y) * scale, wide * k, high * k);
     }
-    on.globalCompositeOperation = 'destination-in';
-    on.fillStyle = pattern(on, { ...look, dot });
+    on.globalCompositeOperation = 'source-in'; // the pattern, only where the signal is
+    on.fillStyle = pattern(on, least, dot);
     on.fillRect(0, 0, w, h);
     return c;
   };
-  const sure = part(2, likely), all = part(1, maybe), rest = all.getContext('2d');
+  const sure = part(2), all = part(1), rest = all.getContext('2d');
   rest.globalCompositeOperation = 'destination-out'; // so the two do not add up
   for (const a of seen) rest.drawImage(mask(a, 2), (a.x0 - x) * scale, (a.y0 - y) * scale, a.w * a.step * scale, a.h * a.step * scale);
   ctx.drawImage(all, 0, 0);
   ctx.drawImage(sure, 0, 0);
-  return true;
 }
+/** An area's signal as a picture for the 3D map, two bytes to a square: whether there may be any, and whether it is likely. The bottom row comes first. */
+export function signalPicture({ w, h, cells }) {
+  const out = new Uint8Array(w * h * 2);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 2) { const good = cells[(h - 1 - y) * w + x]; out[i] = good ? 255 : 0; out[i + 1] = good === 2 ? 255 : 0; }
+  return out;
+}
+const linear = (hex) => `vec3(${[1, 3, 5].map((i) => ((parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2).toFixed(4)).join(', ')})`;
+/** The patterns for the 3D map. They lie on the ground and are redrawn finer as the view comes closer, so they stay about as big on the screen. at and far are metres, and px how many metres off a pixel is wide at 1 m. */
+export const signalShader = `
+  float signalBars(vec2 p, float wide, float px) { float d = abs(fract((p.x + p.y) * 0.7071 / wide) - 0.5), soft = px / wide; return 1.0 - smoothstep(0.17 - soft, 0.17 + soft, d); }
+  float signalDots(vec2 p, float wide, float px, float r) { vec2 q = fract(vec2(p.x + p.y, p.x - p.y) * 0.7071 / wide) - 0.5; float soft = px / wide; return 1.0 - smoothstep(r - soft, r + soft, length(q)); }
+  vec3 signalOver(vec3 c, vec2 good, vec2 at, float far, float px) {
+    float likely = smoothstep(0.4, 0.6, good.g), maybe = smoothstep(0.4, 0.6, good.r) * (1.0 - likely);
+    if (likely + maybe < 0.01) return c;
+    float pen = far * px, level = log2(pen * 9.0), low = exp2(floor(level)), part = smoothstep(0.35, 0.65, fract(level));
+    if (likely > 0.0) {
+      float bars = mix(signalBars(at, low, pen), signalBars(at, low * 2.0, pen), part);
+      c = mix(c, mix(mix(c, ${linear(PALE)}, 0.4), ${linear(COLOR)}, bars * 0.9), likely);
+    }
+    if (maybe > 0.0) {
+      float rim = mix(signalDots(at, low * 1.2, pen, 0.33), signalDots(at, low * 2.4, pen, 0.33), part), dots = mix(signalDots(at, low * 1.2, pen, 0.22), signalDots(at, low * 2.4, pen, 0.22), part);
+      c = mix(c, mix(mix(c, ${linear(PALE)}, rim * 0.8), ${linear(COLOR)}, dots), maybe);
+    }
+    return c;
+  }`;
 
 const WAYS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const toward = (a, b) => WAYS[Math.round((Math.atan2((b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI + 360) / 45) % 8];
@@ -191,11 +222,11 @@ export function createSignal({ esc, when, look }) {
     return `<button class="back" data-back>Done</button><h2>Phone signal</h2>
       <p>Where a phone is likely to get a signal, so you know where you can text home.</p>
       <button class="switch" role="switch" aria-checked="${look.signal}" data-switch="signal"><span>Show it on the maps<small>Tap a spot to see whether to expect a signal, and how far off the nearest is</small></span><i></i></button>
-      <h3>What the stripes mean</h3><ul class="landkey"><li>${chip(2)}<span><b>Likely</b><small>A cell tower is in plain sight within 15 km, or the networks say they cover it.</small></span></li>
-      <li>${chip(1)}<span><b>Possible</b><small>The nearest tower in plain sight is 15 to 35 km off. Tops are often like this, and can be good.</small></span></li>
-      <li><span><b>No stripes</b><small>None expected. Most valleys are like this. A climb to a ridge or a clearing may change it.</small></span></li></ul>
+      <h3>What the patterns mean</h3><ul class="landkey"><li>${chip(2)}<span><b>Stripes: likely</b><small>A cell tower is in plain sight within 15 km, or the networks say they cover it.</small></span></li>
+      <li>${chip(1)}<span><b>Dots: possible</b><small>The nearest tower in plain sight is 15 to 35 km off. Tops are often like this, and can be good.</small></span></li>
+      <li><span><b>Plain ground: none expected</b><small> Most valleys are like this. A climb to a ridge or a clearing may change it.</small></span></li></ul>
       <p class="access"><b>Don't count on it in an emergency.</b> This is worked out from maps, not measured. Trees, small gullies and a flat battery are not in it, and some towers are missing. Carry a locator beacon.</p>
-      <h3>Which network you are on</h3><p>The stripes don't tell the networks apart, and yours may not be the one that reaches. Each has its own map: <a href="https://one.nz/network/coverage/" target="_blank" rel="noopener">One NZ</a>, <a href="https://www.spark.co.nz/coverage" target="_blank" rel="noopener">Spark</a> and <a href="https://www.2degrees.nz/coverage" target="_blank" rel="noopener">2degrees</a>. A 111 call tries the other networks if yours can't be reached.</p>
+      <h3>Which network you are on</h3><p>The map doesn't tell the networks apart, and yours may not be the one that reaches. Each has its own map: <a href="https://one.nz/network/coverage/" target="_blank" rel="noopener">One NZ</a>, <a href="https://www.spark.co.nz/coverage" target="_blank" rel="noopener">Spark</a> and <a href="https://www.2degrees.nz/coverage" target="_blank" rel="noopener">2degrees</a>. A 111 call tries the other networks if yours can't be reached.</p>
       <h3>Texting by satellite</h3><p>Some phones and plans can text by satellite where there is no signal, with a clear view of the sky. This map leaves that out. One NZ says <a href="https://one.nz/sat-data/" target="_blank" rel="noopener">trees can block it, and that you can't call 111 over it</a>. Connect it once in the open before you rely on it.</p>
       <p><small>Worked out for this site${area ? ` on ${esc(when(area.made))}` : ''} from the shape of the land and cell towers on the map of © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Off conservation land and reserves it adds the networks' own coverage${area ? ` at ${esc(when(area.date))}` : ''}, from the <a href="https://www.comcom.govt.nz/regulated-industries/telecommunications/monitoring-the-telecommunications-market/telecommunications-connectivity-map" target="_blank" rel="noopener">Commerce Commission</a>, CC BY 4.0. It works without reception in the areas you keep.</small></p>`;
   }

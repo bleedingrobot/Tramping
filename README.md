@@ -369,7 +369,7 @@ An optional layer, off until it is switched on in Settings or from the Plan tab.
 
 ## Phone signal
 
-An optional layer like the one for access land, off until it is switched on in Settings or from the Plan tab. Stripes show where a phone is likely to have a signal, and a tap says how far off the nearest is. Hut pages say whether to expect one, and plans say where each day's way has it, whether or not the layer is on. `src/signal.js` holds all of it.
+An optional layer like the one for access land, off until it is switched on in Settings or from the Plan tab. Stripes show where a phone is likely to have a signal and dots where it is possible, drawn alike on both maps and in the key, and a tap says how far off the nearest is. Hut pages say whether to expect one, and plans say where each day's way has it, whether or not the layer is on. `src/signal.js` holds all of it.
 
 `scripts/bake_signal.py` builds `public/signal/<area>.json` for every map, the sheets included. It works out which ground has a clear line to a cell tower on OpenStreetMap: likely within 15 km, possible within 35. On farmland it adds the networks' own coverage from the Commerce Commission, which is updated about once a year and only downloads in a browser. That file marks whole parcels of land, so it calls all of a forest park uncovered, tops included: never use it on conservation land. The script's notes say how the result was checked. It is an estimate, so the wording is always "likely", "possible" and "none expected", with the advice to carry a beacon. Keep it that way.
 
