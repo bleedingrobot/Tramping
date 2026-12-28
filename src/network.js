@@ -92,7 +92,7 @@ export function joinCamps(net, camps) {
   }
 }
 
-const MEETS = 60, AT_HUT = 150, SAME = 20; // metres: a guided route this close to a junction joins it, and to a hut goes to it; joins nearer each other than SAME are one
+const MEETS = 60, OVER = 80, AT_HUT = 150, SAME = 20; // metres: a guided route this close to a junction joins it, and to a hut goes to it; joins nearer each other than SAME are one; a line with few points cuts corners, so one that stays this close to a track is that track
 const AGAINST = 100; // hours: what going the wrong way along a one way route is held to cost, so that a plan only does it when nothing else joins its stops
 /** The two ends of a guided route, as places that joinCamps can put on the network. */
 export const routeEnds = (routes) => routes.flatMap((r) => [[0, 'start'], [r.points.length - 1, 'finish']].map(([i, end]) => ({ id: `${r.id}/${end}`, lat: r.points[i][0], lon: r.points[i][1], reach: AT_HUT })));
@@ -109,7 +109,7 @@ export function joinRoutes(net, routes, stops) {
   const step = (from, s) => { if (!net.beside.has(from)) net.beside.set(from, []); net.beside.get(from).push(s); };
   const ends = routeEnds(routes), open = net.lines.filter((l) => l.kind !== 'closed').map((l) => ({ points: l.points, box: [0, 1].map((k) => [Math.min(...l.points.map((p) => p[k])) - 0.001, Math.max(...l.points.map((p) => p[k])) + 0.001]) }));
   /** Whether a stretch follows tracks that are there already. Those are left as they are, so that a plan has no second line beside them to choose. */
-  const had = (points) => points.every((p, i) => [0, 0.5].every((f) => { const q = points[i + 1] ?? p, x = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; return open.some((l) => l.box.every(([lo, hi], k) => x[k] >= lo && x[k] <= hi) && nearestOn(l.points, x[0], x[1]).m <= MEETS); }));
+  const had = (points) => points.every((p, i) => [0, 0.5].every((f) => { const q = points[i + 1] ?? p, x = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; return open.some((l) => l.box.every(([lo, hi], k) => x[k] >= lo && x[k] <= hi) && nearestOn(l.points, x[0], x[1]).m <= OVER); }));
   for (const r of routes) {
     for (const end of ['start', 'finish']) if (net.places[`${r.id}/${end}`] === undefined) { net.places[`${r.id}/${end}`] = `camp ${r.id}/${end}`; net.lent.push(`${r.id}/${end}`); } // one with no track near it
     const last = r.points.length - 1, box = [0, 1].map((k) => [Math.min(...r.points.map((p) => p[k])) - 0.003, Math.max(...r.points.map((p) => p[k])) + 0.003]), near = (p) => box.every(([lo, hi], k) => p[k] >= lo && p[k] <= hi);

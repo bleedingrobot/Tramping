@@ -2,6 +2,7 @@
 // A GPX file has its points in order, but not which way the words describe or whether the other way is safe, so those are kept apart from the line.
 import { distance } from './geo.js';
 import { walkHours } from './network.js';
+import { thin } from './tracks.js';
 
 /** What is known of the direction. '' means that nobody has said: the notes are for the way the arrows go, and that is all. */
 export const WAYS = {
@@ -57,7 +58,7 @@ export function routeFrom({ name, points, src = '', by = '', guided = false, set
   return cleanRoute({ id, name, region, set, from: from ?? ends?.from ?? 'Start', to: to ?? ends?.to ?? 'Finish', rough: guided, by, src, points: points.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5), p[2] == null ? null : Math.round(p[2])]) });
 }
 
-const TOUCH = 40, PLACE = 150; // metres: ends of pieces this close are one junction, and a place this close to it names it
+const TOUCH = 40, SAME = 15, STEADY = 25, PLACE = 150; // metres: ends of pieces this close are one junction, pieces this close all along are one track, points of a recording are kept this far apart, and a place this close to a junction names it
 const apart = (p, q) => distance(p[0], p[1], q[0], q[1]);
 /**
  * A file can hold a whole network of tracks as pieces that meet, in no order and pointing any way. This gives a recording for each section
@@ -66,7 +67,9 @@ const apart = (p, q) => distance(p[0], p[1], q[0], q[1]);
  */
 export function sections(rec, places = []) {
   if (!rec.pieces) return [rec];
-  const { pieces, ...rest } = rec, ends = (p) => [p[0], p.at(-1)];
+  const { pieces: every, ...rest } = rec, ends = (p) => [p[0], p.at(-1)];
+  const pieces = every.filter((p, i) => !every.slice(0, i).some((o) => sameTrack(o, p))).map(steady);
+  if (pieces.length < 2) return [{ ...rest, points: pieces[0] }];
   const met = (p) => pieces.flatMap(ends).filter((q) => apart(p, q) <= TOUCH).length;
   if (pieces.every((p, i) => (!i || (apart(pieces[i - 1].at(-1), p[0]) <= TOUCH && met(p[0]) === 2)) && !pieces.some((o) => o !== p && ends(o).some((q) => inside(p, q)))) && met(pieces[0][0]) === 1) return [{ ...rest, points: pieces.flat() }];
   const cut = pieces.flatMap((p) => {
@@ -84,6 +87,16 @@ export function sections(rec, places = []) {
   return cut.map((points) => { const from = name(points[0]), to = name(points.at(-1)); return { ...rest, name: `${from} to ${to}`, from, to, set: rec.name, points }; });
 }
 /** The point of a line that a place is at, away from both its ends, or 0. */
+/** Whether two pieces are the same track twice over, in either direction. Some files hold every track two times. */
+function sameTrack(a, b) {
+  if (a.length !== b.length) return false;
+  return [b, [...b].reverse()].some((c) => a.every((p, i) => apart(p, c[i]) <= SAME));
+}
+/** A line recorded by walking has a point every few steps, and its wobbles add distance. This keeps fewer of them. A drawn line is left as it is. */
+function steady(points) {
+  const gaps = points.slice(1).map((p, i) => apart(points[i], p)).sort((a, b) => a - b);
+  return gaps[gaps.length >> 1] < SAME ? thin(points, STEADY) : points;
+}
 function inside(points, q) {
   let best = 0, m = TOUCH;
   points.forEach((p, i) => { const d = apart(p, q); if (d < m) { m = d; best = i; } });
