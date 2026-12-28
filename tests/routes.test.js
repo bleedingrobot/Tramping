@@ -148,7 +148,7 @@ test('a direction works on a track the map already has, without a second line fo
 test('the Mangahao sections meet, and join Dam No. 1 to Burn Hut by College Creek', () => {
   const rs = given.filter((x) => /Massey Knob/.test(x.set)).map((x) => facing(cleanRoute(x)));
   assert.equal(rs.length, 8);
-  assert.deepEqual(rs.filter((r) => r.way).map((r) => [r.id, r.way]), [['rg-650-2', 'either'], ['rg-650-4', 'either'], ['rg-650-8', 'either']]);
+  assert.ok(rs.every((r) => r.way === 'either' && r.why), 'James2 or the club says so for each');
   const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
   joinCamps(n, [...campsOn('tararua'), ...routeEnds(rs)]); joinRoutes(n, rs, near);
   const w = findWay(n, 'rg-650-8/start', 'tararua/burn-hut');
@@ -158,11 +158,25 @@ test('the Mangahao sections meet, and join Dam No. 1 to Burn Hut by College Cree
 });
 test('the Putara Road sections join Herepai Hut to the main range and to the Mangahao River', () => {
   const rs = given.filter((x) => /Putara/.test(x.set)).map((x) => facing(cleanRoute(x))), all = given.map((x) => facing(cleanRoute(x)));
-  assert.deepEqual(rs.map((r) => r.way), ['either', '', 'either', 'either', '', 'either', '', '', '']);
+  assert.deepEqual(rs.map((r) => r.way), Array(9).fill('either'));
   const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
   joinCamps(n, [...campsOn('tararua'), ...routeEnds(all)]); joinRoutes(n, all, near);
   const w = findWay(n, 'tararua/herepai-hut', 'rg-713-8/finish');
   assert.ok(w.km > 6 && w.km < 10, `${w.km}`);
   assert.deepEqual(routesOn(all, [{ day: 0, way: w }]).map((x) => [x.r.id, x.back]), [['rg-713-3', false], ['rg-713-4', false], ['rg-713-6', false], ['rg-713-8', false]]);
   assert.ok(n.mapped.has('rg-713-9') && n.mapped.has('rg-713-1'), 'the valley track and the road end track were on the map already');
+});
+test('climb and descent swap over when a plan goes the other way, on every section that comes with the site', () => {
+  const all = given.map((x) => facing(cleanRoute(x))), n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(all)]); joinRoutes(n, all, near);
+  for (const r of all) {
+    const [there, back] = [findWay(n, `${r.id}/start`, `${r.id}/finish`), findWay(n, `${r.id}/finish`, `${r.id}/start`)], rise = r.points.at(-1)[2] - r.points[0][2];
+    assert.ok(Math.abs(there.up - back.down) < 5 && Math.abs(there.down - back.up) < 5, `${r.name}: ${[there.up, there.down, back.up, back.down].map(Math.round)}`);
+    assert.ok(Math.abs(there.up - there.down - rise) < 30, `${r.name} rises ${rise} m, not ${Math.round(there.up - there.down)}`);
+  }
+  const way = (a, b) => findWay(n, `${a}`, `${b}`), west = way('rg-713-6/start', 'rg-713-6/finish');
+  assert.ok(west.up > 170 && west.down > 190, 'East Peak to West Peak goes down to a saddle and up again');
+  assert.ok(way('tararua/herepai-hut', 'rg-713-3/finish').hours > way('rg-713-3/finish', 'tararua/herepai-hut').hours, 'Ruapae takes longer up than down');
+  const carkeek = all.find((r) => r.id === 'rg-679');
+  assert.deepEqual([carkeek.up, carkeek.down].map(Math.round), [257, 618], 'the gain and loss its guide gives');
 });

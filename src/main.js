@@ -792,7 +792,7 @@ function takeTrip(t, start = '') {
 }
 function peekView(p) {
   const t = planTotals(p), end = planEnds(p);
-  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
+  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum">${dayFacts(p, i)}</small>
     <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}<small>${wayNote(l, p.region)}</small></li>`).join('')}</ol></div>`).join('');
   return `<button class="back" data-unpeek>Other trips</button><h2>${esc(p.name)}</h2>
     ${planSummary(p)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}
@@ -814,10 +814,10 @@ function legsVia(from, stops, region) {
 }
 
 function planSummary(p) {
-  const t = planTotals(p), fresh = newHuts(p);
+  const t = planTotals(p), fresh = newHuts(p), all = wayTotal(p.days.flatMap((d) => d.legs), p.region);
   const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
   const after = had + fresh.filter((x) => x.hut.region === p.region).length;
-  return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>`;
+  return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${p.days.length > 1 && all ? `<p class="waysum">In all, ${wayFacts(all)}.</p>` : ''}`;
 }
 /** The mark beside a stop of a plan: a hut, a tent, or a plain dot. */
 function stopDot(name, region) {
@@ -829,7 +829,7 @@ function planView(p) {
   const stop = (i, j, k, l) => {
     return `<span class="dot">${stopDot(l[k], p.region)}</span><input list="places" data-leg="${i},${j},${k}" aria-label="${k === 'to' ? 'To' : 'From'}" placeholder="${k === 'to' ? 'Next stop' : 'Start from'}" value="${esc(l[k])}">`;
   };
-  const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div>
+  const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum" data-dayway="${i}">${dayFacts(p, i)}</small>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
     ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small></div>`).join('')}</div>
     <button class="link" data-addleg="${i}">Add a stop</button>${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
@@ -939,11 +939,11 @@ function sheetFacts(p) {
   }
   const days = p.days.map((d, i) => {
     const legs = d.legs.filter((l) => l.from || l.to), found = legs.map((l) => wayOf(l, p.region)), last = legs.at(-1)?.to ?? '', end = findPlace(last, nearHuts(p.region)) ?? findPlace(last, campsOn(p.region));
-    const km = found.every(Boolean) && found.length ? found.reduce((s, w) => s + w.km, 0) : 0, up = found.every(Boolean) ? found.reduce((s, w) => s + w.up, 0) : 0, unofficial = found.reduce((s, w) => s + (w?.unofficialKm ?? 0), 0);
+    const whole = wayTotal(legs, p.region), unofficial = found.reduce((s, w) => s + (w?.unofficialKm ?? 0), 0);
     return {
       title: `Day ${i + 1}${p.start ? `, ${new Date(`${addDays(p.start, i)}T12:00`).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}`,
       way: legs.length ? [legs[0].from, ...legs.map((l) => l.to)].filter(Boolean).join(', then ') : 'Rest day',
-      facts: [km && `${km.toFixed(1)} km`, up && `${metres(up)} up`, unofficial > 0.1 && UNOFFICIAL(unofficial), total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
+      facts: [wayFacts(whole), unofficial > 0.1 && UNOFFICIAL(unofficial), total.days[i] && `about ${hrs(total.days[i])} walking`].filter(Boolean).join(', '),
       end: i < p.days.length - 1 && end ? { id: end.id, name: end.name, alt: end.alt } : null,
       night: i < p.days.length - 1 && end ? `Night at ${end.name}, ${metres(end.alt)}${end.bunks ? `, ${plural(end.bunks, 'bunk')}` : ''}` : '',
     };
@@ -1241,10 +1241,19 @@ function wayOf(l, region) {
   return ways.get(key);
 }
 const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
+const upDown = (w) => `${metres(w.up)} up, ${metres(w.down)} down`;
+/** The distance, climb and descent of some legs together, or null when any of them has no way on the map. */
+function wayTotal(legs, region) {
+  const ways = legs.filter((l) => l.to).map((l) => wayOf(l, region)), sum = (k) => ways.reduce((n, w) => n + w[k], 0);
+  return ways.length && ways.every(Boolean) ? { km: sum('km'), up: sum('up'), down: sum('down') } : null;
+}
+const wayFacts = (t) => (t ? `${t.km.toFixed(1)} km, ${upDown(t)}` : '');
+/** The figures under a day of a plan. One leg says it all by itself. */
+const dayFacts = (p, i) => (p.days[i].legs.filter((l) => l.to).length > 1 ? wayFacts(wayTotal(p.days[i].legs, p.region)) : '');
 function wayNote(l, region) {
   const w = wayOf(l, region);
   if (!w) return '';
-  return `By track: ${w.km.toFixed(1)} km, ${metres(w.up)} up, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}`;
+  return `By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}`;
 }
 function planLines(p) {
   const near = nearPlaces(p.region);
@@ -1409,7 +1418,7 @@ async function recolour() {
   tellWalked();
 }
 // ---- Guided routes ---------------------------------------------------------
-const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted });
+const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped?.has(r.id) ? [findWay(net, `${r.id}/start`, `${r.id}/finish`), findWay(net, `${r.id}/finish`, `${r.id}/start`)] : null; } });
 const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
@@ -2588,6 +2597,7 @@ $('panel').addEventListener('input', (e) => {
     }
     const t = planTotals(plan);
     $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
+    $('body').querySelectorAll('[data-dayway]').forEach((el) => { el.textContent = dayFacts(plan, +el.dataset.dayway); });
     $('p-sum').innerHTML = planSummary(plan);
     drawAlong(plan);
   } else return;

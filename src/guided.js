@@ -10,7 +10,7 @@ const sign = (r) => (r.way === 'either' ? BOTH : pointed(r) ? ARROW : PLAIN);
 const ICON = '<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 20c8 0 6-9 14-9s6 6 13 5 5-10 11-10M36 2l5 4-5 5"/></svg>';
 
 /** near(region) gives the places plans know in an area. changed() is called when a route has come, gone or been altered. */
-export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, go, toast, changed }) {
+export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, go, toast, changed, way }) {
   const made = new Map(); // id -> [what it was made from, the route the way the guide goes]
   const built = given.map(cleanRoute).filter(Boolean);
   /** The routes that come with the site, unless someone has changed one, and then their own. */
@@ -23,6 +23,11 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
     });
   }
   const list = (region) => all().filter((r) => r.region === region), find = (id) => all().find((r) => r.id === id);
+  /** A route with the figures a plan gives it, when it is on a track the map had already: those follow the track, not the route's own line. */
+  function planned(r) {
+    const [there, back] = (!r.notes && way(r)) || [];
+    return there && back && Math.abs(there.km - r.km) < Math.max(0.5, r.km * 0.25) ? { ...r, tall: true, km: there.km, up: there.up, down: there.down, hours: there.hours, back: back.hours } : r;
+  }
   /** The starts and finishes that are not at a place the site has already, so that plans can use them. known: places in the area. */
   function places(region, known) {
     const out = [];
@@ -41,7 +46,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
     return [at(r.points[0]) ?? r.from, at(r.points.at(-1)) ?? r.to];
   }
   const time = (h) => hrs(Math.max(0.25, Math.round(h * (pace() ?? 1) * 4) / 4));
-  const row = (r) => `<button class="groute" data-groute="${r.id}">${sign(r)}<span><strong>${esc(r.name)}</strong><small>${r.km.toFixed(1)} km, about ${time(r.hours)}. ${r.way ? `<b>${WAYS[r.way][0]}</b>` : 'Direction not said'}</small></span></button>`;
+  const row = (one) => { const r = planned(one); return `<button class="groute" data-groute="${r.id}">${sign(r)}<span><strong>${esc(r.name)}</strong><small>${r.km.toFixed(1)} km, about ${time(r.hours)}. ${r.way ? `<b>${WAYS[r.way][0]}</b>` : 'Direction not said'}</small></span></button>`; };
   const button = (region) => `<button class="lines" data-groutes>${ICON}<span>Guided routes<small>${list(region).length ? `${list(region).length} here, with which way to go` : 'Add one from NZ Route Guides'}</small></span></button>`;
   /** Sections that came in one file, under its name. */
   function together(set, routes) {
@@ -59,7 +64,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
       <p><small>A GPX file does not say whether a route is safe the other way, so this site never guesses.</small></p>`;
   }
   function view(id) {
-    const r = find(id), top = '<button class="back" data-groutes>All guided routes</button>';
+    const known = find(id), r = known && planned(known), top = '<button class="back" data-groutes>All guided routes</button>';
     if (!r) return `${top}<p>This route is not on the site any more.</p>`;
     const own = state.guides.some((x) => x.id === id), ours = built.some((x) => x.id === id), [from, to] = [r.from, r.to].map(esc);
     return `${top}<h2>${esc(r.name)}</h2>${ui.msg}
