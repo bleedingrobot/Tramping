@@ -1,6 +1,7 @@
 // Follow the explorers: early journeys over the ranges, each with a line on both maps and its story told place by place.
 // They are src/data/explorers.json, drawn by scripts/explorers.py from the places each account names. They come with the site,
 // so they work with no reception.
+import { climbSign } from './steep.js';
 import { distance, regionById } from './geo.js';
 import { decode } from './network.js';
 
@@ -23,7 +24,7 @@ export const waitFor = (s) => Math.min(15, Math.max(4, `${s.text} ${s.quote?.[0]
 /** How long the moving part of a flight takes, and how far off the camera keeps. */
 export const flightOf = (km) => ({ secs: Math.min(110, Math.max(35, km * 1.5)), far: Math.min(7500, 4300 + km * 28) });
 /** The number of a stop, for both maps and the page. */
-export const stepSign = (s) => `<svg viewBox="0 0 24 24" class="stepsign" aria-hidden="true"><circle class="b" cx="12" cy="12" r="10.4"/><text x="12" y="16.8" text-anchor="middle">${s.no}</text></svg>`;
+export const stepSign = (s) => (s.climb ? climbSign(s) : `<svg viewBox="0 0 24 24" class="stepsign" aria-hidden="true"><circle class="b" cx="12" cy="12" r="10.4"/><text x="12" y="16.8" text-anchor="middle">${s.no}</text></svg>`);
 export const stepTitle = (s) => s.name;
 
 /** The shape of a journey's line, small. */

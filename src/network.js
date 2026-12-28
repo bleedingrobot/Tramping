@@ -99,7 +99,7 @@ export function joinCamps(net, camps) {
       const a = stops[j - 1], b = stops[j], from = a.t, to = Math.max(a.t, b.t);
       const points = [...(a.camp ? [[a.camp.lat, a.camp.lon], spot(a)] : [e.points[0]]), ...e.points.slice(a.camp ? a.i + 1 : 1, b.camp ? b.i + 1 : -1), ...(b.camp ? [spot(b), [b.camp.lat, b.camp.lon]] : [e.points.at(-1)])];
       const run = land.climbs(from, to), off = drop(a, from), on = drop(b, to), up = run.up + Math.max(0, -off) + Math.max(0, on), down = run.down + Math.max(0, off) + Math.max(0, -on);
-      const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up, down, top: high >= from && high <= to ? e.top : null };
+      const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up, down, top: high >= from && high <= to ? e.top : null, cut: { of: e, from, to, a: (a.spur ?? 0) * 1000, b: (b.spur ?? 0) * 1000 } }; // cut says which part of the whole line it is, for src/steep.js
       const add = (n, step) => { if (!net.beside.has(n)) net.beside.set(n, []); net.beside.get(n).push(step); };
       add(a.key, { to: b.key, e: part, back: false, up: part.up, hours: walkHours(e.kind, part.km, part.up, part.down) });
       add(b.key, { to: a.key, e: part, back: true, up: part.down, hours: walkHours(e.kind, part.km, part.down, part.up) });
@@ -145,7 +145,7 @@ export function joinRoutes(net, routes, stops) {
       const p = spot(s), end = n === spots.length - 1;
       if (end || apart(on.p, p) > SAME) {
         const { back, hours, ...leg } = r.legs(on, s), key = end ? s.key : `${r.id} ${n}`;
-        const e = { a: on.key, b: key, kind: 'guide', name: r.name, guided: r.id, points: [on.p, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => [q[0], q[1]]), p], ...leg };
+        const e = { a: on.key, b: key, kind: 'guide', name: r.name, guided: r.id, points: [on.p, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => [q[0], q[1]]), p], high: [null, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => q[2] ?? null), null], ...leg };
         if (!had(e.points)) fresh = true;
         if (!(leg.top?.[2] > ALPINE) && !had(e.points)) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
         on = { ...s, key, p };
@@ -178,7 +178,7 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   for (let n = end; n !== start; n = best.get(n).from) way.unshift(best.get(n).step);
   const sum = (f) => way.reduce((s, x) => s + f(x), 0);
   return {
-    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
+    parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, edge: s.e, turned: s.back, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
     top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
     hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up), down: sum((s) => (s.back ? s.e.up : s.e.down)),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
