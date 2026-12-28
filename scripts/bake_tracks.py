@@ -9,7 +9,7 @@ the site's owner has walked and recorded (scripts/walked.json: lines alone, with
 
 Fills in public/range/<region>.json with {"places": {hut or road end id: node}, "edges": [{a, b, kind,
 name, km, up, down, top, line}], "roads": {node: road name}}. Places are every hut and road end on the region's map, its neighbours' too. A line is an encoded polyline (5 decimals) from node a to node b
-and top is its highest point as [lat, lon, metres].
+and top is its highest point as [lat, lon, metres]. Run climbs.py afterwards: it puts truer climbs in, and the shape of the ground.
 A road end in roadends.json can have "join", the place on the track it leads to when that is some way off.
 "roads" lists the nodes where a track meets a road that goes somewhere, which is where a tramp can start.
 Kinds: track (a formed foot track), route (Topo50 draws it as a route: rougher, and often unmarked),

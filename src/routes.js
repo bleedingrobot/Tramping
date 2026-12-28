@@ -1,6 +1,7 @@
 // Guided routes: lines written up by someone else, from NZ Route Guides or any GPX file, each with a start, a finish and a way round.
 // A GPX file has its points in order, but not which way the words describe or whether the other way is safe, so those are kept apart from the line.
 import { distance } from './geo.js';
+import { gains } from './climb.js';
 import { walkHours } from './network.js';
 import { thin } from './tracks.js';
 
@@ -58,7 +59,7 @@ export function routeFrom({ name, points, src = '', by = '', guided = false, set
   return cleanRoute({ id, name, region, set, from: from ?? ends?.from ?? 'Start', to: to ?? ends?.to ?? 'Finish', rough: guided, by, src, points: points.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5), p[2] == null ? null : Math.round(p[2])]) });
 }
 
-const TOUCH = 40, SAME = 15, STEADY = 25, PLACE = 150; // metres: ends of pieces this close are one junction, pieces this close all along are one track, points of a recording are kept this far apart, and a place this close to a junction names it
+const TOUCH = 40, SAME = 15, STEADY = 25, EVEN = 60, PLACE = 150; // metres: ends of pieces this close are one junction, pieces this close all along are one track, points of a recording are kept this far apart, with their heights evened out over this much ground each way, and a place this close to a junction names it
 const apart = (p, q) => distance(p[0], p[1], q[0], q[1]);
 /**
  * A file can hold a whole network of tracks as pieces that meet, in no order and pointing any way. This gives a recording for each section
@@ -92,10 +93,17 @@ function sameTrack(a, b) {
   if (a.length !== b.length) return false;
   return [b, [...b].reverse()].some((c) => a.every((p, i) => apart(p, c[i]) <= SAME));
 }
-/** A line recorded by walking has a point every few steps, and its wobbles add distance. This keeps fewer of them. A drawn line is left as it is. */
+/** A line recorded by walking has a point every few steps, and its wobbles add distance and climb. This keeps fewer of them. A drawn line is left as it is. */
 function steady(points) {
   const gaps = points.slice(1).map((p, i) => apart(points[i], p)).sort((a, b) => a - b);
-  return gaps[gaps.length >> 1] < SAME ? thin(points, STEADY) : points;
+  if (gaps[gaps.length >> 1] >= SAME) return points;
+  const far = [0];
+  for (let i = 1; i < points.length; i++) far.push(far[i - 1] + apart(points[i - 1], points[i]));
+  const ground = points.every((p) => p[2] != null) ? points.map((p, i) => { // a watch's height wobbles too, so each is evened out over the ground just before and after it
+    const reach = Math.min(EVEN, far[i], far.at(-1) - far[i]), round = points.filter((_, k) => Math.abs(far[k] - far[i]) <= reach);
+    return [p[0], p[1], round.reduce((n, q) => n + q[2], 0) / round.length, ...p.slice(3)];
+  }) : points;
+  return thin(ground, STEADY);
 }
 function inside(points, q) {
   let best = 0, m = TOUCH;
@@ -103,23 +111,13 @@ function inside(points, q) {
   return best && apart(points[best], points[0]) > TOUCH * 2 && apart(points[best], points.at(-1)) > TOUCH * 2 ? best : 0;
 }
 
-const JITTER = 8; // metres of climb that count, as heights along a ridge are never quite right
-function climbs(heights) {
-  let up = 0, down = 0, low = heights[0], high = heights[0], rising = null;
-  for (const h of heights) { // adds each rise or fall once it is over
-    if (rising !== false && h > high) { high = h; if (high - low >= JITTER) rising = true; } else if (rising !== true && h < low) { low = h; if (high - low >= JITTER) rising = false; }
-    if (rising === true && high - h >= JITTER) { up += high - low; low = h; rising = false; } else if (rising === false && h - low >= JITTER) { down += high - low; high = h; rising = true; }
-  }
-  if (rising === true) { up += high - low; } else if (rising === false) down += high - low;
-  return { up, down };
-}
 /** A route the way the guide goes: { ...r, points, km, up, down, tall, hours, back, legs }, where back is the hours the other way, and tall whether the heights are known. */
 export function facing(r) {
   const points = r.flip ? [...r.points].reverse() : r.points, km = [0];
   for (let i = 1; i < points.length; i++) km.push(km[i - 1] + distance(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]) / 1000);
-  const tall = points.every((p) => p[2] != null), mix = (list, { i, f }) => list[i] + ((list[i + 1] ?? list[i]) - list[i]) * f, heights = points.map((p) => p[2] ?? 0);
+  const tall = points.every((p) => p[2] != null), mix = (list, { i, f }) => list[i] + ((list[i + 1] ?? list[i]) - list[i]) * f, sums = tall ? gains(points.map((p) => p[2])) : { up: km.map(() => 0), down: km.map(() => 0) };
   const bare = (a, b) => {
-    const mid = points.slice(a.i + 1, b.i + 1).map((p) => p[2] ?? 0), { up, down } = tall ? climbs([mix(heights, a), ...mid, mix(heights, b)]) : { up: 0, down: 0 }, long = mix(km, b) - mix(km, a);
+    const up = mix(sums.up, b) - mix(sums.up, a), down = mix(sums.down, b) - mix(sums.down, a), long = mix(km, b) - mix(km, a);
     const top = tall ? points.slice(a.i, b.i + 1).reduce((x, p) => (!x || p[2] > x[2] ? p : x), null) : null;
     return { km: long, up, down, hours: walkHours('guide', long, up, down), back: walkHours('guide', long, down, up), top: top && [...top] };
   };
@@ -135,7 +133,7 @@ export function wholeWay(routes, from, to) {
   const r = routes.find((x) => near(from, x.points[0]) && near(to, x.points.at(-1)));
   if (!r || from.id === to.id) return null;
   const join = (p, q) => (distance(p.lat, p.lon, q[0], q[1]) > 1 ? [[p.lat, p.lon]] : []), points = [...join(from, r.points[0]), ...r.points.map((p) => [p[0], p[1]]), ...join(to, r.points.at(-1))];
-  return { parts: [{ points, formed: false, unofficial: true, hours: r.hours, guided: r.id, back: false }], top: r.top, hours: r.hours, km: r.km, up: r.up, routeKm: r.km, unofficialKm: r.km, names: [r.name] };
+  return { parts: [{ points, formed: false, unofficial: true, hours: r.hours, guided: r.id, back: false }], top: r.top, hours: r.hours, km: r.km, up: r.up, down: r.down, routeKm: r.km, unofficialKm: r.km, names: [r.name] };
 }
 const BESIDE = 60, STRETCH = 0.5; // metres from a route that count as on it, and the km along it before a plan is taken to follow it
 /** Whether some of a line runs along a route, for the parts of routes that are tracks the map already had: { back, at }, where at is the point it is met at, or null. */

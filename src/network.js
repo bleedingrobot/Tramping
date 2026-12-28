@@ -1,5 +1,6 @@
 // The walking track network, baked by scripts/bake_tracks.py from LINZ Topo50 lines, DOC's own track lines and,
 // where neither has anything, OpenStreetMap, NZ Route Guides, LINZ's 1999 maps or James2's own recordings, and the way from one place to another along it.
+import { gains } from './climb.js';
 const KINDS = {
   track: 'Track', route: 'Route, may be unmarked', vehicle: 'Vehicle track', closed: 'Closed or no longer kept up', osm: 'Unofficial route from OpenStreetMap: not on the Topo50 map, may be unmarked or overgrown',
   guide: 'Unofficial route from NZ Route Guides: not on the Topo50 map, may be unmarked or overgrown',
@@ -23,9 +24,23 @@ export function decode(text) {
   return out;
 }
 
-/** Hours for a fit party, fitted to DOC times for 66 segments in these ranges. A guide, not a promise. */
+/**
+ * Hours for a fit party, fitted to DOC times for 66 segments in these ranges. A guide, not a promise. Those times hardly tell up from down, so for routes
+ * the share of each comes from the times each way in Tararua Footprints (Girdlestone Saddle, 90 minutes up and 75 down). There and back still adds up as DOC's do.
+ */
 export function walkHours(kind, km, up, down) {
-  return isFormed(kind) ? 0.43 * km + 0.07 * up / 100 : 0.37 * km + 0.17 * up / 100 + 0.2 * down / 100;
+  return isFormed(kind) ? 0.43 * km + 0.07 * up / 100 : 0.37 * km + 0.21 * up / 100 + 0.16 * down / 100;
+}
+
+/** The shape of the ground along a track, by the fraction of the way along it: climbs(from, to) and height(at). "rise" is baked by scripts/climbs.py. */
+function ground(e, high) {
+  if (!e.rise) { // a file saved before there was one: the climb is shared out by distance on each side of the highest point
+    const upBy = (t) => (high > 0.02 ? Math.min(1, t / high) : t), downBy = (t) => (high < 0.98 ? Math.max(0, (t - high) / (1 - high)) : t);
+    return { climbs: (from, to) => ({ up: e.up * (upBy(to) - upBy(from)), down: e.down * (downBy(to) - downBy(from)) }), height: () => null };
+  }
+  const shape = decode(e.rise), at = shape.map((p) => p[0]), tall = shape.map((p) => Math.round(p[1] * 1e5)), sums = gains(tall);
+  const by = (list, t) => { const x = Math.min(1, t) * at.at(-1), i = Math.max(1, at.findIndex((d) => d >= x)), wide = at[i] - at[i - 1]; return list[i - 1] + (list[i] - list[i - 1]) * (wide ? (x - at[i - 1]) / wide : 1); };
+  return { climbs: (from, to) => ({ up: by(sums.up, to) - by(sums.up, from), down: by(sums.down, to) - by(sums.down, from) }), height: (t) => by(tall, t) };
 }
 
 const ALPINE = 2000; // metres: unofficial lines above this are climbs on Mt Taranaki, not tramping
@@ -40,7 +55,7 @@ export function buildNetwork({ places, edges, roads = {} }) {
   return { places, roads, steps, lines, beside: new Map() };
 }
 
-const BESIDE = 300; // metres: a campsite this close to a track is on it
+const BESIDE = 300, STEP = 20; // metres: a campsite this close to a track is on it, and one this far above or below the track has that climb too
 /** The nearest point of a line to a place: { m, i, f }, where the point is the fraction f of the way from point i to the next. */
 function nearestOn(points, lat, lon) {
   const wide = 111320 * Math.cos(lat * Math.PI / 180), best = { m: Infinity };
@@ -53,8 +68,8 @@ function nearestOn(points, lat, lon) {
 }
 /**
  * Puts campsites that are beside a track on the network, so that a plan can follow the track to them. Their steps are kept apart
- * in `beside`, so that nothing else that searches the network sees its tracks cut up. The climb of a cut track is shared out by
- * distance on each side of its highest point, as that is all the file says about it.
+ * in `beside`, so that nothing else that searches the network sees its tracks cut up. The climb of a cut track comes
+ * from the shape of the ground along it.
  */
 export function joinCamps(net, camps) {
   net.beside = new Map(); // so that it can be done again
@@ -77,14 +92,14 @@ export function joinCamps(net, camps) {
     on.sort((a, b) => a.i + a.f - b.i - b.f);
     const spot = (c) => { const [p, q] = [e.points[c.i], e.points[c.i + 1]]; return [p[0] + (q[0] - p[0]) * c.f, p[1] + (q[1] - p[1]) * c.f]; };
     const whole = long(e.points) || 1, along = (c) => Math.min(1, (long(e.points.slice(0, c.i + 1)) + apart(e.points[c.i], spot(c))) / whole);
-    const peak = e.top ? nearestOn(e.points, e.top[0], e.top[1]) : null, high = peak ? along(peak) : 1;
-    /** How much of the climb, or of the descent, is done by a fraction of the way along. */
-    const upBy = (t) => (high > 0.02 ? Math.min(1, t / high) : t), downBy = (t) => (high < 0.98 ? Math.max(0, (t - high) / (1 - high)) : t);
+    const peak = e.top ? nearestOn(e.points, e.top[0], e.top[1]) : null, high = peak ? along(peak) : 1, land = ground(e, high);
+    const drop = (c, t) => { const m = Number.isFinite(c.camp?.alt) && land.height(t) !== null ? c.camp.alt - land.height(t) : 0; return Math.abs(m) >= STEP ? m : 0; }; // a camp can be well above the track, or below it
     const stops = [{ key: e.a, t: 0 }, ...on.map((c) => ({ ...c, t: along(c) })), { key: e.b, t: 1 }]; // a loop track has the same place at both ends
     for (let j = 1; j < stops.length; j++) {
       const a = stops[j - 1], b = stops[j], from = a.t, to = Math.max(a.t, b.t);
       const points = [...(a.camp ? [[a.camp.lat, a.camp.lon], spot(a)] : [e.points[0]]), ...e.points.slice(a.camp ? a.i + 1 : 1, b.camp ? b.i + 1 : -1), ...(b.camp ? [spot(b), [b.camp.lat, b.camp.lon]] : [e.points.at(-1)])];
-      const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up: e.up * (upBy(to) - upBy(from)), down: e.down * (downBy(to) - downBy(from)), top: high >= from && high <= to ? e.top : null, cut: { of: e, from, to, a: (a.spur ?? 0) * 1000, b: (b.spur ?? 0) * 1000 } }; // cut says which part of the whole line it is, for src/steep.js
+      const run = land.climbs(from, to), off = drop(a, from), on = drop(b, to), up = run.up + Math.max(0, -off) + Math.max(0, on), down = run.down + Math.max(0, off) + Math.max(0, -on);
+      const part = { ...e, a: a.key, b: b.key, points, km: e.km * (to - from) + (a.spur ?? 0) + (b.spur ?? 0), up, down, top: high >= from && high <= to ? e.top : null, cut: { of: e, from, to, a: (a.spur ?? 0) * 1000, b: (b.spur ?? 0) * 1000 } }; // cut says which part of the whole line it is, for src/steep.js
       const add = (n, step) => { if (!net.beside.has(n)) net.beside.set(n, []); net.beside.get(n).push(step); };
       add(a.key, { to: b.key, e: part, back: false, up: part.up, hours: walkHours(e.kind, part.km, part.up, part.down) });
       add(b.key, { to: a.key, e: part, back: true, up: part.down, hours: walkHours(e.kind, part.km, part.down, part.up) });
@@ -92,10 +107,10 @@ export function joinCamps(net, camps) {
   }
 }
 
-const MEETS = 60, OVER = 80, AT_HUT = 150, SAME = 20; // metres: a guided route this close to a junction joins it, and to a hut goes to it; joins nearer each other than SAME are one; a line with few points cuts corners, so one that stays this close to a track is that track
+const MEETS = 60, OVER = 110, AT_HUT = 150, SAME = 20; // metres: a guided route this close to a junction joins it, and to a hut goes to it; joins nearer each other than SAME are one; a line with few points cuts corners, so one that stays this close to a track is that track
 const AGAINST = 100; // hours: what going the wrong way along a one way route is held to cost, so that a plan only does it when nothing else joins its stops
 /** The two ends of a guided route, as places that joinCamps can put on the network. */
-export const routeEnds = (routes) => routes.flatMap((r) => [[0, 'start'], [r.points.length - 1, 'finish']].map(([i, end]) => ({ id: `${r.id}/${end}`, lat: r.points[i][0], lon: r.points[i][1], reach: AT_HUT })));
+export const routeEnds = (routes) => routes.flatMap((r) => [[0, 'start'], [r.points.length - 1, 'finish']].map(([i, end]) => ({ id: `${r.id}/${end}`, lat: r.points[i][0], lon: r.points[i][1], reach: AT_HUT, ...(r.km / r.points.length > 0.05 && { alt: r.points[i][2] ?? undefined }) }))); // a watch's heights can all be 40 m out, so only a drawn line's are held against the track's
 /**
  * Puts guided routes on the network. Call it after joinCamps has been given their ends. routes: [{ id, name, way, points, legs }], the way
  * the guide goes, where legs(from, to) gives { km, up, down, hours, back, top } between two points along it. stops are huts and campsites.
@@ -165,7 +180,7 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   return {
     parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, edge: s.e, turned: s.back, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
     top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
-    hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up),
+    hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up), down: sum((s) => (s.back ? s.e.up : s.e.down)),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
     unofficialKm: sum((s) => (isUnofficial(s.e.kind) ? s.e.km : 0)),
     names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],

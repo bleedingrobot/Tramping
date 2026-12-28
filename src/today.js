@@ -213,7 +213,7 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
     };
     return `<h3>Today's way</h3><div id="td-prof"></div><ol class="td-stops">${row(0, legs[0].fromName, legs[0].from, mine.done === 0 && mine.at && mine.left < 1 ? 'Left' : 'Start')}${legs.map((l, i) => {
       const k = i + 1, been = mine.times[k];
-      const facts = [l.way && `${l.way.km.toFixed(1)} km`, l.way && `${metres(l.way.up)} up`, l.hours && hrs(l.hours)].filter(Boolean).join(', ');
+      const facts = [l.way && `${l.way.km.toFixed(1)} km`, l.way && `${metres(l.way.up)} up, ${metres(l.way.down)} down`, l.hours && hrs(l.hours)].filter(Boolean).join(', ');
       return row(k, l.toName, l.to, [k <= mine.done ? (been ? `Reached ${clock(been)}` : 'Passed') : due[i] && `<b>${clock(due[i])}</b>`, facts].filter(Boolean).join('. '));
     }).join('')}</ol>${live ? '<p><small>Times are walking only, so add your stops. Tap a place when you reach it, or to go back to it.</small></p>' : ''}`;
   }
