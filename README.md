@@ -394,6 +394,11 @@ The Ice Age switch (in Layers) lays the ice of about 20,000 years ago on both ma
 
 `src/topo.js` is a flat Topo50 map with the phone's position. Its tiles are in `public/topo/`, packed as `src/packs.js` describes. The home ranges go to zoom 15; the others stop at 14, near huts and tracks, and are enlarged from there. Under and between the areas lies a map of the whole country to zoom 12, which every device saves along with its areas.
 
+It turns with the same hands as the 3D map (`src/twist.js`): a twist of two fingers, a sideways swipe on a trackpad, a drag with the right mouse button, or the Rotate button on a computer. A compass shows while it is turned, and a tap on it puts north back at the top. Leaflet can't turn a map, so `src/turn.js` turns its whole box with CSS. Two rules for new things on that map:
+
+- Leaflet's container points are not places on the screen once the map is turned. Go through `turner.toScreen` and `turner.toBox`, use `turner.screen()` for the size of what is seen, and `turner.back` for a distance to pan. Fit places in view with `show`, not `fitBounds`.
+- Markers and pop-ups stay upright by themselves. A marker's `iconSize` and `iconAnchor` say which point of it stays put. Leaflet's tooltips are not used and would turn with the map.
+
 ## Run it
 
 ```

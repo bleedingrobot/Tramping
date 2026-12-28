@@ -1855,7 +1855,7 @@ async function setTopo(on) {
   if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: (s) => explorers.pick(s), onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: (s) => explorers.pick(s), onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds(); drawCamps(); drawLand(); drawSignal(); iceAge.changed(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks(); drawGuided();
@@ -2649,7 +2649,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') endFly(); });
 
 $('zin').onclick = () => (flat() ? topo.zoom(1) : map?.zoom(0.6));
 $('zout').onclick = () => (flat() ? topo.zoom(-1) : map?.zoom(1.65));
-$('home').onclick = () => (gps.loose(), flat() ? topo.setRegion(hereId()) : map?.home());
+$('rot').onclick = () => (flat() ? topo.rotate() : map?.rotate());
+$('north').onclick = () => topo.north();
+$('home').onclick = () => { gps.loose(); if (!flat()) return map?.home(); topo.north(true); topo.setRegion(hereId()); };
 
 // On phones the panel drags between the header alone, half the screen and nearly all of it.
 const grip = $('grip'), panel = $('panel');
@@ -2959,8 +2961,7 @@ async function open3d() {
   names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks();
   drawCamps(); drawGuided(); if (look.iceage) iceAge.changed();
   showHere(gps.here, gps.follow);
-  $('rot').onclick = () => map.rotate();
-  $('tilt').onclick = () => map.tilt();
+    $('tilt').onclick = () => map.tilt();
   $('stage').addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) map.pan(...k); else if (e.key === '+' || e.key === '=') map.zoom(0.7); else if (e.key === '-') map.zoom(1.4); else return;
