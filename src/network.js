@@ -179,6 +179,7 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
   const sum = (f) => way.reduce((s, x) => s + f(x), 0);
   return {
     parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, edge: s.e, turned: s.back, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
+    timed: [...new Set(way.flatMap((s) => Object.keys(s.timed ?? {})))].filter((no) => sum((s) => s.timed?.[no] ?? 0) >= 0.2), // the guide's sections that add 12 minutes or more, see src/guidetimes.js
     top: way.map((x) => x.e.top).reduce((a, b) => (b && (!a || b[2] > a[2]) ? b : a), null), // [lat, lon, metres]
     hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up), down: sum((s) => (s.back ? s.e.up : s.e.down)),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),

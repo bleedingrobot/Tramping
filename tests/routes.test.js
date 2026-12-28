@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds } from '../src/network.js';
 import { against, arrows, cleanRoute, endsIn, facing, pointed, readNotes, routeFrom, sections, routesOn, setNotes, turnRound, wholeWay } from '../src/routes.js';
 import { readRecording } from '../src/tracks.js';
+import { timeEnds, timedBy, useTimes } from '../src/guidetimes.js';
 import { campsOn } from '../src/camps.js';
 import * as store from '../src/store.js';
 import { distance } from '../src/geo.js';
@@ -179,4 +180,46 @@ test('climb and descent swap over when a plan goes the other way, on every secti
   assert.ok(way('tararua/herepai-hut', 'rg-713-3/finish').hours > way('rg-713-3/finish', 'tararua/herepai-hut').hours, 'Ruapae takes longer up than down');
   const carkeek = all.find((r) => r.id === 'rg-679');
   assert.deepEqual([carkeek.up, carkeek.down].map(Math.round), [257, 618], 'the gain and loss its guide gives');
+});
+test('the Waiopehu to Mitre Flats sections join the Oriwa Ridge and the upper Otaki to the tracks', () => {
+  const all = given.map((x) => facing(cleanRoute(x))), rs = all.filter((r) => r.id.startsWith('rg-2275')), n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url)))), near = huts.filter((h) => h.region === 'tararua');
+  assert.equal(rs.length, 23, 'two of its 25 are on the site from other files');
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(all)]); joinRoutes(n, all, near);
+  const otaki = findWay(n, 'tararua/te-matawai-hut', 'rg-2275-2/start'), oriwa = findWay(n, 'tararua/waiopehu-hut', 'rg-2275-19/finish');
+  assert.ok(otaki.down > 440 && otaki.down - otaki.up > 440, 'down the Otaki from the hut');
+  assert.ok(oriwa.km > 5 && oriwa.km < 8, `${oriwa.km}`);
+});
+test('every section that comes with the site starts and ends at the huts and peaks it is named for', () => {
+  const { peaks } = JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))), spots = [...huts.map((h) => [h.name, h.lat, h.lon, 150]), ...peaks.map(([name, lat, lon]) => [name, lat, lon, 260])];
+  let checked = 0;
+  for (const r of given.map((x) => facing(cleanRoute(x)))) for (const [name, p] of [[r.from, r.points[0]], [r.to, r.points.at(-1)]]) {
+    const same = spots.filter((s) => s[0] === name);
+    if (!same.length) continue;
+    checked++;
+    assert.ok(same.some((s) => distance(p[0], p[1], s[1], s[2]) < s[3]), `${r.name}: ${name}`);
+  }
+  assert.ok(checked > 35, `${checked}`);
+});
+
+test('a stretch the guide says is slow takes the guide\'s time, in the direction it speaks of', () => {
+  const routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'tararua'), near = huts.filter((h) => h.region === 'tararua');
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))));
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(routes), ...timeEnds('tararua')]);
+  joinRoutes(n, routes, [...near, ...campsOn('tararua'), ...timeEnds('tararua')]);
+  const go = (a, b) => findWay(n, `tararua/${a}`, `tararua/${b}`), plain = go('cow-creek-hut', 'mitre-flats-hut').hours;
+  const before = go('cow-creek-hut', 'arete-forks-hut');
+  assert.ok(before.hours < 3);
+  const all = () => JSON.stringify([...n.steps.values(), ...n.beside.values()].flat().map((s) => [s.hours, s.cost]));
+  useTimes(n, 'tararua');
+  const once = all();
+  assert.equal(go('cow-creek-hut', 'arete-forks-hut').km, before.km, 'the way itself stays the same');
+  for (const [a, b] of [['cow-creek-hut', 'arete-forks-hut'], ['arete-forks-hut', 'cow-creek-hut']]) assert.equal(go(a, b).hours.toFixed(1), '4.5');
+  assert.equal(go('dundas-hut', 'cattle-ridge-hut').hours.toFixed(1), '4.5');
+  assert.match(timedBy(go('dundas-hut', 'cattle-ridge-hut')), /^Tararua Footprints \(section 2\.8\)$/);
+  assert.equal(go('atiwhakatu-hut', 'jumbo-hut').hours.toFixed(1), '2.0');
+  assert.equal(go('jumbo-hut', 'atiwhakatu-hut').hours.toFixed(1), '1.5');
+  assert.equal(go('cow-creek-hut', 'mitre-flats-hut').hours.toFixed(2), plain.toFixed(2), 'one that was right already is left alone');
+  assert.equal(timedBy(go('cow-creek-hut', 'mitre-flats-hut')), '');
+  useTimes(n, 'tararua');
+  assert.equal(all(), once, 'doing it again adds nothing');
 });

@@ -2,6 +2,7 @@
 import given from './data/guided.json' with { type: 'json' };
 import { state, newId } from './store.js';
 import { distance, regionOf } from './geo.js';
+import { timedBy } from './guidetimes.js';
 import { WAYS, against, cleanRoute, facing, pointed, routeFrom, routesOn, sections, setNotes, turnRound, wholeWay } from './routes.js';
 
 const ARROW = '<svg viewBox="0 0 48 24" class="way-arrow" aria-hidden="true"><path d="M3 12h38M33 5l8 7-8 7"/></svg>', BOTH = '<svg viewBox="0 0 48 24" class="way-arrow" aria-hidden="true"><path d="M7 12h34M34 5l7 7-7 7M14 5l-7 7 7 7"/></svg>';
@@ -25,8 +26,11 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
   const list = (region) => all().filter((r) => r.region === region), find = (id) => all().find((r) => r.id === id);
   /** A route with the figures a plan gives it, when it is on a track the map had already: those follow the track, not the route's own line. */
   function planned(r) {
-    const [there, back] = (!r.notes && way(r)) || [];
-    return there && back && Math.abs(there.km - r.km) < Math.max(0.5, r.km * 0.25) ? { ...r, tall: true, km: there.km, up: there.up, down: there.down, hours: there.hours, back: back.hours } : r;
+    const { mapped, there, back } = (!r.notes && way(r)) || {};
+    if (!there || !back || Math.abs(there.km - r.km) >= Math.max(0.5, r.km * 0.25)) return r;
+    const timed = [...new Set([...there.timed, ...back.timed])];
+    if (mapped) return { ...r, tall: true, km: there.km, up: there.up, down: there.down, hours: there.hours, back: back.hours, timed };
+    return { ...r, hours: there.timed.length ? there.hours : r.hours, back: back.timed.length ? back.hours : r.back, timed };
   }
   /** The starts and finishes that are not at a place the site has already, so that plans can use them. known: places in the area. */
   function places(region, known) {
@@ -71,7 +75,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
       <div class="figs"><div><b>${r.km.toFixed(1)} km</b><span>long</span></div><div><b>${r.tall ? metres(r.up) : '–'}</b><span>up</span></div><div><b>${r.tall ? metres(r.down) : '–'}</b><span>down</span></div></div>
       <div class="grway"><span>${from}</span>${sign(r)}<span>${to}</span></div>
       <p><b>${WAYS[r.way][0]}${r.way ? '.' : ': one way or either?'}</b> ${WAYS[r.way][r.way || r.notes ? 1 : 2]}${r.why ? ` ${esc(r.why)}` : ''}</p>
-      <p>About ${time(r.hours)} this way, and ${time(r.back)} the other way${r.way === 'one' ? ' if you had to turn back' : ''}.</p>
+      <p>About ${time(r.hours)} this way, and ${time(r.back)} the other way${r.way === 'one' ? ' if you had to turn back' : ''}.${timedBy(r) ? ` It is rough or steep going, so these hours use ${timedBy(r)}.` : ''}</p>
       ${r.rough ? `<p class="access"><b>The line is approximate.</b> ${/drawn on (?:a |the )?map/i.test(r.notes) ? 'It was drawn on a map, not recorded on the ground' : 'Its points are far apart, so it cuts corners'}, so don\'t follow it to the metre.</p>` : ''}
       <button class="go" data-grplan="${r.id}">Plan this route</button><button class="alt" data-grshow="${r.id}">Show it on the map</button>
       ${r.notes ? `<h3>The guide</h3><div class="grnotes">${r.notes.split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
@@ -144,5 +148,10 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
   const label = (r) => `<b>${esc(r.name)}</b><br>${r.way ? WAYS[r.way][0] : r.notes ? 'Notes go the way of the arrows' : 'Direction not said'}${r.rough ? '<br>The line is approximate' : ''}<br><button class="popgo" data-groute="${r.id}">${r.notes ? 'Read the guide' : 'Open this route'}</button>`;
   /** What a file holds, a section at a time. */
   const split = (recs) => recs.flatMap((rec) => { const region = regionOf(rec.points); return sections(rec, region ? near(region) : []); });
-  return { all, list, split, find, places, endNames, button, page, view, edit, add, press, onPlan, words, atHut, label, whole: (from, to, region, mapped) => wholeWay(list(region).filter((r) => !mapped?.has(r.id)), from, to) };
+  /** The way along a whole route that is not on the map's own tracks, for a plan, with a guide's time where there is one. */
+  function whole(from, to, region, net) {
+    const w = wholeWay(list(region).filter((r) => !net.mapped?.has(r.id)), from, to), r = w && find(w.parts[0].guided), p = r && planned(r);
+    return p?.timed?.length && p.hours !== w.hours ? { ...w, hours: p.hours, timed: p.timed, parts: [{ ...w.parts[0], hours: p.hours }] } : w;
+  }
+  return { all, list, split, find, places, endNames, button, page, view, edit, add, press, onPlan, words, atHut, label, whole };
 }
