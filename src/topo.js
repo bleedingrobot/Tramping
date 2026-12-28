@@ -2,7 +2,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAPS } from './geo.js';
-import { tile } from './packs.js';
+import { WIDEST, nearestTile } from './packs.js';
 import { createSweep } from './sweep.js';
 import { against, pinKind, pinSign } from './pins.js';
 import { nameSign } from './names.js';
@@ -33,14 +33,14 @@ import { createTurner } from './turn.js';
 import { fit } from './angles.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
-const NATIVE = 15, WIDEST = 5; // the zooms there are tiles for
+const NATIVE = 15; // the closest zoom there are tiles for
 const SEA = '#d0e7f4'; // as LINZ draws it. Tiles of open sea are not packed
 
 const TopoLayer = L.GridLayer.extend({
   createTile({ x, y, z }, done) {
     const { year } = this.options, box = document.createElement('div');
     box.stop = new AbortController();
-    find(z + SHARP, x, y, box.stop.signal, year).then((got) => {
+    nearestTile(z + SHARP, x, y, box.stop.signal, year).then((got) => {
       if (!got) { if (!year) box.style.background = SEA; return done(null, box); }
       const img = document.createElement('img'), url = URL.createObjectURL(got.blob), wide = 100 * 2 ** got.up;
       img.alt = '';
@@ -54,19 +54,6 @@ const TopoLayer = L.GridLayer.extend({
     return box;
   },
 });
-/** A tile, or the wider one that takes it in where the maps have no closer look, or it can't be fetched. up is how many zooms out it came from. */
-async function find(z, x, y, signal, year) {
-  let missed = null;
-  for (let up = 0; up < 6 && z - up >= WIDEST; up++) {
-    try {
-      const blob = await tile(`${z - up}/${x >> up}/${y >> up}`, signal, year);
-      if (blob) return { blob, up };
-    } catch (e) { if (signal.aborted) throw e; missed = e; }
-  }
-  if (missed) throw missed;
-  return null;
-}
-
 /** Public access land or rock, painted between the map and the tracks. */
 const LandLayer = L.GridLayer.extend({
   createTile({ x, y, z }) {
