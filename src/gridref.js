@@ -14,6 +14,22 @@ export function toNztm(lat, lon) {
   return { e: EAST0 + K0 * RADIUS * x, n: NORTH0 + K0 * RADIUS * y };
 }
 
+/** The place at a point of that grid, the other way round from toNztm. */
+export function fromNztm(e, north) {
+  let lat = -41, lon = 173;
+  for (let i = 0; i < 12; i++) {
+    const at = toNztm(lat, lon), de = e - at.e, dn = north - at.n;
+    if (Math.hypot(de, dn) < 0.001) break;
+    lat += dn / 111100; lon += de / (111300 * Math.cos(lat * rad));
+  }
+  return { lat, lon };
+}
+/** Which way true north is on the grid at a place, in degrees east of grid north. */
+export function trueNorth(lat, lon) {
+  const a = toNztm(lat, lon), b = toNztm(lat + 0.01, lon);
+  return Math.atan2(b.e - a.e, b.n - a.n) / rad;
+}
+
 // The Topo50 sheets, from LINZ's own calculator (github.com/linz/argo-tasks, src/utils/mapsheet.ts, MIT).
 // Each is 24 km by 36 km. The rows run from AS in the north, and each row has these columns.
 const WEST = 988000, TOP = 6234000, WIDE = 24000, HIGH = 36000;

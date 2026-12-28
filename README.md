@@ -498,6 +498,14 @@ The red SOS button beside the map, a row in Settings and a button on the Today p
 - The page looks for the position itself while it is open, without moving the map. In low battery mode it stops once it is within 25 m, and has a Check again button.
 - Nothing is sent or dialled by itself. Call 111 and Text it to someone open the phone's own apps.
 
+## Paper maps
+
+**Paper maps** on a plan's page makes A4 pages of the topo map with the way, its huts and the kilometre grid on them, at 1:50,000 or 1:25,000, to print or save as a PDF. A trip that needs more than one page gets an overview with its days as well.
+
+- `src/paperpages.js` lays the pages out on the NZTM2000 grid, so that squares are square. They go in walking order, and ground that is already on a page is not printed again.
+- `src/papermap.js` draws each page as one picture at 300 dots an inch, from the same tiles as the topo map, so it works with no reception where the maps are saved. A page says so if part of the map could not be had.
+- `src/pdf.js` writes the PDF by hand. Its pages are exactly A4, so distances measure true when it is printed at 100%.
+
 ## The Back button
 
 `src/trail.js` gives each page, the topo map and anything that covers the screen a step in the browser's history, so Back on a phone closes one at a time. A new thing that covers the whole screen needs a line in `COVERS` in `src/main.js`.

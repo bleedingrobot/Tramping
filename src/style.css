@@ -153,6 +153,9 @@ header{padding:0 16px 0;display:grid;grid-template-columns:1fr auto;align-items:
 #print{display:none}
 @media print{html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!important}body>#print{display:block!important;box-shadow:none;background:#fff;padding:0;margin:0}.paper svg,.paper .alarm{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper section,.paper dl div{break-inside:avoid}@page{margin:14mm}}
 
+.papermaps{display:grid;gap:12px;margin:14px 0}.papermaps img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 4px 18px #0005}#paperbar{display:block;width:100%;margin:10px 0 14px;accent-color:var(--hut)}
+.mapsheet{position:relative;width:210mm;height:296.9mm;overflow:hidden;break-after:page}.mapsheet:last-child{break-after:auto}.mapsheet img{position:absolute;left:0;top:0;width:210mm;height:297mm}.mapsheet.side img{width:297mm;height:210mm;transform-origin:0 0;transform:translateX(210mm) rotate(90deg)}
+
 /* Drawings made from the terrain */
 #skyline .view{margin:0 -20px 8px;min-height:250px;background:var(--bush2)}
 .strip{position:relative;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;outline-offset:-3px}.strip:active{cursor:grabbing}.strip::-webkit-scrollbar{display:none}
