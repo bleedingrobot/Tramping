@@ -62,6 +62,10 @@ Settings is under More (`src/settings.js`): map style, which maps to keep on the
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
+## Welcome tour
+
+`src/tour.js` shows someone new around in five steps, each lighting up a real part of the page: choosing an area, ticking off huts, planning, saving maps and the map buttons. It opens by itself once on a browser with an empty record. Settings has a button for it, and `/#tour` opens it from a link. If a step's button moves, change its `at` in `STEPS`.
+
 ## Treasure map
 
 The fourth map style, picked in Settings: the 3D map as a pen drawing on old paper. The topo map stays as LINZ prints it, because people navigate by it.
