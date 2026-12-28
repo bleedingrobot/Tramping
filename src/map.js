@@ -8,7 +8,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { paintLand } from './land.js';
-import { paintSignal } from './signal.js';
+import { signalPicture, signalShader } from './signal.js';
 import { MAPS, REGIONS, fromWorld, isGap, nextArea, onMap, toWorld, regionById } from './geo.js';
 import { loadHeights } from './heights.js';
 import { pinKind, pinSign } from './pins.js';
@@ -71,7 +71,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
   let view = { w: 1, h: 1, left: 0, bottom: 0 };
   let style = 'dawn', names = true;
   const sunny = { value: 0 }, fade = { value: new THREE.Vector3(1, 1, 4) };
-  const skyColours = {}, landMap = { value: new THREE.Texture() }, landOn = { value: 0 };
+  const skyColours = {}, landMap = { value: new THREE.Texture() }, landOn = { value: 0 }, signalMap = { value: new THREE.Texture() }, signalOn = { value: 0 }, signalPen = { value: 0 };
   let filming = null; // { W, H, after }: a video is being made at that size
   const pace = createPace(); // how finely to draw while the map moves
   let grain = Math.min(devicePixelRatio, 2); // the pixels it is being drawn with, for each of the page's
@@ -200,10 +200,12 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     const solid = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
     const shade = (s) => {
       dress(s);
-      s.uniforms.landMap = landMap; s.uniforms.landOn = landOn;
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D landMap; uniform float landOn;')
+      Object.assign(s.uniforms, { landMap, landOn, signalMap, signalOn, signalPen });
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;${signalShader}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-          if (landOn > 0.5) { vec4 lot = texture2D(landMap, vMapUv); if (lot.a > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lot.rgb / lot.a, vec3(2.2)), lot.a); }`);
+          if (landOn > 0.5) { vec4 lot = texture2D(landMap, vMapUv); if (lot.a > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lot.rgb / lot.a, vec3(2.2)), lot.a); }
+          if (signalOn > 0.5) diffuseColor.rgb = signalOver(diffuseColor.rgb, texture2D(signalMap, vMapUv).rg, vAt.xz, vFar, signalPen);`);
     };
     solid.onBeforeCompile = shade;
     rim.onBeforeCompile = (s) => {
@@ -310,20 +312,29 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
 
 
   // ---- Public access land, rock and phone signal -------------------------
-  let lands = [], signals = [], shaded = false;
+  let lands = [], signals = [], shaded = false, signalled = false;
   let paint = paintLand;
   /** The access land to shade, or none. It is painted onto one picture that lies over the area's ground. The rock comes this way too, with a painter of its own. */
   function setLand(list, painter = paintLand) { lands = list; paint = painter; drawLand(); }
-  /** The same for where a phone has a signal, which goes on top. */
-  function setSignal(list) { signals = list; drawLand(); }
+  /** Where a phone has a signal, or none. It goes on top, and the ground's shader draws its patterns. */
+  function setSignal(list) { signals = list; drawSignal(); }
+  function drawSignal() {
+    dirty = true;
+    const own = region && signals.find((a) => a.id === region.id);
+    signalled = !!own;
+    signalMap.value.dispose();
+    const t = signalMap.value = own ? new THREE.DataTexture(signalPicture(own), own.w, own.h, THREE.RGFormat) : new THREE.Texture();
+    if (!own) return;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.unpackAlignment = 1; t.needsUpdate = true;
+  }
   function drawLand() {
     dirty = true;
     landMap.value.dispose(); landMap.value = new THREE.Texture(); shaded = false;
-    if ((!lands.length && !signals.length) || !region) return;
+    if (!lands.length || !region) return;
     const c = document.createElement('canvas'), scale = Math.min(2, (small ? 2048 : 4096) / Math.max(region.w, region.h));
     c.width = Math.round(region.w * scale); c.height = Math.round(region.h * scale);
-    const ctx = c.getContext('2d'), at = { x: region.x0, y: region.y0, scale }, painted = lands.length > 0 && paint(ctx, lands, { ...at, wash: 0.42, roads: false });
-    if (!paintSignal(ctx, signals, { ...at, maybe: { wash: 0.22 }, likely: { wash: 0.45 } }) && !painted) return;
+    if (!paint(c.getContext('2d'), lands, { x: region.x0, y: region.y0, scale, wash: 0.42, roads: false })) return;
     const t = landMap.value = new THREE.CanvasTexture(c);
     t.premultiplyAlpha = true;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -450,7 +461,7 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     drawPaths(); drawGuided();
     drawRoads();
     drawRing();
-    drawLand();
+    drawLand(); drawSignal();
     layIce();
     beyond.start().then(() => { laid++; drawRing(); dirty = true; }, () => {});
     return true;
@@ -1330,7 +1341,10 @@ export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, 
     if (beyond.before(camera, ctl.target, scene.fog.far, reach)) dirty = true;
     for (const l of paths) if (!drift) l.material.opacity = (l.userData.walked ? 1 : 0.85) * (treasure() && reach > 90000 ? 0.45 : 1); // or the tracks would blot out the drawings
     glyphs.ready(camera, ctl.target, reach, scene.fog);
-    landOn.value = shaded && !fly && !filming && !document.body.classList.contains('saving') ? 1 : 0; // flybys, videos and the screen saver go without
+    const layers = !fly && !filming && !document.body.classList.contains('saving'); // flybys, videos and the screen saver go without
+    landOn.value = shaded && layers ? 1 : 0;
+    signalOn.value = signalled && layers ? 1 : 0;
+    signalPen.value = 2 * Math.tan(camera.fov * Math.PI / 360) / view.h;
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
     if (still) return;

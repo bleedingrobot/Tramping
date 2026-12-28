@@ -48,7 +48,7 @@ export const SWITCHES = [
   ['bridges', 'Swingbridges and cableways', 'A sign at each footbridge, swingbridge, walkwire and cableway on a track, to tick off when you have crossed it'],
   ['trout', 'Trout near huts', 'A sign on rivers and lakes near huts that hold trout, with the licence you need and a link to the rules'],
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
-  ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal, on both maps. Tap a spot to see how far off the nearest is.'],
+  ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal and dots where it may, on both maps. Tap a spot to see how far off the nearest is.'],
   ['iceage', 'Ice Age', 'The glaciers and cold tops of about 20,000 years ago, on both maps, with a slider on the 3D map that melts them. Tap the ice to see how deep it was.'],
   ['rock', 'What rock is this?', 'Tap the ground on either map to see what it is made of, how old it is and how it formed'],
   ['rockmap', 'Colour the maps by rock', 'A colour for each kind of rock, on both maps. Public access land steps aside while this is on.'],
