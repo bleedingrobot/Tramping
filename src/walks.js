@@ -71,7 +71,7 @@ export function createWalks({ esc, plural, kms, ui, go, redraw, alerts, tides, t
   const about = (w) => [w.time, !w.fit && `${kms(w.km)} km`, w.grade].filter(Boolean).join(' · ');
   function row({ w, m }) {
     const been = did(w).length, warn = alerts.markWalk(w);
-    return `<li class="hut"><button class="row camprow" data-walk="${w.link}">${WALKER}<span><strong>${esc(w.name)}</strong><small>${esc(about(w))}${been ? ' · <b class="been">Walked</b>' : ''}${warn ? ` · <b class="warned">${warn}</b>` : ''}</small></span><small>${far(m)}</small></button></li>`;
+    return `<li class="hut"><button class="row camprow" data-walk="${w.link}">${WALKER}<span><strong>${esc(w.name)}</strong><small>${esc(about(w))}${been ? ' · <b class="been">Walked</b>' : ''}${warn ? ` · <b class="warned">${warn}</b>` : ''}</small></span>${m === undefined ? '' : `<small>${far(m)}</small>`}</button></li>`;
   }
   const around = (at, len) => nearestWalks(list, at, len).filter((x) => x.m < FAR);
 
@@ -139,5 +139,7 @@ export function createWalks({ esc, plural, kms, ui, go, redraw, alerts, tides, t
     ui.open.at = at; delete ui.open.more; redraw();
   }
   const regionOfWalk = (w) => (w.region ??= sheetOf(w.lines.flat()) ?? sheetOf([[w.lat, w.lon]]));
-  return { load, button, nearby, matching, view, walkView, press, moved, regionOfWalk, lines: (w) => [{ way: { parts: w.lines.map((points) => ({ points, formed: true })) } }] };
+  /** The rows of some walks, for a track's page, without how far off they are. */
+  const rows = (some) => `<ul>${some.map((w) => row({ w })).join('')}</ul>`;
+  return { load, redraw, all: () => list, rows, button, nearby, matching, view, walkView, press, moved, regionOfWalk, lines: (w) => [{ way: { parts: w.lines.map((points) => ({ points, formed: true })) } }] };
 }

@@ -55,6 +55,14 @@ export function follows(way, lines) {
   }
   return on > 0 && on >= Math.min(SHARED / STEP, all / 2);
 }
+/** Whether two tracks in pieces run together: DOC's follows one of the pieces, or is beside half or more of them. A very short piece also gets the alerts of a track that crosses it, as one too many is safer than one missed. */
+export function along(lines, doc) {
+  const box = boxOf(doc.flat());
+  if (!lines.some((l) => meet(boxOf(l), box))) return false;
+  if (lines.some((l) => follows(l, doc))) return true;
+  const spots = lines.flatMap(evenly);
+  return spots.filter(([lat, lon]) => doc.some((l) => against(l, lat, lon).m <= NEAR)).length >= spots.length / 2;
+}
 /** The same alert is often on several tracks, so each is told once: { title, date, text, on: [names] }. Closures come first. */
 export function gather(items) {
   const by = new Map();
@@ -127,6 +135,12 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
     const list = gather(tracks.filter((t) => t.box && t.lines.length && meet(t.box, { s: lat, n: lat, w: lon, e: lon }) && t.lines.some((l) => against(l, lat, lon).m <= NEAR)));
     return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for the DOC tracks here.</p>'}${age(['tracks'])}`;
   }
+  /** For a track's page: what is on the DOC tracks that run along it. lines are its pieces, and names are for tracks DOC gives no line for. */
+  function onTrack(lines, names) {
+    if (!got) return `<h3>DOC alerts</h3>${age(['tracks'])}`;
+    const list = gather(tracks.filter((t) => (t.lines.length ? along(lines, t.lines) : names.includes(t.name))));
+    return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for the DOC tracks along here.</p>'}${age(['tracks'])}`;
+  }
   // ---- Day walks ---------------------------------------------------------
   const walked = new Map(); // walk -> the alerts on its track, until newer ones arrive
   function forWalk(w) {
@@ -188,5 +202,5 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   /** DOC puts some alerts on the next hut along too, so one that names another hut and not this one does not shut it. */
   const aboutOther = (a, h) => !a.title.includes(h.name) && huts.some((x) => x !== h && a.title.includes(x.name));
   const shut = (h) => !!own.get(h.id)?.alerts.some((a) => closedNow(a) && !aboutOther(a, h));
-  return { load, take, shut, atHut, atCamp, atSpot, onWalk, markWalk, onPlan, planSection, atEnd, heard, view, mark, words, count: (region) => inArea(region).length };
+  return { load, take, shut, atHut, atCamp, atSpot, onTrack, onWalk, markWalk, onPlan, planSection, atEnd, heard, view, mark, words, count: (region) => inArea(region).length };
 }
