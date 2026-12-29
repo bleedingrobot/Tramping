@@ -1,6 +1,6 @@
 # Watch app (a test)
 
-A small Garmin Connect IQ app for the fēnix 9. It fetches one route, `public/watch/test-route.fit`, and the watch saves it with its own courses. It is not in Garmin's store. If the test works, the next step is a list of your own plans.
+A small Garmin Connect IQ app for the fēnix 9. It fetches one route, `public/watch-test.fit`, and the watch saves it with its own courses. The site itself never uses that file, so it is not one it saves for offline. It is not in Garmin's store. If the test works, the next step is a list of your own plans.
 
 To build it you need Garmin's SDK, and the fēnix 9 device files, which come only through Garmin's SDK Manager with a Garmin sign-in. Keep the signing key out of this repository, which is public.
 

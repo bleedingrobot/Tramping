@@ -7,7 +7,7 @@
   },
   "headers": [
     {
-      "source": "/watch/(.*)",
+      "source": "/watch-test.fit",
       "headers": [
         {
           "key": "Content-Type",

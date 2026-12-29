@@ -7,7 +7,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // A test: fetches one route from the site as a FIT course, which the watch saves with its own courses.
-const ROUTE_URL = "https://tramping.vercel.app/watch/test-route.fit";
+const ROUTE_URL = "https://tramping.vercel.app/watch-test.fit";
 
 class RouteApp extends Application.AppBase {
     function initialize() {
