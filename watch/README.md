@@ -14,4 +14,6 @@ To build it you need Garmin's SDK, and the fēnix 9 device files, which come onl
 
 Copy the `.prg` file to `GARMIN/Apps` on the watch.
 
+To try it in the simulator without an account, see `watch/stand-in.mjs`.
+
 For Garmin's store, build with `-e -r -o HutTracker.iq` in place of `-d` and the `.prg`, and upload it as a new version of the beta. Raise the version in `manifest.xml` first. Every update needs the same signing key.
