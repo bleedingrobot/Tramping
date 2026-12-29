@@ -761,22 +761,34 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   }
   /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
-  const ASIDE = [[0, 0], [24, 0], [-24, 0], [0, -26], [48, 0], [-48, 0]]; // pixels
-  /** A road end or campsite that someone added is never hidden: where a hut or a climb has its place, it stands beside that. */
+  let planned = null; // while a plan is open, the ids of its stops
+  /** While a plan is open, anywhere it could stop goes ahead of all other signs and names, so that it can be tapped. ids: the plan's own stops, or null when none is open. */
+  function setPlanning(ids) { planned = ids && new Set(ids); dirty = true; }
+  const planning = () => planned && !fly && !filming;
+  const ASIDE = [[0, 0], [24, 0], [-24, 0], [0, -26], [48, 0], [-48, 0]], CLOSE = 30000; // pixels, and metres: further off, a step would be too long
+  const boxOf = (p, [x, y] = [0, 0]) => (p.h.climb ? [p.x + x - 11, p.y + y - 11, p.x + x + 11, p.y + y + 11, p] : [p.x + x - 9, p.y + y - 19, p.x + x + 9, p.y + y, p]);
+  /** Moves a sign that must not be hidden to beside what has its place. */
   function stepAside(boxes, p) {
-    const free = ([x, y], room) => !hits(boxes, [p.x + x - 9, p.y + y - 19, p.x + x + 9, p.y + y, p], p, room);
+    const free = (s, room) => !hits(boxes, boxOf(p, s), p, room);
     if (!p.aside || !free(p.aside, 0)) p.aside = ASIDE.find((s) => free(s, 3)) ?? ASIDE[0]; // it stays where it is for as long as there is room
     p.x += p.aside[0]; p.y += p.aside[1];
   }
-  /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
-  function drawSigns(boxes, now) {
-    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.sort === 'step') - (a.sort === 'step') || (b.h.id === openEnd) - (a.h.id === openEnd) || !!b.h.own - !!a.h.own || !!a.tale - !!b.tale || rank(a) - rank(b));
-    for (const p of seen) {
-      if (p.h.own) stepAside(boxes, p);
-      const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
-      p.show = steady(p.sign, (room) => p.h.id === openEnd || p.h.own || p.sort === 'step' || !hits(boxes, own, p, room), now);
+  /** Gives each of some signs its place, in order, or hides it if that is taken. */
+  function giveRoom(list, boxes, now) {
+    for (const p of list) {
+      const must = p.h.own || p.h.climb || !!planned?.has(p.h.id);
+      if (must || (planning() && isStop(p) && p.d < CLOSE)) stepAside(boxes, p);
+      const own = boxOf(p);
+      p.show = steady(p.sign, (room) => p.h.id === openEnd || must || p.sort === 'step' || !hits(boxes, own, p, room), now);
       if (p.show) boxes.push(own);
     }
+  }
+  const isStop = (p) => !p.tale && p.camp !== 'tide'; // a road end or a campsite
+  const inTurn = (a, b) => (b.sort === 'step') - (a.sort === 'step') || (b.h.id === openEnd) - (a.h.id === openEnd) || !!b.h.own - !!a.h.own || !!planned?.has(b.h.id) - !!planned?.has(a.h.id) || !!a.tale - !!b.tale || rank(a) - rank(b);
+  /** Huts come first: any other sign that would sit on a hut is hidden or steps aside, and a name that would cover anything is hidden. first: the signs that have their places already. */
+  function drawSigns(boxes, now, first) {
+    const rest = [...signs.filter((p) => !(first && isStop(p)) && aim(p)), ...aimTales()].sort(inTurn), seen = [...(first ?? []), ...rest];
+    giveRoom(rest, boxes, now);
     for (const p of seen) {
       if (!p.show) continue;
       const b = [p.x + 11, p.y - 22, p.x + p.wide, p.y + 2];
@@ -791,7 +803,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
-      p.el.style.zIndex = p.h.id === openEnd ? 9999 : p.sort === 'step' ? 5000 - p.h.no : p.h.own ? 5500 : Math.max(1, 4000 - Math.round(p.d / 40));
+      p.el.style.zIndex = p.h.id === openEnd ? 19999 : p.sort === 'step' && !p.h.climb ? 5000 - p.h.no : p.h.own ? 5500 + lift() : Math.max(1, 4000 - Math.round(p.d / 40)) + (isStop(p) ? lift() : 0);
     }
   }
   /** list: [{region, surface, points}], drawn on the ground under the rivers and tracks. named: their names, from roadNames in waters.js. */
@@ -850,6 +862,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   /** Whether a box, with some room around it, touches any of the others but its own. */
   const hits = (boxes, b, own, room) => boxes.some((o) => o[4] !== own && b[0] - room < o[2] && b[2] + room > o[0] && b[1] - room < o[3] && b[3] + room > o[1]);
   let again = 0;
+  const lift = () => (planning() ? 6000 : 0); // over photos and track notes too
   function drawPins() {
     const now = performance.now();
     const seen = pins.filter(aim);
@@ -861,6 +874,8 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     const me = dotAt(); // no name over the walker either: in a video names are larger, so they start further off
     if (me) boxes.push(filming ? [me.x - 100, me.y - 32, me.x + 30, me.y + 32, null] : [me.x - 18, me.y - 18, me.x + 18, me.y + 18, null]);
     boxes.push(...(filming ? [[0, 0, view.w, view.h * 0.18, null]] : buttons())); // nor under the map's buttons or a video's title
+    const first = planning() ? signs.filter((p) => isStop(p) && aim(p)).sort(inTurn) : null;
+    if (first) giveRoom(first, boxes, now);
     let named = 0;
     marks.classList.toggle('far', camera.position.distanceTo(ctl.target) > 330000);
     for (const p of seen) {
@@ -874,9 +889,9 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
-      p.el.style.zIndex = p.h.id === chosen ? 9999 : Math.max(1, 5000 - Math.round(p.d / 40));
+      p.el.style.zIndex = p.h.id === chosen ? 19999 : Math.max(1, 5000 - Math.round(p.d / 40)) + lift();
     }
-    drawSigns(boxes, now);
+    drawSigns(boxes, now, first);
     if (!filming) drawWaters(boxes, now);
     // The map may have come to rest by the time a name can go up again, so it is drawn once more then.
     const rests = (s) => s && now - s.off < REST;
@@ -1416,5 +1431,5 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, lean, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setPlanning, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, lean, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
