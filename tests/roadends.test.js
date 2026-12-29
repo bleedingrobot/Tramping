@@ -8,7 +8,7 @@ import { findPlace } from '../src/analyse.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
 const huts = read('huts'), listed = read('roadends'), access = read('hut-access');
-const RANGES = ['tararua', 'aorangi', 'ruahine', 'taranaki'];
+const RANGES = [...new Set(listed.map((e) => e.region))];
 const ranges = Object.fromEntries(RANGES.map((r) => [r, JSON.parse(readFileSync(new URL(`../public/range/${r}.json`, import.meta.url)))]));
 const places = [...huts, ...listed], networks = {};
 for (const r of RANGES) networks[r] = buildNetwork(ranges[r]);

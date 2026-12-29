@@ -69,7 +69,9 @@ const same = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
 /** Finds a hut or road end from what someone typed, with or without "Hut", or by a name it used to have here. */
 export function findPlace(text, places) {
   const want = plain(text || '');
-  return want ? places.find((p) => same(p.name, text.trim())) ?? places.find((p) => plain(p.name) === want) ?? places.find((p) => p.aka?.some((a) => plain(a) === want)) ?? null : null;
+  // Two map names can differ by a capital alone, so the very same words come first.
+  const exact = (p) => p.name === text.trim() || p.aka?.includes(text.trim());
+  return want ? places.find(exact) ?? places.find((p) => same(p.name, text.trim())) ?? places.find((p) => plain(p.name) === want) ?? places.find((p) => p.aka?.some((a) => plain(a) === want)) ?? null : null;
 }
 
 /** Same key in both directions would be wrong uphill and down, so keys are one-way. */

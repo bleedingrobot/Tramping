@@ -33,6 +33,10 @@ Worked out live and never stored. Claude's choices: vehicle tracks count, unoffi
 - Mokai Road: since 18 December 2026 DOC says not to follow the old orange triangles. Use the legal road.
 - Tararua, 30 December 2026: nine more from DOC's pages. Left out: Abbotts Creek and Kaipaitangata Road, as we found no sure place for the car, and Gladstone Road (Mill Block), which is beside Poulton Drive. The North Manakau Road marker is at DOC's closed campsite, so cars may have to stop before it. The Scotts Road marker is the locked gate, placed from a public listing.
 - Ruahine, 30 December 2026: seven more. Left out: Coppermine Road and Wharite Road, which are off the Ruahine map, and Paget Road, as its parking place was not found. Ngamoko Road is only named by DOC, with no parking details.
+- Rest of the North Island, 30 December 2026: 61 more in Kaweka, Remutaka, Tongariro, Te Urewera, Whanganui, Pureora, Coromandel, Raukumara and Northland. None has the length of its drive yet, as `scripts/bake_roads.py` needs a LINZ key.
+- Recheck: Kiwi Road and Mangapapa Road, closed 1 August to 31 October; Gribbon Road, closed 1 September to 10 October; Mangatepopo's 4 hour limit, late October to mid May; the Cape Brett track fee.
+- Still from the map only, as DOC gives no sure start: the Plateau, Matakuhia and Pukahunui car parks (Whirinaki), Crawford Road, the Karangahake end of the North-South Track, the Waipapa Track, Old Kaimai Road, Ōtara Road (Te Waiti Hut) and Forest Road on Aotea. Rangihau Road is DOC's "rough 4WD road", with no parking details.
+- A listed road end takes the place of every map-only one within 500 m, and the numbers in names such as "Road towards Boar Inn 8" then shift. Put each name it replaces in `aka`, or old saved plans open at the wrong place.
 - "Kashmir Road" on the list is by the Daphne side road. Plans to Longview and Awatere start at "Kashmir Road car park".
 
 ## Old maps
