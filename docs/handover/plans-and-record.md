@@ -11,7 +11,7 @@ Claude's choices: every hut passed shows its painting, nights use the night one,
 
 ## Planned tramps on the map
 Claude's choices: off until switched on, plans with no date are shown, and a plan someone has sent shows before it is added. Other people's plans never show unless they have been sent.
-The key starts open, at the bottom left of the map, and Route Guides parts have a blue-green edge.
+The key is at the bottom left of the map, open to begin with on a computer and folded on a phone, and Route Guides parts have a blue-green edge.
 
 ## Trip totals
 Any new export of a plan should use `src/totals.js`. Legs with no mapped track are left out of distance and climb, and the words say so.

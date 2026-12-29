@@ -367,7 +367,7 @@ function drawLines() {
     show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, [...plansDrawn].reverse().flatMap((x) => x.legs)); // the soonest on top
   }
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
-  tellKey(planned);
+  tellKey(planned, planned.length && !openPlan() ? plansDrawn.map(({ p, tint }) => ({ name: p.name, tint })) : []);
   steep.drawMarks();
 }
 
