@@ -77,3 +77,23 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname in FILES) e.respondWith(kept(request, url.pathname));
   else if (CORE.includes(url.pathname) || url.pathname.startsWith('/assets/')) e.respondWith(part(request));
 });
+
+// Someone has sent this person a plan. See supabase/functions/push and src/notify.js.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* still say something: a browser may stop a site that stays silent */ }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'You have been sent a plan', { body: d.body || 'Open the site to see it.', tag: d.tag, icon: '/icon-192.png', data: { offer: d.offer ?? '' } }),
+    pages().then((list) => { for (const c of list) c.postMessage({ plans: true }); }),
+  ]));
+});
+const pages = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((c) => new URL(c.url).pathname === '/');
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const { offer } = e.notification.data ?? {};
+  e.waitUntil(pages().then(async (list) => {
+    if (!list.length) return self.clients.openWindow(`/#offer=${offer}`);
+    list[0].postMessage({ offer });
+    return list[0].focus();
+  }));
+});

@@ -18,7 +18,7 @@ const TITLES = {
   extras: ['Tramping extras', 'Today, looking back, badges and your year'],
   play: ['Flybys, videos and screen saver', 'Photos, music and numbers'],
   downloads: ['Maps on this device', ''],
-  account: ['Sign-in and Garmin', ''],
+  account: ['Sign-in, notifications and Garmin', ''],
   backup: ['Backup', 'Save or load a copy of your record'],
   links: ['Links you have shared', ''],
 };
