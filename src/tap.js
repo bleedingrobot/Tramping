@@ -1,4 +1,4 @@
-// Which recorded tramps a tap on either map means.
+// Which recorded tramps a tap on either map means, and which track on the 3D map.
 import { against } from './pins.js';
 
 const FINGER = 14, TIE = 8; // pixels: how far from a line a finger may land, and how much further off another line can be and still be meant
@@ -25,4 +25,10 @@ export function trampsAt(tramps, { lat, lon, reach, gap }, walked = []) {
   let found = near.filter((x) => x.px <= least + TIE).map((x) => x.t);
   if (!found.length && walked.some((piece) => gap(piece) <= FINGER)) found = tramps.filter((t) => against(t.points, lat, lon).m <= STRAY + reach);
   return found.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** The guided route or track under a finger, or undefined. A guided route goes first where the two run together, as it is drawn on top. */
+export function trackUnder(guided, tracks, gap) {
+  const near = [guided, tracks].map((list) => list.map((r) => ({ r, px: gap(r.points) })).filter((x) => x.px <= FINGER).sort((a, b) => a.px - b.px)[0]), [g, t] = near;
+  return (g && (!t || g.px <= t.px + TIE) ? g : t)?.r;
 }

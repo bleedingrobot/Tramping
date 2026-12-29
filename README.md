@@ -38,7 +38,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Te Araroa:** how much of the national trail the recorded tramps have covered, section by section, on both maps (`src/araroa.js`).
-- **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`).
+- **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`). A tap on any other track, or on a guided route, says what it is, with a button to open a guided route.
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
@@ -429,7 +429,7 @@ A plan's climbs come from those heights. A climb is 100 m or more up without los
 
 ## What rock is this?
 
-A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs and tramps still come first.
+A tap on bare ground, on either map, says what it is made of, how old it is and how it formed, with a page on each kind of rock, a section on each hut's page and an optional colouring of both maps. `src/rock.js` holds all of it. Taps on huts, signs, tramps, guided routes and tracks still come first.
 
 `scripts/bake_rock.py` builds `public/rock/<area>.json` for every map, between the hut areas too, from GNS Science's Geological Map of New Zealand 1:250 000 (4th edition, 2023, CC BY 4.0). Lines between rocks are eased by up to 40 m, together, so that no gaps open. The ages, names and notes are GNS's. The plain names and the words on how each kind formed are this site's own: `kindOf` picks one from the main rock and how loose ground got there, and a test fails if a rock has none. Sandstone and mudstone in the country's basement are called greywacke and argillite, except in the Murihiku Terrane. Lakes and glaciers have no rock on the map. Edges can be a few hundred metres out, and the pages say so.
 

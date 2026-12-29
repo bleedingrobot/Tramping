@@ -384,12 +384,15 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
 
   /** Pixels from a finger to a line as it is drawn. Only the part near `at`, the ground under the finger, is looked at, so a line behind a ridge is not found. */
   function gapTo(points, at, x, y) {
-    const far = (at.far * 0.06 + 60) / 111320, wide = far / Math.cos(at.lat * Math.PI / 180), near = (p) => p && Math.abs(p[0] - at.lat) < far && Math.abs(p[1] - at.lon) < wide;
-    const pts = points.map((p, i) => {
-      if (!near(p) && !near(points[i - 1]) && !near(points[i + 1])) return null;
-      V.copy(place(p[0], p[1], 35)).project(camera);
-      return V.z < 1 ? { x: (V.x + 1) / 2 * view.w, y: (1 - V.y) / 2 * view.h } : null;
-    });
+    const across = Math.cos(at.lat * Math.PI / 180), far = (at.far * 0.06 + 60) / 111320, wide = far / across, pts = [];
+    const near = (a, b, i, mid, by) => Math.min(a[i], b[i]) < mid + by && Math.max(a[i], b[i]) > mid - by;
+    const put = (lat, lon) => { V.copy(place(lat, lon, 35)).project(camera); pts.push(V.z < 1 ? { x: (V.x + 1) / 2 * view.w, y: (1 - V.y) / 2 * view.h } : null); };
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      if (!a || !b || !near(a, b, 0, at.lat, far) || !near(a, b, 1, at.lon, wide)) { pts.push(null); continue; }
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], (b[1] - a[1]) * across) * 111320 / 80)); // lines are drawn over the ground in steps of 80 m, so a long straight piece is not straight on the screen
+      for (let k = pts.at(-1) ? 1 : 0; k <= n; k++) put(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n);
+    }
     return pixelsTo(pts, x, y);
   }
 
