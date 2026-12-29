@@ -190,7 +190,7 @@ test('the Waiopehu to Mitre Flats sections join the Oriwa Ridge and the upper Ot
   assert.ok(oriwa.km > 5 && oriwa.km < 8, `${oriwa.km}`);
 });
 test('every section that comes with the site starts and ends at the huts and peaks it is named for', () => {
-  const peaks = ['tararua', 'remutaka'].flatMap((id) => JSON.parse(readFileSync(new URL(`../public/range/${id}.json`, import.meta.url))).peaks), spots = [...huts.map((h) => [h.name, h.lat, h.lon, 150]), ...peaks.map(([name, lat, lon]) => [name, lat, lon, 260])];
+  const peaks = ['tararua', 'remutaka', 'ruahine'].flatMap((id) => JSON.parse(readFileSync(new URL(`../public/range/${id}.json`, import.meta.url))).peaks), spots = [...huts.map((h) => [h.name, h.lat, h.lon, 150]), ...peaks.map(([name, lat, lon]) => [name, lat, lon, 260])];
   let checked = 0;
   for (const r of given.map((x) => facing(cleanRoute(x)))) for (const [name, p] of [[r.from, r.points[0]], [r.to, r.points.at(-1)]]) {
     const same = spots.filter((s) => s[0] === name);
@@ -255,4 +255,21 @@ test('the Remutaka sections join up with the huts there, and none of the site\'s
   assert.ok(over.km < 14 && over.up > 1000, `${over.km} km, ${over.up} m`);
   assert.ok(head.km > 19 && head.km < 21, `${head.km}`);
   for (const r of routes) { assert.equal(r.way, 'either', r.name); assert.doesNotMatch(r.why, /Assumed|Nobody has said/, r.name); }
+});
+
+test('the southern Ruahine joins up: Kumeti Road takes the hours DOC gives, and Kiritaki Hut can be left for Wharite Peak', () => {
+  const routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'ruahine'), stops = [...campsOn('ruahine'), ...timeEnds('ruahine')];
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/ruahine.json', import.meta.url)))), hut = 'ruahine/kiritaki-hut';
+  joinCamps(n, [...stops, ...routeEnds(routes)]);
+  joinRoutes(n, routes, [...huts.filter((h) => h.region === 'ruahine'), ...stops]);
+  useTimes(n, 'ruahine');
+  for (const w of [findWay(n, 'ruahine/kumeti-road', hut), findWay(n, hut, 'ruahine/kumeti-road')]) {
+    assert.equal(w.hours.toFixed(1), '5.5');
+    assert.equal(timedBy(w), "DOC's time for Kumeti Road to Kiritaki Hut");
+  }
+  const over = findWay(n, hut, 'rg-492-4/start'); // the Wharite Peak Track dips over the edge of the area, so the map has it in two pieces
+  assert.ok(over.km > 11 && over.km < 14 && over.up > 1200, `${over.km} km`);
+  assert.ok(!over.names.includes('Wharite Peak Track to Ridge towards Ross Peak'), 'a few metres along the end of a route is not that route');
+  const down = findWay(n, hut, 'rg-492-6/start');
+  assert.ok(down.down > 600 && down.up < 320, 'down to No. 1 Line');
 });
