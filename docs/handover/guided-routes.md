@@ -11,7 +11,8 @@ README "Guided routes" and "A guide's times" say how it works. Routes are in `sr
 1. Split it where lines meet, leave out sections already on the site, and name them.
 2. Look for warnings and times in Tararua Footprints (Tararua only) or the hut research notes. For Ruahine, trip reports on tararualite.blogspot.com were useful.
 3. Compare hut-to-hut ways before and after. A hut joined on one side only gives long detours.
-4. One pull request.
+4. Give each section its own page in `src/data/guidepages.json` (README, "Links to Route Guides"). The number in the file is one section's page, not the whole file's.
+5. One pull request.
 
 ## Traps
 - A file can hold every line twice, mix drawn lines with wandering recordings, or be empty.

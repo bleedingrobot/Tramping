@@ -9,7 +9,7 @@
 ## Supabase
 - Use only the project named "Tramping". Leave every other project alone.
 - Free projects pause after about a week unused. Whether the nightly job prevents that is unproven.
-- Functions (`garmin`, `share`, `doc-alerts`, `backup`) must be redeployed by hand when their folder changes.
+- Functions (`garmin`, `share`, `doc-alerts`, `backup`, `push`) must be redeployed by hand when their folder changes.
 - A new kind of synced item needs the constraint `items_kind_check` widened **before** the code goes live, or the whole sync fails. Copy `supabase/migrations/20261227070000_dips.sql`: it adds to the existing list, so parallel work doesn't undo itself.
 - After a failed sign-in renewal, Supabase waits 60 seconds, so syncing starts about a minute after reception returns.
 - Secrets live only in Supabase, never in the repository or a chat.

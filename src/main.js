@@ -121,6 +121,7 @@ import { homeHtml, moveStart, nzTime, stageOf, tellTime, tripEnds, usualTimes } 
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
 import { addressOf, createShare, markOf } from './share.js';
 import { createGive } from './give.js';
+import { createNotify } from './notify.js';
 import { bookPages, drawPages, storyPages } from './yearbook.js';
 import { dropSeen, seenSize } from './seen.js';
 import { drawWay } from './waymap.js';
@@ -640,7 +641,7 @@ const settingsPage = (page) => settingsView(page, {
   notes: settingsNotes, msg: ui.msg,
   parts: {
     downloads: downloadsPage,
-    account: () => `<h3>Phone and computer</h3><div id="account">${accountView()}</div><h3>Garmin</h3><p>Link your watch and bring in tramps on the Garmin page.</p><button class="alt" data-tab="garmin">Go to the Garmin page</button>`,
+    account: () => `<h3>Phone and computer</h3><div id="account">${accountView()}</div><div id="notify">${notify.view()}</div><h3>Garmin</h3><p>Link your watch and bring in tramps on the Garmin page.</p><button class="alt" data-tab="garmin">Go to the Garmin page</button>`,
     backup: () => '<p>Save a copy of your huts, plans, tramps and track notes as a file. Photos are not in it.</p><button class="go" data-backup>Save a backup</button><button class="alt" data-restore>Load a backup</button><input type="file" id="file" accept=".json" aria-label="Backup file" tabindex="-1">',
     links: () => `<p>Turning a link off deletes what it showed.</p>${share.all()}${give.all((id) => { const p = byId(state.plans, id); return p && (p.name || 'Untitled plan'); })}`,
   },
@@ -941,7 +942,14 @@ const forecast = createForecast({
   esc, metres, huts, badge, links: check.links,
   redraw: () => { if (!ui.open && ui.tab === 'weather') { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } },
 });
-const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); if (location.hash === '#emergency') openSos(); if (location.hash === '#tour') { history.replaceState(history.state, '', location.pathname); setTimeout(startTour); } }; // so the tab can have its own icon on a home screen
+/** A notification was pressed with the site closed. */
+function openOffer() {
+  const id = location.hash.slice(7);
+  history.replaceState(history.state, '', location.pathname);
+  go(null, 'plan');
+  if (account.email) give.want(id); else { go({ settings: 'account' }); toast('Sign in to see the plan', 'Use the Google address it was sent to.'); }
+}
+const atAddress = () => { if (location.hash === '#weather') go(null, 'weather'); if (location.hash === '#emergency') openSos(); if (location.hash.startsWith('#offer=')) openOffer(); if (location.hash === '#tour') { history.replaceState(history.state, '', location.pathname); setTimeout(startTour); } }; // so the tab can have its own icon on a home screen
 
 // ---- Getting ready to go ---------------------------------------------------
 const soon = () => { // plans with a day still to come that the forecast reaches
@@ -1109,13 +1117,15 @@ const give = createGive({
   known: (id) => state.plans.some((p) => p.id === id) || !!state.sync?.[`plan/${id}`], // the second: added, then deleted
   area: (id) => (REGIONS.some((r) => r.id === id) ? areaName(id) : ''),
   add: (p) => { state.plans.unshift(p); keep(); openAPlan(p); },
-  box: $('gift'),
+  box: $('gift'), extra: () => notify.offer(),
   busy: () => document.hidden || Object.values(COVERS).some(([up]) => up()) || !!document.activeElement?.matches('input,textarea,select'),
   look: async (p, offer, sender) => { if (p.region !== ui.region) await setRegion(p.region); go({ peek: p, offer, sender }, 'plan'); show('frame', planLines(p).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]])); },
   left: () => { if (ui.open?.offer || !ui.open) go(null, 'plan'); },
   picture: (id) => { const r = REGIONS.find((x) => x.id === id); return r && r.poster !== false ? `/art/posters/${id}.webp` : ''; },
 });
-$('gift').onclick = (e) => { const b = e.target.closest('button'); if (b) give.press(b.dataset); };
+const notify = createNotify({ asMe, account, toast, redraw: () => { if ($('notify')) $('notify').innerHTML = notify.view(); if ($('gift').open) $('gift').querySelector('[data-notify]')?.toggleAttribute('hidden', notify.isOn()); } });
+$('gift').onclick = (e) => { const b = e.target.closest('button'); if (b?.dataset.notify) notify.turn(true); else if (b) give.press(b.dataset); };
+navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (data?.offer) give.want(data.offer); else if (data?.plans && !low.on) give.refresh(true); });
 const PHONE = matchMedia('(pointer:coarse)').matches;
 /** What still stops the email being written, and where on the page to put it right, or null. */
 function homeStop(p) {
@@ -1911,9 +1921,10 @@ function accountView() {
 let garminFor = '';
 function synced(recordChanged) {
   if ($('account')) $('account').innerHTML = accountView();
+  if ($('notify')) $('notify').innerHTML = notify.view();
   tellSettings();
   if (account.email !== garminFor) { garminFor = account.email; garmin.refresh(); }
-  if (account.status === 'ok') { share.refresh(); give.refresh(); if (onWifi()) saveMine(); }
+  if (account.status === 'ok') { share.refresh(); give.refresh(); notify.check(); if (onWifi()) saveMine(); }
   if (account.status === 'ok') welcome(); // signed in, and there turned out to be nothing in the record
   if (account.status === 'ok') garmin.quietly(); // once the tramps added on other devices are here
   album.refresh();
@@ -2813,7 +2824,8 @@ $('panel').addEventListener('click', async (e) => {
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
   if ('sync' in d) return syncNow();
-  if ('signout' in d) return signOut();
+  if ('signout' in d) { await notify.leave(); return signOut(); }
+  if (d.notify) return notify.turn(d.notify === 'on');
   if ('signin' in d) { b.disabled = true; try { await signIn(); } catch (err) { b.disabled = false; toast('Not signed in', err.message); } return; }
   if ('backup' in d) return saveBackup();
   if ('restore' in d) return $('file').click();
