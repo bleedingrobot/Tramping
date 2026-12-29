@@ -133,10 +133,17 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     const shift = innerWidth <= 760 ? L.point(0, height() / 2) : L.point(-panel.offsetWidth / 2, 0);
     map.setView(map.unproject(map.project(ll, zoom).add(turner.back(shift)), zoom), zoom, { animate });
   }
-  const line = (pts, opts) => {
-    L.polyline(pts, { color: '#fff', weight: 8, opacity: 0.85, interactive: false }).addTo(lines);
-    L.polyline(pts, { color: '#d6400f', weight: 4, interactive: false, ...opts }).addTo(lines);
+  const line = (pts, { wide = 1, ...opts } = {}) => {
+    L.polyline(pts, { color: '#fff', weight: 8 * wide, opacity: 0.85, interactive: false }).addTo(lines);
+    L.polyline(pts, { color: '#d6400f', weight: 4 * wide, interactive: false, ...opts }).addTo(lines);
   };
+
+  function drawLegs(legs, wide = 1) {
+    for (const { from: a, to: b, way, tint } of legs) {
+      if (way) for (const p of way.parts) line(p.points, { wide, ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
+      else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: tint ?? '#d6400f', weight: tint ? 3 : 2, dashArray: '3 8', interactive: false }).addTo(lines);
+    }
+  }
 
   // ---- The plan that is open ----------------------------------------------
   // Its arrows and light are on a canvas in a pane of their own, over the lines and under the signs.
@@ -363,9 +370,11 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     },
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => show(points.map((p) => [p[0], p[1]]), { most: 15 }),
-    showTracks(tracks, faint = false) {
+    /** legs go over the tracks, as in showPlan. */
+    showTracks(tracks, faint = false, legs = []) {
       lines.clearLayers(); glow.set([]); wake();
       for (const t of tracks) { const pts = t.map((p) => [p[0], p[1]]); if (faint) L.polyline(pts, { renderer: brush, color: '#d6400f', weight: 1.5, opacity: 0.6, interactive: false }).addTo(lines); else line(pts); }
+      drawLegs(legs, 1.4);
     },
     /** The walked tracks are the colour of a plan or a tramp, so they step aside while one is shown. */
     showWalked(on) { if (on) walked.addTo(map); else walked.remove(); },
@@ -373,10 +382,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     showPlan(legs, walk = []) {
       lines.clearLayers();
       drawGlow(walk);
-      for (const { from: a, to: b, way, tint } of legs) {
-        if (way) for (const p of way.parts) line(p.points, { ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
-        else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
-      }
+      drawLegs(legs);
     },
     /** routes: [{points, formed, unofficial, label, done}], where done is the walked pieces, if any, and label is ready-made HTML for the pop-up. */
     setRoutes(routes) {
