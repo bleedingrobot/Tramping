@@ -61,11 +61,11 @@ export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, 
   const foot = () => '<div class="pick" style="margin-top:22px"><button class="alt" data-ownmove>Move it</button><button class="alt" data-owngone>Remove it</button></div>';
 
   async function add() {
-    const from = ui.open, here = matchMedia('(pointer:coarse)').matches ? position() : null;
-    let at = await placer.open({ top: box, put: 'Put it here', here });
+    const from = ui.open;
+    let at = await placer.open({ top: box, put: 'Put it here', still: true });
     if (at === undefined) {
       toast('Finding where you are', 'The topo map is not on this device, so the road end goes where you are now.');
-      at = await (here ?? position());
+      at = await position();
       if (!at) return toast('Not added', 'There is no topo map here and no position yet. Try again in the open.');
     }
     if (!at || !onArea(at)) return go(from);

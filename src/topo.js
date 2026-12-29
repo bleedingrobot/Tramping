@@ -430,6 +430,11 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     /** Whether it is near enough to need the areas' own steepness, not only the country's. */
     close: () => map.getZoom() >= 9.5,
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
+    /** Puts a place in the middle of the whole screen, as near in as it is now or with so many metres of land across the shorter side. */
+    lookAt({ lat, lon, wide }, same) {
+      const { width: w, height: h } = turner.screen();
+      map.setView([lat, lon], same ? map.getZoom() : Math.log2(156543 * Math.cos(lat * Math.PI / 180) * Math.min(w, h) / wide), { animate: false });
+    },
     zoom: (by) => map.zoomIn(by),
     resize() { turner.size(); glow.moved(); wake(); },
     /** The arrows of a plan start or stop moving, after a change to the settings. */
