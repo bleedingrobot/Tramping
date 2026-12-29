@@ -22,10 +22,11 @@ import { areaAt, areasView } from './country.js';
 import { heightIn, loadHeights } from './heights.js';
 import { settingsView } from './settings.js';
 import { drawSkyline } from './look/skyline.js';
-import { mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
+import { ART, mendPaintings, moodOf, paintingOf, setMood } from './look/moods.js';
 import { sunAt } from './look/sun.js';
 import { clipSecs, createFilm } from './look/film.js';
 import { choosePhotos, startWith } from './look/pick.js';
+import { CARD, flightOver, lastStop, NIGHT, stopWords } from './planfly.js';
 import { along, beside, flySecs, HOLD, timetable } from './look/shots.js';
 import { createAround } from './look/around.js';
 import { createNightSky } from './look/nighthut.js';
@@ -855,7 +856,7 @@ function planSummary(p) {
   const t = planTotals(p), fresh = newHuts(p), legs = p.days.flatMap((d) => d.legs), all = legTotal(legs, p.region), { note } = legWords(legs, p.region);
   const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
   const after = had + fresh.filter((x) => x.hut.region === p.region).length;
-  return `<div class="figs">${all.ways ? `<div><b>${all.km.toFixed(1)} km</b><span>distance</span></div><div><b>${metres(all.up)}</b><span>climb</span></div><div><b>${metres(all.down)}</b><span>descent</span></div>` : ''}<div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${note ? `<p class="waysum">${esc(note)}</p>` : ''}${t.total ? '<small class="waysum">Hours are walking time only. Allow more for stops, heavy packs and rough or wet ground.</small>' : ''}`;
+  return `<div class="figs">${all.ways ? `<div><b>${all.km.toFixed(1)} km</b><span>distance</span></div><div><b>${metres(all.up)}</b><span>climb</span></div><div><b>${metres(all.down)}</b><span>descent</span></div>` : ''}<div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${note ? `<p class="waysum">${esc(note)}</p>` : ''}${t.total ? '<small class="waysum">Hours are walking time only. Allow more for stops, heavy packs and rough or wet ground.</small>' : ''}${all.ways ? '<button class="alt flyplan" data-flyplan><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 9 7.5l4 6.5 2.5-4 6 9zM14 4.5h7M18 1.5l3 3-3 3"/></svg>Fly this plan</button>' : ''}`;
 }
 /** Says if a day of a plan would finish after dark. */
 function dusk(p, i, hours) {
@@ -2391,6 +2392,7 @@ function startFly(t) {
   document.body.classList.add('fly');
   $('h-name').textContent = t.name;
   $('h-hrbox').hidden = !t.points.some((p) => p[4]);
+  $('h-t').nextElementSibling.textContent = 'moving';
   $('speed').textContent = '1×';
   $('psvg').setAttribute('viewBox', '0 0 1000 96');
   $('psvg').innerHTML = hills(pr.d)
@@ -2452,9 +2454,62 @@ async function flyJourney(j) {
   }, { secs, far });
   $('play').focus();
 }
+/** Flies a plan's whole way, day by day, waiting at each place a night is spent. */
+async function flyPlan(p) {
+  if (needs3d()) return;
+  if (hereId() !== p.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region);
+  let land = null;
+  try { land = await loadHeights(p.region); } catch { /* said below */ }
+  if (openPlan() !== p || flying) return;
+  if (!(land?.w > 1)) return toast('No map here yet', 'The 3D map of this area is not on this device. Try again when you are online.');
+  const way = flightOver(planLegs(p).map((l) => ({ ...l, hours: hoursOfLeg(l) })), nearHuts(p.region));
+  if (!way) return toast('Nothing to fly yet', 'Add where you start and a stop or two first.');
+  setTopo(false);
+  const region = regionById(p.region), points = way.points.map(([lat, lon]) => [lat, lon, heightIn(land, region, lat, lon)]), total = way.km.at(-1);
+  const secs = flySecs(total), pr = profile(points, way.km, 1000, 96), x = (i) => way.km[i] / total * 1000, many = p.days.length > 1;
+  const cards = way.stops.map((s) => { const h = byId(huts, s.place.id); return h && h.art !== false && { id: `hut/${h.id}`, note: `${stopWords(s)}, ${metres(h.alt)}`, alt: `A painting of ${h.name}`, art: [...(s.night ? [paintingOf(h, { night: true, snowLine: null })] : []), paintingOf(h), `${ART}huts/${h.id}.webp`] }; });
+  const f = flying = { t: { points }, urls: new Map(), made: [], stop: -1, wait: 0, then: performance.now() };
+  document.body.classList.add('fly', 'planflight');
+  $('flyshot').disabled = true;
+  $('h-name').textContent = p.name || 'Untitled plan';
+  $('h-hrbox').hidden = true;
+  $('h-t').nextElementSibling.textContent = 'walking';
+  $('speed').textContent = '1×';
+  $('psvg').setAttribute('viewBox', '0 0 1000 96');
+  $('psvg').innerHTML = way.days.map((d, k) => (k % 2 ? `<path d="M${x(d.i)} 0H${x(d.end)}V96H${x(d.i)}Z" fill="#f3e6c4" opacity=".13"/>` : '')).join('') + hills(pr.d)
+    + way.stops.map((s) => `<path d="M${x(s.i)} 0V96" stroke="#f2622e" ${s.night ? 'stroke-width="2"' : 'stroke-dasharray="3 3"'} vector-effect="non-scaling-stroke"/>`).join('')
+    + '<path id="pnow" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>';
+  map.fly.start(points, { km: way.km }, ({ at, i, f: part, km, playing }) => {
+    const now = performance.now(), rate = SPEEDS[$('speed').textContent], n = lastStop(way.stops, km), s = way.stops[n], b = Math.min(i + 1, points.length - 1), mid = (list) => list[i] + (list[b] - list[i]) * part;
+    const high = points[i][2];
+    $('h-alt').textContent = high === null ? '–' : metres(high + ((points[b][2] ?? high) - high) * part);
+    $('h-km').textContent = `${mid(way.walked).toFixed(1)} km`;
+    $('h-t').textContent = hrs(mid(way.hours));
+    flownTo(at, playing);
+    if (playing) f.wait -= Math.min(0.1, (now - f.then) / 1000) * rate;
+    f.then = now;
+    const near = s && (km - s.km) / total * secs < CARD;
+    if (n !== f.stop) {
+      f.wait = playing && near && n > f.stop && s.night ? NIGHT : 0;
+      f.stop = n;
+      if (near && playing && !cards[n]) toast(stopWords(s));
+    }
+    const d = way.days.findLast((y) => (f.wait > 0 ? y.i < s.i : y.i <= i)) ?? way.days[0]; // the day isn't over until the flight moves on
+    const say = [many && `Day ${d.day + 1} of ${p.days.length}${p.start ? `, ${when(addDays(p.start, d.day))}` : ''}`, way.gap[b] ? 'No track on the map here, so this is a straight line' : `${d.from || 'Start'} to ${d.to}`].filter(Boolean).join('. ');
+    if ($('h-when').textContent !== say) $('h-when').textContent = say;
+    showShot(near && cards[n] || null, cards[n + 1] || null);
+    map.fly.speed(f.wait > 0 ? 0 : rate);
+  }, { secs });
+  $('play').focus();
+}
+/** The first of some pictures that can be had here, as a night painting may not be on this device, or ''. */
+async function firstPicture(list) {
+  for (const url of list) { const img = new Image(); img.src = url; try { await img.decode(); return url; } catch { /* the next one */ } }
+  return '';
+}
 /** Puts up the photo the flight has come to, or takes the last one down, and fetches the next. */
 async function showShot(p, next) {
-  const f = flying, get = (x) => { if (!f.urls.has(x.id)) f.urls.set(x.id, fullPicture(x.id).then((b) => { if (!b) return thumbUrl(x.id); const url = URL.createObjectURL(b); if (flying === f) f.made.push(url); else URL.revokeObjectURL(url); return url; })); return f.urls.get(x.id); };
+  const f = flying, get = (x) => { if (!f.urls.has(x)) f.urls.set(x, x.art ? firstPicture(x.art) : fullPicture(x.id).then((b) => { if (!b) return thumbUrl(x.id); const url = URL.createObjectURL(b); if (flying === f) f.made.push(url); else URL.revokeObjectURL(url); return url; })); return f.urls.get(x); };
   if (!f) return; // the last frame of a flight that has been left
   if (next) get(next);
   if (f.shot === p) return;
@@ -2466,7 +2521,7 @@ async function showShot(p, next) {
   await img.decode().catch(() => {});
   if (flying !== f || f.shot !== p) return;
   if (!url) return box.classList.remove('up'); // not on this device, and no reception
-  img.alt = p.note || 'Photo from the tramp';
+  img.alt = p.alt || p.note || 'Photo from the tramp';
   box.querySelector('span').textContent = p.note;
   box.hidden = false;
   requestAnimationFrame(() => box.classList.toggle('up', flying === f && f.shot === p));
@@ -2483,7 +2538,8 @@ function endFly() {
   flying = null;
   $('flyshot').hidden = true; $('flyshot').classList.remove('up'); $('flyshot').querySelector('img').removeAttribute('src');
   made.forEach((url) => URL.revokeObjectURL(url));
-  document.body.classList.remove('fly', 'journey');
+  $('flyshot').disabled = false;
+  document.body.classList.remove('fly', 'journey', 'planflight');
   $('tale').hidden = true; $('tale').innerHTML = '';
   map.fly.stop();
   map.resize();
@@ -2689,6 +2745,7 @@ $('panel').addEventListener('click', async (e) => {
   if (d.unjoin) { for (const t of runsNow().find((r) => r[0].id === d.unjoin).slice(1)) t.apart = true; keep(); return draw(); }
   if ('split' in d) return splitTramp(ui.open.tramp);
   if ('fly' in d) return startFly(ui.open.tramp);
+  if ('flyplan' in d) return flyPlan(openPlan());
   if ('starttour' in d) return startTour();
   if ('ready' in d) { ready.reset(); return go({ ready: { plan: ui.open?.plan }, from: ui.open?.settings ? ui.open : null }); }
   if ('getready' in d) return ready.go();

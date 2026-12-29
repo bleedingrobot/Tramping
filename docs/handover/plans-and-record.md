@@ -6,6 +6,9 @@ Claude's choices: with a plan open, a tap on a hut adds it straight away; the st
 ## The glowing plan
 Hot pink is kept for this alone. Only plans glow, not tramps or guided routes. The purple climbs lie over the pink, so a steep plan looks more purple.
 
+## Flying a plan
+Claude's choices: every hut passed shows its painting, nights use the night one, and the flight waits 2.5 seconds at each night's stop. Campsites and road ends show their name only. Unproven on a real phone.
+
 ## Planned tramps on the map
 Claude's choices: off until switched on, plans with no date are shown, and a plan someone has sent shows before it is added. Other people's plans never show unless they have been sent.
 
