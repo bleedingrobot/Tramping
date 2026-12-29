@@ -239,6 +239,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
       if (!m && here) told.set(s.id, L.marker([s.lat, s.lon], { title: s.korero ? s.name : s.trout ? s.name : s.step ? s.name : s.wreck ? s.name : s.strange ? s.name : s.secret ? spotTitle(s) : s.coast ? coastTitle(s) : s.lost ? lostTitle(s) : s.dip ? dipTitle(s) : s.bridge ? bridgeTitle(s) : s.name || 'Waterfall', alt: s.climb ? `Climb ${s.no}, ${s.name}` : s.korero ? `${s.name}, a Māori story` : s.trout ? `${s.name}, trout water` : s.cave ? `${s.name}, ${caveKind(s).toLowerCase()}` : s.step ? `${s.no}, ${s.name}` : s.wreck ? `${s.name}, plane wreck` : s.tree ? `${s.name}, giant or famous tree` : s.strange ? strangeTold(s) : s.secret ? `${spotTitle(s)}, mystery spot you have found` : s.coast ? `${s.name || 'Unnamed'}, ${coastWhat(s).toLowerCase()}` : s.lost ? `${s.name || 'Unnamed'}, lost hut` : s.dip ? `${dipTitle(s)}, ${s.hot ? 'hot spring' : 'swimming spot'}` : s.bridge ? `${bridgeTitle(s)}, ${BRIDGES[s.kind][0]}, ${s.long} metres` : s.relic ? `${s.name}, ${RELICS[s.kind].one.toLowerCase()}` : s.fall ? `${s.name || 'Unnamed'}, waterfall` : `${s.name}, the story of its name`, zIndexOffset: s.step ? 400 : s.strange || s.korero ? -150 : s.fall || s.dip || s.bridge || s.cave || s.coast || s.relic || s.lost || s.wreck || s.secret || s.tree || s.trout ? -250 : -200, icon: L.divIcon({ className: 'namepin', html: s.korero ? koreroSign() : s.trout ? troutSign() : s.cave ? caveSign(s) : s.step ? stepSign(s) : s.wreck ? wreckSign() : s.tree ? treeSign(s) : s.strange ? strangeSign(s) : s.secret ? spotSign(s) : s.coast ? coastSign(s) : s.lost ? lostSign(s) : s.dip ? dipSign(s) : s.bridge ? bridgeSign(s) : s.relic ? relicSign(s) : s.fall ? fallSign(s) : nameSign(s), iconSize: [26, 26], ...(s.strange && s.place === 'spot' && { iconAnchor: [-10, 36] }) }) }).on('click', () => (s.korero ? onKorero : s.trout ? onTrout : s.cave ? onCave : s.step ? onStep : s.wreck ? onWreck : s.strange ? onStrange : s.tree ? onTree : s.secret ? onSecret : s.coast ? onCoast : s.lost ? onLost : s.dip ? onDip : s.bridge ? onBridge : s.relic ? onRelic : s.fall ? onFall : onName)(s)).addTo(telling));
       told.get(s.id)?.getElement().classList.toggle('open', s.id === openName);
     }
+    moveClimbs();
   }
   // ---- The names of rivers, lakes and the sea ------------------------------
   // The map has them printed, but too small to read until it is close.
@@ -288,15 +289,31 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
   map.on('moveend', drawStands);
   const STEPS = [[0, 0], [28, 0], [-28, 0], [0, -30], [56, 0], [-56, 0]]; // pixels
   const standIcon = (step, html = TENT) => L.divIcon({ className: 'endpin', html, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
-  /** Many campsites are right beside a hut or a car park, so a tent, or a road end someone added, steps aside from their signs until the map is close enough to tell them apart. */
+  /** Many campsites are right beside a hut or a car park, so a tent steps aside from their signs until the map is close enough to tell them apart. A road end does so from a hut if someone added it, or while a plan is open. */
   function pitch() {
     const close = map.getZoom() >= 11.5; // further out, a step would be kilometres
-    for (const t of [...pitched, ...posts.filter((x) => x.c.own)]) {
-      t.by ??= [...all.map((h) => [h, 0]), ...(t.c.own ? steps.filter((s) => s.climb).map((s) => [s, 0]) : []), ...ended.map((e) => [e, 12])].filter(([p]) => p !== t.c && Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
+    const aside = new Map(posts.map((t) => [t.c, t]));
+    for (const t of [...posts, ...pitched]) {
+      if (t.html && !t.c.own && !planning && !t.step) continue;
+      t.by ??= [...all.map((h) => [h, 0]), ...(t.html ? [] : ended.map((e) => [e, 12]))].filter(([p]) => p !== t.c && Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
       if (!t.by.length) continue;
-      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = turner.spun(map.project([p.lat, p.lon]).subtract(at)); return [q.x, q.y - up + 12]; }); // from the middle of the tent to the middle of each
-      const step = !close ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
+      const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = turner.spun(map.project([p.lat, p.lon]).subtract(at)); const [x, y] = STEPS[aside.get(p)?.step ?? 0]; return [q.x + x, q.y - up + 12 + y]; }); // from the middle of the tent to the middle of each
+      const step = !close || (t.html && !t.c.own && !planning) ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
       if (step !== t.step) { t.step = step; t.m.setIcon(standIcon(step, t.html)); }
+    }
+    moveClimbs();
+  }
+  let planning = false;
+  /** The sign at the foot of a climb steps aside from anywhere the plan could stop, as it often starts there. */
+  function moveClimbs() {
+    const close = map.getZoom() >= 11.5;
+    for (const s of steps) {
+      const el = s.climb && told.get(s.id)?.getElement();
+      if (!el) continue;
+      const at = map.project([s.lat, s.lon]), near = (p) => Math.abs(p.lat - s.lat) < 0.03 && Math.abs(p.lon - s.lon) < 0.04;
+      const taken = [...all.filter(near).map((p) => [p, 0, 0]), ...[...posts, ...pitched].filter((t) => near(t.c)).map((t) => [t.c, STEPS[t.step][0], STEPS[t.step][1] - 12])].map(([p, x, y]) => { const q = turner.spun(map.project([p.lat, p.lon]).subtract(at)); return [q.x + x, q.y + y]; });
+      const [x, y] = (close && STEPS.find(([x, y]) => taken.every(([a, b]) => Math.abs(a - x) >= 25 || Math.abs(b - y) >= 25))) || STEPS[0];
+      el.style.marginLeft = `${x - 13}px`; el.style.marginTop = `${y - 13}px`;
     }
   }
   function drawPhotos() {
@@ -337,6 +354,8 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
       posts = ends.map((e) => ({ c: e, html: SIGN, step: 0, m: L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: e.own ? 300 : -100, icon: standIcon(0, SIGN) }).on('click', () => onEnd(e)) }));
       pitch(); drawStands();
     },
+    /** While a plan is open, anywhere it could stop lies over all other signs, so that it can be tapped. */
+    setPlanning(ids) { if (planning === !!ids) return; planning = !!ids; box.classList.toggle('planning', planning); pitch(); },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
     setWaters(list) { waters = list; drawWaters(); },
     setFalls(list) { telling.clearLayers(); told.clear(); falls = list; drawNames(); },
@@ -351,7 +370,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     setBridges(list) { telling.clearLayers(); told.clear(); bridges = list; drawNames(); },
     setCaves(list) { telling.clearLayers(); told.clear(); caves = list; drawNames(); },
     /** The stops of the explorers' journey whose page is open. */
-    setSteps(list) { telling.clearLayers(); told.clear(); steps = list; drawNames(); for (const t of [...pitched, ...posts]) if (t.c.own) t.by = null; pitch(); },
+    setSteps(list) { telling.clearLayers(); told.clear(); steps = list; drawNames(); },
     setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },
     setCoast(list) { telling.clearLayers(); told.clear(); coast = list; drawNames(); },
     setRelics(list) { telling.clearLayers(); told.clear(); relics = list; drawNames(); },

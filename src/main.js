@@ -308,6 +308,8 @@ function draw() {
   mystery.drawMarks();
   show('paintHuts', isBagged, open?.hut?.id ?? null);
   if (open?.journey !== stepped) { stepped = open?.journey; explorers.drawMarks(); }
+  const going = openPlan();
+  show('setPlanning', going ? [...new Set(planLegs(going).flatMap((l) => [l.from?.id, l.to?.id]).filter(Boolean))] : null);
   show('setOpenEnd', (open?.end ?? open?.camp ?? open?.name ?? open?.fall ?? open?.dip ?? open?.bridge ?? open?.cave ?? open?.coast ?? open?.relic ?? open?.lost ?? open?.korero ?? open?.wreck ?? open?.tree ?? open?.strange ?? open?.secret ?? open?.water ?? open?.tide)?.id ?? null);
   picker.check();
   trail.note();
@@ -2119,6 +2121,7 @@ async function setTopo(on) {
     topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onHover: lineUnder, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
+    topo.setPlanning(openPlan() ? [] : null);
     drawEnds(); drawCamps(); drawLand(); drawSignal(); iceAge.changed(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); steep.drawMarks(true); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks(); drawGuided();
     album.redrawMarks(); pins.redrawMarks();
     album.drawMarks(look.photos); pins.drawMarks(look.pins);
