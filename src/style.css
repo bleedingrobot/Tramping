@@ -591,3 +591,10 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 
 /* A plan sent by someone else on the site, and who a plan has gone to */
 .offer p{margin:0 0 8px}#body .offer small{color:inherit}.offer .go{margin-top:4px}.offer .link{color:inherit}.people .who b{display:block}.people .who{flex:1;min-width:0;padding:8px 0}
+
+/* The pop-up for a plan that has just arrived */
+#gift{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bush);color:var(--tus);box-shadow:0 10px 40px #000a;overflow-y:auto}#gift::backdrop{background:#0a140ea8}
+#gift .pic{height:180px;background:50% 40%/cover;-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000)}#gift .in{padding:18px 20px 16px}#gift .pic+.in{padding-top:0}
+#gift h2{margin:0 0 10px;font-size:32px;line-height:1.02;outline:0;overflow-wrap:anywhere}#gift p{margin:0 0 16px}#gift b{display:block;font-size:19px;overflow-wrap:anywhere}#gift small{display:block;color:var(--dim)}#gift ul{margin:0 0 4px;padding:0;list-style:none}#gift li .alt{width:100%;margin:0 0 8px;padding:10px 14px;text-align:left}
+#gift .acts{display:grid;grid-template-columns:1fr 2fr;gap:10px}#gift .acts>:only-child{grid-column:1/-1}#gift .acts button{min-height:50px;margin:0}#gift .link{display:block;margin:8px auto 0;min-height:44px}#gift .link[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){#gift[open]{animation:gift .35s cubic-bezier(.2,.9,.3,1.1)}@keyframes gift{from{opacity:0;transform:translateY(28px)}}}

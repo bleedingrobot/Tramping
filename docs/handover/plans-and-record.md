@@ -18,6 +18,7 @@ Any new export of a plan should use `src/totals.js`. Legs with no mapped track a
 - Shared links show a copy, sent only on a button press. Tramp stories hide both ends of the track, photos there and companions' names by default. Trip links end three weeks after the call-for-help time.
 - Emailing a plan: the site sends nothing itself. It opens a filled-in email. A new plan starts with nobody ticked, and several people on one email see each other's addresses. Gmail's compose address isn't documented by Google.
 - Giving a plan to someone on the site: they get their own copy. The list shows names, never email addresses. Notes go only if ticked, and rescue details, gear and saved people never go. Offers wait up to 60 days.
+- The pop-up comes up once per plan on each device, then the plan waits on the Plan tab (Claude's choice).
 - Unproven: a plan sent between two real accounts, and a story link with real uploaded photos.
 
 ## Today page

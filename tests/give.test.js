@@ -9,11 +9,11 @@ const plan = {
 };
 const OFFER = '0f5c1c9e-1111-4222-8333-444455556666';
 /** Someone signed in, with a stand-in for the site's functions. */
-function setUp(answers = {}, record = []) {
+function setUp(answers = {}, record = [], more = {}) {
   const calls = [], toasts = [], account = { email: 'me@example.com' };
   const client = { rpc: async (name, args) => { calls.push([name, args]); return answers[name] instanceof Error ? { error: answers[name] } : { data: answers[name] ?? [] }; } };
   const saved = [];
-  const give = createGive({ asMe: async () => ({ client }), account, people: () => ({}), saveEmail: (e) => saved.push(e), toast: (...t) => toasts.push(t), redraw() {}, known: (id) => record.some((p) => p.id === id), area: (id) => (id === 'tararua' ? 'Tararua' : ''), add: (p) => record.push(p), plural: (n, w) => `${n} ${w}`, when: (d) => d });
+  const give = createGive({ asMe: async () => ({ client }), account, people: () => ({}), saveEmail: (e) => saved.push(e), toast: (...t) => toasts.push(t), redraw() {}, known: (id) => record.some((p) => p.id === id), area: (id) => (id === 'tararua' ? 'Tararua' : ''), add: (p) => record.push(p), plural: (n, w) => `${n} ${w}`, when: (d) => d, ...more });
   return { give, calls, toasts, account, record, saved, named: (n) => calls.filter(([x]) => x === n).map(([, a]) => a) };
 }
 const offered = { plans_for_me: [{ id: OFFER, sender: 'Sam <b>', data: { ...plan, name: '<i>Trip' }, sent: 1 }] };
@@ -66,6 +66,40 @@ test('a plan that arrives is shown safely, and added once', async () => {
   assert.equal(s.give.inbox(), '');
   assert.equal(s.record.length, 1);
   assert.deepEqual(s.named('answer_plan').at(-1), { offer: OFFER, added: true });
+});
+/** A stand-in for the pop-up's dialog. */
+const dialog = () => ({ open: false, innerHTML: '', showModal() { this.open = true; }, close() { this.open = false; }, querySelector: () => ({ focus() {} }) });
+test('a plan that arrives comes up once, and leads to the plan', async () => {
+  const box = dialog(), looked = [], s = setUp(offered, [], { box, look: (...x) => looked.push(x) });
+  await s.give.refresh();
+  assert.equal(box.open, true);
+  assert.match(box.innerHTML, /Sam &#60;b&#62; has sent you a plan[\s\S]*&#60;i&#62;Trip/);
+  s.give.press({ givelook: OFFER });
+  assert.equal(box.open, false);
+  assert.equal(looked[0][0].id, copyId(OFFER));
+  assert.equal(looked[0][1], OFFER);
+  assert.equal(s.record.length, 0); // looking at it does not add it
+  await s.give.refresh(true);
+  assert.equal(box.open, false);
+  assert.match(s.give.inbox(), /data-giveadd/);
+});
+test('the pop-up waits its turn, and a pressed notification goes straight to the plan', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let busy = true;
+  const box = dialog(), looked = [], s = setUp(offered, [], { box, busy: () => busy || box.open, look: (...x) => looked.push(x) });
+  await s.give.refresh();
+  assert.equal(box.open, false);
+  busy = false;
+  t.mock.timers.tick(2000);
+  assert.equal(box.open, true);
+  await s.give.want(OFFER);
+  assert.equal(box.open, false);
+  assert.equal(looked.length, 1);
+  let left = 0;
+  const gone = setUp({}, [], { left: () => left++ });
+  await gone.give.want(OFFER);
+  assert.equal(left, 1);
+  assert.equal(gone.toasts[0][0], 'That plan is not waiting any more');
 });
 test('a plan for an area this site does not have is left alone, and signing out hides everything', async () => {
   const odd = setUp({ plans_for_me: [{ id: OFFER, sender: 'Sam', data: { ...plan, region: 'mars' } }] });

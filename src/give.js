@@ -23,13 +23,20 @@ const say = (e) => {
       : m === 'too-many' ? 'You have sent a lot of plans today. Try again tomorrow.' : 'Try again in a moment.';
 };
 
-/** known(id): whether a plan with this id is or was in the record. area(id): its name, or '' if there is none. add(plan): puts it in the record. */
-export function createGive({ asMe, account, people, saveEmail, toast, redraw, known, area, add, plural, when }) {
+/** The parts of a device's memory the pop-up needs: which offers it has already come up for. */
+const SEEN = 'plans:seen';
+const recall = () => { try { return JSON.parse(localStorage.getItem(SEEN)) ?? []; } catch { return []; } };
+const remember = (ids) => { try { localStorage.setItem(SEEN, JSON.stringify(ids.slice(-200))); } catch { /* storage blocked: it comes up once a visit */ } };
+
+/** known(id): whether a plan with this id is or was in the record. area(id): its name, or '' if there is none. add(plan): puts it in the record.
+ * box: the pop-up's dialog. busy(): whether now is a bad time for it. look(plan, offer, sender): opens the page that shows an offer. left(): it has been turned down or is gone.
+ * picture(area): a painting for the pop-up, or ''. extra(): more buttons for it. */
+export function createGive({ asMe, account, people, saveEmail, toast, redraw, known, area, add, plural, when, box, busy: notNow = () => false, look = () => {}, left = () => {}, picture = () => '', extra = () => '' }) {
   let owner = '', offers = [], sent = [], others = null, asked = 0, busy = false, failed = false;
-  const told = new Set(), form = { on: new Set(), email: '', notes: false, about: '' };
+  const told = new Set(recall()), form = { on: new Set(), email: '', notes: false, about: '' };
   function settle() { // nothing asked for under another sign-in is shown
     if (owner === account.email) return;
-    owner = account.email; offers = []; sent = []; others = null; asked = 0; failed = false; form.about = '';
+    owner = account.email; offers = []; sent = []; others = null; asked = 0; failed = false; form.about = ''; if (box?.open) box.close();
   }
   async function call(name, args) {
     const { client } = await asMe(), { data, error } = await client.rpc(name, args);
@@ -50,10 +57,32 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
       [, sent, others] = got;
       failed = false;
     } catch { if (mine !== account.email) return; asked = 0; failed = true; }
-    const fresh = offers.filter((o) => !told.has(o.id));
-    for (const o of fresh) told.add(o.id);
     if (JSON.stringify([offers, sent, others, failed]) !== before) redraw();
-    if (fresh.length) toast(fresh.length === 1 ? `${fresh[0].sender} has sent you a plan` : `You have been sent ${fresh.length} plans`, 'It is at the top of the Plan tab.');
+    if (wanted && !failed && !offers.some((o) => o.id === wanted)) { wanted = ''; toast('That plan is not waiting any more', 'You have already answered it, or it was taken back.'); left(); }
+    pop();
+  }
+
+  // ---- The pop-up --------------------------------------------------------------
+  let wanted = '', later;
+  const facts = (d) => [area(d.region), plural(d.days.length, 'day'), d.start ? when(d.start) : 'no date yet'].join(', ');
+  const seen = (list) => { for (const o of list) told.add(o.id); remember([...told]); };
+  function show(o) { seen([o]); if (box?.open) box.close(); look({ ...o.data, id: copyId(o.id) }, o.id, o.sender); }
+  /** Comes up once on each device for a plan that has arrived, as soon as nothing else has the screen. */
+  function pop() {
+    clearTimeout(later);
+    settle();
+    const asked = offers.find((o) => o.id === wanted), list = offers.filter((o) => !told.has(o.id));
+    if (!asked && (!list.length || !box || box.open)) return;
+    if (asked && box?.open) box.close();
+    if (notNow()) { later = setTimeout(pop, 2000); return; }
+    if (asked) { wanted = ''; show(asked); return; }
+    const [o] = list, one = list.length === 1, art = picture(o.data.region);
+    box.innerHTML = `${art ? `<div class="pic" style="background-image:url('${esc(art)}')"></div>` : ''}<div class="in"><h2 id="gift-t" tabindex="-1">${one ? `${esc(o.sender)} has sent you a plan` : `You have been sent ${list.length} plans`}</h2>
+      ${one ? `<p><b>${esc(o.data.name || 'Untitled plan')}</b><small>${esc(facts(o.data))}</small></p>` : `<ul>${list.map((x) => `<li><button class="alt" data-givelook="${esc(x.id)}"><b>${esc(x.data.name || 'Untitled plan')}</b><small>${esc(x.sender)}. ${esc(facts(x.data))}</small></button></li>`).join('')}</ul>`}
+      <div class="acts"><button class="alt" data-givelater>Later</button>${one ? `<button class="go" data-givelook="${esc(o.id)}">See the plan</button>` : ''}</div>${extra()}</div>`;
+    seen(list);
+    box.showModal();
+    box.querySelector('h2').focus();
   }
 
   // ---- Sending ---------------------------------------------------------------
@@ -72,7 +101,7 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
       <p><small>Use the Google address they sign in with. If they are new here, the plan waits for them for 60 days.</small></p>
       ${p.notes?.trim() ? `<ul class="found people">${tick('data-givenotes', form.notes, 'Send my notes too', esc(p.notes.trim().slice(0, 80)) + (p.notes.trim().length > 80 ? '…' : ''))}</ul>` : ''}
       <button class="go"${busy ? ' disabled' : ''}>${busy ? 'Sending…' : 'Send the plan'}</button></form>
-      <p><small>It goes with its name, first day, stops and hours. Your phone numbers, car, people at home and gear list stay with you. The site sends no email, so let them know it is there.</small></p>
+      <p><small>It goes with its name, first day, stops and hours. Your phone numbers, car, people at home and gear list stay with you. The site sends no email. A pop-up tells them when they next open the site.</small></p>
       ${went.length ? `<h3>Sent to</h3><ul class="found people">${went.map((r) => row(r)).join('')}</ul>` : ''}`;
   }
   async function send(p) {
@@ -108,13 +137,13 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
     settle();
     return offers.map(({ id, sender, data: d }) => {
       const stops = d.days.flatMap((x) => x.legs.flatMap((l, i) => (i ? [l.to] : [l.from, l.to]))).filter((s, i, all) => s && s !== all[i - 1]);
-      return `<div class="msg offer"><p><b>${esc(sender)} has sent you a plan</b><br>${esc(d.name || 'Untitled plan')}<br><small>${esc([area(d.region), plural(d.days.length, 'day'), d.start ? when(d.start) : 'no date yet'].join(', '))}</small></p><p><small>${esc(stops.join(', '))}</small></p>
-        <button class="go" data-giveadd="${esc(id)}">Add to my plans</button><button class="link" data-giveno="${esc(id)}">No thanks</button></div>`;
+      return `<div class="msg offer"><p><b>${esc(sender)} has sent you a plan</b><br>${esc(d.name || 'Untitled plan')}<br><small>${esc(facts(d))}</small></p><p><small>${esc(stops.join(', '))}</small></p>
+        <button class="go" data-givelook="${esc(id)}">See the plan</button><button class="alt" data-giveadd="${esc(id)}">Add to my plans</button><button class="link" data-giveno="${esc(id)}">No thanks</button></div>`;
     }).join('');
   }
   async function answer(id, yes) {
     const o = offers.find((x) => x.id === id);
-    if (!o) return;
+    if (!o) { toast('That plan is not waiting any more', 'You have already answered it, or it was taken back.'); return left(); }
     if (yes) { // kept here first, so it is safe even if the site can't be told until later
       offers = offers.filter((x) => x !== o);
       add({ ...o.data, id: copyId(o.id) });
@@ -122,10 +151,12 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
       call('answer_plan', { offer: id, added: true }).catch(() => {});
       return;
     }
-    try { await call('answer_plan', { offer: id, added: false }); offers = offers.filter((x) => x !== o); redraw(); } catch (e) { toast('It is still here', say(e)); }
+    try { await call('answer_plan', { offer: id, added: false }); offers = offers.filter((x) => x !== o); left(); redraw(); } catch (e) { toast('It is still here', say(e)); }
   }
   return {
     refresh, view, send, inbox,
+    /** Opens one offer, from a press on its notification, as soon as it is here. */
+    want(id) { wanted = id; return refresh(true); },
     note: (p) => { settle(); const n = sent.filter((r) => r.about === p.id).length; return n ? `Sent to ${n}` : 'With others on the site'; },
     /** Everything sent, for Settings, so that it can be taken back after the plan itself is gone. */
     all(nameOf) { settle(); return sent.length ? `<h3>Plans you have sent</h3><ul class="found people">${sent.map((r) => row(r, nameOf(r.about) || 'A plan you deleted')).join('')}</ul>` : ''; },
@@ -137,7 +168,7 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
     },
     /** Handles a press. Returns whether it was one of these buttons. */
     press(d) {
-      if (d.giveback) takeBack(d.giveback); else if (d.giveadd) answer(d.giveadd, true); else if (d.giveno) answer(d.giveno, false); else return false;
+      if (d.giveback) takeBack(d.giveback); else if (d.giveadd) answer(d.giveadd, true); else if (d.giveno) answer(d.giveno, false); else if ('givelater' in d) { box.close(); toast('It is there when you want it', 'At the top of the Plan tab.'); } else if (d.givelook) { const o = offers.find((x) => x.id === d.givelook); if (o) show(o); } else return false;
       return true;
     },
   };
