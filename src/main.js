@@ -1358,9 +1358,15 @@ const legTotal = (legs, region) => addUp(legs.map((l) => ({ from: l.from, to: l.
 const legWords = (legs, region) => totalWords(legTotal(legs, region), { metres, hrs, loaded: !!networks[region] });
 /** The figures under a day of a plan. Its hours are beside its name, and one leg says it all by itself. */
 const dayFacts = (p, i) => (p.days[i].legs.filter((l) => l.to).length > 1 ? inOneLine({ ...legWords(p.days[i].legs, p.region), time: '' }) : '');
+/** Whether a leg's stops are both on the map with no track found between them. Not known until the area's tracks are here. */
+function noTrack(l, region) {
+  if (!networks[region] || wayOf(l, region)) return false;
+  const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
+  return !!from && !!to && from !== to;
+}
 function wayNote(l, region) {
   const w = wayOf(l, region);
-  if (!w) return '';
+  if (!w) return noTrack(l, region) ? '<b>No known track.</b> The dotted line only joins the two places. It is not a way to walk, and its distance is not counted.' : '';
   return `${w.twiceKm > 0.1 ? `<b>${w.twiceKm.toFixed(1)} km is walked twice, as no other track joins up. Turning a track round may fix it.</b> ` : ''}By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
 }
 function planLines(p) {
@@ -1688,12 +1694,15 @@ function rerouted() {
   drawGuided(); drawEnds(); drawLines();
 }
 const loading = new Map(); // area -> a promise of its tracks
+let recordHere; // called once the record has been read, or could not be
+const record = new Promise((ok) => { recordHere = ok; });
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
 function need(id) {
   if (!isGap(id)) names.learn(id);
   if (!loading.has(id)) {
     const job = loadRange(id).then(async (file) => {
       const net = buildNetwork(file);
+      await record; // the road ends and guided routes someone added go on the tracks too, and the tracks can get here first
       await warm(net, recordings());
       networks[id] = net;
       places.push(...roadPlaces(net, id, inRegion(id), places));
@@ -2167,7 +2176,7 @@ async function keepArea(ids, on) {
 const picker = createPicker({
   esc, hrs, plan: () => ui.open?.plan, need, areaName, setHeight: (h) => setHeight(h),
   near: (region) => nearPlaces(region).filter((p) => !p.camp || !p.closed),
-  hoursOf: planHours, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
+  hoursOf: planHours, noTrack, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
   changed() { keep(); redrawHere(); drawLines(); },
   turned() { show('tell'); drawEnds(); show('resize'); },
 });
@@ -3266,6 +3275,7 @@ async function start() {
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   fillPlaces(places, state.pins);
+  recordHere();
   if (begin()) save().catch(() => {});
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();

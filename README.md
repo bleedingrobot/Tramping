@@ -78,6 +78,7 @@ A plan's `start` is '' when it has no date, which every page that uses it allows
 
 The plan that is open glows pink on both maps, with arrows running the way it is walked and a light that goes from start to finish (`src/glow.js`). `showPlan(legs, walk)` takes it as `walk`; anything in `legs`, such as the plan's climbs, is drawn over it. Keep that pink (`GLOW`) for this alone.
 
+- Between two stops with no known track there is only a straight line of pale dots, with no glow, arrows or light, so that nobody takes it for a way to walk. On the 3D map it goes through the air, as a line on the ground bends with the hills. The plan says so under the stop.
 - Where a track is walked both ways, each set of arrows keeps to the left of the line, so out and back can be told apart.
 - What moves is on a canvas of its own over each map, about 30 times a second, so neither map is drawn again for it. It stops while its map is out of sight.
 - With low battery mode, less movement asked for by the device, or Moving arrows on plans turned off in Settings, the arrows stand still and the light is gone. Call `glowAgain` on the maps after a change to any of these.
