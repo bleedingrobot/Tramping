@@ -772,7 +772,7 @@ const PLANS_FIRST = 4; // how many plans show before the rest are asked for
 const tile = (to, icon, name, note = '') => `<button class="lines" ${to}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${name}${note ? `<small>${note}</small>` : ''}</span></button>`;
 function planList() {
   const mine = soonestFirst(state.plans.filter((p) => p.region === ui.region), isoDay(new Date())), shown = ui.allPlans ? mine : mine.slice(0, PLANS_FIRST), n = alerts.count(ui.region);
-  return `${give.inbox()}${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button><button class="alt" data-addend>Add a road end</button>
+  return `${give.inbox()}${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button><div class="pick" style="margin-top:8px"><button class="alt" data-addend>Add a road end</button><button class="alt" data-addcamp>Add a campsite</button></div>
     <h3>Your plans</h3>${shown.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}${mine.length > shown.length ? `<button class="alt" data-allplans>Show all ${mine.length} plans</button>` : ''}
     <h3>Before you go</h3><div class="tiles">
       ${tile('data-alerts', '<path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17v.3"/>', 'DOC alerts', n ? `${n} here` : '')}
@@ -886,7 +886,7 @@ function planView(p) {
   const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum" data-dayway="${i}">${esc(dayFacts(p, i))}</small><small class="waysum warned" data-daydusk="${i}">${dusk(p, i, t.days[i])}</small>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
     ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small>${tracksOf(l, p.region).map((x, k) => `<div class="along"><span>${x ? `${esc(x.name)}, ${x.heading}` : "A track that is no longer on the map"}</span>${x ? `<button class="alt" data-turntrack="${i},${j},${k}">Turn round</button>` : ''}<button class="x" data-droptrack="${i},${j},${k}" aria-label="Go without this track">×</button></div>`).join('')}</div>`).join('')}</div>
-    <button class="link" data-addleg="${i}">Add a stop</button>${i || findPlace(d.legs[0]?.from, nearPlaces(p.region)) ? '' : ownEnds.startLink()}${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
+    <button class="link" data-addleg="${i}">Add a stop</button>${i || findPlace(d.legs[0]?.from, nearPlaces(p.region)) ? '' : ownEnds.startLink()}${findPlace(d.legs.at(-1)?.to, nearPlaces(p.region)) ? '' : ownEnds.stopLink(i)}${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
     <span class="flabel" id="p-when">First day</span><div class="seg" role="group" aria-labelledby="p-when"><button data-nodate aria-pressed="${!dated}">No date yet</button><button data-setdate aria-pressed="${dated}">Pick a date</button></div>
@@ -1506,6 +1506,7 @@ function drawEnds() {
 }
 const campsites = createCamps({
   esc, plural, metres, hrs, huts, areaName, thingsThere: whatIsThere, readOn: CLOSED_AT, alerts,
+  own: { form: (c) => ownEnds.form(c), foot: () => ownEnds.foot(), addButton: () => ownEnds.addCampButton(), joined: (c) => ownEnds.joined(c) },
   wayTo(c, h) { const w = c.region && wayOf({ from: c.name, to: h.name }, c.region); return w ? { km: w.km, time: roundHours(w.hours * (myPace() ?? 1)) } : null; },
 });
 const drawCamps = () => show('setCamps', look.camps ? camps : []);
@@ -1537,6 +1538,21 @@ function startPlanAt(plan, end) {
   legs[0].from = end.name;
   const way = legs[0].hours ? null : wayOf(legs[0], plan.region);
   if (way) legs[0].hours = roundHours(way.hours * (myPace() ?? 1));
+  keep();
+  return true;
+}
+/** Makes a campsite the last stop of a day of a plan, if that day has none that is on the map. False if it was not needed. */
+function stopPlanAt(plan, camp, day) {
+  const near = nearPlaces(plan.region), legs = plan.days[day]?.legs;
+  if (!legs || !near.includes(camp) || findPlace(legs.at(-1)?.to, near)) return false;
+  if (!legs.length) legs.push({ from: plan.days[day - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' });
+  const leg = legs.at(-1), next = plan.days[day + 1]?.legs[0], was = leg.to;
+  leg.to = camp.name;
+  if (next && (!next.from || next.from === was)) next.from = camp.name;
+  for (const l of [leg, next]) {
+    const way = l && !l.hours && wayOf(l, plan.region);
+    if (way) l.hours = roundHours(way.hours * (myPace() ?? 1));
+  }
   keep();
   return true;
 }
@@ -1691,7 +1707,7 @@ function rerouted() {
   ends.forget();
   for (const id of Object.keys(networks)) joinUp(id);
   ways.clear(); listed = '';
-  drawGuided(); drawEnds(); drawLines();
+  drawGuided(); drawEnds(); drawCamps(); drawLines();
 }
 const loading = new Map(); // area -> a promise of its tracks
 let recordHere; // called once the record has been read, or could not be
@@ -1772,12 +1788,12 @@ function spanOf(t) {
   const short = (d) => new Date(`${d}T12:00`).toLocaleDateString('en-NZ', { day: 'numeric', ...(a.slice(0, 7) !== b.slice(0, 7) && { month: 'short' }), ...(a.slice(0, 4) !== b.slice(0, 4) && { year: 'numeric' }) });
   return `${short(a)} to ${when(b)}`;
 }
-const sleeps = [...huts, ...camps];
+const sleeps = () => [...huts, ...camps];
 let runs = { key: '', list: [] };
 /** Tramps that look like days of one trip and have not been joined or told apart. */
 function runsNow() {
   const key = state.tramps.map((t) => t.id + (t.apart ? '!' : '')).join();
-  if (runs.key !== key || runs.list.flat().some((t) => !state.tramps.includes(t))) runs = { key, list: trips(state.tramps, sleeps) };
+  if (runs.key !== key || runs.list.flat().some((t) => !state.tramps.includes(t))) runs = { key, list: trips(state.tramps, sleeps()) };
   return runs.list;
 }
 function runCard(run) {
@@ -1904,7 +1920,7 @@ function synced(recordChanged) {
   if (!recordChanged) return;
   rerouted();
   const { peek, pin } = ui.open ?? {}, tramp = ui.open?.tramp ?? ui.open?.story ?? ui.open?.joining?.t, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
-  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end))) { if (flying) endFly(); return go(null); }
+  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end)) || (ui.open?.camp?.own && !camps.includes(ui.open.camp))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); pins.drawMarks(look.pins); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
 }
@@ -1943,7 +1959,7 @@ async function addRecordings(recs, notes, restored = null) {
     state.tramps.push(added); news.push(added);
   }
   // A day that carries on from a tramp already here is joined to it, as it would be if they came in together.
-  for (const run of trips(state.tramps, sleeps, CLOSE)) {
+  for (const run of trips(state.tramps, sleeps(), CLOSE)) {
     if (!run.some((t) => news.includes(t)) || run.some((t) => share.find('story', t.id))) continue;
     const t = joinTramps(run);
     if (run.includes(added)) added = t;
@@ -2215,7 +2231,10 @@ const pins = createPins({
   celebrate: (change) => { const had = medals(); change(); cheer(had, 3600); },
   plansPast: (pin) => state.plans.filter((p) => metOn(p).some((x) => x.pin === pin)).map(planCard).join(''),
 });
-const ownEnds = createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, openEnd: pickEnd, startAt: startPlanAt, sign: SIGN, changed: rerouted });
+const ownEnds = createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, openEnd: pickEnd, openCamp: pickCamp, startAt: startPlanAt, stopAt: stopPlanAt, signs: { roadend: SIGN, campsite: TENT }, changed: rerouted,
+  plansAt: (spot) => state.plans.filter((p) => findPlace(spot.name, nearPlaces(p.region)) === spot),
+  joined: (spot) => !networks[spot.region] || networks[spot.region].places[spot.id] !== undefined, // not known until its tracks are here
+});
 $('pins').onclick = () => go({ pins: true, near: ui.open?.hut });
 
 // ---- Place name stories ----------------------------------------------------
@@ -3223,7 +3242,7 @@ const trail = createTrail({
     birds.hush();
     ui.open = view.open; ui.tab = view.tab; ui.msg = ''; forecastFor = null;
     const plan = ui.open?.peek ? null : openPlan(), tramp = ui.open?.tramp ?? ui.open?.story ?? ui.open?.joining?.t, pin = ui.open?.pin;
-    if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end))) ui.open = null; // deleted since
+    if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end)) || (ui.open?.camp?.own && !camps.includes(ui.open.camp))) ui.open = null; // deleted since
     const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? openPlan())?.region;
     if (area && area !== (isGap(area) ? ui.gap : ui.region) && SHEETS.some((r) => r.id === area)) setRegion(area); else draw();
     $('body').scrollTop = view.top ?? 0;
@@ -3290,7 +3309,7 @@ async function start() {
   holdForNames();
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
-  fillPlaces(places, state.pins);
+  fillPlaces(places, state.pins); drawCamps();
   recordHere();
   if (begin()) save().catch(() => {});
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;

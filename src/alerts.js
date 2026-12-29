@@ -166,7 +166,8 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
     const list = gather(tracks.filter((t) => names.includes(t.name) || (t.box && t.lines.length && spots.some(([lat, lon]) => meet(t.box, { s: lat, n: lat, w: lon, e: lon }) && t.lines.some((l) => against(l, lat, lon).m <= AT_HUT)))));
     return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for the DOC tracks from here.</p>'}${age(['tracks'])}${link}`;
   }
-  const kindsOf = (legs) => (legs.some((l) => l.from?.camp || l.to?.camp) ? ALL : BOTH);
+  // DOC has nothing to say about a campsite someone added themselves, so that is never told as clear.
+  const kindsOf = (legs) => (legs.some((l) => [l.from, l.to].some((s) => s?.camp && !s.own)) ? ALL : BOTH);
   /** Whether every kind of alert that bears on a plan is on this device. Until then, none on the trip means nothing. */
   const heard = (legs) => whole(kindsOf(legs));
   /** Those that bear on a plan. legs come from planLegs, so a place that is not filled in yet is null. */
