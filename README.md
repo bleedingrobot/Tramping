@@ -38,7 +38,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Te Araroa:** how much of the national trail the recorded tramps have covered, section by section, on both maps (`src/araroa.js`).
-- **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`). A tap on any other track, or on a guided route, says what it is, with a button to open a guided route.
+- **Tapping a tramp:** a tap on a recorded tramp's line, or on an orange track it walked, opens that tramp on either map. Where several share the track it lists them to choose from (`src/tap.js`). A tap on any other track, or on a guided route, says what it is, with a button to open its page.
 - **Photos:** each goes on the map where it was taken. A Google Takeout copy can be searched for photos near the huts and tracks of any area, or taken during a recorded tramp (`trampFinder` in `src/near.js`). Those with no location are offered by date (`dayFinder`), and a table says what happened to the rest.
 - **Challenges and badges:** a sewn patch for finishing an area, bagging the tops, winter visits, distance and more, each showing how far along it is and which huts are left.
 - **Day walks:** DOC's 1,218 walks that take a day or less, the nearest first, with their time, grade, alerts and a Drive button (`src/walks.js`). Recorded day walks have their own count and badges. Away from the hut areas the panel leads with them, under the name of the place in view (`src/whereabouts.js`).
@@ -362,6 +362,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 `src/walked.js` works out which stretches of the network the recordings cover. Nothing is stored, so new track lines or tramps show up by themselves. A recording counts for a mapped line up to 60 m away, unless another line fits it much better, and stretches shorter than 200 m are taken as crossings. Vehicle tracks and routes count towards an area's total. Closed tracks and unofficial routes do not. The limits were checked against James2's own recordings.
 
 To see what is mapped under other lines, Layers has **GPS recordings** and **Route Guides**. Each hides every copy of its lines: the recorded tramps, their orange and the `walked` kind, or the guided routes and the `guide` kind. Plans still use them. The orange goes off and on with the recordings, as it comes from them.
+
+**A track's page.** `src/trackpage.js`. The button in a tapped track's words opens it: the length, highest point and hours each way, how much is walked, DOC's alerts, DOC's walks along it, and the huts and road ends on it. Pieces with one name that carry on from each other are one track, and one with no name is only the piece tapped. Hours for the whole are left out where it branches, loops or is closed, as there is no one way along it. DOC's day walks go by their lines. The site has no lines for DOC's longer trips, so those go by the same name, or are listed apart as going to a hut on the track.
 
 ## Guided routes
 
