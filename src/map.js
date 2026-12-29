@@ -754,12 +754,20 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   }
   /** The road end or campsite whose page is open always shows, and its name too. */
   function setOpenEnd(id) { openEnd = id; dirty = true; }
+  const ASIDE = [[0, 0], [24, 0], [-24, 0], [0, -26], [48, 0], [-48, 0]]; // pixels
+  /** A road end or campsite that someone added is never hidden: where a hut or a climb has its place, it stands beside that. */
+  function stepAside(boxes, p) {
+    const free = ([x, y], room) => !hits(boxes, [p.x + x - 9, p.y + y - 19, p.x + x + 9, p.y + y, p], p, room);
+    if (!p.aside || !free(p.aside, 0)) p.aside = ASIDE.find((s) => free(s, 3)) ?? ASIDE[0]; // it stays where it is for as long as there is room
+    p.x += p.aside[0]; p.y += p.aside[1];
+  }
   /** Huts come first: any other sign that would sit on a hut is hidden, and so is a name that would cover anything. */
   function drawSigns(boxes, now) {
-    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.h.id === openEnd) - (a.h.id === openEnd) || (b.sort === 'step') - (a.sort === 'step') || !!a.tale - !!b.tale || rank(a) - rank(b));
+    const seen = [...signs.filter(aim), ...aimTales()].sort((a, b) => (b.sort === 'step') - (a.sort === 'step') || (b.h.id === openEnd) - (a.h.id === openEnd) || !!b.h.own - !!a.h.own || !!a.tale - !!b.tale || rank(a) - rank(b));
     for (const p of seen) {
+      if (p.h.own) stepAside(boxes, p);
       const own = [p.x - 9, p.y - 19, p.x + 9, p.y, p];
-      p.show = steady(p.sign, (room) => p.h.id === openEnd || p.sort === 'step' || !hits(boxes, own, p, room), now);
+      p.show = steady(p.sign, (room) => p.h.id === openEnd || p.h.own || p.sort === 'step' || !hits(boxes, own, p, room), now);
       if (p.show) boxes.push(own);
     }
     for (const p of seen) {
@@ -776,7 +784,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       if (!p.show) continue;
       p.el.classList.toggle('quiet', p.quiet);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
-      p.el.style.zIndex = p.h.id === openEnd ? 9999 : p.sort === 'step' ? 5000 - p.h.no : Math.max(1, 4000 - Math.round(p.d / 40));
+      p.el.style.zIndex = p.h.id === openEnd ? 9999 : p.sort === 'step' ? 5000 - p.h.no : p.h.own ? 5500 : Math.max(1, 4000 - Math.round(p.d / 40));
     }
   }
   /** roads: [{region, surface, points}], drawn on the ground under the rivers and tracks. */
