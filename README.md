@@ -82,6 +82,10 @@ The plan that is open glows pink on both maps, with arrows running the way it is
 - What moves is on a canvas of its own over each map, about 30 times a second, so neither map is drawn again for it. It stops while its map is out of sight.
 - With low battery mode, less movement asked for by the device, or Moving arrows on plans turned off in Settings, the arrows stand still and the light is gone. Call `glowAgain` on the maps after a change to any of these.
 
+### Flying a plan
+
+**Fly this plan**, under a plan's figures, flies the 3D map along the whole way before it is walked (`flyPlan` in `src/main.js`, worked out by `flightOver` in `src/planfly.js`). It names the day and the leg, and counts up the plan's own distance and hours. Each hut's painting comes up as it is reached, and the flight waits where a night is spent. A stretch with no track is flown in a straight line and says so. It uses only what is on the device. It is also on a plan someone has sent, before it is added.
+
 ## Welcome tour
 
 `src/tour.js` shows someone new around in five steps, each lighting up a real part of the page: choosing an area, ticking off huts, planning, saving maps and the map buttons. It opens by itself once on a browser with an empty record. Settings has a button for it, and `/#tour` opens it from a link. If a step's button moves, change its `at` in `STEPS`.
