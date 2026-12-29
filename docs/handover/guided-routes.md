@@ -14,6 +14,9 @@ README "Guided routes" and "A guide's times" say how it works. Routes are in `sr
 4. Give each section its own page in `src/data/guidepages.json` (README, "Links to Route Guides"). The number in the file is one section's page, not the whole file's.
 5. One pull request.
 
+## The warning on plans
+James2 asked on 30 December 2026 for plans to warn that Route Guides parts "need to be checked very carefully", naming the parts. Always shown, with no switch to hide it (Claude's choice). README "Parts to check" has the rules. 20 or so Tararua sections have no words of their own (`why`), so the warning says the site has nothing on them. Filling those in would make it better.
+
 ## Traps
 - A file can hold every line twice, mix drawn lines with wandering recordings, or be empty.
 - Recorded heights drift, so compare the ends with the ground.

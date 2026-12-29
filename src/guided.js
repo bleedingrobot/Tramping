@@ -3,6 +3,7 @@ import given from './data/guided.json' with { type: 'json' };
 import pages from './data/guidepages.json' with { type: 'json' };
 import { state, newId } from './store.js';
 import { distance, regionOf } from './geo.js';
+import { ownPieces } from './careful.js';
 import { timedBy } from './guidetimes.js';
 import { WAYS, against, cleanRoute, facing, pointed, routeFrom, routesOn, sections, setNotes, turnRound, wholeWay } from './routes.js';
 
@@ -159,6 +160,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
   /** The way along a whole route that is not on the map's own tracks, for a plan, with a guide's time where there is one. */
   function whole(from, to, region, net) {
     const w = wholeWay(list(region).filter((r) => !net.mapped?.has(r.id)), from, to), r = w && find(w.parts[0].guided), p = r && planned(r);
+    if (w) w.unofficialKm = w.routeKm = Math.min(w.km, ownPieces(net, r.id).reduce((s, e) => s + e.km, 0)); // the rest is on tracks the map has
     return p?.timed?.length && p.hours !== w.hours ? { ...w, hours: p.hours, timed: p.timed, parts: [{ ...w.parts[0], hours: p.hours }] } : w;
   }
   return { all, list, split, find, places, endNames, button, page, view, edit, add, press, onPlan, words, atHut, label, whole };

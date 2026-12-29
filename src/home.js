@@ -65,6 +65,7 @@ export function homeHtml(data, { outAt = null, changed = 0, now = nzTime() } = {
       ${d.facts ? `<p>${esc(d.facts)}</p>` : ''}<p>${d.hut ? `Night at ${esc(d.hut.name)}, ${Math.round(+d.hut.alt)} m` : i === last ? `<strong>Due out by ${esc(tellTime(data.due))}</strong>` : ''}</p></div></li>`).join('')}</ol>
     ${outAt ? '' : `<section class="hp-late"><h2>If you have not heard from them</h2><ol><li>From <b>${esc(tellTime(data.due))}</b>, try ringing them.</li><li>At <b>${esc(tellTime(data.alarm))}</b>, call <b>111</b> and ask for the Police.</li><li>Tell them what is on this page: the way, the huts, the car and the beacon.</li></ol>
       <button type="button" data-ics>Put that time in my calendar</button><p><small>This page cannot ring or message you, so set yourself a reminder.</small></p></section>`}
+    ${data.checks?.length ? `<section class="hp-checks"><h2>Parts that are not official tracks</h2>${data.checks.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     <dl>${row('Who is going', data.party)}${row('Phones and beacon', data.contact)}${row('Car and where it is parked', data.car)}${row('Notes and other ways out', data.notes)}</dl>
     <p class="hp-fine">${changed ? `Last changed ${esc(tellTime(nzTime(changed)))}. ` : ''}${CREDIT}${data.lines.some((l) => l.kind === 'unofficial') ? ' Dotted lines are unofficial routes, some © OpenStreetMap contributors, ODbL.' : ''} Dashed lines are rougher routes, or legs with no mapped track.</p></article>`;
 }
@@ -88,7 +89,7 @@ export function cleanTrip(d) {
   if (!d || !DAY.test(d.start) || !TIME.test(d.due) || !TIME.test(d.alarm) || !list(d.days).length) return null;
   const spot = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
   return {
-    name: s(d.name, 200), region: s(d.region, 20), start: d.start, due: d.due, alarm: d.alarm, party: s(d.party), contact: s(d.contact), car: s(d.car), notes: s(d.notes), total: s(d.total, 500),
+    name: s(d.name, 200), region: s(d.region, 20), start: d.start, due: d.due, alarm: d.alarm, party: s(d.party), contact: s(d.contact), car: s(d.car), notes: s(d.notes), total: s(d.total, 500), checks: list(d.checks).slice(0, 100).map((x) => s(x, 2000)).filter(Boolean),
     days: list(d.days).slice(0, 60).map((x) => ({ way: s(x?.way, 1000), facts: s(x?.facts, 500), hut: x?.hut ? { id: s(x.hut.id, 100), name: s(x.hut.name, 100), alt: +x.hut.alt || 0 } : null })),
     lines: list(d.lines).map((l) => ({ kind: s(l?.kind, 20), points: list(l?.points).filter(spot) })).filter((l) => l.points.length > 1),
     stops: list(d.stops).filter((p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon)).map((p) => ({ lat: p.lat, lon: p.lon, name: s(p.name, 100), hut: !!p.hut })),

@@ -42,6 +42,7 @@ import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
+import { createCareful } from './careful.js';
 import { timeEnds, timedBy, useTimes } from './guidetimes.js';
 import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours, tellTrack, turned } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
@@ -839,7 +840,7 @@ function peekView(p) {
     <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}<small>${wayNote(l, p.region)}</small></li>`).join('')}</ol></div>`).join('');
   const { offer, sender } = ui.open; // someone else's plan, not one the site suggests
   return `<button class="back" data-unpeek>${offer ? 'All plans' : 'Other trips'}</button><h2>${esc(p.name || 'Untitled plan')}</h2>
-    ${offer ? `<p>${esc(sender)} has sent you this plan.${p.start ? ` It starts on ${esc(when(p.start))}.` : ''} Add it to get your own copy to change.</p>` : ''}${planSummary(p)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}${offer && p.notes ? `<h3>Notes</h3><p style="white-space:pre-line">${esc(p.notes)}</p>` : ''}
+    ${offer ? `<p>${esc(sender)} has sent you this plan.${p.start ? ` It starts on ${esc(when(p.start))}.` : ''} Add it to get your own copy to change.</p>` : ''}${planSummary(p)}${careful.onPlan(p, false)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}${offer && p.notes ? `<h3>Notes</h3><p style="white-space:pre-line">${esc(p.notes)}</p>` : ''}
     ${offer ? `<button class="go" data-giveadd="${esc(offer)}">Add to my plans</button><button class="alt" data-giveno="${esc(offer)}">No thanks</button>` : `<button class="go" data-keeptrip>Save as a plan</button><button class="alt" data-unpeek>Not this one</button>`}`;
 }
 function keepTrip() {
@@ -917,7 +918,7 @@ function planView(p) {
 // ---- Go or no-go ---------------------------------------------------------
 const check = createCheck({
   esc, plural, when, metres, hrs, addDays, isoDay, huts, networks, need, isBagged, planLines, planLegs, inRegion,
-  hutOf: (id) => byId(huts, id), isShut, alerts: () => alerts, tidesOn: (p) => tides.onPlan(p), redraw: () => { if (ui.open?.check) draw(); },
+  hutOf: (id) => byId(huts, id), isShut, alerts: () => alerts, tidesOn: (p) => tides.onPlan(p), carefulOn: (p) => careful.onPlan(p), redraw: () => { if (ui.open?.check) draw(); },
 });
 const openPlan = () => ui.open?.plan ?? ui.open?.today ?? ui.open?.peek ?? ui.open?.gear ?? ui.open?.load ?? ui.open?.sheet ?? ui.open?.watch ?? ui.open?.paper ?? ui.open?.home ?? ui.open?.give ?? ui.open?.check ?? ui.open?.ready?.plan; // the plan behind the page that is showing
 
@@ -1014,7 +1015,7 @@ function sheetFacts(p) {
   });
   const notes = metOn(p).map(pins.words), warnings = alerts.onPlan(planLegs(p)).map(alerts.words);
   const dates = p.start ? (p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start)) : '';
-  return { plan: p, name: p.name, dates, days, total: legWords(p.days.flatMap((d) => d.legs), p.region), pins: notes, warnings, tides: tides.words(p), turns: guided.words(planLegs(p), p.days.length), lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
+  return { plan: p, name: p.name, dates, days, checks: careful.words(p), total: legWords(p.days.flatMap((d) => d.legs), p.region), pins: notes, warnings, tides: tides.words(p), turns: guided.words(planLegs(p), p.days.length), lines, stops: [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), unofficial: lines.some((l) => l.unofficial), map: wayMap(lines, [...stops.values()].filter((s) => near.some((x) => x.name === s.name)), esc) };
 }
 const range = (p) => REGIONS.find((r) => r.id === p.region)?.long ?? '';
 function paper(p) {
@@ -1024,6 +1025,7 @@ function paper(p) {
     ${f.map}
     ${f.days.length > 1 && inOneLine(f.total) ? `<section><h2>Whole trip</h2><p><b>${esc(inOneLine({ ...f.total, note: '' }))}</b></p>${f.total.note ? `<p>${esc(f.total.note)}</p>` : ''}</section>` : ''}
     ${f.days.map((d) => `<section><h2>${esc(d.title)}</h2><p><b>${esc(d.way)}</b></p>${d.facts ? `<p>${esc(d.facts)}</p>` : ''}${d.night ? `<p>${esc(d.night)}</p>` : ''}</section>`).join('')}
+    ${f.checks.length ? `<section><h2>Check these parts very carefully</h2>${f.checks.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.turns.length ? `<section><h2>Going against a guided route</h2>${f.turns.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.warnings.length ? `<section><h2>DOC alerts for this trip</h2>${f.warnings.map((t) => `<p>${esc(t)}</p>`).join('')}</section>` : ''}
     ${f.tides.length ? `<section><h2>Tides on this trip</h2>${f.tides.map((t) => `<p>${esc(t)}</p>`).join('')}<p>Tide predictions: LINZ. Not official tide tables.</p></section>` : ''}
@@ -1083,7 +1085,7 @@ const paperMaps = createPaper({
     return { region: p.region, name: p.name || 'Tramping trip', dates: f.dates, total: figures && f.total.note ? `${figures} (some parts not counted)` : figures,
       days: [...(f.days.length > 1 && figures ? [{ title: 'Whole trip', way: figures, facts: f.total.note }] : []), ...f.days.map(({ title, way, facts }) => ({ title, way, facts }))], lines: f.lines, stops: f.stops, unofficial: f.unofficial };
   },
-  gaps: (p) => courseGaps(courseFor(p), 'It is dotted on the map and only joins two places, so don\'t follow it on the ground'),
+  gaps: (p) => careful.brief(p) + courseGaps(courseFor(p), 'It is dotted on the map and only joins two places, so don\'t follow it on the ground'),
 });
 
 // ---- Someone at home -------------------------------------------------------
@@ -1092,7 +1094,7 @@ const share = createShare({ toast, redraw: () => { const at = $('body').scrollTo
 function tripData(p) {
   const f = sheetFacts(p), short = (l) => { const n = Math.max(1, Math.ceil(l.length / 400)); return l.filter((_, i) => i % n === 0 || i === l.length - 1).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]); };
   return {
-    name: p.name, region: p.region, start: p.start, due: p.due ?? '', alarm: p.alarm ?? '', party: p.party ?? '', contact: p.contact ?? '', car: p.car ?? '', notes: p.notes ?? '', total: inOneLine(f.total),
+    name: p.name, region: p.region, start: p.start, due: p.due ?? '', alarm: p.alarm ?? '', party: p.party ?? '', contact: p.contact ?? '', car: p.car ?? '', notes: p.notes ?? '', total: inOneLine(f.total), checks: f.checks,
     days: f.days.map((d) => ({ way: d.way, facts: d.facts, hut: d.end })), stops: f.stops,
     lines: f.lines.map((l) => ({ kind: l.straight ? 'straight' : l.unofficial ? 'unofficial' : l.formed ? 'formed' : 'route', points: short(l.points) })),
   };
@@ -1327,7 +1329,7 @@ function watchView(p) {
   const days = p.days.length > 1 ? p.days.map((_, i) => [i, courseFor(p, i)]).filter(([, c]) => c.points.length > 1) : [];
   if (all.points.length < 2) return `${back}<p>A course needs at least two places. Fill in where you start or finish in the plan first, such as a road end.</p>`;
   return `${back}<p>Save the way as a GPX file and Garmin Connect makes it a course, which the watch can follow with no reception.</p>
-    ${courseGaps(all, 'The course is only a straight line here, so don\'t follow it on the ground')}
+    ${careful.brief(p)}${courseGaps(all, 'The course is only a straight line here, so don\'t follow it on the ground')}
     <button class="go" data-gpx="all">Save ${days.length > 1 ? 'the whole trip' : 'the course'}, ${far(all)}</button>
     <p class="waysum">${esc(courseTotal(p))}</p>
     ${days.length > 1 ? `<h3>Or a day at a time</h3><p>The watch then counts down to that night's hut.</p>${days.map(([i, c]) => `<button class="alt" data-gpx="${i}">Day ${i + 1}: ${esc(`${c.stops[0].name} to ${endOf(p, i)}`)}, ${far(c)}</button>`).join('')}` : ''}
@@ -1377,7 +1379,7 @@ function noTrack(l, region) {
 function wayNote(l, region) {
   const w = wayOf(l, region);
   if (!w) return noTrack(l, region) ? '<b>No known track.</b> The dotted line only joins the two places. It is not a way to walk, and its distance is not counted.' : '';
-  return `${w.twiceKm > 0.1 ? `<b>${w.twiceKm.toFixed(1)} km is walked twice, as no other track joins up. Turning a track round may fix it.</b> ` : ''}By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
+  return `${w.twiceKm > 0.1 ? `<b>${w.twiceKm.toFixed(1)} km is walked twice, as no other track joins up. Turning a track round may fix it.</b> ` : ''}By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${careful.short(w, region) || UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
 }
 function planLines(p) {
   const near = nearPlaces(p.region);
@@ -1403,7 +1405,8 @@ const research = createResearch({ esc, plural, when, isoDay, huts, areaName: (id
 const alerts = createAlerts({ esc, plural, huts, camps, redraw: () => { const el = document.activeElement; if (!el?.matches('#body input, #body textarea, #body select') && !$('body').querySelector('details[open]')) redrawHere(); } });
 /** Everything a plan says about its way: guided routes, alerts, land, phone signal and track notes. */
 /** What could change or stop the trip goes above its days, and what is only good to know goes under them. */
-const warnPlan = (p) => alertsOn(p) + tides.onPlan(p);
+const careful = createCareful({ esc, legsOf: planLegs, netOf: (id) => networks[id], find: (id) => guided.find(id) });
+const warnPlan = (p) => careful.onPlan(p) + alertsOn(p) + tides.onPlan(p);
 const drawAlong = (p) => { $('p-warn').innerHTML = warnPlan(p); $('p-pins').innerHTML = alongPlan(p); };
 const alongPlan = (p) => steep.onPlan(p) + guided.onPlan(planLegs(p), p.days.length) + landOn(p) + signalOn(p) + pinsOn(p) + bridges.onPlan(planLegs(p)) + mystery.onPlan(planLegs(p)) + trout.onPlan(planLegs(p)) + footprints.onPlan(p);
 const alertsOn = (p) => alerts.planSection(planLegs(p));
