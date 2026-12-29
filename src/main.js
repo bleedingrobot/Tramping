@@ -145,7 +145,7 @@ const isBagged = (id) => !!state.visits[id];
 const isShut = (h) => !!h.closed || alerts.shut(h);
 // `gap` is the map sheet in view where there is no hut area, and `region` is then the nearest one.
 // `moved` is the area the map has gone on into while a page that belongs to `region` is still open.
-const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
+const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', finding: false, msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let mapIsUp;
@@ -290,7 +290,7 @@ function draw() {
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
   listPlaces(openPlan()?.region ?? ui.region);
-  $('body').innerHTML = (ui.gap && !open && ui.tab === 'huts' ? `${walks.nearby()}<h3>The nearest huts</h3><p>These are in <strong>${esc(areaName(ui.region))}</strong>.</p>` : ui.gap && !open && !['garmin', 'explore'].includes(ui.tab) ? `<p class="nearest">The nearest huts to ${esc(placeHere()?.name.replace(/^Near /, '') ?? areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
+  $('body').innerHTML = (ui.finding && !open && ui.tab === 'huts' ? '' : ui.gap && !open && ui.tab === 'huts' ? `${walks.nearby()}<h3>The nearest huts</h3><p>These are in <strong>${esc(areaName(ui.region))}</strong>.</p>` : ui.gap && !open && !['garmin', 'explore'].includes(ui.tab) ? `<p class="nearest">The nearest huts to ${esc(placeHere()?.name.replace(/^Near /, '') ?? areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
   if (!open && ui.tab === 'garmin') garmin.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   if (open?.hut) jumpBar();
@@ -322,7 +322,7 @@ function jumpBar() {
 function go(open, tab = ui.tab) {
   menu.close();
   birds.hush();
-  ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
+  ui.open = open; ui.tab = tab; ui.msg = ''; ui.finding = false; forecastFor = null;
   draw();
   $('body').scrollTop = 0;
   if (innerWidth <= 760 && $('body').offsetHeight < 100) snap(stops()[1]); // there is something to read, so lift the panel
@@ -706,7 +706,7 @@ async function startLookAgain() {
 }
 function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
-  return `${today.button(state.plans)}${back.card()}<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
+  return `${ui.finding ? '' : today.button(state.plans) + back.card()}<input type="search" id="find" placeholder="Find any hut in New Zealand" aria-label="Find any hut in New Zealand" autocomplete="off" enterkeyhint="go" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
@@ -1967,8 +1967,19 @@ function download(blob, name) {
 }
 
 // ---- Topo map ------------------------------------------------------------
+/** Opens the hut list ready to type in, from the button on the map. Whatever else sits above the list steps aside. */
+function findHut() {
+  menu.close(); birds.hush();
+  Object.assign(ui, { open: null, tab: 'huts', filter: 'all', find: '', finding: true, msg: '' });
+  draw(); drawLines();
+  $('body').scrollTop = 0;
+  if (innerWidth <= 760) snap(stops()[2]);
+  $('find').focus({ preventScroll: true }); // in the same tap, or a phone keeps its keyboard down
+}
+$('seek').onclick = findHut;
 /** Opens a hut from a list, on its own area's map. */
 async function openHut(h) {
+  if (ui.finding && innerWidth <= 760) snap(stops()[1]); // so the map can be seen going there
   const away = h.region !== ui.region;
   if (away || ui.gap) { ui.region = h.region; ui.gap = null; ui.find = ''; }
   go({ hut: h }, 'huts');
@@ -2938,6 +2949,11 @@ $('panel').addEventListener('change', (e) => {
     keep(); draw();
   }
 });
+$('panel').addEventListener('keydown', (e) => {
+  if (e.target.id !== 'find' || e.key !== 'Enter' || e.isComposing || !ui.find.trim()) return;
+  const first = $('hutlist').querySelector('[data-hut]');
+  if (first) { e.preventDefault(); e.target.blur(); first.click(); }
+});
 $('panel').addEventListener('submit', (e) => {
   e.preventDefault();
   if (e.target.id === 'giveform') { document.activeElement?.blur(); return give.send(ui.open.give); }
@@ -3006,7 +3022,7 @@ $('home').onclick = () => { gps.loose(); if (!flat()) return map?.home(); topo.n
 const grip = $('grip'), panel = $('panel');
 const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
 // The map buttons read the height too, so that none of them ends up under the panel.
-const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); };
+const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); document.body.classList.toggle('tall', innerHeight - parseFloat(h) < 112); }; // tall: the map buttons are in one row, right across
 function snap(h) {
   setHeight(`${h}px`);
   setTimeout(() => { show('resize'); gps.wake(); }, calm.matches ? 0 : 320);
@@ -3257,7 +3273,7 @@ grip.addEventListener('click', () => { // a tap steps through the sizes, which a
   const s = stops();
   snap(s[(s.indexOf(nearest()) + 1) % 3]);
 });
-addEventListener('resize', () => setHeight(null));
+addEventListener('resize', () => { if (ui.finding && !ui.open && innerWidth <= 760) setHeight(`${stops()[2]}px`); else setHeight(null); }); // some phones shrink the page for the keyboard, and the search needs the room
 createWiden({ handle: $('widen'), panel, moving: () => map?.lean(), done: () => show('resize') });
 
 async function start() {
