@@ -12,5 +12,7 @@
 {"region": "tararua", "no": "9.21", "from": "tararua/mid-waiohine-hut", "to": [-40.88655, 175.35726], "there": 3, "back": 2},
 {"region": "tararua", "no": "14.13", "from": [-40.72999, 175.35594], "to": [-40.74979, 175.34867], "there": 2.5, "back": 2.5},
 {"region": "tararua", "no": "18.5", "from": [-40.69638, 175.38584], "to": "tararua/north-ohau-hut", "there": 1.25},
-{"region": "tararua", "no": "20.8", "from": [-40.78434, 175.37872], "to": "tararua/dracophyllum-hut", "there": 1.5}
+{"region": "tararua", "no": "20.8", "from": [-40.78434, 175.37872], "to": "tararua/dracophyllum-hut", "there": 1.5},
+{"region": "remutaka", "no": "Papatahi Crossing", "by": "times from the track sign and from past parties on the Papatahi Crossing", "from": "remutaka/papatahi-hut", "to": "remutaka/wharepapa-hut", "there": 4.5, "back": 4.5},
+{"region": "remutaka", "no": "Papatahi Crossing", "by": "times from the track sign and from past parties on the Papatahi Crossing", "from": "remutaka/wharepapa-hut", "to": "rg-77-7/finish", "there": 4, "back": 4}
 ]

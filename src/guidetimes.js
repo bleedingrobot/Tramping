@@ -31,8 +31,9 @@ export function useTimes(net, region) {
     }
   }
 }
-/** The sections of Tararua Footprints that some of a way's hours come from, in words, or ''. */
+const NAMED = new Map(times.filter((t) => t.by).map((t) => [t.no, t.by])); // times that are not from Tararua Footprints say where they come from
+/** Where some of a way's hours come from, in words, or '': sections of Tararua Footprints, or what the list says. */
 export function timedBy(way) {
-  const nos = way?.timed ?? [];
-  return nos.length ? `Tararua Footprints (${nos.length > 1 ? 'sections' : 'section'} ${nos.join(', ').replace(/, ([^,]*)$/, ' and $1')})` : '';
+  const nos = (way?.timed ?? []).filter((no) => !NAMED.has(no)), named = (way?.timed ?? []).filter((no) => NAMED.has(no)).map((no) => NAMED.get(no));
+  return [...(nos.length ? [`Tararua Footprints (${nos.length > 1 ? 'sections' : 'section'} ${nos.join(', ').replace(/, ([^,]*)$/, ' and $1')})`] : []), ...named].join(', and ');
 }
