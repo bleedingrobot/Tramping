@@ -3,6 +3,8 @@
 html,body{height:100%;overscroll-behavior-x:none}
 body{margin:0;background:var(--haze);color:var(--tus);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}#stage:active{cursor:grabbing}
+/* On both maps a hand drags, and an arrow is over what can be clicked. */
+#stage.over:not(:active),#marks :is(.m,.print,.pinflag,button),body:not(.leaflet-dragging) :is(#topomap.over,#topomap :is(.leaflet-interactive,button,.leaflet-popup-close-button)){cursor:default}
 canvas{display:block}
 #marks{position:fixed;inset:0;overflow:hidden;pointer-events:none}#marks *{touch-action:none;user-select:none}
 .m{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:#fff;font:600 15px/1 var(--h);pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform}
@@ -352,7 +354,7 @@ html:not([data-land=on]) .landcredit,html:not([data-iceage=on]) .icecredit,html:
 .landtip b,.landtip small{display:block}.landtip b{font:700 19px/1.2 var(--h)}.landtip small{font-size:14px;color:#43574a}.landtip p{margin:4px 0 10px!important}.landtip p:last-child{margin-bottom:0!important}
 #marks .landtip{position:absolute;left:0;top:0;z-index:9000;width:max-content;max-width:min(290px,calc(100vw - 24px));padding:12px 40px 12px 14px;background:#fffdf6;color:#10241a;border-radius:8px;box-shadow:0 4px 18px #0008;pointer-events:auto;font-size:15px;line-height:1.4}
 #marks .landtip::after{content:"";position:absolute;left:calc(50% + var(--tip,0px) - 8px);top:100%;border:8px solid transparent;border-top-color:#fffdf6;border-bottom:0}
-#marks .landtip>button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#10241a;font-size:24px;cursor:pointer}
+#marks .landtip>button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#10241a;font-size:24px}
 .saving .landtip,.fly .landtip,.filming .landtip{display:none}
 /* What rock is this? */
 html[data-rock=off][data-rockmap=off] .rockcredit{display:none}

@@ -32,6 +32,7 @@ import { arrows } from './routes.js';
 import { GLOW, createGlow } from './glow.js';
 import { createTurner } from './turn.js';
 import { fit } from './angles.js';
+import { onRest } from './hover.js';
 
 const SHARP = devicePixelRatio > 1 ? 1 : 0; // draw the next zoom's tiles at half size on phone screens
 const NATIVE = 15; // the closest zoom there are tiles for
@@ -83,7 +84,7 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -100,6 +101,8 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
   const signal = new SignalLayer({ tileSize: 256, minZoom: 6, keepBuffer: 1, updateWhenZooming: false, zIndex: 3 });
   const tapped = ({ latlng: { lat, lng: lon } }) => { const m = 156543 * Math.cos(lat * Math.PI / 180) / 2 ** map.getZoom(); return { lat, lon, reach: 10 * m, gap: (points) => against(points, lat, lon).m / m }; };
   map.on('click', (e) => onTap(tapped(e)));
+  // A mouse over a planned or recorded tramp is an arrow. Leaflet marks the signs and the lines that take their own taps.
+  onRest(box, (e) => box.classList.toggle('over', !e.buttons && onHover(tapped({ latlng: map.mouseEventToLatLng(e) }))));
   /** A tap on a track is for the tramp that went along it. Where there is none, it says what the track is. */
   function sayTrack(layer, label, first = onTramp, room = {}) {
     const words = L.popup({ autoPanPaddingTopLeft: [20, 60], ...room }).setContent(label);
