@@ -516,6 +516,13 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     [...lines, ...paths, ...leads, ...tarmac].forEach((l) => l.material.resolution.set(w, h));
     dirty = true;
   }
+  /** Keeps the picture centred on what is left while the panel's edge is dragged. */
+  function lean() {
+    if (filming || document.body.matches('.fly,.saving')) return;
+    Object.assign(view, panelInset());
+    camera.setViewOffset(view.w, view.h, -view.left / 2, view.bottom / 2, view.w, view.h);
+    dirty = true; wake();
+  }
   function panelInset() {
     const r = document.getElementById('panel').getBoundingClientRect();
     return innerWidth > 760 ? { left: r.width, bottom: 0 } : { left: 0, bottom: Math.min(r.height, innerHeight * 0.6) };
@@ -1371,5 +1378,5 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, lean, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
