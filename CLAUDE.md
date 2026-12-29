@@ -22,6 +22,9 @@ Don't read the whole README. Find the heading with `grep -n '^## ' README.md` an
 - Slow maps or loading: Staying quick. A page that covers the screen: The Back button
 - New data: Data, for licences and credits. Hut research: Research notes
 
+## Past decisions and gaps
+`docs/handover/README.md` lists notes on what was decided, what is hidden on purpose, what is unproven and what to recheck. Read the one that fits the job. This repository is public, so keep private details out of them.
+
 ## Working rules, from James2
 - Start work from `origin/main`, whatever GitHub's default branch is.
 - Run no more than two threads at once. Queue the rest.
