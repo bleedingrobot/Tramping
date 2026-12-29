@@ -40,6 +40,7 @@ import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
 import { arrows } from './routes.js';
 import { BLANK, GLOW, createGlow } from './glow.js';
+import { AQUA } from './mapkey.js';
 import { choose, reach as readFrom, slant as lay, upright, write } from './waters.js';
 import { planFlight } from './look/flight.js';
 import { low } from './low.js';
@@ -1078,7 +1079,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
         const vs = trace(p.points), add = (order, opt) => { addLine(vs, { color: GLOW, depthTest: false, ...opt }).renderOrder = order; };
         add(1.1, { linewidth: 34, opacity: 0.24, ...soft(1) });
         add(1.2, { linewidth: 23, opacity: 0.42, ...soft(2) });
-        add(1.3, { linewidth: 10, color: 0xffffff });
+        add(p.guides ? 1.35 : 1.3, { linewidth: p.guides ? 13 : 10, color: p.guides ? AQUA : 0xffffff });
         add(1.4, { linewidth: 6, ...(p.unofficial ? { dashed: true, dashSize: 50, gapSize: 110 } : !p.formed && { dashed: true, dashSize: 150, gapSize: 90 }) });
       }
     }
@@ -1094,7 +1095,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   function drawLegs(legs, wide = 1) {
     const color = wayColour(), dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way, tint } of legs) {
-      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7 * wide, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
+      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: p.guides ? AQUA : 0xfff8e6, linewidth: (p.guides ? 8 : 7) * wide, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
       if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4 * wide, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) }).renderOrder = tint ? 3 : 0; // a climb lies over the plan it is part of
       else noTrack(a, b);
     }
