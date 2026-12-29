@@ -131,6 +131,10 @@ To put things back as they were at a moment, run `select backup.restore('<user i
 
 `scripts/plants/likely.py` counts open GBIF records (CC0 and CC BY) around each hut and favours plants that suit its height, so it is a guide only. Run it again after adding, removing or reordering plants, as `huts.json` goes by their numbers. To add a plant or change a photo, edit `scripts/plants/sources.json` and `src/data/plants.json`, then run `scripts/plants/media.py <plant>`. Photos are CC0 or CC BY from iNaturalist, from records other people have confirmed, searched by exact species number.
 
+## Trip totals
+
+`src/totals.js` adds up a plan's distance, climb, descent and hours, and puts them in words. The plan's page, trip sheet, Someone at home page and email, paper maps and watch files all use it, so they always agree. A leg the map has no track for is left out of the distance and climb, and the words say which.
+
 ## Shared links
 
 `src/share.js` makes the links, and `share.html` is the small page they open. A link shows a copy that is only sent when someone presses the button, and a later change waits until it is sent too. The copies are in the table `shares`, which browsers can only read for their own account. Whoever holds a link gets its copy from the Supabase function in `supabase/functions/share/`, which needs the exact 128-bit id, never lists anything, and gives photo addresses that last an hour. The id comes after the `#`, so it does not reach web server logs. Turning a link off deletes its row. A trip's link also ends three weeks after the time to call for help.
