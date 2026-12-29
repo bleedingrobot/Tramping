@@ -385,7 +385,7 @@ To bring in a newer copy, save the guide's pages as `scripts/footprints.py` desc
 
 The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere. Of those close together only the quickest is shown, plus any that is the only way to a hut.
 
-An entry's `read` is the day its page was read, when that is not 24 December 2026. The ones read later are not in `access` yet: run `scripts/bake_roads.py`, which needs a LINZ key, to get their drive and draw their roads. Until then their pages leave out the distance.
+An entry's `read` is the day its page was read, when that is not 24 December 2026. After adding any, run `scripts/bake_roads.py` for their areas, which needs a LINZ key, to get their drive and draw their roads. Until then their pages leave out the distance.
 
 `src/ownends.js` lets someone add their own, from the top of the Road ends list. Each is a track note of the kind `roadend`, its name on the first line of the note, so it needs nothing new in the database. Within 300 m of a mapped track, plans start from it with walking times. Only the person who added it sees it.
 

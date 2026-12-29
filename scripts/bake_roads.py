@@ -15,6 +15,8 @@ import bake_tracks as bake
 import roads as roadnet
 
 REACH = 700  # metres from a road end to the road that serves it
+# Stretches of highway that LINZ's lines give no number, by area and road name.
+HIGHWAYS = {'te-urewera': {'TE WHAITI ROAD': 'SH 38', 'RUATAHUNA ROAD': 'SH 38', 'WAIKAREMOANA ROAD': 'SH 38'}}
 SURFACES = {'metalled': 'gravel', 'unmetalled': 'rough'}
 
 
@@ -24,7 +26,9 @@ def main():
         if sys.argv[1:] and region['id'] not in sys.argv[1:]:
             continue
         bake.aim(region)
-        nodes, edges, highway, rim = roadnet.build(roadnet.linked(bake.read_lines(region)[1], region), region)
+        numbers = HIGHWAYS.get(region['id'], {})
+        lines = [(numbers.get(name, s), name, pts) for s, name, pts in bake.read_lines(region)[1]]
+        nodes, edges, highway, rim = roadnet.build(roadnet.linked(lines, region), region)
         finder = bake.Finder([(e[2], e[3], e[4]) for e in edges])
         best = roadnet.ways_out(nodes, edges, highway, rim)
         used, facts = set(), {}
@@ -35,13 +39,19 @@ def main():
             if not hit:
                 print('  no road near', p['name'])
                 continue
-            a, b = edges[hit[2]][:2]
+            a, b, surface, name, pts, size = edges[hit[2]]
             ways = best
             if a not in ways and b not in ways:
                 print('  no way out from', p['name'])
                 continue
-            n = min((n for n in (a, b) if n in ways), key=lambda n: math.dist(nodes[n], hit[1]))
-            km = rough = 0
+            # The road end is part of the way along its road, so go to whichever end of it is the easier way out, counting that part.
+            back = (sum(math.dist(u, v) for u, v in zip(pts[:hit[3]], pts[1:hit[3] + 1])) + math.dist(pts[hit[3]], hit[1])) * bake.UNIT
+            part = {a: back, b: size - back}
+            if surface.startswith('SH '):
+                part = {a: 0, b: 0}
+            n = min((n for n in (a, b) if n in ways), key=lambda n: ways[n][0] + part[n] * roadnet.bother(surface, name))
+            km = part[n] / 1000
+            rough = km if surface in SURFACES else 0
             used.add(hit[2])
             while ways[n][1] is not None:
                 e = edges[ways[n][2]]

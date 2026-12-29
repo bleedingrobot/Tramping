@@ -38,16 +38,27 @@ test('each listed road end is found by its name, and by names it had before', ()
   }
 });
 
+// On islands with no highway, reached only by boat, or across paddocks with no mapped road.
+const NO_DRIVE = ['rakiura/lee-bay', 'rakiura/fern-gully', 'coromandel/windy-canyon', 'coromandel/kaitoke-hot-springs', 'south-fiordland/west-arm', 'ruahine/masters-shelter'];
+
 test('listed road ends are complete and lead to real huts', () => {
   const ids = new Set(huts.map((h) => h.id));
   for (const e of listed) {
     assert.ok(e.id.startsWith(`${e.region}/`) && ['any', '4wd', 'permit', 'permission', 'foot'].includes(e.car), e.id);
     for (const h of Object.keys(e.huts ?? {})) assert.ok(ids.has(h), h);
     if (e.go || e.notes || e.huts) assert.match(e.src, /^https:\/\/www\.(doc|kapiticoast)\.govt\.nz\//);
-    // Those read later wait for scripts/bake_roads.py, which needs a LINZ key, for the length of the drive.
-    assert.ok(ranges[e.region].access.ends[e.id] || e.read, `${e.name} has a road to it`);
+    // For any other, run scripts/bake_roads.py after adding it.
+    assert.ok(ranges[e.region].access.ends[e.id] || NO_DRIVE.includes(e.id), `${e.name} has a road to it`);
   }
   for (const h of Object.keys(access)) assert.ok(ids.has(h), h);
+});
+
+test('drives go by the roads DOC names', () => {
+  const drive = (id) => ranges[id.split('/')[0]].access.ends[id];
+  assert.ok(drive('kaweka/makahu-saddle').rough < 15, 'by Puketitiri Road, not unnamed dirt roads');
+  assert.ok(drive('te-urewera/hopuruahine').km < 3, 'from the gravel part of State Highway 38');
+  assert.equal(drive('coromandel/kauaeranga-road-end').to, 'SH 25');
+  assert.match(ends.endView(listed.find((e) => e.id === 'tongariro/waihohonu')), /Under 1 km<\/b><span>from SH 1</);
 });
 
 test('a hut shows the road ends DOC names first, with the walk from the map', () => {
