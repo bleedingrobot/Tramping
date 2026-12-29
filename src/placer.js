@@ -7,23 +7,25 @@ export const position = () => new Promise((ok) => {
   navigator.geolocation.getCurrentPosition(({ coords: c }) => ok({ lat: c.latitude, lon: c.longitude }), () => ok(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
 });
 
-export function createPlacer({ ui, topoMap, toast }) {
+export function createPlacer({ ui, topoMap, toast, inSight }) {
   let job = null, opening = false;
   const say = (text) => { const p = $('placer').querySelector('p'); if (p) p.textContent = text; };
 
   /**
    * Gives the chosen { lat, lon }, null if the person cancels, or undefined if there is no topo map to choose on.
    * top is HTML for the corner, put the main button's words, at where to start, and shown is called once the box is up.
+   * With still, it starts on what the map in use already shows, as near in.
    * here is a promise of this device's position ({ lat, lon } or null), to go to unless the map has been moved by then.
    */
-  async function open({ top = '', put = 'Put it here', at = null, here = null, shown = () => {} }) {
+  async function open({ top = '', put = 'Put it here', at = null, still = false, here = null, shown = () => {} }) {
     if (job || opening) return null;
     opening = true;
+    const sight = still ? inSight() : null; // before the topo map comes up, as that moves it
     const wasFlat = document.body.classList.contains('topo'), topo = await topoMap().finally(() => { opening = false; });
     if (!topo) return undefined;
     document.body.classList.add('placing');
     topo.resize();
-    if (at) topo.jump(at.lat, at.lon); else topo.setRegion(ui.region);
+    if (at) topo.jump(at.lat, at.lon); else if (Number.isFinite(sight?.wide)) topo.lookAt(sight, wasFlat); else topo.setRegion(ui.region);
     $('placer').innerHTML = `${top}<p role="status">${HOW}</p><button class="alt" data-noplace>Cancel</button><button class="go" data-puthere>${put}</button>`;
     shown($('placer'));
     $('placer').querySelector('.go').focus();

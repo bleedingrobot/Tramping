@@ -2170,7 +2170,7 @@ const picker = createPicker({
 
 // ---- Photos --------------------------------------------------------------
 const placer = createPlacer({
-  ui, toast,
+  ui, toast, inSight,
   topoMap: async () => {
     if (!packs) return null;
     if (!document.body.classList.contains('topo')) await setTopo(true);
