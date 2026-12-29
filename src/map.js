@@ -38,6 +38,7 @@ import { createSky } from './look/sky.js';
 import { createRivers } from './look/rivers.js';
 import { createBeyond, loadPicture } from './look/beyond.js';
 import { arrows } from './routes.js';
+import { GLOW, createGlow } from './glow.js';
 import { choose, reach as readFrom, slant as lay, upright, write } from './waters.js';
 import { planFlight } from './look/flight.js';
 import { low } from './low.js';
@@ -56,7 +57,7 @@ const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the gr
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, setThumb, look }) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); // the stencil is for drawGlow
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
   stage.append(renderer.domElement);
@@ -984,6 +985,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   function clearLines() {
     lines.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     lines = [];
+    glow.set([]);
     dirty = true;
   }
   function addLine(vs, opt) {
@@ -1014,11 +1016,44 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       addLine(vs, { color: wayColour(), linewidth: 3.5 });
     }
   }
-  /** Each leg is a way along the tracks, or a straight dashed line when no track joins its two stops. */
-  /** legs: [{ from, to, way, tint }], where tint is a colour of its own for a trip shown among others. */
-  function showPlan(legs) {
+  // ---- The plan that is open ----------------------------------------------
+  // Its arrows and light are on a canvas over the 3D one, so that nothing under them has to be drawn again.
+  const shine = stage.appendChild(document.createElement('canvas'));
+  shine.className = 'glow';
+  let onGround = null; // the walk's points on the ground, for the area and heights they were worked out with
+  const glow = createGlow({
+    canvas: shine,
+    size: () => [view.w, view.h],
+    place(pts, xy) {
+      if (onGround?.pts !== pts || onGround.laid !== laid || onGround.region !== region) onGround = { pts, laid, region, vs: pts.map((p) => place(p[0], p[1], 35)) };
+      onGround.vs.forEach((v, i) => {
+        V.copy(v).project(camera);
+        const ok = V.z < 1 && Math.abs(V.x) < 6 && Math.abs(V.y) < 6;
+        xy[i * 2] = ok ? (V.x + 1) / 2 * view.w : NaN; xy[i * 2 + 1] = ok ? (1 - V.y) / 2 * view.h : NaN;
+      });
+      return 2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.distanceTo(ctl.target) / view.h;
+    },
+  });
+  function drawGlow(legs) {
+    glow.set(legs);
+    const soft = (n) => ({ depthTest: false, stencilWrite: true, stencilRef: n, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); // each spot is coloured once, however often the line crosses itself
+    for (const { from: a, to: b, way } of legs) {
+      const parts = way?.parts ?? [{ points: Array.from({ length: 41 }, (_, i) => [a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40]) }];
+      for (const p of parts) {
+        const vs = trace(p.points), add = (order, opt) => { addLine(vs, { color: GLOW, depthTest: false, ...opt }).renderOrder = order; };
+        if (!way) { add(1.1, { linewidth: 12, opacity: 0.3, ...soft(1) }); add(1.4, { linewidth: 3, dashed: true, dashSize: 260, gapSize: 180 }); continue; }
+        add(1.1, { linewidth: 34, opacity: 0.24, ...soft(1) });
+        add(1.2, { linewidth: 23, opacity: 0.42, ...soft(2) });
+        add(1.3, { linewidth: 10, color: 0xffffff });
+        add(1.4, { linewidth: 6, ...(p.unofficial ? { dashed: true, dashSize: 50, gapSize: 110 } : !p.formed && { dashed: true, dashSize: 150, gapSize: 90 }) });
+      }
+    }
+  }
+  /** legs: [{ from, to, way, tint }], where tint is a colour of its own for a trip shown among others. Each is a way along the tracks, or a straight dashed line when no track joins its two stops. walk: the legs of the plan that is open, in the order they are walked, which glow under the rest. */
+  function showPlan(legs, walk = []) {
     clearLines();
     if (!region) return;
+    drawGlow(walk);
     const color = wayColour(), dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way, tint } of legs) {
       if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
@@ -1287,7 +1322,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     lookAround(now);
     const fineness = filming ? 1 : Math.min(devicePixelRatio, 2) * pace.step(now, dirty);
     if (fineness !== grain) { grain = fineness; renderer.setPixelRatio(grain); flow = true; }
-    if (!dirty && !flow) return;
+    if (!dirty && !flow) { if (!small || now - read > 250) glow.tick(now); return; }
     const still = !dirty;
     dirty = false;
     if (!fly && !glide && !drift) {
@@ -1320,6 +1355,8 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     signalPen.value = 2 * Math.tan(camera.fov * Math.PI / 360) / view.h;
     rivers.ready(camera, view.h);
     renderer.render(scene, camera);
+    if (!still) glow.moved();
+    glow.tick(now);
     if (still) return;
     drawPins();
     if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name })), dotAt()); return; }
@@ -1334,5 +1371,5 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }
