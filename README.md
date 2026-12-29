@@ -9,7 +9,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
 - **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).
-- **Road ends:** 50 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
+- **Road ends:** 127 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
 - **Swingbridges and cableways:** the footbridges, swingbridges, walkwires and cableways on tracks, with their length and what they cross, to tick off, with badges for the count (`src/bridges.js`).
@@ -383,7 +383,11 @@ To bring in a newer copy, save the guide's pages as `scripts/footprints.py` desc
 
 `src/data/roadends.json` lists them. Directions, walking times and access rules are summed up from Department of Conservation pages (each entry links its source, `src`), read on 24 December 2026, so check them again now and then. `car` is any, 4wd, permit, permission or foot. `join` is where the track starts when that is some way from the car. `also` lists nearby places where other tracks leave the same road end, and `aka` names the site used before, so old plans still work. `src/data/hut-access.json` has access notes for huts with no road end. No landowner's name or number belongs in either: link the DOC page instead.
 
-The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere.
+The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere. Of those close together only the quickest is shown, plus any that is the only way to a hut.
+
+An entry's `read` is the day its page was read, when that is not 24 December 2026. The ones read later are not in `access` yet: run `scripts/bake_roads.py`, which needs a LINZ key, to get their drive and draw their roads. Until then their pages leave out the distance.
+
+`src/ownends.js` lets someone add their own, from the top of the Road ends list. Each is a track note of the kind `roadend`, its name on the first line of the note, so it needs nothing new in the database. Within 300 m of a mapped track, plans start from it with walking times. Only the person who added it sees it.
 
 ## Research notes
 
