@@ -125,6 +125,11 @@ export function joinRoutes(net, routes, stops) {
   const ends = routeEnds(routes), open = net.lines.filter((l) => l.kind !== 'closed').map((l) => ({ points: l.points, box: [0, 1].map((k) => [Math.min(...l.points.map((p) => p[k])) - 0.001, Math.max(...l.points.map((p) => p[k])) + 0.001]) }));
   /** Whether a stretch follows tracks that are there already. Those are left as they are, so that a plan has no second line beside them to choose. */
   const had = (points) => points.every((p, i) => [0, 0.5].every((f) => { const q = points[i + 1] ?? p, x = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; return open.some((l) => l.box.every(([lo, hi], k) => x[k] >= lo && x[k] <= hi) && nearestOn(l.points, x[0], x[1]).m <= OVER); }));
+  /** Which piece of the network a junction is in. A track that dips over the edge of the area is in two, metres apart, and a route along it joins them. */
+  const piece = new Map(), pieceOf = (n) => {
+    if (!piece.has(n)) for (const todo = [n], id = piece.size; todo.length;) { const m = todo.pop(); if (piece.has(m)) continue; piece.set(m, id); for (const s of net.steps.get(m) ?? []) todo.push(s.to); }
+    return piece.get(n);
+  };
   for (const r of routes) {
     for (const end of ['start', 'finish']) if (net.places[`${r.id}/${end}`] === undefined) { net.places[`${r.id}/${end}`] = `camp ${r.id}/${end}`; net.lent.push(`${r.id}/${end}`); } // one with no track near it
     const last = r.points.length - 1, box = [0, 1].map((k) => [Math.min(...r.points.map((p) => p[k])) - 0.003, Math.max(...r.points.map((p) => p[k])) + 0.003]), near = (p) => box.every(([lo, hi], k) => p[k] >= lo && p[k] <= hi);
@@ -139,20 +144,22 @@ export function joinRoutes(net, routes, stops) {
     const spots = [{ i: 0, f: 0, key: `camp ${r.id}/start` }, ...joins.sort((a, b) => a.i + a.f - b.i - b.f), { i: last, f: 0, key: `camp ${r.id}/finish` }];
     const spot = ({ i, f }) => { const p = r.points[i], q = r.points[i + 1] ?? p; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; };
     const link = (x, y, e, there, back) => { step(x, { to: y, e, back: false, up: e.up, ...there }); step(y, { to: x, e, back: true, up: e.down, ...back }); };
-    let on = { ...spots[0], p: spot(spots[0]) }, fresh = false;
+    let on = { ...spots[0], p: spot(spots[0]) }, fresh = false, met = null;
     for (const [n, s] of spots.entries()) {
       if (!n) continue;
       const p = spot(s), end = n === spots.length - 1;
       if (end || apart(on.p, p) > SAME) {
         const { back, hours, ...leg } = r.legs(on, s), key = end ? s.key : `${r.id} ${n}`;
         const e = { a: on.key, b: key, kind: 'guide', name: r.name, guided: r.id, points: [on.p, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => [q[0], q[1]]), p], high: [null, ...r.points.slice(on.i + 1, s.i + (s.f > 0 ? 1 : 0)).map((q) => q[2] ?? null), null], ...leg };
-        if (!had(e.points)) fresh = true;
-        if (!(leg.top?.[2] > ALPINE) && !had(e.points)) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
+        const own = !had(e.points) || (met !== null && at.has(s.key) && pieceOf(met) !== pieceOf(s.key));
+        if (own) fresh = true;
+        if (!(leg.top?.[2] > ALPINE) && own) link(on.key, key, e, { hours }, { hours: back, cost: back + (r.way === 'one' ? AGAINST : 0) });
         on = { ...s, key, p };
       }
       if (!s.p) continue;
+      met = at.has(s.key) ? s.key : null;
       const km = apart(s.p, on.p) / 1000, hours = walkHours('guide', km, 0, 0);
-      link(on.key, s.key, { a: on.key, b: s.key, kind: 'guide', name: r.name, km, up: 0, down: 0, top: null, points: [on.p, s.p] }, { hours }, { hours });
+      link(on.key, s.key, { a: on.key, b: s.key, kind: 'guide', name: r.name, hop: true, km, up: 0, down: 0, top: null, points: [on.p, s.p] }, { hours }, { hours });
     }
     if (!fresh) net.mapped.add(r.id);
   }
@@ -205,7 +212,7 @@ export function findWay(net, fromId, toId, via = []) {
     hours: sum((s) => s.hours), km: sum((s) => s.e.km), up: sum((s) => s.up), down: sum((s) => (s.back ? s.e.up : s.e.down)),
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
     unofficialKm: sum((s) => (isUnofficial(s.e.kind) ? s.e.km : 0)),
-    names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],
+    names: [...new Set(way.map((s) => !s.e.hop && s.e.name).filter(Boolean))],
     ...(via.length && { twiceKm: sum((s, i) => (way.findIndex((x) => (x.e.cut?.of ?? x.e) === (s.e.cut?.of ?? s.e)) < i ? s.e.km : 0)) }),
   };
 }
