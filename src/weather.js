@@ -5,18 +5,34 @@ import { distance } from './geo.js';
 const FORECAST = 'https://api.open-meteo.com/v1/forecast', RIVERS = { wellington: 'https://hilltop.gw.govt.nz/Data.hts', marlborough: 'https://hydro.marlborough.govt.nz/data.hts' };
 export const DAYS_AHEAD = 10;
 export const GRADES = ['go', 'care', 'stop'];
+const GUSTY = 1.4; // MetService's mountain forecasts put gusts of 90 with a steady 60 km/h, and 120 with 90
 
-/** Hourly forecasts for [{ lat, lon, alt }], each worked out for its own height. */
+/** Hourly forecasts for [{ lat, lon, alt }], each worked out for its own height. They start yesterday, as that rain is still in the rivers today. */
 export async function getForecasts(points) {
   const q = new URLSearchParams({
     latitude: points.map((p) => p.lat.toFixed(3)).join(), longitude: points.map((p) => p.lon.toFixed(3)).join(), elevation: points.map((p) => Math.round(p.alt)).join(),
     hourly: 'temperature_2m,apparent_temperature,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_speed_925hPa,wind_speed_850hPa,freezing_level_height,weather_code',
-    timezone: 'Pacific/Auckland', forecast_days: DAYS_AHEAD,
+    timezone: 'Pacific/Auckland', forecast_days: DAYS_AHEAD, past_days: 1,
   });
   const r = await fetch(`${FORECAST}?${q}`, { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('The forecast did not arrive. Try again in a few minutes.');
   const all = await r.json();
   return Array.isArray(all) ? all : [all];
+}
+
+/** The steady wind on high ground in one hour, or null lower down. Surface wind in a forecast is for smoothed-out hills, so on the tops the free wind at that height is a better guide. */
+const steadyAt = (h, i, alt) => (alt >= 1200 ? h.wind_speed_850hPa : alt >= 700 ? h.wind_speed_925hPa : null)?.[i] ?? null;
+/** The strongest gust in one hour: the forecast's own, or what the free wind would gust to if that is more. Null if neither is known. */
+export function gustAt(h, i, alt) {
+  const known = [h.wind_gusts_10m?.[i], (steadyAt(h, i, alt) ?? NaN) * GUSTY].filter(Number.isFinite);
+  return known.length ? Math.max(...known) : null;
+}
+/** How cold one hour feels. The forecast's own figure uses the wind of smoothed-out hills, so high ground also gets the usual wind chill sum with its free wind. */
+export function feelsAt(h, i, alt) {
+  const t = h.temperature_2m?.[i], v = steadyAt(h, i, alt), told = h.apparent_temperature?.[i];
+  const chill = Number.isFinite(t) && v >= 5 && t <= 10 ? 13.12 + 0.6215 * t + (0.3965 * t - 11.37) * v ** 0.16 : NaN;
+  const known = [told, chill].filter(Number.isFinite);
+  return known.length ? Math.min(...known) : null;
 }
 
 /** The part of a forecast that matters for walking on one day at one height, or null if the day is out of reach. */
@@ -25,14 +41,11 @@ export function dayAt(forecast, date, alt) {
   if (all.length < 20) return null;
   const light = all.filter((i) => { const n = +h.time[i].slice(11, 13); return n >= 7 && n <= 19; });
   const nums = (key, list) => list.map((i) => h[key]?.[i]).filter(Number.isFinite);
-  const max = (key, list) => { const v = nums(key, list); return v.length ? Math.max(...v) : null; };
   const min = (key, list) => { const v = nums(key, list); return v.length ? Math.min(...v) : null; };
   const sum = (key) => nums(key, all).reduce((a, b) => a + b, 0);
-  // Surface wind in a forecast is for smoothed-out hills. On the tops the free wind at that height is a better guide.
-  const free = alt >= 1200 ? max('wind_speed_850hPa', light) : alt >= 700 ? max('wind_speed_925hPa', light) : null;
-  const gust = Math.max(max('wind_gusts_10m', light) ?? -1, free ?? -1);
-  if (gust < 0 || !nums('precipitation', all).length) return null;
-  return { alt, gust, rain: sum('precipitation'), snow: sum('snowfall'), feels: min('apparent_temperature', light), freezing: min('freezing_level_height', light), thunder: light.some((i) => h.weather_code?.[i] >= 95) };
+  const over = (at) => light.map((i) => at(h, i, alt)).filter((v) => v !== null), gusts = over(gustAt), feels = over(feelsAt);
+  if (!gusts.length || !nums('precipitation', all).length) return null;
+  return { alt, gust: Math.max(...gusts), rain: sum('precipitation'), snow: sum('snowfall'), feels: feels.length ? Math.min(...feels) : null, freezing: min('freezing_level_height', light), thunder: light.some((i) => h.weather_code?.[i] >= 95) };
 }
 
 /** Grades one day from its forecast: { grade: 0 go, 1 care, 2 stop, why: [...] }. rainBefore is the day before's, still in the rivers. */

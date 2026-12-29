@@ -13,7 +13,7 @@ const ranges = Object.fromEntries(RANGES.map((r) => [r, JSON.parse(readFileSync(
 const places = [...huts, ...listed], networks = {};
 for (const r of RANGES) networks[r] = buildNetwork(ranges[r]);
 for (const r of RANGES) places.push(...roadPlaces(networks[r], r, huts.filter((h) => h.region === r), places));
-const ends = createRoadends({ places, networks, huts, access, pace: () => null, esc: String, hrs: (h) => `${h} h` });
+const ends = createRoadends({ places, networks, huts, access, pace: () => null, alerts: () => ({ atEnd: () => "" }), esc: String, hrs: (h) => `${h} h` });
 for (const r of RANGES) ends.learn(r, ranges[r].access);
 const hut = (name) => huts.find((h) => h.name === name);
 
@@ -69,4 +69,11 @@ test('road ends and huts link to the DOC walks that pass them', () => {
   for (const w of walks) assert.ok(/^[0-9a-f]{32}$/.test(w.link) && w.name && w.huts.every((h) => ids.has(h)) && w.huts.length + w.ends.length, w.name);
   assert.match(ends.hutSection(huts.find((h) => h.id === 'ruahine/rangiwahia-hut')), /Rangiwahia Hut Track/);
   assert.match(ends.endView(places.find((p) => p.id === 'ruahine/renfrew-road')), /Renfrew Road end to Table Flat/);
+});
+
+test('a road end shows DOC\'s live alerts, by the names of the walks that start there', () => {
+  const end = listed.find((e) => e.id === 'tararua/holdsworth');
+  let names;
+  const page = createRoadends({ places, networks, huts, access, pace: () => null, alerts: () => ({ atEnd: (e, n) => { names = n; return `[alerts at ${e.id}]`; } }), esc: String, hrs: String }).endView(end);
+  assert.match(page, /\[alerts at tararua\/holdsworth\]/); assert.ok(names.length);
 });

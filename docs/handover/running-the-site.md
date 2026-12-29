@@ -26,6 +26,7 @@ README "Nightly backup" has how to check and restore. Ask James2 what to restore
 - They come through the `doc-alerts` function, at most once an hour. The DOC key is a function secret. A 403 means the key isn't subscribed to that API.
 - DOC says its APIs change substantially in early 2027: recheck at https://api.doc.govt.nz/news.
 - Park-wide and road alerts aren't in the feed unless DOC ties them to a hut or track.
+- Go or no-go goes by more than closures: a slip or a missing bridge makes it "Think twice". New DOC wording counts until it is added to `MINOR` in `src/alerts.js`.
 - "Closed or unsafe" goes by the title, or text saying the place is closed. Trip suggestions skip huts whose alert title says closed now, destroyed or removed. They still offer unsafe-but-open huts, dated closures and closed tracks, with the alert shown.
 
 ## Offline

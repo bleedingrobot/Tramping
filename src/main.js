@@ -50,6 +50,7 @@ import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum, photoDay } from './album.js';
 import { createBack } from './back.js';
 import { createToday } from './today.js';
+import { duskNote } from './dusk.js';
 import { CLOSE, daysOf, inOrder, join, joinable, split, trips } from './join.js';
 import { sameTrip, visitsTo } from './visits.js';
 import { badges, closest, earned, FAMILIES, fresh } from './badges.js';
@@ -808,7 +809,7 @@ function takeTrip(t, start = '') {
 }
 function peekView(p) {
   const t = planTotals(p), end = planEnds(p);
-  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum">${esc(dayFacts(p, i))}</small>
+  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum">${esc(dayFacts(p, i))}</small><small class="waysum warned">${dusk(p, i, t.days[i])}</small>
     <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}<small>${wayNote(l, p.region)}</small></li>`).join('')}</ol></div>`).join('');
   return `<button class="back" data-unpeek>Other trips</button><h2>${esc(p.name)}</h2>
     ${planSummary(p)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}
@@ -833,7 +834,12 @@ function planSummary(p) {
   const t = planTotals(p), fresh = newHuts(p), legs = p.days.flatMap((d) => d.legs), all = legTotal(legs, p.region), { note } = legWords(legs, p.region);
   const list = inRegion(p.region), had = list.filter((h) => isBagged(h.id)).length;
   const after = had + fresh.filter((x) => x.hut.region === p.region).length;
-  return `<div class="figs">${all.ways ? `<div><b>${all.km.toFixed(1)} km</b><span>distance</span></div><div><b>${metres(all.up)}</b><span>climb</span></div><div><b>${metres(all.down)}</b><span>descent</span></div>` : ''}<div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${note ? `<p class="waysum">${esc(note)}</p>` : ''}`;
+  return `<div class="figs">${all.ways ? `<div><b>${all.km.toFixed(1)} km</b><span>distance</span></div><div><b>${metres(all.up)}</b><span>climb</span></div><div><b>${metres(all.down)}</b><span>descent</span></div>` : ''}<div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${note ? `<p class="waysum">${esc(note)}</p>` : ''}${t.total ? '<small class="waysum">Hours are walking time only. Allow more for stops, heavy packs and rough or wet ground.</small>' : ''}`;
+}
+/** Says if a day of a plan would finish after dark. */
+function dusk(p, i, hours) {
+  const near = nearPlaces(p.region), spot = p.days[i].legs.flatMap((l) => [l.to, l.from]).map((n) => findPlace(n, near)).find(Boolean);
+  return duskNote(hours, p.start && addDays(p.start, i), spot);
 }
 async function openAPlan(p) {
   if (p.region !== ui.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region);
@@ -851,7 +857,7 @@ function planView(p) {
   const stop = (i, j, k, l) => {
     return `<span class="dot">${stopDot(l[k], p.region)}</span><input list="places" data-leg="${i},${j},${k}" aria-label="${k === 'to' ? 'To' : 'From'}" placeholder="${k === 'to' ? 'Next stop' : 'Start from'}" value="${esc(l[k])}">`;
   };
-  const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum" data-dayway="${i}">${esc(dayFacts(p, i))}</small>
+  const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum" data-dayway="${i}">${esc(dayFacts(p, i))}</small><small class="waysum warned" data-daydusk="${i}">${dusk(p, i, t.days[i])}</small>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
     ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small>${tracksOf(l, p.region).map((x, k) => `<div class="along"><span>${x ? `${esc(x.name)}, ${x.heading}` : "A track that is no longer on the map"}</span>${x ? `<button class="alt" data-turntrack="${i},${j},${k}">Turn round</button>` : ''}<button class="x" data-droptrack="${i},${j},${k}" aria-label="Go without this track">×</button></div>`).join('')}</div>`).join('')}</div>
     <button class="link" data-addleg="${i}">Add a stop</button>${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
@@ -1455,7 +1461,7 @@ function showOff(p) {
   if (innerWidth <= 760) snap(stops()[0]);
   show('frame', off.flatMap((s) => s.points));
 }
-const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, esc, hrs });
+const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, alerts: () => alerts, esc, hrs });
 function drawEnds() {
   show('setEnds', look.ends || picker.isOn() ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
   map?.setRoads(look.ends ? ends.lines : []);
@@ -2740,6 +2746,7 @@ $('panel').addEventListener('input', (e) => {
     const t = planTotals(plan);
     $('body').querySelector(`[data-daytotal="${i}"]`).textContent = t.days[i] ? hrs(t.days[i]) : '';
     $('body').querySelectorAll('[data-dayway]').forEach((el) => { el.textContent = dayFacts(plan, +el.dataset.dayway); });
+    $('body').querySelectorAll('[data-daydusk]').forEach((el) => { el.textContent = dusk(plan, +el.dataset.daydusk, t.days[+el.dataset.daydusk]); });
     $('p-sum').innerHTML = planSummary(plan);
     drawAlong(plan);
   } else return;

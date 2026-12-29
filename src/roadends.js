@@ -16,7 +16,7 @@ export const driveTo = (end) => `https://www.google.com/maps/dir/?api=1&amp;dest
 /** A road end in a list: its name opens its page, and the car beside it the drive there. `say` is ready-made HTML. */
 export const endRow = (end, say, esc) => `<div class="endrow"><button class="trip" data-end="${esc(end.id)}"><strong>${esc(end.name)}</strong><small>${say}</small></button><a href="${driveTo(end)}" target="_blank" rel="noopener" aria-label="Drive to ${esc(end.name)} with Google Maps">${CAR}Drive</a></div>`;
 
-export function createRoadends({ places, networks, huts, access, pace, esc, hrs }) {
+export function createRoadends({ places, networks, huts, access, pace, alerts, esc, hrs }) {
   const roads = {}; // region -> { lines, ends }, once its tracks have loaded
   const served = new Map(); // road end id -> Map of hut id -> hours
   function hutsFrom(end) {
@@ -77,10 +77,11 @@ export function createRoadends({ places, networks, huts, access, pace, esc, hrs 
     return `<div class="figs">${r.to ? `<div><b>${Math.round(r.km)} km</b><span>from ${esc(r.to)}</span></div>` : ''}<div><b>${r.rough < 0.1 ? 'None' : r.rough < 1 ? 'Under 1 km' : `${Math.round(r.rough)} km`}</b><span>unsealed</span></div></div>`;
   }
   function endView(end) {
-    const near = forEnd(end), note = carNote(end), tracks = pages('DOC tracks from here', pastEnd(end));
+    const near = forEnd(end), note = carNote(end), walked = pastEnd(end), tracks = pages('DOC tracks from here', walked);
     return `<button class="back" data-ends>All road ends</button><h2>${esc(end.name)}</h2>${note ? `<p class="access"><b>${note}</b></p>` : ''}
       ${drive(end)}${end.go ? `<p>${esc(end.go)}</p>` : ''}
       ${end.notes ? `<h3>Before you go</h3><ul class="why">${end.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      ${alerts().atEnd(end, walked.map((w) => w.name))}
       ${end.car ? '' : `<p>This one comes from the Topo50 map. ${tracks ? 'Read the DOC pages below for how to get in, because the road may cross private land.' : 'We have no access notes for it, and it may cross private land, so check first.'}</p>`}
       <a class="go drive" href="${driveTo(end)}" target="_blank" rel="noopener">Drive there with Google Maps</a>
       <button class="alt" data-planfrom="${esc(end.id)}" style="margin-top:8px">Plan a tramp from here</button>

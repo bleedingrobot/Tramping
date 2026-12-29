@@ -16,6 +16,11 @@ const saysShut = (a) => isGone(a) || (/\b(clos(ed|ure|ures|ing)|unsafe|unavailab
 const warnsOff = (a) => !ABOUT_PART.test(a.title) && (/\b(avoid|dangerous|hazardous)\b/i.test(a.title)
   || (/\b(tracks?|routes?|huts?|biv(vy|ouac)|bridges?|roads?|walk(way)?s?) (is|are|remains?) (\w+ )?closed\b/i.test(a.text ?? '') && !/\bopen\b/i.test(a.title)));
 export const isClosure = (a) => saysShut(a) || warnsOff(a);
+/** Alerts that change what to pack or know but not whether the way is good: hut fittings, fees, and pest and weed control. */
+const MINOR = /\b(fire ?(place|pit|wood)s?|toilets?|cookers?|coal range|heating|radio|defibrillator|bunk capacity|didymo|noise|penguins?|(water tank|tank water|drinking water|extra water|limited water|no water at|water leak)|fees?|toxins?|spraying|((pest|predator|possum|rabbit|wallaby|ungulate|pig|weed|conifer) control))\b/i;
+const IN_THE_WAY = /\b(slips?|washouts?|tree ?falls?|windfalls?|bridges?|floods?|erosion|storm|re-?routed?)\b/i;
+/** Whether an alert bears on the way itself. DOC words these so many ways that anything not known to be minor counts. */
+export const isHazard = (a) => isClosure(a) || !MINOR.test(a.title) || IN_THE_WAY.test(a.title);
 /** Whether it is the hut itself that is shut, not a track or road to it. */
 const hutShut = (a) => isGone(a) || (saysShut(a) && /\b(hut|biv(vy|ouac)?|lodge|shelter)\b/i.test(a.title) && !/\b(tracks?|access|road|route|bridge)\b/i.test(a.title));
 const campShut = (a) => saysShut(a) && /\bcamp(site|ground)s?\b/i.test(a.title);
@@ -139,6 +144,17 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   }
   /** A word for a day walk in a list, or ''. */
   const markWalk = (w) => { const list = got ? forWalk(w) : []; return !list.length ? '' : list.some(isClosure) ? 'Closed or unsafe' : 'DOC alert'; };
+  /** For a road end's page: what is on the DOC tracks that start there. names are DOC's walks from it, for tracks DOC gives no line for. */
+  function atEnd(end, names = []) {
+    const link = `<p><small>Alerts about the road itself are mostly only on <a href="${DOC_PAGE}" target="_blank" rel="noopener">DOC's alerts page</a>, which needs reception.</small></p>`;
+    if (!got) return `<h3>DOC alerts</h3>${age(['tracks'])}${link}`;
+    const spots = [[end.lat, end.lon], ...(end.join ? [end.join] : [])];
+    const list = gather(tracks.filter((t) => names.includes(t.name) || (t.box && t.lines.length && spots.some(([lat, lon]) => meet(t.box, { s: lat, n: lat, w: lon, e: lon }) && t.lines.some((l) => against(l, lat, lon).m <= AT_HUT)))));
+    return `<h3>DOC alerts</h3>${list.map(row).join('')}${list.length || !got.tracks ? '' : '<p>None for the DOC tracks from here.</p>'}${age(['tracks'])}${link}`;
+  }
+  const kindsOf = (legs) => (legs.some((l) => l.from?.camp || l.to?.camp) ? ALL : BOTH);
+  /** Whether every kind of alert that bears on a plan is on this device. Until then, none on the trip means nothing. */
+  const heard = (legs) => whole(kindsOf(legs));
   /** Those that bear on a plan. legs come from planLegs, so a place that is not filled in yet is null. */
   function onPlan(legs) {
     if (!got) return [];
@@ -151,8 +167,9 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   }
   /** The section on a plan's page. */
   function planSection(legs) {
-    if (!got || !legs.some((l) => l.from || l.to)) return '';
-    const list = onPlan(legs), unseen = legs.some((l) => !l.way && l.from !== l.to), kinds = legs.some((l) => l.from?.camp || l.to?.camp) ? ALL : BOTH;
+    if (!legs.some((l) => l.from || l.to)) return '';
+    if (!got) return `<h3>DOC alerts</h3>${age()}`;
+    const list = onPlan(legs), unseen = legs.some((l) => !l.way && l.from !== l.to), kinds = kindsOf(legs);
     return `<h3>${list.length ? `${plural(list.length, 'DOC alert')} on this trip` : 'DOC alerts'}</h3>${list.map(row).join('')}${list.length || !whole(kinds) ? '' : `<p>None for the ${[kinds === ALL ? 'huts, campsites' : 'huts', !unseen && 'tracks'].filter(Boolean).join(' and ')} on this trip.</p>`}${unseen ? '<p>Some legs have no mapped track or are not filled in, so the way there is not checked.</p>' : ''}${age(kinds)}`;
   }
   const inArea = (region) => gather([...own].filter(([id]) => known.find((h) => h.id === id).region === region).map(([, x]) => x).concat(tracks.filter((t) => t.region === region)));
@@ -171,5 +188,5 @@ export function createAlerts({ esc, plural, huts, camps = [], redraw }) {
   /** DOC puts some alerts on the next hut along too, so one that names another hut and not this one does not shut it. */
   const aboutOther = (a, h) => !a.title.includes(h.name) && huts.some((x) => x !== h && a.title.includes(x.name));
   const shut = (h) => !!own.get(h.id)?.alerts.some((a) => closedNow(a) && !aboutOther(a, h));
-  return { load, take, shut, atHut, atCamp, atSpot, onWalk, markWalk, onPlan, planSection, view, mark, words, count: (region) => inArea(region).length };
+  return { load, take, shut, atHut, atCamp, atSpot, onWalk, markWalk, onPlan, planSection, atEnd, heard, view, mark, words, count: (region) => inArea(region).length };
 }
