@@ -30,6 +30,7 @@ import { troutSign } from './trout.js';
 import { coastSign, title as coastTitle, what as coastWhat } from './coast.js';
 import { arrows } from './routes.js';
 import { GLOW, createGlow } from './glow.js';
+import { AQUA } from './mapkey.js';
 import { createTurner } from './turn.js';
 import { fit } from './angles.js';
 import { onRest } from './hover.js';
@@ -136,8 +137,8 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     const shift = innerWidth <= 760 ? L.point(0, height() / 2) : L.point(-panel.offsetWidth / 2, 0);
     map.setView(map.unproject(map.project(ll, zoom).add(turner.back(shift)), zoom), zoom, { animate });
   }
-  const line = (pts, { wide = 1, ...opts } = {}) => {
-    L.polyline(pts, { color: '#fff', weight: 8 * wide, opacity: 0.85, interactive: false }).addTo(lines);
+  const line = (pts, { wide = 1, edge = '#fff', ...opts } = {}) => {
+    L.polyline(pts, { color: edge, weight: 8 * wide, opacity: edge === AQUA ? 1 : 0.85, interactive: false }).addTo(lines);
     L.polyline(pts, { color: '#d6400f', weight: 4 * wide, interactive: false, ...opts }).addTo(lines);
   };
 
@@ -145,7 +146,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
   function noTrack(pts) { for (const o of [{ color: '#fff', weight: 5, opacity: 0.7 }, { color: '#4a545c', weight: 3 }]) L.polyline(pts, { ...o, dashArray: '0.1 9', interactive: false }).addTo(lines); }
   function drawLegs(legs, wide = 1) {
     for (const { from: a, to: b, way, tint } of legs) {
-      if (way) for (const p of way.parts) line(p.points, { wide, ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
+      if (way) for (const p of way.parts) line(p.points, { wide, ...(p.guides && { edge: AQUA }), ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
       else noTrack([[a.lat, a.lon], [b.lat, b.lon]]);
     }
   }
@@ -179,8 +180,9 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
   /** The still part of it: a wide soft edge, a white one, and the line. Each is one path, so that where it is walked twice it is no darker. */
   function drawGlow(legs) {
     glow.set(legs); wake();
-    const kinds = { formed: [], route: [], unofficial: [], none: [] };
+    const kinds = { formed: [], route: [], unofficial: [], none: [] }, guides = [];
     for (const { from: a, to: b, way } of legs) {
+      for (const p of way?.parts ?? []) if (p.guides) guides.push(p.points.map((q) => [q[0], q[1]]));
       if (way) for (const p of way.parts) kinds[p.unofficial ? 'unofficial' : p.formed ? 'formed' : 'route'].push(p.points.map((q) => [q[0], q[1]]));
       else kinds.none.push([[a.lat, a.lon], [b.lat, b.lon]]);
     }
@@ -188,6 +190,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     add(tracks, { weight: 34, opacity: 0.2 });
     add(tracks, { weight: 23, opacity: 0.38 });
     add(tracks, { weight: 11, color: '#fff' });
+    add(guides, { weight: 13, color: AQUA });
     add(kinds.formed, { weight: 6.5 });
     add(kinds.route, { weight: 6.5, dashArray: '11 10' });
     add(kinds.unofficial, { weight: 6.5, dashArray: '1 10' });
