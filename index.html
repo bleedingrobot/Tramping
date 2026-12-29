@@ -15,7 +15,7 @@ function askEarly() {
   try {
     if (JSON.parse(localStorage.getItem('lowbattery'))?.on) return; // the 3D map stays shut
     const area = localStorage.getItem('region') || 'tararua', look = JSON.parse(localStorage.getItem('look') || '{}').map;
-    if (/^[a-z-]+$/.test(area)) window.early = Object.fromEntries([`/terrain/${area}-height.png`, `/terrain/${area}-${{ swiss: 'swiss', treasure: 'plain' }[look] ?? 'dawn'}${look === 'treasure' || matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `/range/${area}.json`]
+    if (/^[a-z-]+$/.test(area)) window.early = Object.fromEntries([`/terrain/${area}-height.png`, `/terrain/${area}-${{ swiss: 'swiss', treasure: 'plain' }[look] ?? 'dawn'}${look === 'treasure' || matchMedia('(max-width:760px)').matches ? '' : '2'}.webp`, `/range/${area}.json${window.trackFiles?.[area] ?? ''}`]
       .map((url) => { const file = fetch(url); file.catch(() => {}); return [url, file]; }));
   } catch { /* storage blocked */ }
 }

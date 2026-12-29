@@ -363,6 +363,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 To see what is mapped under other lines, Layers has **GPS recordings** and **Route Guides**. Each hides every copy of its lines: the recorded tramps, their orange and the `walked` kind, or the guided routes and the `guide` kind. Plans still use them. The orange goes off and on with the recordings, as it comes from them.
 
+**Planned tramps.** `src/planned.js`. The switch in Layers, off to begin with, draws every plan still to come in the area in view, each in its own colour, with plans someone has sent that are waiting for an answer. Plans with no date count, and those that are over do not. A tap opens the plan, or a list where several go the same way. They step aside while a page with lines of its own is open, such as one plan. It works offline, but a plan someone sends has to arrive first.
+
 **A track's page.** `src/trackpage.js`. The button in a tapped track's words opens it: the length, highest point and hours each way, how much is walked, DOC's alerts, DOC's walks along it, and the huts and road ends on it. Pieces with one name that carry on from each other are one track, and one with no name is only the piece tapped. Hours for the whole are left out where it branches, loops or is closed, as there is no one way along it. DOC's day walks go by their lines. The site has no lines for DOC's longer trips, so those go by the same name, or are listed apart as going to a hut on the track.
 
 ## Guided routes
@@ -579,6 +581,7 @@ A phone stops a page's downloads when it sleeps or shows another app. `backAgain
 ## Working without reception
 
 - `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
+- A page asks for its tracks by the fingerprint it was built with (`trackFiles`, written into `index.html`). The first opening after an update still has the service worker from before, which would otherwise hand over the old tracks, and new road ends would be joined to nothing.
 - `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one. A download that breaks off waits for the connection and carries on, in the middle of a file if need be. Saved files and tile lists are only opened when a tile is asked for, so keep it that way: reading them all as the site opened took seconds on a phone with the whole country saved.
 - Everything the site ships must be reachable by Download everything: `tests/everything.test.js` fails if a topo pack is left out, or if a folder in `public/` is missing from the list in `vite.config.js`.
 - `src/ahead.js` keeps a ten-day forecast for places spread over the kept areas, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.

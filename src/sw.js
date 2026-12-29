@@ -40,7 +40,19 @@ async function outdated(cache) {
   }
   return old;
 }
+/** A page can ask for the very file it was built with, and just after an update that is not the one this worker knows. */
+async function matching(request, path, print) {
+  const cache = await caches.open('files'), key = `${path}?${print}`, any = { ignoreSearch: true, ignoreVary: true };
+  const saved = await cache.match(key, { ignoreVary: true });
+  if (saved) return saved;
+  const older = await cache.match(path, any), live = fetch(request);
+  if (!older) return live;
+  const slow = new Promise((ok) => setTimeout(ok, 8000, older)); // with barely any reception, tracks from before the update are better than none
+  return Promise.race([live.then((r) => (r.ok ? r : older), () => older), slow]);
+}
 async function kept(request, path) {
+  const asked = new URL(request.url).search.slice(1);
+  if (/^[0-9a-f]{10}$/.test(asked) && asked !== FILES[path]) return matching(request, path, asked);
   const cache = await caches.open('files'), key = `${path}?${FILES[path]}`, any = { ignoreSearch: true, ignoreVary: true };
   const saved = await cache.match(key, { ignoreVary: true });
   if (saved) return saved;

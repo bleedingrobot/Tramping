@@ -1015,8 +1015,8 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   };
   /** The colour of a plan or a tramp on this map style. */
   const wayColour = () => (treasure() ? 0xa3200f : sunny.value ? 0x1b3f8f : 0xffe9b8);
-  /** With `faint` they are thinner and the colour of the walked tracks, so that they fill in the stretches no mapped track covers. */
-  function showTracks(list, faint = false) {
+  /** With `faint` they are thinner and the colour of the walked tracks, so that they fill in the stretches no mapped track covers. legs go over them, as in showPlan. */
+  function showTracks(list, faint = false, legs = []) {
     clearLines();
     if (!region) return;
     for (const points of list) {
@@ -1025,6 +1025,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       addLine(vs, { color: wayColour(), linewidth: 2, opacity: 0.4, depthTest: false });
       addLine(vs, { color: wayColour(), linewidth: 3.5 });
     }
+    drawLegs(legs, 1.5);
   }
   // ---- The plan that is open ----------------------------------------------
   // Its arrows and light are on a canvas over the 3D one, so that nothing under them has to be drawn again.
@@ -1064,11 +1065,15 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     clearLines();
     if (!region) return;
     drawGlow(walk);
+    drawLegs(legs);
+  }
+  /** Many plans at once are seen from further off than one, so theirs are `wide` times the width. */
+  function drawLegs(legs, wide = 1) {
     const color = wayColour(), dash = { dashed: true, dashSize: 260, gapSize: 180 };
     for (const { from: a, to: b, way, tint } of legs) {
-      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
-      if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) }).renderOrder = tint ? 3 : 0; // a climb lies over the plan it is part of
-      else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color, linewidth: 2, depthTest: false, ...dash });
+      if (tint && way) for (const p of way.parts) addLine(trace(p.points), { color: 0xfff8e6, linewidth: 7 * wide, depthTest: false }).renderOrder = 2; // an edge, so that any colour shows on any ground
+      if (way) for (const p of way.parts) addLine(trace(p.points), { color: tint ?? color, linewidth: 4 * wide, depthTest: false, ...(p.unofficial ? { ...dash, dashSize: 50, gapSize: 110 } : p.formed ? {} : { ...dash, dashSize: 150, gapSize: 90 }) }).renderOrder = tint ? 3 : 0; // a climb lies over the plan it is part of
+      else addLine(Array.from({ length: 41 }, (_, i) => place(a.lat + (b.lat - a.lat) * i / 40, a.lon + (b.lon - a.lon) * i / 40, 90)), { color: tint ?? color, linewidth: tint ? 3 : 2, depthTest: false, ...dash }).renderOrder = tint ? 3 : 0;
     }
   }
 

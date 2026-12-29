@@ -104,6 +104,7 @@ import { createMenus } from './menu.js';
 import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trackUnder, trampsAt } from './tap.js';
+import { pieces, plansAt, soonestFirst, toCome } from './planned.js';
 import { createTrackPage } from './trackpage.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
@@ -283,7 +284,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'explore']) $(`t-${t}`).setAttribute('aria-selected', (ui.tab === 'garmin' ? 'tramps' : ui.tab) === t); // Garmin is a page of the Tramps tab
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.path ? trackPage.view(open.path) : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.paper ? paperMaps.view(open.paper) : open?.home ? homeView(open.home) : open?.give ? give.view(open.give) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.steep ? steep.view() : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.path ? trackPage.view(open.path) : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.paper ? paperMaps.view(open.paper) : open?.home ? homeView(open.home) : open?.give ? give.view(open.give) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.steep ? steep.view() : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.planned ? plannedView(open.planned) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView, explore: exploreView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -328,6 +329,16 @@ function go(open, tab = ui.tab) {
 }
 /** The tramps of the area in view, and those filed under another whose map overlaps this one. */
 const trampsHere = () => { const here = hereId(); return state.tramps.filter((t) => t.region === ui.region || t.region === here || crosses(here, t.points)); };
+/** Whether the page that is open has lines of its own on the maps, so that the planned tramps step aside. */
+const ownLines = () => { const o = ui.open; return !!(o?.joining ?? o?.tramp ?? o?.story ?? openPlan() ?? o?.footprint ?? o?.walk ?? o?.path ?? o?.journey ?? o?.araroa ?? o?.stage ?? o?.finish ?? (o?.walked && o.track)); };
+/** The colour of every plan still to come, by its id, with those waiting for an answer. */
+const plansToCome = () => toCome([...state.plans, ...give.waiting()], isoDay(new Date()));
+/** The planned tramps of the area in view, the soonest first: [{ p, tint, legs }]. Another area's show where they cross onto this map, once its tracks are here. */
+function plannedHere() {
+  const here = hereId();
+  return plansToCome().filter(({ p }) => p.region === ui.region || p.region === here || networks[p.region]).map((x) => ({ ...x, legs: planLines(x.p).map((l) => ({ ...l, tint: x.tint })) }))
+    .filter(({ p, legs }) => legs.length && (p.region === ui.region || p.region === here || pieces(legs).some((pts) => crosses(here, pts))));
+}
 function drawLines() {
   const j = ui.open?.joining;
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
@@ -340,7 +351,7 @@ function drawLines() {
   else if (ui.open?.araroa || ui.open?.stage) { map?.showPlan(araroa.lines(ui.open, false)); topo?.showPlan(araroa.lines(ui.open, true)); }
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
-  else show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked);
+  else show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, look.planned ? plannedHere().reverse().flatMap((x) => x.legs) : []); // the soonest on top
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
   steep.drawMarks();
 }
@@ -647,6 +658,15 @@ async function switched(k) {
   if (k === 'recorded') setLook('walked', look.recorded);
   if (k === 'walked' && look.walked) setLook('recorded', true);
   if (k === 'tracks' || k === 'walked' || k === 'recorded') { drawRoutes(); drawLines(); }
+  if (k === 'planned') {
+    drawLines();
+    if (!$('body').contains(document.activeElement)) redrawHere(); // the plans' cards have the colours too
+    if (look.planned) {
+      const n = plannedHere().length;
+      if (!n) toast('No tramps planned here', 'Plans you make for this area will show on the map.');
+      else toast(`${plural(n, 'planned tramp')} here`, ownLines() ? 'They show when you close this page.' : 'Tap one on the map to open it.');
+    }
+  }
   if (k === 'ends') drawEnds();
   if (k === 'old') await switchOld();
   if (k === 'camps') drawCamps();
@@ -732,24 +752,21 @@ function hutView(h) {
 
 // ---- Plans ---------------------------------------------------------------
 const newHuts = (p) => planHuts(p, nearHuts(p.region)).filter((x) => !isBagged(x.hut.id));
+/** The dot of a plan's colour on the maps, while they show them all. */
+const planDot = (p) => { const tint = look.planned && plansToCome().find((x) => x.p.id === p.id)?.tint; return tint ? `<i class="plandot" style="--tint:${tint}"></i>` : ''; };
 function planCard(p) {
   const t = planTotals(p), fresh = newHuts(p).length;
   const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start ? when(p.start) : 'no date yet', fresh && plural(fresh, 'new hut')].filter(Boolean);
-  return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(bits.join(', '))}</small></button>`;
+  return `<button class="trip" ${p.offer ? `data-givelook="${esc(p.offer)}"` : `data-plan="${esc(p.id)}"`}><strong>${planDot(p)}${esc(p.name || 'Untitled plan')}</strong><small>${p.offer ? `Sent by ${esc(p.sender)}. ` : ''}${esc(bits.join(', '))}</small></button>`;
 }
 /** Parts of the site that are hidden, not removed. Set one to true to show it again. */
 const FIND_NEXT = false; // Find my next trip
 const FEWEST_TRIPS = false; // Finish an area: the fewest trips
 const FOOD_AND_FUEL = false; // the Food and fuel page, and the weights on a gear list
 const PLANS_FIRST = 4; // how many plans show before the rest are asked for
-/** Plans still to come first, the soonest at the top, then those with no date, then those that are over. */
-function plansInOrder(list, today = isoDay(new Date())) {
-  const rank = (p) => (!p.start ? 1 : addDays(p.start, p.days.length - 1) >= today ? 0 : 2);
-  return [...list].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? a.start.localeCompare(b.start) : rank(a) === 2 ? b.start.localeCompare(a.start) : 0));
-}
 const tile = (to, icon, name, note = '') => `<button class="lines" ${to}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${name}${note ? `<small>${note}</small>` : ''}</span></button>`;
 function planList() {
-  const mine = plansInOrder(state.plans.filter((p) => p.region === ui.region)), shown = ui.allPlans ? mine : mine.slice(0, PLANS_FIRST), n = alerts.count(ui.region);
+  const mine = soonestFirst(state.plans.filter((p) => p.region === ui.region), isoDay(new Date())), shown = ui.allPlans ? mine : mine.slice(0, PLANS_FIRST), n = alerts.count(ui.region);
   return `${give.inbox()}${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button>
     <h3>Your plans</h3>${shown.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}${mine.length > shown.length ? `<button class="alt" data-allplans>Show all ${mine.length} plans</button>` : ''}
     <h3>Before you go</h3><div class="tiles">
@@ -1083,7 +1100,7 @@ const tell = createTell({ people: () => state.people, newId, keep: () => keep(),
 const give = createGive({
   asMe, account, people: () => state.people, toast, plural, when,
   saveEmail: (email) => { if (!Object.values(state.people).some((x) => x.email.toLowerCase() === email)) { state.people[newId()] = { email, name: '' }; keep(); } },
-  redraw: () => { if (ui.open?.give || (!ui.open && ui.tab === 'plan') || ui.open?.settings === 'links') { if (document.activeElement?.id !== 'give-email') redrawHere(); } else if (ui.open?.plan && !$('body').contains(document.activeElement)) redrawHere(); },
+  redraw: () => { if (look.planned) drawLines(); if (ui.open?.give || (!ui.open && ui.tab === 'plan') || ui.open?.settings === 'links') { if (document.activeElement?.id !== 'give-email') redrawHere(); } else if (ui.open?.plan && !$('body').contains(document.activeElement)) redrawHere(); },
   known: (id) => state.plans.some((p) => p.id === id) || !!state.sync?.[`plan/${id}`], // the second: added, then deleted
   area: (id) => (REGIONS.some((r) => r.id === id) ? areaName(id) : ''),
   add: (p) => { state.plans.unshift(p); keep(); openAPlan(p); },
@@ -2027,7 +2044,7 @@ async function setTopo(on) {
   if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && picker.track(tap), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds(); drawCamps(); drawLand(); drawSignal(); iceAge.changed(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); steep.drawMarks(true); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks(); drawGuided();
@@ -2470,9 +2487,22 @@ function settle(id) {
   ui.gap = at ? id : null; ui.region = at ? nearestArea(at.lat, at.lon) : id; ui.moved = null;
 }
 /** Goes to the area or map sheet a tramp is on, if the panel is not about it already. */
+/** Opens the planned tramp whose line was tapped, or a list to choose from. False if there was none. */
+function pickPlanned({ gap }) {
+  if (!look.planned || ownLines() || ui.open?.groutes || ui.open?.groute || ui.open?.takeout || ui.open?.pin) return false; // the last ones may be half filled in
+  const list = plansAt(plannedHere(), gap);
+  if (!list.length) return false;
+  show('tell');
+  if (list.length > 1) go({ planned: list.map((p) => p.id) }, 'plan'); else if (list[0].offer) give.press({ givelook: list[0].offer }); else openAPlan(list[0]);
+  return true;
+}
+function plannedView(ids) {
+  const list = plansToCome().map((x) => x.p).filter((p) => ids.includes(p.id));
+  return `<button class="back" data-back>All plans</button><h2>Planned along here</h2><p>${list.length === 1 ? 'One planned tramp goes' : `${list.length} planned tramps go`} this way. Choose one to open it.</p>${list.map(planCard).join('')}`;
+}
 /** Opens the tramp whose line was tapped on either map, or a list to choose from where several went the same way. False if there was none to open. */
 function pickTramp(tap) {
-  if (!placer.isPlacing() && picker.track(tap)) return true;
+  if (!placer.isPlacing() && (picker.track(tap) || pickPlanned(tap))) return true;
   const open = ui.open, shown = open?.tramp;
   if (!look.recorded && !shown && !open?.joining) return false; // no tramp is on the map, so the tap is for the track
   const coloured = look.tracks && look.walked;

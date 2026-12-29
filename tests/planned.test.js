@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COLOURS, soonestFirst, pieces, planRank, plansAt, toCome } from '../src/planned.js';
+
+const plan = (id, start, n = 1, region = 'tararua') => ({ id, start, region, days: Array.from({ length: n }, () => ({ legs: [] })) });
+const today = '2026-12-30', ids = (list) => list.map((p) => p.id);
+
+test('a tramp is planned until its last day is over, and with no date yet', () => {
+  assert.deepEqual([plan('a', '2026-12-28', 3), plan('b', '2026-12-28', 2), plan('c', ''), plan('d', '2027-01-04')].map((p) => planRank(p, today)), [0, 2, 1, 0]);
+});
+test('the soonest comes first and the ones that are over last', () => {
+  const list = [plan('old', '2026-11-01'), plan('none', ''), plan('late', '2027-02-01'), plan('soon', '2027-01-01'), plan('older', '2026-10-01')];
+  assert.deepEqual(ids(soonestFirst(list, today)), ['soon', 'late', 'none', 'old', 'older']);
+  assert.deepEqual(ids(toCome(list, today).map((x) => x.p)), ['soon', 'late', 'none']);
+});
+test('plans in one area have colours of their own', () => {
+  const list = toCome([plan('a', '2027-01-01'), plan('b', '2027-01-02', 1, 'ruahine'), plan('c', '2027-01-03')], today);
+  assert.deepEqual(list.map((x) => x.tint), [COLOURS[0], COLOURS[0], COLOURS[1]]);
+  assert.equal(new Set(COLOURS).size, COLOURS.length);
+});
+test('a tap finds every plan along the same track, and none far from it', () => {
+  const from = { lat: 0, lon: 0 }, to = { lat: 1, lon: 1 }, way = (y) => ({ parts: [{ points: [[y, 0], [y, 1]] }] }), gap = (at) => (pts) => Math.abs(pts[0][0] - at);
+  const shown = [{ p: plan('a'), legs: [{ from, to, way: way(0) }] }, { p: plan('b'), legs: [{ from, to, way: way(100) }, { from, to, way: way(3) }] }, { p: plan('c'), legs: [{ from, to, way: way(50) }] }];
+  assert.deepEqual(ids(plansAt(shown, gap(1))), ['a', 'b']);
+  assert.deepEqual(ids(plansAt(shown, gap(50))), ['c']);
+  assert.deepEqual(plansAt(shown, gap(75)), []);
+});
+test('a leg with no mapped track is a straight line', () => {
+  assert.deepEqual(pieces([{ from: { lat: 1, lon: 2 }, to: { lat: 3, lon: 4 }, way: null }]), [[[1, 2], [3, 4]]]);
+});
