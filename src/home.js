@@ -60,6 +60,7 @@ export function homeHtml(data, { outAt = null, changed = 0, now = nzTime() } = {
   return `<article class="hp"><header><h1>${esc(data.name || 'Tramping trip')}</h1><p>${esc([area, last ? `${date(data.start, { day: 'numeric', month: 'long' })} to ${date(addDay(data.start, last), { day: 'numeric', month: 'long', year: 'numeric' })}` : date(data.start)].filter(Boolean).join(', '))}</p></header>
     ${banner(data, outAt, now)}
     <canvas data-way width="1200" height="900" role="img" aria-label="Map of the way"></canvas>
+    ${last && data.total ? `<p class="hp-total"><b>Whole trip</b> ${esc(data.total)}</p>` : ''}
     <ol class="hp-days">${data.days.map((d, i) => `<li${!outAt && addDay(data.start, i) === now.slice(0, 10) ? ' class="today"' : ''}>${d.hut ? picture(d.hut.id) : i === last ? CAR : '<i></i>'}<div><small>${esc(date(addDay(data.start, i)))}</small><b>${esc(d.way)}</b>
       ${d.facts ? `<p>${esc(d.facts)}</p>` : ''}<p>${d.hut ? `Night at ${esc(d.hut.name)}, ${Math.round(+d.hut.alt)} m` : i === last ? `<strong>Due out by ${esc(tellTime(data.due))}</strong>` : ''}</p></div></li>`).join('')}</ol>
     ${outAt ? '' : `<section class="hp-late"><h2>If you have not heard from them</h2><ol><li>From <b>${esc(tellTime(data.due))}</b>, try ringing them.</li><li>At <b>${esc(tellTime(data.alarm))}</b>, call <b>111</b> and ask for the Police.</li><li>Tell them what is on this page: the way, the huts, the car and the beacon.</li></ol>
@@ -87,7 +88,7 @@ export function cleanTrip(d) {
   if (!d || !DAY.test(d.start) || !TIME.test(d.due) || !TIME.test(d.alarm) || !list(d.days).length) return null;
   const spot = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
   return {
-    name: s(d.name, 200), region: s(d.region, 20), start: d.start, due: d.due, alarm: d.alarm, party: s(d.party), contact: s(d.contact), car: s(d.car), notes: s(d.notes),
+    name: s(d.name, 200), region: s(d.region, 20), start: d.start, due: d.due, alarm: d.alarm, party: s(d.party), contact: s(d.contact), car: s(d.car), notes: s(d.notes), total: s(d.total, 500),
     days: list(d.days).slice(0, 60).map((x) => ({ way: s(x?.way, 1000), facts: s(x?.facts, 500), hut: x?.hut ? { id: s(x.hut.id, 100), name: s(x.hut.name, 100), alt: +x.hut.alt || 0 } : null })),
     lines: list(d.lines).map((l) => ({ kind: s(l?.kind, 20), points: list(l?.points).filter(spot) })).filter((l) => l.points.length > 1),
     stops: list(d.stops).filter((p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lon)).map((p) => ({ lat: p.lat, lon: p.lon, name: s(p.name, 100), hut: !!p.hut })),

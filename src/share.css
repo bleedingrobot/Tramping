@@ -10,6 +10,7 @@
 .hp-now{margin:0;padding:18px 22px;background:#14281f;color:#f3e6c4}.hp .hp-now b{display:block;font:700 34px/1.05 var(--h)}.hp .hp-now p{margin:6px 0 0;font-size:18px}
 .hp-now.safe{background:#2f6b3f;color:#fff}.hp-now.late{background:#f3c54b;color:#14281f}.hp-now.alarm{background:#b3200f;color:#fff}
 .hp canvas{display:block;width:100%;height:auto;margin:0}
+.hp .hp-total{margin:18px 22px 0}.hp-total b{display:block;font:700 24px/1.15 var(--h)}
 .hp-days{list-style:none;margin-top:0;margin-bottom:0;padding:0}.hp-days>li{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #d6c79c}
 .hp-days svg{display:block;width:104px;height:104px;border-radius:3px;background:#dcd2ad}.hp-days img,.hp-days i{display:block;width:104px;height:104px;object-fit:cover;border-radius:3px;background:#dcd2ad}.hp-days small{display:block;color:#4b5a45;font-size:15px}.hp-days b{font:700 24px/1.15 var(--h);display:block;margin:1px 0 4px}.hp-days p{margin:0}.hp-days strong{font-weight:600}
 .hp-days .today small::after{content:"Today";margin-left:8px;padding:1px 8px;border-radius:9px;background:#14281f;color:#f3e6c4}
