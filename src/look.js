@@ -34,7 +34,7 @@ export const SWITCHES = [
   ['guided', 'Route Guides on the map', 'Blue-green lines someone has written up, and the few dotted ones from NZ Route Guides. Turn it off to see which tracks are mapped underneath. There are arrows where someone has said which way to go. Close arrows mean one way.'],
   ['old', 'Show old maps', 'A button on the topo map that slides between today and 1939 to 1999. Turning it off also takes the saved ones off this device.'],
   ['ends', 'Road ends on the map', 'A sign at each car park or track start, and the roads to them on the 3D map'],
-  ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite'],
+  ['camps', 'Campsites on the map', 'A tent sign at each DOC campsite, and any you added'],
   ['tides', 'Tide signs on the map', 'A sign at each crossing and beach where the tide decides when you can pass'],
   ['falls', 'Waterfalls', 'A sign at each waterfall on LINZ\'s maps, to tick off when you have been there'],
   ['lost', 'Lost huts', 'A faint sign where a hut used to stand, with its story where there is one'],

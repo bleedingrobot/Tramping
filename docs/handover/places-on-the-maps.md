@@ -1,6 +1,6 @@
 # Places on the maps
 
-README has a section on each. True of nearly all of them, and Claude's choice: no badges, not plan stops, and walking past only suggests a visit, never ticks it. Stories are in our own words with links. Pages were read on 27 December 2026.
+README has a section on each. True of nearly all of them, and Claude's choice: no badges, not plan stops (campsites are), and walking past only suggests a visit, never ticks it. Stories are in our own words with links. Pages were read on 27 December 2026.
 
 ## Lost huts
 - **Missing from today's Topo50 and hut list does not mean gone.** Eight huts were added wrongly and taken off again: Passburn, Mokai, Rainbow, Track Burn, Acton, Mangatutara, Makino Bivouac, Aorere Shelter. Don't add them back. Barretts Hut (Southland) is private and standing. Check Hut Bagger before adding any.
@@ -18,7 +18,7 @@ LINZ seldom says which footbridges swing, so many are just "footbridge". DOC's 2
 From LINZ Topo50, which leaves out small falls and gives no height for about half. The Gazetteer files rapids as waterfalls, so those are left out.
 
 ## Campsites
-DOC's only. Left out on purpose: nohoanga (for Ngāi Tahu whānui) and sites DOC doesn't mark as public.
+The built-in ones are DOC's only. People can add their own (30 December 2026, asked for by James). Left out on purpose: nohoanga (for Ngāi Tahu whānui) and sites DOC doesn't mark as public.
 
 ## Hot springs and swimming spots
 - LAWA's list is not used: its terms need written permission. Don't use it before James2 confirms a yes.

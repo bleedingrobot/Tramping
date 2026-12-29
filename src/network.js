@@ -81,8 +81,8 @@ export function joinCamps(net, camps) {
       const on = nearestOn(e.points, c.lat, c.lon);
       if (on.m < best.m) { best = on; edge = e; }
     }
-    if (!edge) continue;
     const key = `camp ${c.id}`;
+    if (!edge) { if (net.places[c.id] === key) delete net.places[c.id]; continue; } // one of someone's own may have been moved off a track
     net.places[c.id] = key;
     if (!cuts.has(edge)) cuts.set(edge, []);
     cuts.get(edge).push({ key, camp: c, i: best.i, f: best.f, spur: best.m / 1000 });
