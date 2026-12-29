@@ -9,7 +9,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Where this weekend:** the forecast for the next ten days beside the new huts in each area someone would drive to, with the best trips first (`src/where.js`). The areas are chosen on the page and kept on the device only. Nobody's home is asked for or stored.
 - **Finish an area:** the fewest round trips that bag every hut left in an area, each in its own colour on the map, and which huts no trip reaches and why (`src/finish.js`).
 - **Night sky:** the stars, planets, moon and Milky Way over the real hills at any hut, for tonight, any other night or each night of a plan, with when it is dark and when the moon clears the ridge (`src/look/night.js`).
-- **Road ends:** 127 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
+- **Road ends:** 232 car parks and track starts, with directions, access rules, the huts each one leads to and the roads in. They are marked on both maps, and a Drive button opens Google Maps with the way there.
 - **Campsites:** DOC's 324 campsites are marked on both maps, with what is at each one and how to get there. They can be stops in a plan (`src/camps.js`).
 - **Waterfalls:** the ones on LINZ's Topo50 maps, on both maps, with their height and the nearest track, to tick off when you have been (`src/falls.js`).
 - **Swingbridges and cableways:** the footbridges, swingbridges, walkwires and cableways on tracks, with their length and what they cross, to tick off, with badges for the count (`src/bridges.js`).
