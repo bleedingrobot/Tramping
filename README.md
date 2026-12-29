@@ -34,6 +34,7 @@ A hut bagging and tramp planning site for all of New Zealand, on a 3D map of eac
 - **Tramps:** link Garmin to bring them in directly, or add FIT, GPX or zip files. Recordings that follow on from each other over days are joined into one tramp: by themselves when they are added and each starts within 1 km of the last, or after asking when the gap is up to 15 km. Any others can be joined by hand from a tramp's page, by tapping their lines or from a list. A joined tramp can be separated again (`src/join.js`). Huts within 150 m of the track are bagged with the date, legs are timed hut to hut, and each tramp can be replayed as a flyby. **Make a video** asks which photos to put in, up to 30, and keeps the answer with the tramp (`src/look/pick.js`).
 - **Old maps:** a line that slides across the topo map, with 1939, 1969, 1979 or 1999 on one side and today on the other (`src/sweep.js`, `src/old.js`). Today's tracks are left off the old side, and today's huts stay on both, so a hut drawn with no marker has gone. The four home areas are saved with today's maps. The rest of the country is a separate download, asked for in Settings under Maps on this device. The packs share out the tiles where areas overlap, so it is all or nothing. They hold zoom 14 beside huts and tracks only, so elsewhere the closest look comes straight from [MapsPast](https://mapspast.org.nz), with its owner's permission. Where MapsPast has no sheet from a year, the nearest other year that has one shows instead (a 1949 series for most of 1939's gaps), with a dashed line round it and its year on it (`src/data/old-gaps.json`).
 - **Someone at home:** a private link for one person, with the way, the huts, when the party is due out and when to call 111 (`src/home.js`).
+- **Sharing a plan:** sends a copy of a plan to someone else on the site, picked from a list or by email address, for them to add to their own (`src/give.js`).
 - **Tramp stories:** a tramp's words, photos, map and hut stamps as a page to share, or a year of them as an A4 yearbook to print (`src/story.js`, `src/yearbook.js`).
 - **Tracks walked:** every track a recorded tramp has covered turns orange on both maps, with a percentage for each area and what is left of each named track (`src/walked.js`).
 - **Te Araroa:** how much of the national trail the recorded tramps have covered, section by section, on both maps (`src/araroa.js`).
@@ -148,6 +149,14 @@ A plan's link can be emailed (`src/tell.js`). The site sends nothing itself: **W
 "I'm out safe" can be pressed with no reception. It is kept on the device and sent when the site is next open online.
 
 Deploy the function by hand when `supabase/functions/share` changes, with JWT checking off, since readers are not signed in.
+
+## Sharing a plan with someone on the site
+
+`src/give.js`. Share this plan, on a plan's page, sends a copy to other people who sign in to the site: ticked from a list of everyone signed up, or by typing the Google address they use. It waits at the top of their Plan tab until they add it or turn it down, for up to 60 days. An added copy is an ordinary plan of their own, and a change on either side stays there. Sending again offers the new version as another plan. The site sends no email.
+
+`planCopy` picks out what goes: name, area, first day, stops, tracks and hours, and the notes only if ticked. Rescue details, saved people and the gear list never go.
+
+The copies are in `plan_offers`, which no browser can read. The functions in `supabase/migrations/20261229030000_plan_offers.sql` are the only way in. People are who Google says they are (`auth.identities`), because someone can change their own details in `auth.users`. The list gives names, never addresses, and a plan sent to a typed address looks the same to the sender whether or not anyone has signed up with it, until that person adds it. Plan offers are left out of the nightly backup.
 
 ## Garmin link
 
