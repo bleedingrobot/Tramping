@@ -224,6 +224,19 @@ test('a stretch the guide says is slow takes the guide\'s time, in the direction
   assert.equal(all(), once, 'doing it again adds nothing');
 });
 
+test('the Papatahi Crossing takes the hours people need, both ways, and says where they come from', () => {
+  const routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'remutaka'), stops = [...campsOn('remutaka'), ...timeEnds('remutaka')];
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/remutaka.json', import.meta.url))));
+  joinCamps(n, [...stops, ...routeEnds(routes)]);
+  joinRoutes(n, routes, [...huts.filter((h) => h.region === 'remutaka'), ...stops]);
+  useTimes(n, 'remutaka');
+  const road = 'rg-77-7/finish', hut = 'remutaka/wharepapa-hut', far = 'remutaka/papatahi-hut';
+  for (const [a, b, hours] of [[road, hut, 4], [hut, far, 4.5], [road, far, 8.5]]) for (const w of [findWay(n, a, b), findWay(n, b, a)]) {
+    assert.equal(w.hours.toFixed(1), hours.toFixed(1), `${a} to ${b}`);
+    assert.equal(timedBy(w), 'times from the track sign and from past parties on the Papatahi Crossing');
+  }
+});
+
 test('McGregor Bivvy is reached from the main ridge, and Mitre Flats Hut from Blue Range over Te Mara', () => {
   const routes = given.map(cleanRoute).map(facing), near = huts.filter((h) => h.region === 'tararua'), n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))));
   joinCamps(n, routeEnds(routes));
