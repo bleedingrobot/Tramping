@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
+const fingerprint = (data) => createHash('sha256').update(data).digest('hex').slice(0, 10);
 // Writes dist/sw.js from src/sw.js, with the names of the built files filled in so the site opens offline.
 const serviceWorker = {
   name: 'service-worker',
@@ -12,7 +13,7 @@ const serviceWorker = {
       const found = existsSync(`public/${dir}`) ? readdirSync(`public/${dir}`, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()) : [];
       for (const f of found.map((x) => `${x.parentPath}/${x.name}`).sort()) {
         const data = readFileSync(f);
-        list[f.replace(/^public/, '')] = [createHash('sha256').update(data).digest('hex').slice(0, 10), data.length];
+        list[f.replace(/^public/, '')] = [fingerprint(data), data.length];
       }
     }
     this.emitFile({ type: 'asset', fileName: 'files.json', source: JSON.stringify(list) });
@@ -37,5 +38,15 @@ const mapFirst = {
     },
   },
 };
+// Which file of tracks each area's page was built with, as { id: '?fingerprint' }, so that a page never uses tracks from before an update.
+const trackFiles = {
+  name: 'track-files',
+  apply: 'build',
+  transformIndexHtml(_, { path }) {
+    if (path !== '/index.html') return [];
+    const all = Object.fromEntries(readdirSync('public/range').filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), `?${fingerprint(readFileSync(`public/range/${f}`))}`]));
+    return [{ tag: 'script', children: `trackFiles=${JSON.stringify(all)}`, injectTo: 'head-prepend' }];
+  },
+};
 // share.html is the page a shared link opens. It is small, and never loads the 3D map or anyone's record.
-export default { plugins: [mapFirst, serviceWorker], build: { rollupOptions: { input: ['index.html', 'share.html'] } } };
+export default { plugins: [mapFirst, trackFiles, serviceWorker], build: { rollupOptions: { input: ['index.html', 'share.html'] } } };

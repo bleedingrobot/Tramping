@@ -581,6 +581,7 @@ A phone stops a page's downloads when it sleeps or shows another app. `backAgain
 ## Working without reception
 
 - `src/sw.js` keeps the site itself, one version back, and every file in `public/terrain`, `public/art`, `public/range` and `public/names` for the kept areas. The build lists those by fingerprint in `/files.json`, so only what changes is fetched again. Data imported by the code comes along with it.
+- A page asks for its tracks by the fingerprint it was built with (`trackFiles`, written into `index.html`). The first opening after an update still has the service worker from before, which would otherwise hand over the old tracks, and new road ends would be joined to nothing.
 - `src/packs.js` keeps the topo maps in IndexedDB. Each area has its own edition, and a new one is saved in full before it replaces the old one. A download that breaks off waits for the connection and carries on, in the middle of a file if need be. Saved files and tile lists are only opened when a tile is asked for, so keep it that way: reading them all as the site opened took seconds on a phone with the whole country saved.
 - Everything the site ships must be reachable by Download everything: `tests/everything.test.js` fails if a topo pack is left out, or if a folder in `public/` is missing from the list in `vite.config.js`.
 - `src/ahead.js` keeps a ten-day forecast for places spread over the kept areas, and the river levels. They refresh every three hours while the site is open with a connection. `savedNow()` gives the saved weather for this hour.
