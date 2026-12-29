@@ -305,3 +305,15 @@ test('the central and northern Ruahine joins up, by the short ways and not long 
   }
   for (const [a, b, hours] of [['triangle-hut', 'iron-gate-hut', 2.5], ['north-block-road', 'hinerua-hut', 6], ['waterfall-hut', 'smiths-stream-hut', 7.5], ['iron-bark-hut', 'colenso-hut', 5.5], ['barlow-hut', 'upper-makaroro-hut', 5]]) assert.equal(findWay(n, at(a), at(b)).hours.toFixed(1), hours.toFixed(1), `${a} to ${b}`);
 });
+
+test('Island Forks Hut is reached up the river from Waitewaewae Hut, and over the tops from the Mick Track', () => {
+  const routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'tararua'), near = huts.filter((h) => h.region === 'tararua'), hut = 'tararua/island-forks-hut';
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/tararua.json', import.meta.url))));
+  const roads = roadPlaces(n, 'tararua', near, JSON.parse(readFileSync(new URL('../src/data/roadends.json', import.meta.url))));
+  joinCamps(n, [...campsOn('tararua'), ...routeEnds(routes)]); joinRoutes(n, routes, near);
+  const river = findWay(n, 'tararua/waitewaewae-hut', hut);
+  assert.ok(river.km < 7 && Math.abs(river.hours - 2.5) < 0.4, `a party took 2 h 30, not ${river.hours}`);
+  const west = findWay(n, hut, 'rg-2659-2/finish');
+  assert.ok(west.up > 500 && west.up > west.down, 'up to Mick');
+  assert.ok(roads.some((r) => findWay(n, r.id, hut)?.names.includes('Mick Track')), 'and from a road by the Mick Track');
+});
