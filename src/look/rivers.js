@@ -23,12 +23,18 @@ export function bend(line) {
   return out;
 }
 
+/** The same for a creek, a small stream that scripts/creeks.py adds so that its name has a line to lie on: no kind, and in 1/10,000 of a degree. */
+export const unpackCreek = (line) => unpack([1, ...line.map((v) => v * 10)]);
+
+const CREEKS_TO = 26000; // metres: creeks fade out by here, as thousands of them would cover the hills, and their names are only read from close by
+
 export function createRivers({ scene, sky, heightAt, lift, small }) {
   const u = {
     t: { value: 0 }, view: { value: 1 }, ink: { value: new THREE.Vector3() }, glint: { value: new THREE.Vector3() }, high: { value: 1 }, solid: { value: 1 },
     haze: { value: new THREE.Color() }, fogNear: { value: 1 }, fogFar: { value: 2 },
   };
-  const mat = new THREE.ShaderMaterial({
+  const water = (creek) => new THREE.ShaderMaterial({
+    defines: creek ? { CREEK: '', HEAD: '250.0' } : { HEAD: '900.0' }, // HEAD: metres it fades in over at the top
     transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: u,
     vertexShader: `attribute vec4 way; attribute float wide; uniform float view, high; varying float along, side, far, bed;
       void main(){ vec4 mid = modelViewMatrix * vec4(position, 1.0); far = -mid.z;
@@ -49,27 +55,32 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
         vec3 c = mix(ink * (0.9 + 0.2 * r), glint, shine * 0.85);
         c = mix(c, haze, smoothstep(fogNear, fogFar, far));
         float edge = 1.0 - smoothstep(0.55, 1.0, abs(side));
-        gl_FragColor = vec4(c, edge * solid * (0.72 + 0.28 * shine) * smoothstep(0.0, 900.0, along));
+        gl_FragColor = vec4(c, edge * solid * (0.72 + 0.28 * shine) * smoothstep(0.0, HEAD, along));
+        #ifdef CREEK
+        gl_FragColor.a *= 1.0 - smoothstep(${(CREEKS_TO * 0.6).toFixed(1)}, ${CREEKS_TO.toFixed(1)}, far);
+        #endif
         #include <colorspace_fragment>
       }`,
   });
-  let mesh = null, on = false, region = null, ticket = 0, style = 'dawn', since = 0, stirred = performance.now();
+  const mat = water(false), creekMat = water(true);
+  let mesh = null, creeks = null, on = false, region = null, ticket = 0, style = 'dawn', since = 0, stirred = performance.now();
   for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(e, (x) => { if (!x.target.closest?.('#panel')) stirred = performance.now(); }, { passive: true, capture: true });
 
-  function build(lines) {
+  /** lines: [big, points]. Creeks are bent less and have fewer points, as there are so many. */
+  function build(lines, creek) {
     const pos = [], way = [], wide = [], index = [];
     for (const line of lines) {
-      const big = line[0] === 2, pts = [];
+      const [big, points] = line, pts = [], step = creek ? 120 : STEP, laid = points.map(([lat, lon]) => toWorld(region, lat, lon));
       let last = null;
-      for (const p of bend(bend(unpack(line).map(([lat, lon]) => toWorld(region, lat, lon))))) {
-        if (last) { const n = Math.ceil(Math.hypot(p.x - last.x, p.z - last.z) / STEP); for (let k = 1; k < n; k++) pts.push({ x: last.x + (p.x - last.x) * k / n, z: last.z + (p.z - last.z) * k / n }); }
+      for (const p of creek ? bend(laid) : bend(bend(laid))) {
+        if (last) { const n = Math.ceil(Math.hypot(p.x - last.x, p.z - last.z) / step); for (let k = 1; k < n; k++) pts.push({ x: last.x + (p.x - last.x) * k / n, z: last.z + (p.z - last.z) * k / n }); }
         pts.push(p); last = p;
       }
       let d = 0;
       pts.forEach((p, i) => {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
         if (i) d += Math.hypot(p.x - a.x, p.z - a.z);
-        const y = heightAt(p.x, p.z) * lift + 9, w = big ? 9 + 17 * Math.min(1, d / 30000) : 5 + 5 * Math.min(1, d / 12000), n = pos.length / 3;
+        const y = heightAt(p.x, p.z) * lift + 9, w = big ? 9 + 17 * Math.min(1, d / 30000) : (creek ? 4 : 5) + 5 * Math.min(1, d / 12000), n = pos.length / 3;
         for (const s of [-1, 1]) { pos.push(p.x, y, p.z); way.push(-dz / l, dx / l, s, d); wide.push(w); }
         if (i) index.push(n - 2, n - 1, n, n, n - 1, n + 1);
       });
@@ -81,16 +92,16 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
     g.setIndex(index);
     return g;
   }
-  function drop() { if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; } }
+  function drop() { for (const m of [mesh, creeks]) if (m) { scene.remove(m); m.geometry.dispose(); } mesh = creeks = null; }
   async function draw() {
     const mine = ++ticket;
     drop();
     if (!on || !region) return;
-    const { streams = [] } = await loadRange(region.id);
+    const { streams = [], creeks: small = [] } = await loadRange(region.id);
     if (mine !== ticket) return;
-    mesh = new THREE.Mesh(build(streams), mat);
-    mesh.frustumCulled = false; mesh.renderOrder = -2;
-    scene.add(mesh);
+    const lay = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -2; scene.add(o); return o; };
+    mesh = lay(build(streams.map((l) => [l[0] === 2, unpack(l)]), false), mat);
+    if (small.length) creeks = lay(build(small.map((l) => [false, unpackCreek(l)]), true), creekMat);
   }
 
   /** The water's colours for the light there is now. */
@@ -116,6 +127,7 @@ export function createRivers({ scene, sky, heightAt, lift, small }) {
     /** Called just before each picture. */
     ready(camera, h) {
       if (!mesh) return;
+      if (creeks) creeks.visible = camera.position.y - Math.max(0, heightAt(camera.position.x, camera.position.z)) * lift < CREEKS_TO; // none is near enough to see from higher up
       u.view.value = Math.tan(camera.fov * Math.PI / 360) * 2 / h;
       u.haze.value.copy(scene.fog.color); u.fogNear.value = scene.fog.near; u.fogFar.value = scene.fog.far;
       dye();

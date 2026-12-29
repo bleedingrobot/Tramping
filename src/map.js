@@ -692,10 +692,15 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     return wide > TALES_FROM ? tales.filter((p) => (p.h.id === openEnd || p.sort === 'step') && aim(p)) : tales.filter((p) => (p.show = aim(p) && (p.d < reach * (p.sign.on ? 1.05 : 1) || p.h.id === openEnd || p.sort === 'step'))); // one too far off must not be drawn at all
   }
   // ---- The names of rivers, lakes and the sea ------------------------------
-  let waters = [], close = [], closeTo = null; // all of them, those within reading distance, and where the view was when they were sorted out
+  let waters = [], roadsWritten = 0, close = [], closeTo = null; // all of them, those within reading distance, and where the view was when they were sorted out
   function setWaters(list) {
-    waters.forEach((p) => p.el?.remove());
-    waters = list.map((w) => ({ w, el: null, state: fresh(), up: false }));
+    rename(waters.filter((p) => p.w.kind !== 'road'), list);
+  }
+  /** Takes some names down and puts others up. */
+  function rename(old, list) {
+    old.forEach((p) => p.el?.remove());
+    const gone = new Set(old);
+    waters = waters.filter((p) => !gone.has(p)).concat(list.map((w) => ({ w, el: null, state: fresh(), up: false })));
     closeTo = null; dirty = true;
   }
   /** There are thousands, so only the ones near enough to read are looked at, and those are sorted out again once the view has moved a little. */
@@ -705,6 +710,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     closeTo = { at: c.clone(), wide, laid };
     const slack = wide * 0.05;
     close = waters.filter((p) => {
+      if (p.w.region && p.w.region !== region.id) return p.up; // a road that is only drawn on another area's map
       if (p.laid !== laid) {
         if (!p.region) Object.assign(p, toWorld(region, p.w.lat, p.w.lon)); else if (p.region !== region) carry(p, p.region, region); // quicker than from the start
         p.region = region; p.laid = laid; p.at = null;
@@ -730,7 +736,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       const d = p.at.distanceTo(camera.position);
       V.copy(p.at).project(camera);
       const x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
-      if (V.z >= 1 || d > readFrom(p.w) || d > scene.fog.far * 0.8 || x < view.left || x > view.w || y < 0 || y > view.h - view.bottom) { away.push(p); continue; }
+      if (V.z >= 1 || d > readFrom(p.w) || d > scene.fog.far * 0.8 || x < view.left || x > view.w || y < 0 || y > view.h - view.bottom || (p.w.region && p.w.region !== region.id)) { away.push(p); continue; }
       let deg = 0;
       if (p.w.turn !== null) {
         const a = p.w.turn * Math.PI / 180, l = d * 0.02;
@@ -787,8 +793,11 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       p.el.style.zIndex = p.h.id === openEnd ? 9999 : p.sort === 'step' ? 5000 - p.h.no : p.h.own ? 5500 : Math.max(1, 4000 - Math.round(p.d / 40));
     }
   }
-  /** roads: [{region, surface, points}], drawn on the ground under the rivers and tracks. */
-  function setRoads(list) { roads = list; drawRoads(); }
+  /** list: [{region, surface, points}], drawn on the ground under the rivers and tracks. named: their names, from roadNames in waters.js. */
+  function setRoads(list, named = []) {
+    roads = list; drawRoads();
+    if (named.length !== roadsWritten) { roadsWritten = named.length; rename(waters.filter((p) => p.w.kind === 'road'), named); } // areas only ever add theirs, or all go
+  }
   function drawRoads() {
     tarmac.forEach((l) => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
     tarmac = [];
