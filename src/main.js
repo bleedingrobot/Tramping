@@ -811,9 +811,10 @@ function peekView(p) {
   const t = planTotals(p), end = planEnds(p);
   const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum">${esc(dayFacts(p, i))}</small><small class="waysum warned">${dusk(p, i, t.days[i])}</small>
     <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}<small>${wayNote(l, p.region)}</small></li>`).join('')}</ol></div>`).join('');
-  return `<button class="back" data-unpeek>Other trips</button><h2>${esc(p.name)}</h2>
-    ${planSummary(p)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}
-    <button class="go" data-keeptrip>Save as a plan</button><button class="alt" data-unpeek>Not this one</button>`;
+  const { offer, sender } = ui.open; // someone else's plan, not one the site suggests
+  return `<button class="back" data-unpeek>${offer ? 'All plans' : 'Other trips'}</button><h2>${esc(p.name || 'Untitled plan')}</h2>
+    ${offer ? `<p>${esc(sender)} has sent you this plan.${p.start ? ` It starts on ${esc(when(p.start))}.` : ''} Add it to get your own copy to change.</p>` : ''}${planSummary(p)}${alertsOn(p)}${tides.onPlan(p)}${pinsOn(p)}${days}${end}${offer && p.notes ? `<h3>Notes</h3><p style="white-space:pre-line">${esc(p.notes)}</p>` : ''}
+    ${offer ? `<button class="go" data-giveadd="${esc(offer)}">Add to my plans</button><button class="alt" data-giveno="${esc(offer)}">No thanks</button>` : `<button class="go" data-keeptrip>Save as a plan</button><button class="alt" data-unpeek>Not this one</button>`}`;
 }
 function keepTrip() {
   const p = ui.open.peek;
@@ -1083,7 +1084,13 @@ const give = createGive({
   known: (id) => state.plans.some((p) => p.id === id) || !!state.sync?.[`plan/${id}`], // the second: added, then deleted
   area: (id) => (REGIONS.some((r) => r.id === id) ? areaName(id) : ''),
   add: (p) => { state.plans.unshift(p); keep(); openAPlan(p); },
+  box: $('gift'),
+  busy: () => document.hidden || Object.values(COVERS).some(([up]) => up()) || !!document.activeElement?.matches('input,textarea,select'),
+  look: async (p, offer, sender) => { if (p.region !== ui.region) await setRegion(p.region); go({ peek: p, offer, sender }, 'plan'); show('frame', planLines(p).flatMap((x) => [[x.from.lat, x.from.lon], [x.to.lat, x.to.lon]])); },
+  left: () => { if (ui.open?.offer || !ui.open) go(null, 'plan'); },
+  picture: (id) => { const r = REGIONS.find((x) => x.id === id); return r && r.poster !== false ? `/art/posters/${id}.webp` : ''; },
 });
+$('gift').onclick = (e) => { const b = e.target.closest('button'); if (b) give.press(b.dataset); };
 const PHONE = matchMedia('(pointer:coarse)').matches;
 /** What still stops the email being written, and where on the page to put it right, or null. */
 function homeStop(p) {
@@ -2551,7 +2558,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('getall' in d) return getEverything();
   if ('keepall' in d) return keepArea(SHEETS.map((r) => r.id), true);
   if ('back' in d) return go((ui.open?.tramp || ui.open?.areas || ui.open?.ready || ui.open?.rock || ui.open?.signal || ui.open?.steep || ui.open?.sos || ui.open?.iceage) && ui.open.from ? ui.open.from : null);
-  if ('unpeek' in d) return go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
+  if ('unpeek' in d) return ui.open.offer ? go(null, 'plan') : go(ui.open.from ?? { next: true }, ui.open.from?.check ? ui.tab : 'plan');
   if ('keeptrip' in d) return keepTrip();
   if (d.map) { if (d.map === 'sun' || d.map === 'treasure') skybar.toggle(false); setLook('map', d.map); sunButton(); await map?.setStyle(look.map, look.names); draw(); return drawLines(); }
   if ('land' in d) return go({ land: true }, 'plan');
@@ -3038,7 +3045,7 @@ const COVERS = {
   around: [() => !$('around').hidden, () => $('around').querySelector('.shut').click()], night: [() => !$('night').hidden, () => $('night').querySelector('.shut').click()],
   same: [() => !$('same').hidden, () => thenNow.shut()], film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
   saver: [() => document.body.classList.contains('saving'), () => saver.stop()], menu: [() => menu.isOpen(), () => menu.close()], placing: [() => placer.isPlacing(), () => placer.choose(null)], picking: [() => picker.isOn(), () => picker.stop()],
-  tour: [() => tour.isOn(), () => tour.shut()],
+  tour: [() => tour.isOn(), () => tour.shut()], gift: [() => $('gift').open, () => $('gift').close()],
 };
 let wasTopo = false;
 const trail = createTrail({
@@ -3065,7 +3072,7 @@ $('body').addEventListener('scroll', () => trail.scrolled($('body').scrollTop), 
 let settling;
 const watchCovers = new MutationObserver(() => { clearTimeout(settling); settling = setTimeout(trail.note, 60); }); // once all of a change is in
 watchCovers.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-for (const id of ['viewer', 'reader', 'same', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu', 'tour']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
+for (const id of ['viewer', 'reader', 'same', 'around', 'night', 'film', 'saver', 'layermenu', 'moremenu', 'tour', 'gift']) watchCovers.observe($(id), { attributes: true, attributeFilter: ['open', 'hidden'] });
 
 // ---- The welcome tour --------------------------------------------------------
 const TOURED = 'toured';

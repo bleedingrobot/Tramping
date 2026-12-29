@@ -154,6 +154,8 @@ Deploy the function by hand when `supabase/functions/share` changes, with JWT ch
 
 `src/give.js`. Share this plan, on a plan's page, sends a copy to other people who sign in to the site: ticked from a list of everyone signed up, or by typing the Google address they use. It waits at the top of their Plan tab until they add it or turn it down, for up to 60 days. An added copy is an ordinary plan of their own, and a change on either side stays there. Sending again offers the new version as another plan. The site sends no email.
 
+When someone opens the site and a plan is waiting, a pop-up (`#gift`) shows who sent it. **See the plan** opens a page to look it over before adding it. It comes up once per plan on each device, and waits while a flyby, the tour or anything else has the screen.
+
 `planCopy` picks out what goes: name, area, first day, stops, tracks and hours, and the notes only if ticked. Rescue details, saved people and the gear list never go.
 
 The copies are in `plan_offers`, which no browser can read. The functions in `supabase/migrations/20261229030000_plan_offers.sql` are the only way in. People are who Google says they are (`auth.identities`), because someone can change their own details in `auth.users`. The list gives names, never addresses, and a plan sent to a typed address looks the same to the sender whether or not anyone has signed up with it, until that person adds it. Plan offers are left out of the nightly backup.
