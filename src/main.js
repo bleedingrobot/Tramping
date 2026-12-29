@@ -101,7 +101,7 @@ import { createSos } from './sos.js';
 import { createMenus } from './menu.js';
 import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
-import { trampsAt } from './tap.js';
+import { trackUnder, trampsAt } from './tap.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
@@ -1378,6 +1378,11 @@ async function tapGround(tap) {
   const mine = ++taps;
   if (pickTramp(tap)) return;
   const { lat, lon, reach } = tap;
+  if (!flat() && !placer.isPlacing() && !picker.isOn()) { // the topo map's lines take their own taps
+    const label = trackLabel(tap);
+    map.tell(lat, lon, label);
+    if (label) return;
+  }
   if (!(look.land || look.rock || look.signal || look.iceage || look.steep) || placer.isPlacing() || picker.isOn()) return;
   const which = flat() ? topo : map, lot = look.land ? access.spot(landAt([...lands.values()].filter(Boolean), lat, lon, reach), lat, lon) : '', bars = look.signal ? signal.spot([...signals.values()].filter(Boolean), lat, lon) : '', cold = look.iceage ? await iceAge.spot(lat, lon) : '', incline = look.steep ? steep.spot(lat, lon) : '', soon = cold + lot + incline + bars;
   if (mine !== taps) return;
@@ -1386,6 +1391,11 @@ async function tapGround(tap) {
   if (mine === taps && !placer.isPlacing() && look.rock && rock) which.tell(lat, lon, soon + rock); else if (mine === taps && !soon) which.tell();
 }
 let taps = 0;
+/** What the guided route or track under a tap on the 3D map is, as the topo map says it. */
+function trackLabel({ gap }) {
+  const here = hereId(), shown = leading.filter((r) => { const m = r.points[r.points.length >> 1]; return onMap(here, m[0], m[1]); });
+  return trackUnder(shown, painting, gap)?.label;
+}
 // ---- Phone signal ----------------------------------------------------------
 const signal = createSignal({ esc, when, look }), signals = new Map(); // area -> its signal, or null if it did not load
 const signalOn = (p) => { if (!signals.has(p.region)) needSignal(p.region); return signal.onPlan(signals.get(p.region), planLegs(p), p.days.length); };
@@ -1513,7 +1523,11 @@ async function recolour() {
 }
 // ---- Guided routes ---------------------------------------------------------
 const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped ? { mapped: net.mapped.has(r.id), there: findWay(net, `${r.id}/start`, `${r.id}/finish`), back: findWay(net, `${r.id}/finish`, `${r.id}/start`) } : null; } });
-const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
+let leading = []; // the guided routes on the maps
+const drawGuided = () => {
+  leading = look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : [];
+  show('setGuided', leading);
+};
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
   if (!r) return;
@@ -1562,7 +1576,7 @@ async function addHeights(rec) {
   const close = courseOf([{ from: { id: 1, lat: rec.points[0][0], lon: rec.points[0][1] }, to: { id: 2 }, leg: {}, way: { parts: [{ points: rec.points }] } }]).points; // far points would miss the hills between them
   rec.points = close.map((p) => [p[0], p[1], heightIn(grid, regionById(id), p[0], p[1])]);
 }
-$('topobox').addEventListener('click', (e) => { const id = e.target.closest('[data-groute]')?.dataset.groute; if (id) openRoute(guided.find(id)); });
+for (const box of ['marks', 'topobox']) $(box).addEventListener('click', (e) => { const id = e.target.closest('[data-groute]')?.dataset.groute; if (id) { map?.tell(); openRoute(guided.find(id)); } });
 const kms = (n) => (n > 0 && n < 9.95 ? n.toFixed(1) : Math.round(n).toLocaleString('en-NZ'));
 const walkedSay = () => { const w = networks[ui.region] && walkedOf(networks[ui.region], recordings()); return w ? `${percent(w.done, w.km)}% of ${areaName(ui.region)}` : ''; };
 const walkedButton = () => (state.tramps.length ? `<button class="lines" data-walked><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 21c9 0 5-9 13-9s4 8 12 6 4-13 17-15M3 21h.01M45 3h.01"/></svg><span>Tracks walked<small id="walkedsay">${esc(walkedSay())}</small></span></button>` : '');
