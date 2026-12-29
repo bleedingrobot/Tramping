@@ -108,7 +108,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   async function add(kind) {
     const from = ui.open, near = from?.near ?? null, phone = matchMedia('(pointer:coarse)').matches;
     const here = phone ? position() : null;
-    let at = await placer.open({ top: box(kind), put: 'Put it here', at: near, here: near ? null : here });
+    let at = await placer.open({ top: box(kind), put: 'Put it here', at: near, still: !near, here: near ? null : here });
     if (at === undefined) { // no topo map on this device, so the best there is is where the person stands
       toast('Finding where you are', 'The topo map is not on this device, so the note goes where you are now.');
       at = await (here ?? position());
