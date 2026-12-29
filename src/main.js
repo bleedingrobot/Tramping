@@ -36,7 +36,7 @@ import { createSaver } from './look/saver.js';
 import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, isIn, joinDays, thin } from './tracks.js';
-import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts } from './analyse.js';
+import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts, hutsPassed, hutLine } from './analyse.js';
 import { account, startSync, syncNow, syncSoon, holdSync, unsent, signIn, signOut, callGarmin, asMe } from './sync.js';
 import { createGarmin } from './garmin.js';
 import { suggestTrips } from './suggest.js';
@@ -106,7 +106,7 @@ import { createMenus } from './menu.js';
 import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trackUnder, trampsAt } from './tap.js';
-import { pieces, plansAt, soonestFirst, toCome } from './planned.js';
+import { pieces, plansAt, soonestFirst, toCome, WALKING, picked } from './planned.js';
 import { createTrackPage } from './trackpage.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
@@ -762,9 +762,9 @@ const newHuts = (p) => planHuts(p, nearHuts(p.region)).filter((x) => !isBagged(x
 /** The dot of a plan's colour on the maps, while they show them all. */
 const planDot = (p) => { const tint = look.planned && plansToCome().find((x) => x.p.id === p.id)?.tint; return tint ? `<i class="plandot" style="--tint:${tint}"></i>` : ''; };
 function planCard(p) {
-  const t = planTotals(p), fresh = newHuts(p).length;
+  const t = planTotals(p), fresh = newHuts(p).length, past = hutsPassed(planLegs(p), nearHuts(p.region));
   const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start ? when(p.start) : 'no date yet', fresh && plural(fresh, 'new hut')].filter(Boolean);
-  return `<button class="trip" ${p.offer ? `data-givelook="${esc(p.offer)}"` : `data-plan="${esc(p.id)}"`}><strong>${planDot(p)}${esc(p.name || 'Untitled plan')}</strong><small>${p.offer ? `Sent by ${esc(p.sender)}. ` : ''}${esc(bits.join(', '))}</small></button>`;
+  return `<button class="trip" ${p.offer ? `data-givelook="${esc(p.offer)}"` : `data-plan="${esc(p.id)}"`}><strong>${planDot(p)}${esc(p.name || 'Untitled plan')}</strong><small>${p.offer ? `Sent by ${esc(p.sender)}. ` : ''}${esc(bits.join(', '))}</small>${past.length ? `<small class="onhuts">${past.length > 1 ? 'Huts' : 'Hut'}: ${esc(hutLine(past))}</small>` : ''}</button>`;
 }
 /** Parts of the site that are hidden, not removed. Set one to true to show it again. */
 const FIND_NEXT = false; // Find my next trip
@@ -772,10 +772,22 @@ const FEWEST_TRIPS = false; // Finish an area: the fewest trips
 const FOOD_AND_FUEL = false; // the Food and fuel page, and the weights on a gear list
 const PLANS_FIRST = 4; // how many plans show before the rest are asked for
 const tile = (to, icon, name, note = '') => `<button class="lines" ${to}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${name}${note ? `<small>${note}</small>` : ''}</span></button>`;
+const PLANS_TO_SORT = 3; // how many plans an area has before there is a filter above them
+/** What the plans of this area are filtered by. It is not kept, and another area starts with none. */
+function planPick() {
+  const pick = ui.planPick?.region === ui.region ? ui.planPick : {};
+  return { pick, on: !!(pick.days || pick.walking || pick.only) };
+}
+function planFilter(mine, pick) {
+  const long = [...new Set([...mine.map((p) => p.days.length), ...(pick.days ? [+pick.days] : [])])].sort((a, b) => a - b);
+  const box = (key, label, any, list) => `<select data-planpick="${key}" aria-label="${label}"${pick[key] ? ' class="on"' : ''}><option value="">${any}</option>${list.map(([v, words]) => `<option value="${v}"${pick[key] === `${v}` ? ' selected' : ''}>${words}</option>`).join('')}</select>`;
+  return `<div class="planpick">${box('days', 'Number of days', 'Any days', long.map((n) => [n, plural(n, 'day')]))}${box('walking', 'Walking time', 'Any hours', WALKING)}${box('only', 'Huts and dates', 'All plans', [['new', 'New huts'], ['dated', 'Date set'], ['undated', 'No date yet']])}</div>`;
+}
 function planList() {
-  const mine = soonestFirst(state.plans.filter((p) => p.region === ui.region), isoDay(new Date())), shown = ui.allPlans ? mine : mine.slice(0, PLANS_FIRST), n = alerts.count(ui.region);
+  const mine = soonestFirst(state.plans.filter((p) => p.region === ui.region), isoDay(new Date())), n = alerts.count(ui.region);
+  const { pick, on } = planPick(), some = on ? mine.filter((p) => picked(pick, { days: p.days.length, hours: planTotals(p).total, fresh: newHuts(p).length, dated: !!p.start })) : mine, shown = ui.allPlans || on ? some : some.slice(0, PLANS_FIRST);
   return `${give.inbox()}${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button><div class="pick" style="margin-top:8px"><button class="alt" data-addend>Add a road end</button><button class="alt" data-addcamp>Add a campsite</button></div>
-    <h3>Your plans</h3>${shown.map(planCard).join('') || '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>'}${mine.length > shown.length ? `<button class="alt" data-allplans>Show all ${mine.length} plans</button>` : ''}
+    <h3>Your plans</h3>${mine.length >= PLANS_TO_SORT || on ? planFilter(mine, pick) : ''}${on ? `<p class="picked" role="status">${some.length ? `${some.length} of ${plural(mine.length, 'plan')}` : 'No plans match.'} <button class="link inline" data-unpick>Show them all</button></p>` : ''}${shown.map(planCard).join('') || (on ? '' : '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>')}${some.length > shown.length ? `<button class="alt" data-allplans>Show all ${mine.length} plans</button>` : ''}
     <h3>Before you go</h3><div class="tiles">
       ${tile('data-alerts', '<path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17v.3"/>', 'DOC alerts', n ? `${n} here` : '')}
       ${tile('data-ready', '<path d="M8 8V5.5a4 4 0 0 1 8 0V8M5 21V11a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10zM9 21v-6h6v6"/>', 'Get ready to go')}
@@ -1752,6 +1764,7 @@ function need(id) {
       tellWalked();
       const open = ui.open;
       if ((open?.hut || open?.camp || open?.walked || open?.tramp || open?.ends || open?.end || open?.next || open?.finish || open?.footprint || openPlan()) && !$('body').contains(document.activeElement)) { const at = $('body').scrollTop; draw(); $('body').scrollTop = at; } else listPlaces(openPlan()?.region ?? ui.region);
+      if (!open && ui.tab === 'plan') redrawHere(); // the plans' cards name the huts along the tracks
       drawLines();
     });
     loading.set(id, job);
@@ -2786,6 +2799,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('wxnew' in d) return forecast.load(ui.region, true);
   if (d.plan) return openAPlan(byId(state.plans, d.plan));
   if ('newplan' in d) return createPlan();
+  if ('unpick' in d) { ui.planPick = null; redrawHere(); return $('body').querySelector('[data-planpick]')?.focus({ preventScroll: true }); }
   if ('allplans' in d) { ui.allPlans = true; return redrawHere(); }
   if (d.jump) { $(d.jump)?.scrollIntoView({ block: 'start' }); return; }
   if ('next' in d) return go({ next: true }, 'plan');
@@ -2976,6 +2990,7 @@ $('panel').addEventListener('change', (e) => {
   if (el.dataset.grfield) { guided.edit(ui.open.groute, el.dataset.grfield, el.value); const at = $('body').scrollTop; draw(); $('body').scrollTop = ui.msg ? 0 : at; return; }
   if (ownEnds.rename(el)) return;
   if (el.type === 'file') return takeChosen(el);
+  if (el.dataset.planpick) { const key = el.dataset.planpick; ui.planPick = { ...planPick().pick, region: ui.region, [key]: el.value }; redrawHere(); return $('body').querySelector(`[data-planpick="${key}"]`)?.focus({ preventScroll: true }); }
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (tides.change(el)) return;
   if (give.tick(el)) return;

@@ -1,4 +1,5 @@
 import { distance } from './geo.js';
+import { nearestOn } from './network.js';
 
 const NEAR_HUT = 150; // metres
 
@@ -90,3 +91,27 @@ export function planHuts(plan, huts) {
   })));
   return [...seen.values()];
 }
+
+const onWay = new WeakMap(); // a way -> the huts beside it, as the same ways are asked about each time the plans are listed
+/** The huts beside a way along the tracks, in walking order. The line is looked at between its points too, as they can be far apart. */
+function hutsOnWay(way, huts) {
+  if (!onWay.has(way)) {
+    const met = huts.flatMap((hut) => {
+      for (const [n, { points }] of way.parts.entries()) {
+        const on = nearestOn(points, hut.lat, hut.lon);
+        if (on.m < NEAR_HUT) return [{ hut, n, at: on.i + on.f }];
+      }
+      return [];
+    });
+    onWay.set(way, met.sort((a, b) => a.n - b.n || a.at - b.at).map((x) => x.hut));
+  }
+  return onWay.get(way);
+}
+/** Every hut a plan stops at or goes past, once each, in walking order. legs: from planLegs. A leg with no known track gives only the huts at its ends. */
+export function hutsPassed(legs, huts) {
+  const known = new Set(huts), out = new Set();
+  for (const { from, to, way } of legs) for (const h of [from, ...(way ? hutsOnWay(way, huts) : []).filter((x) => x !== to), to]) if (known.has(h)) out.add(h);
+  return [...out];
+}
+/** Hut names in one line. "Hut" is left off when there are several, to keep a long list short. */
+export const hutLine = (huts) => (huts.length === 1 ? huts[0].name : huts.map((h) => h.name.replace(/ Hut$/, '')).join(', '));

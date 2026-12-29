@@ -24,3 +24,11 @@ export function plansAt(shown, gap) {
   const near = shown.map((x) => ({ x, px: Math.min(...pieces(x.legs).map(gap)) })).filter((y) => y.px <= FINGER), least = Math.min(...near.map((y) => y.px));
   return near.filter((y) => y.px <= least + TIE).map((y) => y.x.p);
 }
+
+/** Walking time for a whole plan, as the filter above the plans gives it: value, words, and more than and up to how many hours. */
+export const WALKING = [['5', 'Up to 5 h', 0, 5], ['10', '5 to 10 h', 5, 10], ['15', '10 to 15 h', 10, 15], ['more', 'Over 15 h', 15, Infinity]];
+/** Whether a plan is one of those picked. pick: { days, walking, only }, each '' for any. of: { days, hours, fresh, dated }, where fresh is its new huts. */
+export function picked({ days = '', walking = '', only = '' }, of) {
+  const band = WALKING.find(([v]) => v === walking);
+  return (!days || of.days === +days) && (!band || (of.hours > band[2] && of.hours <= band[3])) && (only !== 'new' || of.fresh > 0) && (only !== 'dated' || of.dated) && (only !== 'undated' || !of.dated);
+}
