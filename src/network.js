@@ -44,7 +44,7 @@ function ground(e, high) {
 }
 
 const ALPINE = 2000; // metres: unofficial lines above this are climbs on Mt Taranaki, not tramping
-export function buildNetwork({ places, edges, roads = {} }) {
+export function buildNetwork({ places, edges, roads = {}, streams = [] }) {
   const steps = new Map(), lines = edges.map((e) => ({ ...e, points: decode(e.line) }));
   const add = (from, step) => { if (!steps.has(from)) steps.set(from, []); steps.get(from).push(step); };
   for (const e of lines) {
@@ -52,12 +52,12 @@ export function buildNetwork({ places, edges, roads = {} }) {
     add(e.a, { to: e.b, e, back: false, up: e.up, hours: walkHours(e.kind, e.km, e.up, e.down) });
     add(e.b, { to: e.a, e, back: true, up: e.down, hours: walkHours(e.kind, e.km, e.down, e.up) });
   }
-  return { places, roads, steps, lines, beside: new Map() };
+  return { places, roads, streams, steps, lines, beside: new Map() };
 }
 
 const BESIDE = 300, STEP = 20; // metres: a campsite this close to a track is on it, and one this far above or below the track has that climb too
 /** The nearest point of a line to a place: { m, i, f }, where the point is the fraction f of the way from point i to the next. */
-function nearestOn(points, lat, lon) {
+export function nearestOn(points, lat, lon) {
   const wide = 111320 * Math.cos(lat * Math.PI / 180), best = { m: Infinity };
   for (let i = 0; i < points.length - 1; i++) {
     const px = (points[i][1] - lon) * wide, py = (points[i][0] - lat) * 111320, dx = (points[i + 1][1] - points[i][1]) * wide, dy = (points[i + 1][0] - points[i][0]) * 111320;

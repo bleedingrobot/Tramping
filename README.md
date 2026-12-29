@@ -388,6 +388,12 @@ Routes people add are kept in their record and synced as `guide` items. `src/dat
 
 **Links to Route Guides.** Route Guides has a page for each stretch between two places, but a GPX file holds many stretches and names only one page, in `src`. So never use `src` as a section's page. `src/data/guidepages.json` gives each section its own: the page's number and title, or two when the section runs over both. They were matched on 29 December 2026 by where each end is, from the site's lists at `/legs` and `/places`, which its robots.txt allows (`/routes` it does not). Where a section is part of a longer page, the title shows it. A section with no sure match has no link, and nor do lines this site drew itself or sections a person adds from a file.
 
+## Parts to check
+
+`src/careful.js`. A plan that leaves the Topo50 and DOC tracks has a box at the top, **Check these parts very carefully**, that lists each such part by day and leg: its name the way it is walked, how much of it no track covers and at which end, where its line came from, and what is known there. It covers Route Guides lines first of all, and also OpenStreetMap, old and recorded lines, and legs with no known track. It works offline, and goes with the trip sheet, shared links, the go or no-go check, plans someone sends, paper maps and watch courses.
+
+What it says of a route is that route's own `why`, or the guide's grade from `notes`, so put new warnings there. Where a route has neither, it says that the site has nothing. Kilometres in or beside a river come from the area's `streams`, which have gaps, so it never says that a part has no water. It says "not official tracks" only of lines the Topo50 and DOC data lack, and doesn't claim that DOC looks after the rest.
+
 ## Tararua Footprints
 
 The Tararua Tramping Club's route guide, on Tararua hut pages, on plans that follow its routes, and on a page of its own from the Plan tab (`src/footprints.js`). The words are the club's, unchanged, in `public/footprints/tararua.json`: never shorten or reword them there. The club said yes to using what it has made public, with credit, so every route credits the club and Merv Rodgers, who gave it the text.
