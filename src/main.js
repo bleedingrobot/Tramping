@@ -896,7 +896,7 @@ function planView(p) {
     <nav class="jump" aria-label="On this page"><button data-jump="p-days">Days</button><button data-jump="p-pins">On the way</button><button data-jump="p-ready">Get ready</button></nav>
     <div id="p-warn">${warnPlan(p)}</div><div id="p-days"><button class="${isBlank(p) ? 'go' : 'alt'}" data-pickstops>Pick stops on the map</button>${days}</div>
     <button class="alt" data-addday>Add a day</button>
-    <div id="p-pins">${alongPlan(p)}</div>${planEnds(p)}
+    <div id="p-pins">${alongPlan(p)}</div>${planCamps(p)}${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
     <h3 id="p-ready">Get ready</h3><div class="tiles">
       ${tile('data-gocheck', '<path d="M4 13l5 5L20 6"/>', 'Go or no-go', check.summary(p).replace(/^: /, '') || 'Weather and rivers')}
@@ -1511,7 +1511,8 @@ function showOff(p) {
 }
 const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, alerts: () => alerts, esc, hrs, own: { form: (end) => ownEnds.form(end), foot: () => ownEnds.foot(), addButton: () => ownEnds.addButton() } });
 function drawEnds() {
-  show('setEnds', look.ends || picker.isOn() ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
+  const every = look.ends || picker.isOn();
+  show('setEnds', REGIONS.flatMap(({ id }) => ends.list(id)).filter((e) => every || e.own)); // one's own always show
   map?.setRoads(look.ends ? ends.lines : []);
 }
 const campsites = createCamps({
@@ -1519,7 +1520,7 @@ const campsites = createCamps({
   own: { form: (c) => ownEnds.form(c), foot: () => ownEnds.foot(), addButton: () => ownEnds.addCampButton(), joined: (c) => ownEnds.joined(c) },
   wayTo(c, h) { const w = c.region && wayOf({ from: c.name, to: h.name }, c.region); return w ? { km: w.km, time: roundHours(w.hours * (myPace() ?? 1)) } : null; },
 });
-const drawCamps = () => show('setCamps', look.camps ? camps : []);
+const drawCamps = () => show('setCamps', look.camps || picker.isOn() ? camps : camps.filter((c) => c.own));
 /** A tap on a numbered sign: a stop of an explorers' journey, or the foot of a climb. */
 function pickStep(s) {
   if (!s.climb) return explorers.pick(s);
@@ -1565,6 +1566,11 @@ function stopPlanAt(plan, camp, day) {
   }
   keep();
   return true;
+}
+/** The campsites a plan stops at, with a way through to their pages. */
+function planCamps(p) {
+  const used = new Set(planLegs(p).flatMap((l) => [l.from, l.to]).filter((s) => s?.camp));
+  return used.size ? `<h3>Campsites</h3><ul>${[...used].map((c) => campsites.row(c, true)).join('')}</ul>` : '';
 }
 /** The road ends a plan uses, with a way through to the access notes. */
 function planEnds(p) {
@@ -2216,7 +2222,7 @@ const picker = createPicker({
   near: (region) => nearPlaces(region).filter((p) => !p.camp || !p.closed),
   hoursOf: planHours, noTrack, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
   changed() { keep(); redrawHere(); drawLines(); },
-  turned() { show('tell'); drawEnds(); show('resize'); },
+  turned() { show('tell'); drawEnds(); if (!look.camps) drawCamps(); show('resize'); },
 });
 
 // ---- Photos --------------------------------------------------------------

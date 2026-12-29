@@ -402,7 +402,7 @@ The roads in are in the `access` part of `public/range/<area>.json`, from Topo50
 
 An entry's `read` is the day its page was read, when that is not 24 December 2026. After adding any, run `scripts/bake_roads.py` for their areas, which needs a LINZ key, to get their drive and draw their roads. Until then their pages leave out the distance.
 
-`src/ownends.js` lets someone add their own, from the Plan page, the top of the Road ends list, or a plan whose start is not on the map, which then starts there. The cross starts on what the map already shows, and the locate button takes it to where the person is. Each is a track note of the kind `roadend`, its name on the first line of the note, so it needs nothing new in the database. Within 300 m of a mapped track, plans start from it with walking times. Only the person who added it sees it.
+`src/ownends.js` lets someone add their own, from the Plan page, the top of the Road ends list, or a plan whose start is not on the map, which then starts there. The cross starts on what the map already shows, and the locate button takes it to where the person is. Each is a track note of the kind `roadend`, its name on the first line of the note, so it needs nothing new in the database. Within 300 m of a mapped track, plans start from it with walking times. Only the person who added it sees it. Road ends and campsites someone added always show on both maps, even with those layers off, and stand to one side of a hut or climb sign that has their place.
 
 ## Research notes
 

@@ -287,16 +287,16 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
   }
   map.on('moveend', drawStands);
   const STEPS = [[0, 0], [28, 0], [-28, 0], [0, -30], [56, 0], [-56, 0]]; // pixels
-  const tentIcon = (step) => L.divIcon({ className: 'endpin', html: TENT, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
-  /** Many campsites are right beside a hut or a car park, so a tent steps aside from their signs until the map is close enough to tell them apart. */
+  const standIcon = (step, html = TENT) => L.divIcon({ className: 'endpin', html, iconSize: [26, 26], iconAnchor: [13 - STEPS[step][0], 25 - STEPS[step][1]] });
+  /** Many campsites are right beside a hut or a car park, so a tent, or a road end someone added, steps aside from their signs until the map is close enough to tell them apart. */
   function pitch() {
     const close = map.getZoom() >= 11.5; // further out, a step would be kilometres
-    for (const t of pitched) {
-      t.by ??= [...all.map((h) => [h, 0]), ...ended.map((e) => [e, 12])].filter(([p]) => Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
+    for (const t of [...pitched, ...posts.filter((x) => x.c.own)]) {
+      t.by ??= [...all.map((h) => [h, 0]), ...(t.c.own ? steps.filter((s) => s.climb).map((s) => [s, 0]) : []), ...ended.map((e) => [e, 12])].filter(([p]) => p !== t.c && Math.abs(p.lat - t.c.lat) < 0.03 && Math.abs(p.lon - t.c.lon) < 0.04);
       if (!t.by.length) continue;
       const at = map.project([t.c.lat, t.c.lon]), signs = t.by.map(([p, up]) => { const q = turner.spun(map.project([p.lat, p.lon]).subtract(at)); return [q.x, q.y - up + 12]; }); // from the middle of the tent to the middle of each
       const step = !close ? 0 : Math.max(0, STEPS.findIndex(([x, y]) => signs.every(([a, b]) => Math.abs(a - x) >= 24 || Math.abs(b - y) >= 24)));
-      if (step !== t.step) { t.step = step; t.m.setIcon(tentIcon(step)); }
+      if (step !== t.step) { t.step = step; t.m.setIcon(standIcon(step, t.html)); }
     }
   }
   function drawPhotos() {
@@ -334,9 +334,8 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
       signs.clearLayers();
       ended = ends;
       for (const t of pitched) t.by = null;
-      pitch();
-      posts = ends.map((e) => ({ m: L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: -100, icon: L.divIcon({ className: 'endpin', html: SIGN, iconSize: [26, 26], iconAnchor: [13, 25] }) }).on('click', () => onEnd(e)) }));
-      drawStands();
+      posts = ends.map((e) => ({ c: e, html: SIGN, step: 0, m: L.marker([e.lat, e.lon], { title: e.name, alt: e.name, zIndexOffset: e.own ? 300 : -100, icon: standIcon(0, SIGN) }).on('click', () => onEnd(e)) }));
+      pitch(); drawStands();
     },
     setNames(list) { telling.clearLayers(); told.clear(); tales = list; drawNames(); },
     setWaters(list) { waters = list; drawWaters(); },
@@ -352,7 +351,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     setBridges(list) { telling.clearLayers(); told.clear(); bridges = list; drawNames(); },
     setCaves(list) { telling.clearLayers(); told.clear(); caves = list; drawNames(); },
     /** The stops of the explorers' journey whose page is open. */
-    setSteps(list) { telling.clearLayers(); told.clear(); steps = list; drawNames(); },
+    setSteps(list) { telling.clearLayers(); told.clear(); steps = list; drawNames(); for (const t of [...pitched, ...posts]) if (t.c.own) t.by = null; pitch(); },
     setDips(list) { telling.clearLayers(); told.clear(); dips = list; drawNames(); },
     setCoast(list) { telling.clearLayers(); told.clear(); coast = list; drawNames(); },
     setRelics(list) { telling.clearLayers(); told.clear(); relics = list; drawNames(); },
@@ -364,7 +363,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     },
     setCamps(camps) {
       tents.clearLayers();
-      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: -200, icon: tentIcon(0) }).on('click', () => onCamp(c)) }));
+      pitched = camps.map((c) => ({ c, step: 0, m: L.marker([c.lat, c.lon], { title: c.name, alt: c.name, zIndexOffset: c.own ? 300 : -200, icon: standIcon(0) }).on('click', () => onCamp(c)) }));
       pitch(); drawStands();
     },
     paintHuts(isBagged, openId) { paint = { isBagged, openId }; for (const [id, m] of marks) dress(id, m); },
