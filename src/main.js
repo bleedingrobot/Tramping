@@ -146,7 +146,7 @@ const isBagged = (id) => !!state.visits[id];
 const isShut = (h) => !!h.closed || alerts.shut(h);
 // `gap` is the map sheet in view where there is no hut area, and `region` is then the nearest one.
 // `moved` is the area the map has gone on into while a page that belongs to `region` is still open.
-const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', msg: '' };
+const ui = { region: 'tararua', gap: null, moved: null, tab: 'huts', open: null, filter: 'all', find: '', finding: false, msg: '' };
 try { const r = localStorage.getItem('region'); if (REGIONS.some((x) => x.id === r)) ui.region = r; } catch { /* storage blocked */ }
 
 let mapIsUp;
@@ -291,7 +291,7 @@ function draw() {
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
   listPlaces(openPlan()?.region ?? ui.region);
-  $('body').innerHTML = (ui.gap && !open && ui.tab === 'huts' ? `${walks.nearby()}<h3>The nearest huts</h3><p>These are in <strong>${esc(areaName(ui.region))}</strong>.</p>` : ui.gap && !open && !['garmin', 'explore'].includes(ui.tab) ? `<p class="nearest">The nearest huts to ${esc(placeHere()?.name.replace(/^Near /, '') ?? areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
+  $('body').innerHTML = (ui.finding && !open && ui.tab === 'huts' ? '' : ui.gap && !open && ui.tab === 'huts' ? `${walks.nearby()}<h3>The nearest huts</h3><p>These are in <strong>${esc(areaName(ui.region))}</strong>.</p>` : ui.gap && !open && !['garmin', 'explore'].includes(ui.tab) ? `<p class="nearest">The nearest huts to ${esc(placeHere()?.name.replace(/^Near /, '') ?? areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
   if (!open && ui.tab === 'garmin') garmin.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   if (open?.hut) jumpBar();
@@ -323,7 +323,7 @@ function jumpBar() {
 function go(open, tab = ui.tab) {
   menu.close();
   birds.hush();
-  ui.open = open; ui.tab = tab; ui.msg = ''; forecastFor = null;
+  ui.open = open; ui.tab = tab; ui.msg = ''; ui.finding = false; forecastFor = null;
   draw();
   $('body').scrollTop = 0;
   if (innerWidth <= 760 && $('body').offsetHeight < 100) snap(stops()[1]); // there is something to read, so lift the panel
@@ -707,7 +707,7 @@ async function startLookAgain() {
 }
 function hutList() {
   const seg = [['all', 'All'], ['bagged', 'Bagged'], ['todo', 'To go']];
-  return `${today.button(state.plans)}${back.card()}<input type="search" id="find" placeholder="Find a hut" aria-label="Find a hut" value="${esc(ui.find)}">
+  return `${ui.finding ? '' : today.button(state.plans) + back.card()}<input type="search" id="find" placeholder="Find any hut in New Zealand" aria-label="Find any hut in New Zealand" autocomplete="off" enterkeyhint="go" value="${esc(ui.find)}">
     <div class="seg">${seg.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${ui.filter === k}">${t}</button>`).join('')}${look.stamps ? `<button class="gridbtn" data-grid aria-pressed="${!!ui.grid}" aria-label="Show as stamps"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg></button>` : ''}</div>
     ${finished()}<ul id="hutlist" class="${look.stamps && ui.grid ? 'stamps' : ''}">${hutListInner()}</ul>`;
 }
@@ -1368,9 +1368,15 @@ const legTotal = (legs, region) => addUp(legs.map((l) => ({ from: l.from, to: l.
 const legWords = (legs, region) => totalWords(legTotal(legs, region), { metres, hrs, loaded: !!networks[region] });
 /** The figures under a day of a plan. Its hours are beside its name, and one leg says it all by itself. */
 const dayFacts = (p, i) => (p.days[i].legs.filter((l) => l.to).length > 1 ? inOneLine({ ...legWords(p.days[i].legs, p.region), time: '' }) : '');
+/** Whether a leg's stops are both on the map with no track found between them. Not known until the area's tracks are here. */
+function noTrack(l, region) {
+  if (!networks[region] || wayOf(l, region)) return false;
+  const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
+  return !!from && !!to && from !== to;
+}
 function wayNote(l, region) {
   const w = wayOf(l, region);
-  if (!w) return '';
+  if (!w) return noTrack(l, region) ? '<b>No known track.</b> The dotted line only joins the two places. It is not a way to walk, and its distance is not counted.' : '';
   return `${w.twiceKm > 0.1 ? `<b>${w.twiceKm.toFixed(1)} km is walked twice, as no other track joins up. Turning a track round may fix it.</b> ` : ''}By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
 }
 function planLines(p) {
@@ -1698,12 +1704,15 @@ function rerouted() {
   drawGuided(); drawEnds(); drawLines();
 }
 const loading = new Map(); // area -> a promise of its tracks
+let recordHere; // called once the record has been read, or could not be
+const record = new Promise((ok) => { recordHere = ok; });
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
 function need(id) {
   if (!isGap(id)) names.learn(id);
   if (!loading.has(id)) {
     const job = loadRange(id).then(async (file) => {
       const net = buildNetwork(file);
+      await record; // the road ends and guided routes someone added go on the tracks too, and the tracks can get here first
       await warm(net, recordings());
       networks[id] = net;
       places.push(...roadPlaces(net, id, inRegion(id), places));
@@ -1978,8 +1987,19 @@ function download(blob, name) {
 }
 
 // ---- Topo map ------------------------------------------------------------
+/** Opens the hut list ready to type in, from the button on the map. Whatever else sits above the list steps aside. */
+function findHut() {
+  menu.close(); birds.hush();
+  Object.assign(ui, { open: null, tab: 'huts', filter: 'all', find: '', finding: true, msg: '' });
+  draw(); drawLines();
+  $('body').scrollTop = 0;
+  if (innerWidth <= 760) snap(stops()[2]);
+  $('find').focus({ preventScroll: true }); // in the same tap, or a phone keeps its keyboard down
+}
+$('seek').onclick = findHut;
 /** Opens a hut from a list, on its own area's map. */
 async function openHut(h) {
+  if (ui.finding && innerWidth <= 760) snap(stops()[1]); // so the map can be seen going there
   const away = h.region !== ui.region;
   if (away || ui.gap) { ui.region = h.region; ui.gap = null; ui.find = ''; }
   go({ hut: h }, 'huts');
@@ -2178,7 +2198,7 @@ async function keepArea(ids, on) {
 const picker = createPicker({
   esc, hrs, plan: () => ui.open?.plan, need, areaName, setHeight: (h) => setHeight(h),
   near: (region) => nearPlaces(region).filter((p) => !p.camp || !p.closed),
-  hoursOf: planHours, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
+  hoursOf: planHours, noTrack, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
   changed() { keep(); redrawHere(); drawLines(); },
   turned() { show('tell'); drawEnds(); show('resize'); },
 });
@@ -2950,6 +2970,11 @@ $('panel').addEventListener('change', (e) => {
     keep(); draw();
   }
 });
+$('panel').addEventListener('keydown', (e) => {
+  if (e.target.id !== 'find' || e.key !== 'Enter' || e.isComposing || !ui.find.trim()) return;
+  const first = $('hutlist').querySelector('[data-hut]');
+  if (first) { e.preventDefault(); e.target.blur(); first.click(); }
+});
 $('panel').addEventListener('submit', (e) => {
   e.preventDefault();
   if (e.target.id === 'giveform') { document.activeElement?.blur(); return give.send(ui.open.give); }
@@ -3018,7 +3043,7 @@ $('home').onclick = () => { gps.loose(); if (!flat()) return map?.home(); topo.n
 const grip = $('grip'), panel = $('panel');
 const stops = () => [grip.offsetHeight + panel.querySelector('header').offsetHeight, innerHeight * 0.56, innerHeight * 0.92];
 // The map buttons read the height too, so that none of them ends up under the panel.
-const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); };
+const setHeight = (h) => { for (const e of [panel, document.documentElement]) if (h) e.style.setProperty('--ph', h); else e.style.removeProperty('--ph'); document.body.classList.toggle('tall', innerHeight - parseFloat(h) < 112); }; // tall: the map buttons are in one row, right across
 function snap(h) {
   setHeight(`${h}px`);
   setTimeout(() => { show('resize'); gps.wake(); }, calm.matches ? 0 : 320);
@@ -3269,7 +3294,7 @@ grip.addEventListener('click', () => { // a tap steps through the sizes, which a
   const s = stops();
   snap(s[(s.indexOf(nearest()) + 1) % 3]);
 });
-addEventListener('resize', () => setHeight(null));
+addEventListener('resize', () => { if (ui.finding && !ui.open && innerWidth <= 760) setHeight(`${stops()[2]}px`); else setHeight(null); }); // some phones shrink the page for the keyboard, and the search needs the room
 createWiden({ handle: $('widen'), panel, moving: () => map?.lean(), done: () => show('resize') });
 
 async function start() {
@@ -3278,6 +3303,7 @@ async function start() {
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
   fillPlaces(places, state.pins);
+  recordHere();
   if (begin()) save().catch(() => {});
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();

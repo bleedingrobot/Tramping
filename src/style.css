@@ -605,3 +605,11 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 .flyplan{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.flyplan svg{width:24px;height:24px;fill:none;stroke:var(--link);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #flyshot:disabled{cursor:default;pointer-events:none}.planflight #hud .nm small{display:block;min-height:1.35em}
 @media(max-width:760px){.planflight #hud .nm{flex:1 0 100%}.planflight #hud .nm small{min-height:2.7em}.planflight #hud .top{gap:6px 16px}.planflight #hud .st{order:0;flex:1;width:auto;gap:14px}.planflight #stats{display:none}.planflight #prof{height:60px}}
+/* Find a hut, on the map. On the topo map it sits under the credit, and in low battery mode under those buttons too. */
+#seek{position:fixed;z-index:1;top:14px;left:calc(var(--sheet) + 16px);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px 0 13px;border:0;border-radius:23px;background:var(--bush);color:var(--tus);box-shadow:0 2px 10px #0006;font:600 19px/1 var(--h);cursor:pointer}
+#seek svg{width:22px;height:22px;fill:none;stroke:var(--hut);stroke-width:2.6;stroke-linecap:round}#seek:focus-visible{outline:3px solid #d6400f;outline-offset:2px}
+:is(.fly,.placing,.picking,.saving,.filming) #seek,body:has(#skybar:not([hidden])):not(.topo) #seek,body:has(#icebar:not([hidden])):not(.topo) #seek{display:none}
+:is([data-map=sun],[data-map=treasure]) #seek{box-shadow:0 0 0 1.5px #10241a}
+.topo #seek{top:40px}.topo #north{top:98px}
+@media(max-width:760px){#seek{left:10px;height:42px}.tall #seek{width:42px;padding:0;justify-content:center}.tall #seek span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topo.tall #seek{display:none}.topo #seek{top:62px}.topo #north{top:114px}}
+[data-low=on] .topo #seek,[data-low=on] #seek{top:136px}[data-low=on] .topo #north{top:190px}

@@ -66,6 +66,8 @@ Settings is under More (`src/settings.js`): map style, which maps to keep on the
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
+**Find a hut**, at the top left of both maps (`#seek`, `findHut` in `src/main.js`), opens the Huts tab's own search with the cards above it out of the way. It covers every hut in New Zealand and works offline. Choosing one moves both maps there. Enter opens the first match. It hides while something else needs that corner, or while stops are being picked.
+
 ## Picking stops on the map
 
 `src/picker.js`. With a plan open, a tap on a hut, campsite or road end on either map puts it in the plan instead of opening its page, and a bar shows the day so far with Undo, Next day and Done. A road end becomes the start if the plan has none. The hours come from the tracks. The Pick stops on the map button does the same without a first tap, and moves the panel out of the way on a phone. A plan with no stops moves to the area of the first place tapped; after that it stays in one area. Links in the panel still open a place's own page.
@@ -78,6 +80,7 @@ A plan's `start` is '' when it has no date, which every page that uses it allows
 
 The plan that is open glows pink on both maps, with arrows running the way it is walked and a light that goes from start to finish (`src/glow.js`). `showPlan(legs, walk)` takes it as `walk`; anything in `legs`, such as the plan's climbs, is drawn over it. Keep that pink (`GLOW`) for this alone.
 
+- Between two stops with no known track there is only a straight line of pale dots, with no glow, arrows or light, so that nobody takes it for a way to walk. On the 3D map it goes through the air, as a line on the ground bends with the hills. The plan says so under the stop.
 - Where a track is walked both ways, each set of arrows keeps to the left of the line, so out and back can be told apart.
 - What moves is on a canvas of its own over each map, about 30 times a second, so neither map is drawn again for it. It stops while its map is out of sight.
 - With low battery mode, less movement asked for by the device, or Moving arrows on plans turned off in Settings, the arrows stand still and the light is gone. Call `glowAgain` on the maps after a change to any of these.
