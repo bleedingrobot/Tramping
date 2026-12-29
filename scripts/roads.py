@@ -81,15 +81,22 @@ def linked(roads, region):
     for e in edges:
         size[root(e[0])] += e[5]
     out = {root(n) for n in [*highway, *rim]} | {n for n, s in size.items() if s >= LONGEST_STUB}
-    return [(s, name, p) for a, _, s, name, p, _ in edges if root(a) in out]
+    # Each piece ends exactly on its node, so that pieces joined here are joined again when these are built.
+    return [(s, name, [nodes[a], *p[1:-1], nodes[b]]) for a, b, s, name, p, _ in edges if root(a) in out]
+
+
+def bother(surface, name):
+    """How many times over to count a road: unsealed double, and unmetalled with no name eight times, as it is often a private farm track."""
+    if surface == 'unmetalled' and not name:
+        return 8
+    return 2 if surface in ('metalled', 'unmetalled') else 1
 
 
 def ways_out(nodes, edges, highway, rim):
-    """The easiest way from every node to a highway, or to the edge of the map if that is far closer, counting unsealed road double, as {node: (cost, next node, edge)}."""
+    """The easiest way from every node to a highway, or to the edge of the map if that is far closer, with each road's length times its bother, as {node: (cost, next node, edge)}."""
     steps = collections.defaultdict(list)
-    for i, (a, b, surface, _, _, size) in enumerate(edges):
-        if surface in ('metalled', 'unmetalled'):
-            size *= 2
+    for i, (a, b, surface, name, _, size) in enumerate(edges):
+        size *= bother(surface, name)
         steps[a].append((b, i, size))
         steps[b].append((a, i, size))
     best = {n: (EDGE, None, None) for n in rim} | {n: (0, None, None) for n in highway}

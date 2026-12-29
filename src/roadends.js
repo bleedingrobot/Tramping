@@ -78,7 +78,7 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
   function drive(end) {
     const r = roads[end.region]?.ends[end.id];
     if (!r) return '';
-    return `<div class="figs">${r.to ? `<div><b>${Math.round(r.km)} km</b><span>from ${esc(r.to)}</span></div>` : ''}<div><b>${r.rough < 0.1 ? 'None' : r.rough < 1 ? 'Under 1 km' : `${Math.round(r.rough)} km`}</b><span>unsealed</span></div></div>`;
+    return `<div class="figs">${r.to ? `<div><b>${r.km < 1 ? 'Under 1' : Math.round(r.km)} km</b><span>from ${esc(r.to)}</span></div>` : ''}<div><b>${r.rough < 0.1 ? 'None' : r.rough < 1 ? 'Under 1 km' : `${Math.round(r.rough)} km`}</b><span>unsealed</span></div></div>`;
   }
   function endView(end) {
     const near = forEnd(end), note = carNote(end), walked = pastEnd(end), tracks = pages('DOC tracks from here', walked);
