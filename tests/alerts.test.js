@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closedNow, createAlerts, follows, gather, isClosure } from '../src/alerts.js';
+import { closedNow, createAlerts, follows, gather, isClosure, isHazard } from '../src/alerts.js';
 import { camps } from '../src/camps.js';
 import huts from '../src/data/huts.json' with { type: 'json' };
 import { createDocHandler, plainText, readAlerts, readLines } from '../supabase/functions/doc-alerts/handler.js';
@@ -125,4 +125,20 @@ test('a campsite shows its own alerts, and never an all clear when they did not 
   assert.doesNotMatch(alerts.atCamp(other), /None for/);
   assert.match(alerts.atCamp(other), /campsite alerts did not arrive/);
   assert.doesNotMatch(alerts.planSection([{ from: other, to: null, way: null }]), /None for/);
+});
+test('an alert that is not a closure still counts if it is about the way', () => {
+  for (const title of ['Lower Waiohine Track slip', 'Iron Bark suspension bridge damage', 'Treefall on St James Walkway', 'Bridge damaged on North Borland Track', 'High river levels on Aparima River Track', 'No water taxi for Lake Tarawera', 'Upper Nina Bivvy relocated', 'Track closed', 'Toilet and bridge washed away in floods', 'Something DOC has never said before']) assert.ok(isHazard({ title }), title);
+  for (const title of ['Jervois Hut fireplace closed', 'Abel Tasman Coast Track fire pits closed', 'No firewood at Te Puia Hut', 'Zoo Hut toilet damage', 'Empty water tank at Ball Hut', 'No drinking water at Manson Bivvy', 'Car park fees at Blue Pools', 'Predator control for Ulva Island/Te Wharawhara', 'Didymo detected in the Kaipo River', 'Colin Todd Hut radio not working']) assert.ok(!isHazard({ title }), title);
+});
+test('a plan and a road end say so when DOC\'s alerts are not here', async () => {
+  const [, data] = await world().read(), alerts = createAlerts({ esc, plural, huts, redraw() {} }), legs = [{ from: powell, to: jumbo, way: null }], end = { lat: powell.lat, lon: powell.lon };
+  assert.match(alerts.planSection(legs), /not on this device yet/); assert.match(alerts.atEnd(end), /not on this device yet/);
+  assert.equal(alerts.planSection([{ from: null, to: null, way: null }]), '');
+  assert.ok(!alerts.heard(legs));
+  alerts.take({ ...data, tracks: null });
+  assert.ok(!alerts.heard(legs)); assert.doesNotMatch(alerts.atEnd(end), /None for/);
+  alerts.take(data);
+  assert.ok(alerts.heard(legs));
+  assert.match(alerts.atEnd(end), /Slip/); assert.match(alerts.atEnd({ lat: -45, lon: 168 }), /None for the DOC tracks from here/);
+  assert.match(alerts.atEnd({ lat: -45, lon: 168 }, ['Ridge Track']), /Slip/, 'a walk DOC names from there');
 });

@@ -542,8 +542,8 @@ test('the weather tab reads days, three-hour steps and this hour from a forecast
   const time = Array.from({ length: 72 }, (_, i) => `2026-12-${24 + Math.floor(i / 24)}T${String(i % 24).padStart(2, '0')}:00`), fill = (f) => time.map((_, i) => f(i));
   const f = { hourly: { time, temperature_2m: fill((i) => i % 24), apparent_temperature: fill(() => 3), precipitation: fill((i) => (i >= 24 && i < 48 ? 2 : 0)), snowfall: fill(() => 0), wind_gusts_10m: fill(() => 20), wind_speed_925hPa: fill(() => 40), wind_speed_850hPa: fill(() => 70), freezing_level_height: fill(() => 2500), weather_code: fill((i) => (i >= 24 && i < 48 ? 63 : 0)) } };
   const days = readDays(f, 1500, '2026-12-24T17');
-  assert.deepEqual(days.map((d) => [d.date, d.grade, d.code, d.high, d.low, d.parts.length]), [['2026-12-24', 1, 0, 23, 0, 3], ['2026-12-25', 1, 63, 23, 0, 8], ['2026-12-26', 1, 0, 23, 0, 8]]);
-  assert.deepEqual([days[0].parts[0].hour, days[1].parts[0].rain, days[0].parts[0].wind], [15, 6, 70]);
+  assert.deepEqual(days.map((d) => [d.date, d.grade, d.code, d.high, d.low, d.parts.length]), [['2026-12-24', 2, 0, 23, 0, 3], ['2026-12-25', 2, 63, 23, 0, 8], ['2026-12-26', 2, 0, 23, 0, 8]]);
+  assert.deepEqual([days[0].parts[0].hour, days[1].parts[0].rain, Math.round(days[0].parts[0].wind)], [15, 6, 98]); // a steady 70 on the tops gusts to about 98
   assert.equal(readDays(f, 100, '2026-12-24T17')[0].grade, 0); // the wind up high does not count down low
   assert.deepEqual(readNow(f, 100, '2026-12-24T17'), { temp: 17, feels: 3, code: 0, wind: 20 });
   assert.equal(readDays(f, 100, '2027-01-02T00').length, 0);
@@ -599,4 +599,15 @@ test('topo tiles that were only looked at go longest unseen first, and no more t
   assert.deepEqual(oldest(list, 120), []);
   assert.deepEqual(oldest(list, 80), ['oldest']);
   assert.deepEqual(oldest(list, 70), ['oldest', 'older']);
+});
+test('high ground counts gusts and wind chill, not the steady wind of smoothed-out hills', async () => {
+  const { feelsAt, getForecasts, gustAt } = await import('../src/weather.js');
+  const h = { temperature_2m: [0], apparent_temperature: [-2], wind_gusts_10m: [30], wind_speed_925hPa: [40], wind_speed_850hPa: [70] };
+  assert.equal(gustAt(h, 0, 400), 30); assert.equal(Math.round(gustAt(h, 0, 900)), 56); assert.equal(Math.round(gustAt(h, 0, 1400)), 98);
+  assert.equal(gustAt({ wind_gusts_10m: [null] }, 0, 1400), null);
+  assert.equal(feelsAt(h, 0, 400), -2); assert.ok(feelsAt(h, 0, 1400) < -8 && feelsAt(h, 0, 1400) > -11);
+  const was = globalThis.fetch; let asked;
+  globalThis.fetch = async (u) => { asked = u; return Response.json({ hourly: {} }); };
+  try { await getForecasts([{ lat: -41, lon: 175, alt: 900 }]); } finally { globalThis.fetch = was; }
+  assert.match(asked, /past_days=1/, 'yesterday\'s rain is needed for a trip that starts today');
 });

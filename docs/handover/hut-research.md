@@ -37,7 +37,7 @@ About 47 notes fall due on 27 January 2027, about 207 more on 27 June and 185 on
 - Remutaka and Aorangi: Jacob's Ladder reroute, farm access at Western Lake Road, Tauanui Hut's state, Cameron Hut track
 - Further north: Kaweka road closures, Hauhungaroa locked gate, Pirongia tracks to Pāhautea Hut, Daly's Clearing Hut replacement, Kauritatahi track, Nikau Flat, Kotepato and Tangihua permission
 
-Leon Kinvig Hut moved about 600 m. Our marker is DOC's listed spot, probably the old one, so auto-bagging may miss it. Not found: a way in to Mangaotane Hut, the road to start from for Okui Hut, and what still stands of the 11 closed Te Urewera huts.
+Upper Nina Bivvy moved 260 m down the valley: our marker and the track to it were moved by hand to DOC's new spot in December 2026, and baking the tracks again does the same. Leon Kinvig Hut moved about 600 m. Our marker is DOC's listed spot, probably the old one, so auto-bagging may miss it. Not found: a way in to Mangaotane Hut, the road to start from for Okui Hut, and what still stands of the 11 closed Te Urewera huts.
 
 ## Monthly recheck
 A scheduled job on the 28th of each month, run from the old account when this was written. Don't start a second until James2 says the first is off.

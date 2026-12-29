@@ -6,7 +6,7 @@ import { councilLinks } from './councils.js';
 import { distance } from './geo.js';
 import { WORDS } from './look/weather.js';
 import { ago } from './ready.js';
-import { dayAt, gradeDay, riversNear } from './weather.js';
+import { dayAt, feelsAt, gradeDay, gustAt, riversNear } from './weather.js';
 
 const FRESH = 30 * 60000;
 const CLOUD = '<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9.3a4.4 4.4 0 0 1 0 8.7z"/>';
@@ -38,11 +38,8 @@ export function dayCode(codes, rain) {
   return wet.length && (wet.length >= 3 || rain >= 3 || !dry.length) ? wet.at(-1) : dry[dry.length >> 1];
 }
 const finite = (list) => list.filter(Number.isFinite);
-/** The strongest wind in some hours: gusts at the ground, or on high ground the free wind at that height if it is stronger. */
-function windIn(h, hours, alt) {
-  const free = alt >= 1200 ? h.wind_speed_850hPa : alt >= 700 ? h.wind_speed_925hPa : null;
-  return Math.max(0, ...finite(hours.flatMap((i) => [h.wind_gusts_10m[i], free?.[i]])));
-}
+/** The strongest gust in some hours. */
+const windIn = (h, hours, alt) => Math.max(0, ...hours.map((i) => gustAt(h, i, alt)));
 /** The days a forecast still covers, from today on. now is New Zealand time, as 2026-12-24T17. */
 export function readDays({ hourly: h }, alt, now) {
   const today = now.slice(0, 10), dates = [...new Set(h.time.map((t) => t.slice(0, 10)))].filter((d) => d >= today), out = [];
@@ -64,7 +61,7 @@ export function readDays({ hourly: h }, alt, now) {
 /** This hour, or null if the forecast does not reach it. */
 export function readNow({ hourly: h }, alt, now) {
   const i = h.time.findIndex((t) => t.startsWith(now));
-  return i < 0 ? null : { temp: h.temperature_2m[i], feels: h.apparent_temperature[i], code: h.weather_code[i], wind: windIn(h, [i], alt) };
+  return i < 0 ? null : { temp: h.temperature_2m[i], feels: feelsAt(h, i, alt), code: h.weather_code[i], wind: windIn(h, [i], alt) };
 }
 export const nzHour = (date = new Date()) => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit' }).formatToParts(date).map((x) => [x.type, x.value]));
@@ -133,9 +130,9 @@ export function createForecast({ esc, metres, huts, badge, links, redraw }) {
     const hour = nzHour(), now = readNow(f.data, place.alt, hour), days = readDays(f.data, place.alt, hour), old = Date.now() - f.at > 12 * 3600e3;
     const home = place.tops ? huts.filter((h) => h.region === region).reduce((a, b) => (distance(b.lat, b.lon, place.lat, place.lon) < distance(a.lat, a.lon, place.lat, place.lon) ? b : a)) : place;
     return `${pick}${say}
-      ${now ? `<section class="wxnow" style="background-image:linear-gradient(90deg,#0c1611e6,#0c161159)${home.art === false ? '' : `,url('/art/huts/${home.id}.webp')`}"><div><b class="big">${deg(now.temp)}</b><p><b>${word(now.code)}</b><br>Feels like ${deg(now.feels)}<br>Wind to ${kmh(now.wind)}</p></div>${picture(now.code, dark(+hour.slice(11)))}<small>Now, at ${metres(place.alt)}</small></section>` : ''}
+      ${now ? `<section class="wxnow" style="background-image:linear-gradient(90deg,#0c1611e6,#0c161159)${home.art === false ? '' : `,url('/art/huts/${home.id}.webp')`}"><div><b class="big">${deg(now.temp)}</b><p><b>${word(now.code)}</b><br>Feels like ${deg(now.feels)}<br>Gusts to ${kmh(now.wind)}</p></div>${picture(now.code, dark(+hour.slice(11)))}<small>Now, at ${metres(place.alt)}</small></section>` : ''}
       <p class="age"><small role="status">${busy === place.id ? 'Getting the newest…' : `${f.saved ? 'Saved forecast, fetched' : 'Fetched'} ${ago(f.at)}.${old ? ' <b>That is old, so trust it less.</b>' : ''}`}</small>${busy === place.id ? '' : '<button class="link" data-wxnew>Refresh</button>'}</p>
-      ${days.length ? `<div class="daykey" aria-hidden="true"><small>Tap a day for the hours</small><small>High, low</small><small>Rain, wind</small></div><ul class="days">${days.map((d, i) => dayRow(d, i, place)).join('')}</ul>` : '<p>The saved forecast has run out. Refresh it when you have reception.</p>'}
+      ${days.length ? `<div class="daykey" aria-hidden="true"><small>Tap a day for the hours</small><small>High, low</small><small>Rain, gusts</small></div><ul class="days">${days.map((d, i) => dayRow(d, i, place)).join('')}</ul>` : '<p>The saved forecast has run out. Refresh it when you have reception.</p>'}
       ${riverList(region)}${links()}`;
   }
   const option = (p, place) => `<option value="${esc(p.id)}" ${p.id === place.id ? 'selected' : ''}>${esc(p.name)}, ${metres(p.alt)}</option>`;

@@ -161,7 +161,7 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
     const d = readDays(wx.data, wx.alt, nzHour()).find((x) => x.date === date);
     if (!d) return `${head}<p>${live ? 'The saved forecast does not cover the rest of today.' : 'The forecast does not reach this day yet.'}</p>`;
     const word = WORDS[d.code] ?? 'mixed weather', stale = Date.now() - wx.at > 12 * HOUR;
-    return `${head}<div class="td-wx">${picture(d.code)}<p><b>${word[0].toUpperCase()}${word.slice(1)}</b><small>Wind to ${kmh(d.gust)}, ${mm(d.rain)} of rain, at ${metres(wx.alt)}</small></p>${badge(d.grade)}</div>
+    return `${head}<div class="td-wx">${picture(d.code)}<p><b>${word[0].toUpperCase()}${word.slice(1)}</b><small>Gusts to ${kmh(d.gust)}, ${mm(d.rain)} of rain, at ${metres(wx.alt)}</small></p>${badge(d.grade)}</div>
       ${d.why.length ? `<ul class="why">${d.why.map((w) => `<li>${w}</li>`).join('')}</ul>` : ''}
       <div class="hours" tabindex="0" role="group" aria-label="Today, every three hours">${d.parts.map((x) => `<div><small>${hour(x.hour)}</small>${picture(x.code, x.hour < 6 || x.hour >= 21)}<b>${deg(x.temp)}</b><small>${mm(x.rain)}</small><small>${Math.round(x.wind / 5) * 5}<i> km/h</i></small></div>`).join('')}</div>
       <p><small>Forecast from ${ago(wx.at)}.${stale ? ' <b>That is old, so trust the sky more.</b>' : ''}</small></p>`;
