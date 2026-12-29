@@ -59,6 +59,8 @@ The map has six buttons on a phone, plus old maps while the topo map is open. A 
 
 The Huts and Plan tabs start with the hut list and the plans, so put nothing long above those. Adding tramps from Garmin or a file is a page of the Tramps tab. A hut's page has a row of buttons to its parts, made from its headings by `PARTS` in `src/main.js`.
 
+On a computer or tablet the panel's edge has a handle to drag it wider (`src/widen.js`). The width is kept on that device, not synced, and is the CSS variable `--sheet`, so place anything beside the panel with that.
+
 Settings is under More (`src/settings.js`): map style, which maps to keep on the device, a switch for each detail, sign-in, backup and shared links. A new switch goes in `SWITCHES` in `src/look.js` and in one of the `GROUPS` in `src/settings.js`.
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.

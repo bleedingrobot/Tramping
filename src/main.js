@@ -108,6 +108,7 @@ import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
 import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
+import { createWiden } from './widen.js';
 import { addUp, inOneLine, totalWords } from './totals.js';
 import { createFood } from './food.js';
 import { createTell, gmailLink, letter, mailLink } from './tell.js';
@@ -3067,6 +3068,7 @@ grip.addEventListener('click', () => { // a tap steps through the sizes, which a
   snap(s[(s.indexOf(nearest()) + 1) % 3]);
 });
 addEventListener('resize', () => setHeight(null));
+createWiden({ handle: $('widen'), panel, moving: () => map?.lean(), done: () => show('resize') });
 
 async function start() {
   dress();
