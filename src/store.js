@@ -204,7 +204,7 @@ function merge(into, d, hutIds) {
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
       days: p.days.filter(isObj).map((x) => ({
         legs: (Array.isArray(x.legs) ? x.legs : []).filter(isObj)
-          .map((l) => ({ from: str(l.from, 100), to: str(l.to, 100), hours: +l.hours > 0 ? +l.hours : '' })),
+          .map((l) => ({ from: str(l.from, 100), to: str(l.to, 100), hours: +l.hours > 0 ? +l.hours : '', ...(Array.isArray(l.via) && l.via.length && { via: l.via.filter((v) => Array.isArray(v) && v.length === 4 && v.every(Number.isFinite)).slice(0, 100) }) })),
       })),
     });
     plans++;

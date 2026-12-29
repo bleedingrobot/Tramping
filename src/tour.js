@@ -5,7 +5,7 @@ export const STEPS = [
   { key: 'welcome', title: 'Welcome to Hut tracker', text: 'Tick off the huts you have been to, plan your next tramp and take the maps with you, all over New Zealand.' },
   { key: 'areas', go: [null, 'huts'], at: ['#title button'], title: 'Go where you tramp', text: 'Tap the area\'s name for a map of all New Zealand, with every hut on it. Pick any area and the site moves there.' },
   { key: 'huts', go: [null, 'huts'], at: ['#hutlist > li'], title: 'Tick off your huts', text: 'Been there? Tap the little house and it turns orange. Tap the hut\'s name for its page, with the tracks in, weather, photos and history.' },
-  { key: 'plan', go: [null, 'plan'], at: ['[data-newplan]'], title: 'Plan a tramp', text: 'Start at a road end and add the huts you want to reach. The site works out the hours and the climb, and checks the weather once you add a date.' },
+  { key: 'plan', go: [null, 'plan'], at: ['[data-newplan]'], title: 'Plan a tramp', text: 'Tap a road end on the map, then the huts you want to reach. The site works out the hours and the climb, and checks the weather once you add a date.' },
   { key: 'maps', go: [{ areas: true }, 'huts'], at: ['.areas .here .keep', '.areas .keep'], title: 'Save maps for no reception', text: 'The same list has a button beside each area that keeps its maps on this device. Areas with a tick save by themselves while the site is open, so give them time on Wi-Fi before you go.' },
   { key: 'more', go: [null, 'huts'], at: ['#tools > button'], all: true, title: 'The rest is up here', text: 'Layers changes what the map shows, and SOS is a guide for when things go wrong. The three dots lead to Settings, where you can sign in to keep your huts on all your devices, or take this tour again.' },
 ];

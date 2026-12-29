@@ -63,6 +63,14 @@ Settings is under More (`src/settings.js`): map style, which maps to keep on the
 
 Records are kept in the browser (IndexedDB) and synced when signed in. With the site open twice on one device, each save first takes in what the other copy saved, item by item (`src/store.js`). Backups are made and loaded from Settings. A new browser starts with an empty record.
 
+## Picking stops on the map
+
+`src/picker.js`. With a plan open, a tap on a hut, campsite or road end on either map puts it in the plan instead of opening its page, and a bar shows the day so far with Undo, Next day and Done. A road end becomes the start if the plan has none. The hours come from the tracks. The Pick stops on the map button does the same without a first tap, and moves the panel out of the way on a phone. A plan with no stops moves to the area of the first place tapped; after that it stays in one area. Links in the panel still open a place's own page.
+
+A tap on a track sends the plan along it, junction to junction, before the next stop. It starts from whichever end is nearer the last stop; Turn round, or a second tap, sets the other direction. It is kept in the leg as `via`, two points along the track in walking order, and `findWay` in `src/network.js` joins the chosen tracks by the quickest way, doubling back only when nothing else joins up. Closed tracks are never used. Arrows on the maps show the direction.
+
+A plan's `start` is '' when it has no date, which every page that uses it allows for.
+
 ## Welcome tour
 
 `src/tour.js` shows someone new around in five steps, each lighting up a real part of the page: choosing an area, ticking off huts, planning, saving maps and the map buttons. It opens by itself once on a browser with an empty record. Settings has a button for it, and `/#tour` opens it from a link. If a step's button moves, change its `at` in `STEPS`.
