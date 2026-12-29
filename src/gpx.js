@@ -40,14 +40,14 @@ export function courseOf(legs, isHut = () => false) {
 // The characters after the first five are ones XML does not allow at all.
 const xml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
 
-/** The file's text. `height(lat, lon)` gives metres or null. Heights go in for the whole line or not at all, as a missing one reads as sea level. */
-export function gpxText({ name, course, height = () => null }) {
+/** The file's text. total: the distance, climb and hours in words. `height(lat, lon)` gives metres or null. Heights go in for the whole line or not at all, as a missing one reads as sea level. */
+export function gpxText({ name, course, total = '', height = () => null }) {
   const tall = course.points.map((p) => height(p[0], p[1])), known = tall.every((h) => h != null);
   const at = (p) => `lat="${p[0].toFixed(5)}" lon="${p[1].toFixed(5)}"`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Hut tracker" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
-<metadata><name>${xml(name)}</name><desc>${xml(`Tracks: LINZ, CC BY 4.0${course.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. A plan, not a recording. Not for navigation on its own.`)}</desc></metadata>
-${course.stops.map((s) => `<wpt ${at(s.at)}><name>${xml(s.name)}</name><sym>${s.hut ? 'Lodge' : s.camp ? 'Campground' : 'Trail Head'}</sym></wpt>\n`).join('')}<trk><name>${xml(name)}</name><type>hiking</type><trkseg>
+<metadata><name>${xml(name)}</name><desc>${xml(`${total ? `${total.replace(/\.$/, '')}. ` : ''}Tracks: LINZ, CC BY 4.0${course.unofficial ? ', and © OpenStreetMap contributors, ODbL' : ''}. A plan, not a recording. Not for navigation on its own.`)}</desc></metadata>
+${course.stops.map((s) => `<wpt ${at(s.at)}><name>${xml(s.name)}</name><sym>${s.hut ? 'Lodge' : s.camp ? 'Campground' : 'Trail Head'}</sym></wpt>\n`).join('')}<trk><name>${xml(name)}</name>${total ? `<desc>${xml(total)}</desc>` : ''}<type>hiking</type><trkseg>
 ${course.points.map((p, i) => `<trkpt ${at(p)}>${known ? `<ele>${Math.round(tall[i])}</ele>` : ''}</trkpt>`).join('\n')}
 </trkseg></trk>
 </gpx>

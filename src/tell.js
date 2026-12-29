@@ -17,7 +17,7 @@ export function letter(data, url) {
 Here is the plan for ${name}. It shows the way, the huts, and when to worry:
 ${url}
 
-Due out by: ${tellTime(data.due)}
+${data.total ? `${data.days?.length > 1 ? 'Whole trip' : 'The way'}: ${data.total}\n` : ''}Due out by: ${tellTime(data.due)}
 If you have not heard from me by ${tellTime(data.alarm)}, call 111 and ask for the Police. Tell them what is on that page.
 
 Please open the page before I go, and use its button to put that time in your calendar. Keep the link to yourself, as anyone who has it can see the page.

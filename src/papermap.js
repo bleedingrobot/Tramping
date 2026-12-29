@@ -84,11 +84,11 @@ function cut(cx, text, wide) {
 }
 
 /**
- * Draws one page. trip: { name, dates, days, lines, stops, points, unofficial, straight }, pages the map pages in order, and no the page's place
+ * Draws one page. trip: { name, dates, total, days, lines, stops, points, unofficial, straight }, pages the map pages in order, and no the page's place
  * among them, or -1 for the front page. Returns { canvas, missing }.
  */
 async function drawPage(trip, page, pages, no, { signal, tick }) {
-  const front = no < 0, sheet = front ? FRONT : SHEETS[page.kind], { map } = sheet, mm = DOT, k = 1000 / page.scale * mm; // k: pixels in a metre
+  const front = no < 0, only = !front && pages.length === 1, sheet = front ? FRONT : SHEETS[page.kind], { map } = sheet, mm = DOT, k = 1000 / page.scale * mm; // k: pixels in a metre
   const canvas = document.createElement('canvas'), cx = canvas.getContext('2d', { alpha: false });
   canvas.width = Math.round(sheet.w * mm); canvas.height = Math.round(sheet.h * mm);
   cx.fillStyle = '#fff'; cx.fillRect(0, 0, canvas.width, canvas.height);
@@ -175,7 +175,7 @@ async function drawPage(trip, page, pages, no, { signal, tick }) {
   cx.font = `700 ${6.6 * mm}px ${FONT}`;
   say(cut(cx, trip.name, room * mm), map.x, 15.5, 6.6, { bold: 700 });
   cx.font = `600 ${3.6 * mm}px ${FONT}`;
-  say(cut(cx, front || !here.length ? trip.dates : [trip.dates, here.map((s) => s.name).join(', ')].filter(Boolean).join('.  '), map.w * mm), map.x, 20.3, 3.6);
+  say(cut(cx, front ? trip.dates : [trip.dates, only ? trip.total : here.map((s) => s.name).join(', ')].filter(Boolean).join('.  '), map.w * mm), map.x, 20.3, 3.6);
 
   // ---- Under the map -----------------------------------------------------
   const barLong = [10, 5].find((cm) => cm * 10 <= map.w / 2.2), y = foot + 10.5, metres = barLong / 100 * page.scale, km = metres / 1000, parts = 5;

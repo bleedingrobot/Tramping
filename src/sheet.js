@@ -1,5 +1,6 @@
 // The gear list for a plan, and the trip sheet to leave with someone at home.
 import { FOOD, GAS } from './food.js';
+import { inOneLine } from './totals.js';
 
 const BASE = ['Pack and liner', 'Rain jacket', 'Overtrousers', 'Warm layer', 'Spare dry clothes', 'Warm hat and gloves', 'Sun hat and sunscreen', 'Boots and gaiters',
   'Map and compass', 'Head torch and spare batteries', 'Locator beacon', 'First aid kit', 'Survival blanket or shelter', 'Lighter and firelighters', 'Water bottle',
@@ -41,9 +42,9 @@ export function wayMap(lines, stops, esc) {
 }
 
 /** The whole trip in plain words, for a message. */
-export function sheetText({ name, dates, days, plan, pins = [], warnings = [], turns = [], tides = [] }) {
+export function sheetText({ name, dates, days, total, plan, pins = [], warnings = [], turns = [], tides = [] }) {
   const part = (list) => list.filter(Boolean).join('\n');
-  return [part([name || 'Tramping trip', dates]), part(days.map((d) => `${d.title}: ${d.way}${d.facts ? ` (${d.facts})` : ''}`)), turns.length && part(['Going against a guided route:', ...turns]), warnings.length && part(['DOC alerts for this trip:', ...warnings]), tides.length && part(['Tides on this trip:', ...tides, 'Tide predictions: LINZ. Not official tide tables.']), pins.length && part(['Track notes on the way:', ...pins]), part([
+  return [part([name || 'Tramping trip', dates, days.length > 1 && total && inOneLine(total) && `Whole trip: ${inOneLine(total)}`]), part(days.map((d) => `${d.title}: ${d.way}${d.facts ? ` (${d.facts})` : ''}`)), turns.length && part(['Going against a guided route:', ...turns]), warnings.length && part(['DOC alerts for this trip:', ...warnings]), tides.length && part(['Tides on this trip:', ...tides, 'Tide predictions: LINZ. Not official tide tables.']), pins.length && part(['Track notes on the way:', ...pins]), part([
     plan.party && `Who: ${plan.party}`, plan.car && `Car: ${plan.car}`, plan.contact && `Contact: ${plan.contact}`,
     plan.overdue && `If you have not heard from us by ${plan.overdue}, call 111 and ask for the Police.`, plan.notes && `Notes: ${plan.notes}`,
   ])].filter(Boolean).join('\n\n');
