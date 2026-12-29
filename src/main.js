@@ -106,6 +106,7 @@ import { createMenus } from './menu.js';
 import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trackUnder, trampsAt } from './tap.js';
+import { createMapKey, markGuides } from './mapkey.js';
 import { pieces, plansAt, soonestFirst, toCome, WALKING, picked } from './planned.js';
 import { createTrackPage } from './trackpage.js';
 import { aheadTimes, isFresh } from './ahead.js';
@@ -343,11 +344,14 @@ function plannedHere() {
     .filter(({ p, legs }) => legs.length && (p.region === ui.region || p.region === here || pieces(legs).some((pts) => crosses(here, pts))));
 }
 let plansDrawn = []; // the planned tramps whose lines are on the maps
+/** Tells the key which plans' lines are on the maps. */
+const tellKey = createMapKey($('key'), (id) => guided.find(id));
 function drawLines() {
   const j = ui.open?.joining;
+  let planned = []; // the legs the key is for
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
   else if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
-  else if (openPlan()) show('showPlan', steep.linesOf(openPlan()), [...planLines(openPlan()), ...goingOn(openPlan())]);
+  else if (openPlan()) { planned = markGuides([...planLines(openPlan()), ...goingOn(openPlan())], guided.find); show('showPlan', steep.linesOf(openPlan()), planned); }
   else if (ui.open?.footprint) show('showPlan', footLine());
   else if (ui.open?.walk) show('showPlan', walks.lines(ui.open.walk));
   else if (ui.open?.path) show('showPlan', trackPage.lines(ui.open.path));
@@ -357,9 +361,11 @@ function drawLines() {
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
   else {
     plansDrawn = look.planned ? plannedHere() : [];
+    planned = markGuides(plansDrawn.flatMap((x) => x.legs), guided.find);
     show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, [...plansDrawn].reverse().flatMap((x) => x.legs)); // the soonest on top
   }
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
+  tellKey(planned);
   steep.drawMarks();
 }
 
