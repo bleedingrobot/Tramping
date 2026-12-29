@@ -298,7 +298,7 @@ test('the central and northern Ruahine joins up, by the short ways and not long 
   joinCamps(n, [...stops, ...routeEnds(routes)]);
   joinRoutes(n, routes, [...near, ...stops]);
   useTimes(n, 'ruahine');
-  for (const [a, b, km] of [['kashmir-road', 'daphne-hut', 7], ['wakarara-road', 'barlow-hut', 7.5], ['upper-makaroro-hut', 'kylie-bivvy', 5], ['ruahine-corner-hut', 'upper-makaroro-hut', 11], ['aranga-hut', 'kylie-bivvy', 10], ['rockslide-hut', 'aranga-hut', 7], ['waterfall-hut', 'crow-hut', 12], ['no-mans-ruahine-hut', 'dead-dog-hut', 6], ['no-mans-ruahine-hut', 'no-mans-end', 11]]) {
+  for (const [a, b, km] of [['kashmir-road', 'daphne-hut', 7], ['makaretu-hut', 'hapi-daze-hut', 3.5], ['awatere-hut', 'hapi-daze-hut', 6], ['wakarara-road', 'barlow-hut', 7.5], ['upper-makaroro-hut', 'kylie-bivvy', 5], ['ruahine-corner-hut', 'upper-makaroro-hut', 11], ['aranga-hut', 'kylie-bivvy', 10], ['rockslide-hut', 'aranga-hut', 7], ['waterfall-hut', 'crow-hut', 12], ['no-mans-ruahine-hut', 'dead-dog-hut', 6], ['no-mans-ruahine-hut', 'no-mans-end', 11]]) {
     const w = findWay(n, at(a), at(b)), back = findWay(n, at(b), at(a));
     assert.ok(w?.km < km, `${a} to ${b}: ${w?.km} km`);
     assert.ok(Math.abs(w.up - back.down) < 5 && Math.abs(w.down - back.up) < 5, `${a} to ${b}: the climb going is the descent coming back`);
