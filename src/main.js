@@ -109,9 +109,10 @@ import { createGps } from './gps.js';
 import { courseOf, gpxText } from './gpx.js';
 import { sheetText, startGear, wayMap } from './sheet.js';
 import { createFood } from './food.js';
-import { homeHtml, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './home.js';
+import { createTell, gmailLink, letter, mailLink } from './tell.js';
+import { homeHtml, moveStart, nzTime, stageOf, tellTime, tripEnds, usualTimes } from './home.js';
 import { inStory, mapOf, storyHtml, storyOf } from './story.js';
-import { createShare } from './share.js';
+import { addressOf, createShare, markOf } from './share.js';
 import { bookPages, drawPages, storyPages } from './yearbook.js';
 import { dropSeen, seenSize } from './seen.js';
 import { drawWay } from './waymap.js';
@@ -1044,30 +1045,61 @@ function tripData(p) {
 }
 /** What still has to be filled in before a plan can be shared, or ''. */
 function tripLacks(p) {
-  if (!p.start) return 'Set the first day on the plan first, so they know when you leave.';
-  if (!p.due || !p.alarm) return 'Set both times above first.';
+  if (!p.start) return 'Choose your first day at the top of this page.';
+  if (!p.due || !p.alarm) return 'Set the time you are due out, and the time to call 111.';
   if (p.due.slice(0, 10) < addDays(p.start, p.days.length - 1)) return 'The time you are due out is before your last day.';
   if (p.alarm <= p.due) return 'The time to call for help has to be after the time you are due out.';
-  return planLines(p).length ? '' : 'Add your road end and huts to the plan first.';
+  return planLines(p).length ? '' : 'Go back to the plan and add your road end and huts.';
 }
 function homeNote(p) {
   const row = share.find('trip', p.id);
   return !row ? ': send them a link' : share.outAt(row) ? ': out safe' : ': link is on';
 }
+const tell = createTell({ people: () => state.people, newId, keep: () => keep(), toast });
+const PHONE = matchMedia('(pointer:coarse)').matches;
+/** What still stops the email being written, and where on the page to put it right, or null. */
+function homeStop(p) {
+  const lacks = tripLacks(p);
+  if (lacks) return { say: lacks, at: !p.start ? 'o-start' : !p.due ? 'o-due' : !p.alarm || p.alarm <= p.due ? 'o-alarm' : 'o-due' };
+  return tell.to(p).length || tell.typing() ? null : { say: 'Add an email address above, or tick someone.', at: Object.keys(state.people).length ? 'tellbox' : 'tell-email' };
+}
+const freshLink = (p) => { const row = share.find('trip', p.id); return row && row.mark === markOf(tripData(p)) ? row : null; };
+const mailTo = (p, row, app) => { const to = tell.to(p), words = letter(tripData(p), addressOf(row)); return app ? mailLink(to, words) : gmailLink(account.email, to, words); };
+/** Opens the email, filled in, making the link first if there is none or the plan has changed. */
+async function writeEmail(p, app) {
+  if (tell.typing()) { if (!tell.add(p)) return; redrawHere(); }
+  const stop = homeStop(p);
+  if (stop) { const at = $(stop.at); toast('Not ready to send yet', stop.say); at?.scrollIntoView({ block: 'center' }); return at?.focus({ preventScroll: true }); }
+  let row = freshLink(p);
+  if (!row) {
+    row = await share.make('trip');
+    if (!row || ui.open?.home !== p) return;
+    if (navigator.userActivation && !navigator.userActivation.isActive) return toast('The link is ready', 'Press the button once more to open the email.'); // the browser only opens things soon after a press
+  }
+  if (app) { location.href = mailTo(p, row, true); return; }
+  const page = window.open(mailTo(p, row, false), '_blank');
+  if (page) page.opener = null; else toast('The browser stopped the email opening', 'Press the button once more, or copy the link below.');
+}
 const homePaper = (p) => (tripLacks(p) ? '' : `<h3>What they will see</h3><div class="sharedpage">${homeHtml(tripData(p), { outAt: share.outAt(share.find('trip', p.id)) })}</div>`);
 function homeLink(p) {
-  const lacks = tripLacks(p), row = share.find('trip', p.id), out = share.outAt(row);
-  if (lacks && !row) return `<p class="access">${lacks}</p>`;
+  const row = share.find('trip', p.id), stop = homeStop(p), ready = !tripLacks(p);
+  return `${account.email ? `${stop ? `<p class="access" role="status"><b>Before you can send it:</b> ${stop.say}</p>` : ''}<button class="go" data-tellsend="${PHONE ? 'app' : ''}"${share.busy() ? ' disabled' : ''}>${share.busy() ? 'Making the link…' : 'Write the email'}</button>
+    <p><small>${PHONE ? 'Opens your email app' : 'Opens a new email in your Gmail'} with everything filled in. Check it, then press send there.</small></p>${PHONE ? '' : '<button class="link" data-tellsend="app">Use another email app</button>'}` : ''}${ready || row || !account.email ? share.box('trip', p.id, tripData(p), true) : ''}`;
+}
+/** For the days of the trip: the button that tells them it ended well. */
+function homeOut(p) {
+  const row = share.find('trip', p.id), out = share.outAt(row);
   const walking = row && p.start <= nzTime().slice(0, 10);
-  return `${lacks ? `<p class="access">${lacks}</p>` : ''}${!row ? '' : out ? `<div class="msg"><p><b>You said you were out safe</b>, ${esc(tellTime(nzTime(out)))}.</p></div><button class="link" data-notout>Not out yet after all</button>` : walking ? '<button class="go" data-imout>I\'m out safe</button>' : ''}${share.box('trip', p.id, tripData(p))}`;
+  return `${!row ? '' : out ? `<div class="msg"><p><b>You said you were out safe</b>, ${esc(tellTime(nzTime(out)))}.</p></div><button class="link" data-notout>Not out yet after all</button>` : walking ? '<button class="go" data-imout>I\'m out safe</button>' : ''}`;
 }
 function homeView(p) {
   const box = (k, label, hint) => `<label for="o-${k}">${label}</label><textarea class="short" id="o-${k}" data-homefield="${k}" placeholder="${hint}">${esc(p[k])}</textarea>`;
   const time = (k, label) => `<label for="o-${k}">${label}</label><input type="datetime-local" id="o-${k}" data-homefield="${k}" value="${esc(p[k])}">`;
-  return `<button class="back" data-toplan>Back to the plan</button><h2>Someone at home</h2><p>A private link for one person you trust. It shows your way, your huts and when to worry.</p>
-    ${time('due', 'Due out by')}${time('alarm', 'If they have not heard by this time, they call 111')}
+  return `<button class="back" data-toplan>Back to the plan</button><h2>Someone at home</h2><p>Email your plan to someone you trust. They get a private page with your way, your huts and when to worry.</p>
+    ${homeOut(p)}<h3>When</h3><label for="o-start">First day</label><input type="date" id="o-start" value="${esc(p.start)}">${time('due', 'Due out by')}${time('alarm', 'If they have not heard by this time, they call 111')}
+    <h3>What rescuers need</h3>${box('party', 'Who is going', 'Names, ages, anything a rescuer should know')}${box('contact', 'Your phones and beacon', 'Phone numbers, beacon number')}${box('car', 'Car and where it is parked', 'Plate, colour, road end')}
+    <h3>Who to send it to</h3><div id="tellbox" tabindex="-1">${tell.view(p)}</div>
     <div id="homelink">${homeLink(p)}</div>
-    ${box('party', 'Who is going', 'Names, ages, anything a rescuer should know')}${box('contact', 'Your phones and beacon', 'Phone numbers, beacon number')}${box('car', 'Car and where it is parked', 'Plate, colour, road end')}
     <div id="homepage">${homePaper(p)}</div>`;
 }
 let homeDrawn = 0;
@@ -1821,7 +1853,7 @@ async function addRecordings(recs, notes, restored = null) {
     if (run.some((x) => !news.includes(x))) toast('Joined to the days before', `${t.name}, ${spanOf(t)}`);
   }
   if (added || restored) keep();
-  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}${restored.plants ? ` and ${plural(restored.plants, 'plant')} found` : ''}${restored.falls ? `, and ${plural(restored.falls, 'waterfall')} visited` : ''}${restored.dips ? `, and ${plural(restored.dips, 'hot spring or swimming spot')} visited` : ''}${restored.caves ? `, and ${plural(restored.caves, 'glowworm spot or cave')} visited` : ''}${restored.coast ? `, and ${plural(restored.coast, 'visit')} to lighthouses and wrecks` : ''}${restored.relics ? `, and ${plural(restored.relics, 'old mine or tramway')} visited` : ''}${restored.trees ? `, and ${plural(restored.trees, 'giant tree')} visited` : ''}${restored.bridges ? `, and ${plural(restored.bridges, 'bridge')} crossed` : ''}${restored.guides ? `. Also ${plural(restored.guides, 'guided route')}` : ''}.`);
+  if (restored) notes.unshift(`Loaded ${plural(restored.huts, 'bagged hut')}, ${plural(restored.plans, 'plan')} and ${plural(restored.tramps, 'tramp')}${restored.pins ? `, with ${plural(restored.pins, 'track note')}` : ''}${restored.birds ? ` and ${plural(restored.birds, 'bird')} met` : ''}${restored.plants ? ` and ${plural(restored.plants, 'plant')} found` : ''}${restored.falls ? `, and ${plural(restored.falls, 'waterfall')} visited` : ''}${restored.dips ? `, and ${plural(restored.dips, 'hot spring or swimming spot')} visited` : ''}${restored.caves ? `, and ${plural(restored.caves, 'glowworm spot or cave')} visited` : ''}${restored.coast ? `, and ${plural(restored.coast, 'visit')} to lighthouses and wrecks` : ''}${restored.relics ? `, and ${plural(restored.relics, 'old mine or tramway')} visited` : ''}${restored.trees ? `, and ${plural(restored.trees, 'giant tree')} visited` : ''}${restored.bridges ? `, and ${plural(restored.bridges, 'bridge')} crossed` : ''}${restored.people ? `, and ${restored.people} saved email ${restored.people === 1 ? 'address' : 'addresses'}` : ''}${restored.guides ? `. Also ${plural(restored.guides, 'guided route')}` : ''}.`);
   if (added && !notes.length) {
     await goThere(added);
     go({ tramp: added }, 'tramps');
@@ -2565,6 +2597,8 @@ $('panel').addEventListener('click', async (e) => {
     state.tramps.splice(state.tramps.indexOf(t), 1); keep(); return go(null);
   }
   const packing = ui.open?.gear, sheet = ui.open?.sheet;
+  if ('tellsend' in d) return writeEmail(ui.open.home, d.tellsend === 'app');
+  if (d.telldrop) { if (tell.drop(ui.open.home, d.telldrop)) redrawHere(); return; }
   if ('toplan' in d) return go({ plan: openPlan() }, 'plan');
   if (d.pack) { const g = packing.gear[d.pack]; g.packed = !g.packed; keep(); draw(); return $('body').querySelector(`[data-pack="${d.pack}"]`).focus(); }
   if (d.dropgear) { packing.gear.splice(d.dropgear, 1); keep(); return draw(); }
@@ -2602,7 +2636,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
   if ('watch' in d) return go({ watch: plan }, 'plan');
   if ('papermaps' in d) return go({ paper: plan }, 'plan');
-  if ('home' in d) { if (plan.start && !plan.alarm) { Object.assign(plan, usualTimes(plan)); keep(); } return go({ home: plan }, 'plan'); }
+  if ('home' in d) { if (plan.start && (!plan.due || !plan.alarm)) { Object.assign(plan, usualTimes(plan)); keep(); } return go({ home: plan }, 'plan'); }
   if ('gocheck' in d) return go({ check: plan }, 'plan');
   if (d.addleg) { const legs = plan.days[d.addleg].legs; legs.push({ from: legs.at(-1)?.to ?? plan.days[d.addleg - 1]?.legs.at(-1)?.to ?? '', to: '', hours: '' }); keep(); draw(); return $('body').querySelector(`[data-leg="${d.addleg},${legs.length - 1},to"]`).focus(); }
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
@@ -2647,6 +2681,7 @@ $('panel').addEventListener('input', (e) => {
     if (el.value !== '' && +el.value >= 0 && +el.value <= 50000) g.g = +el.value; else delete g.g;
     $('gearload').innerHTML = food.line(p);
   }
+  else if (tell.input(el)) { $('homelink').innerHTML = homeLink(ui.open.home); return; }
   else if (el.dataset.homefield) { const p = ui.open.home, k = el.dataset.homefield; if (el.value) p[k] = el.value; else delete p[k]; $('homepage').innerHTML = homePaper(p); $('homelink').innerHTML = homeLink(p); drawHome(p); }
   else if (el.dataset.sheetfield) { const p = ui.open.sheet, k = el.dataset.sheetfield; if (el.value) p[k] = el.value; else delete p[k]; $('paper').innerHTML = paper(p); }
   else if (el.dataset.leg) {
@@ -2691,7 +2726,15 @@ $('panel').addEventListener('change', (e) => {
   if (el.type === 'file') return takeChosen(el);
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (tides.change(el)) return;
-  if (el.id === 'p-start') { dating = ui.open.plan.id; ui.open.plan.start = el.value; keep(); redrawHere(); }
+  if (el.dataset.tellpick) { tell.pick(ui.open.home, el.dataset.tellpick, el.checked); $('homelink').innerHTML = homeLink(ui.open.home); return; }
+  if (el.id === 'o-start') {
+    const p = ui.open.home;
+    if (el.value && el.value < '2000') return; // the year is still being typed
+    moveStart(p, el.value); keep(); // the box being typed in is left as it is
+    $('o-due').value = p.due ?? ''; $('o-alarm').value = p.alarm ?? '';
+    $('homepage').innerHTML = homePaper(p); $('homelink').innerHTML = homeLink(p); return drawHome(p);
+  }
+  if (el.id === 'p-start') { const p = ui.open.plan; dating = p.id; if (p.due || p.alarm) moveStart(p, el.value); else p.start = el.value; keep(); redrawHere(); }
   if (el.dataset.leg) {
     if (el.type !== 'number') el.parentElement.querySelector('.dot').innerHTML = stopDot(el.value, ui.open.plan.region);
     drawLines();
@@ -2704,6 +2747,7 @@ $('panel').addEventListener('change', (e) => {
 });
 $('panel').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.id === 'tellform') { if (tell.add(ui.open.home)) redrawHere(); return; }
   if (e.target.id === 'garminkey') return garmin.link($('gkey').value);
   const name = $('gearname')?.value.trim();
   if (!name) return;

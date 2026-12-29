@@ -137,6 +137,8 @@ To put things back as they were at a moment, run `select backup.restore('<user i
 
 A story leaves out clock times and heart rates always, and by default the first and last 500 to 900 m of track, photos taken there or with no place, and who came along. Anyone signed in can write a row, so `cleanTrip` and `cleanStory` check everything a link sends and the pages escape it.
 
+A plan's link can be emailed (`src/tell.js`). The site sends nothing itself: **Write the email** makes or updates the link, then opens a filled-in email for the person to check and send. On a computer that is Gmail's compose page, in the account they sign in to the site with, because a `mailto:` link does nothing on a Mac with no mail app set up. On a phone it is `mailto:`, because Gmail's compose address only shows the inbox there. Saved addresses are items of the kind `person`, so they sync and are backed up with the rest of the record, and are never part of what a link shows. A plan's `tell` lists who is ticked.
+
 "I'm out safe" can be pressed with no reception. It is kept on the device and sent when the site is next open online.
 
 Deploy the function by hand when `supabase/functions/share` changes, with JWT checking off, since readers are not signed in.
