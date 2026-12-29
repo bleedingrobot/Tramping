@@ -2,7 +2,7 @@
 import { low, still } from './low.js';
 
 const KEY = 'look';
-const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, korero: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, steep: false, climbs: true, signal: false, iceage: false, lostbirds: true, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
+const DEFAULTS = { map: 'dawn', stamps: true, press: true, skyline: true, lines: true, year: true, light: true, weather: true, rivers: true, moods: true, saver: true, around: true, stars: true, orange: true, names: true, waters: true, tracks: true, walked: true, old: true, guided: true, ends: true, camps: true, tides: true, falls: true, dips: true, bridges: true, caves: true, coast: true, relics: true, lost: true, korero: true, explorers: true, wrecks: true, trees: true, strange: true, secrets: true, trout: true, land: false, steep: false, climbs: true, glow: true, signal: false, iceage: false, lostbirds: true, rock: true, rockmap: false, photos: true, pins: true, origins: true, badges: true, birds: true, araroa: true, plants: true, histories: true, footprints: true, reports: true, then: true, today: true, memories: true, flyshots: true, music: true, stats: true };
 export const look = { ...DEFAULTS };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -50,6 +50,7 @@ export const SWITCHES = [
   ['land', 'Public access land', 'Shades land you have a right to walk on, on both maps. Tap a spot to see what it is.'],
   ['steep', 'Colour the maps by steepness', 'Yellow for steep ground through to dark purple for the steepest, on both maps. Tap a spot to see its slope. Public access land and rock colours step aside while this is on.'],
   ['climbs', 'Climbs on plans', 'The hardest climbs of a plan, with the shape of the way, on its page and on the maps'],
+  ['glow', 'Moving arrows on plans', 'Arrows run along the plan you have open, the way you will walk it, and a light goes from start to finish. Turned off, the arrows stand still.'],
   ['signal', 'Phone signal', 'Stripes where a phone is likely to get a signal and dots where it may, on both maps. Tap a spot to see how far off the nearest is.'],
   ['iceage', 'Ice Age', 'The glaciers and cold tops of about 20,000 years ago, on both maps, with a slider on the 3D map that melts them. Tap the ice to see how deep it was.'],
   ['rock', 'What rock is this?', 'Tap the ground on either map to see what it is made of, how old it is and how it formed'],

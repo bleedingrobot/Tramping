@@ -323,11 +323,10 @@ function go(open, tab = ui.tab) {
 /** The tramps of the area in view, and those filed under another whose map overlaps this one. */
 const trampsHere = () => { const here = hereId(); return state.tramps.filter((t) => t.region === ui.region || t.region === here || crosses(here, t.points)); };
 function drawLines() {
-  drawChosen();
   const j = ui.open?.joining;
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
   else if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
-  else if (openPlan()) show('showPlan', [...planLines(openPlan()), ...goingOn(openPlan()), ...steep.linesOf(openPlan())]);
+  else if (openPlan()) show('showPlan', steep.linesOf(openPlan()), [...planLines(openPlan()), ...goingOn(openPlan())]);
   else if (ui.open?.footprint) show('showPlan', footLine());
   else if (ui.open?.walk) show('showPlan', walks.lines(ui.open.walk));
   else if (ui.open?.journey) show('showPlan', explorers.lines(ui.open.journey));
@@ -633,6 +632,7 @@ const WASHES = ['land', 'rockmap', 'steep']; // each colours the whole ground, s
 async function switched(k) {
   if (WASHES.includes(k)) { if (look[k]) for (const other of WASHES) if (other !== k && look[other]) setLook(other, false); drawLand(); seeLand([hereId()]); }
   if (k === 'climbs') drawLines();
+  if (k === 'glow') show('glowAgain');
   if (k === 'rock' && !look.rock) show('tell');
   if (k === 'signal') { drawSignal(); seeSignal([hereId()]); }
   if (k === 'iceage') iceAge.changed();
@@ -1490,15 +1490,7 @@ async function recolour() {
 }
 // ---- Guided routes ---------------------------------------------------------
 const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped ? { mapped: net.mapped.has(r.id), there: findWay(net, `${r.id}/start`, `${r.id}/finish`), back: findWay(net, `${r.id}/finish`, `${r.id}/start`) } : null; } });
-let chosen = [], chosenKey = ''; // the tracks chosen for the open plan, which have arrows the way they are walked
-const drawGuided = () => show('setGuided', [...(look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []), ...chosen]);
-function drawChosen() {
-  const p = openPlan(), legs = p && networks[p.region] ? p.days.flatMap((d) => d.legs).filter((l) => l.via?.length) : [], key = JSON.stringify(legs.map((l) => l.via));
-  if (key === chosenKey) return;
-  chosenKey = key;
-  chosen = legs.flatMap((l) => tracksOf(l, p.region)).filter(Boolean).map((t) => ({ points: t.points, way: 'one', pointed: true, label: `<b>${esc(t.name)}</b><br>In your plan, ${t.heading}` }));
-  drawGuided();
-}
+const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
   if (!r) return;
@@ -2932,6 +2924,7 @@ async function turnLow(on) {
   }
   setLow({ on });
   dress();
+  show('glowAgain');
   holdSync(on);
   gps.save(on);
   if (on) { packs?.pauseSaving(); stopFiles(); }

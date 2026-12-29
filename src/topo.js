@@ -29,6 +29,7 @@ import { spotSign, title as spotTitle } from './mystery.js';
 import { troutSign } from './trout.js';
 import { coastSign, title as coastTitle, what as coastWhat } from './coast.js';
 import { arrows } from './routes.js';
+import { GLOW, createGlow } from './glow.js';
 import { createTurner } from './turn.js';
 import { fit } from './angles.js';
 
@@ -136,6 +137,51 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     L.polyline(pts, { color: '#fff', weight: 8, opacity: 0.85, interactive: false }).addTo(lines);
     L.polyline(pts, { color: '#d6400f', weight: 4, interactive: false, ...opts }).addTo(lines);
   };
+
+  // ---- The plan that is open ----------------------------------------------
+  // Its arrows and light are on a canvas in a pane of their own, over the lines and under the signs.
+  Object.assign(map.createPane('glow').style, { zIndex: 460, pointerEvents: 'none' });
+  const shine = map.getPane('glow').appendChild(document.createElement('canvas'));
+  let frame = 0, zooming = false;
+  const glow = createGlow({
+    canvas: shine,
+    size: () => { const s = map.getSize(); return [s.x, s.y]; },
+    place(pts, xy) {
+      L.DomUtil.setPosition(shine, map.containerPointToLayerPoint([0, 0]));
+      pts.forEach((p, i) => { const q = map.latLngToContainerPoint(p); xy[i * 2] = q.x; xy[i * 2 + 1] = q.y; });
+      const c = map.getCenter();
+      return 156543 * Math.cos(c.lat * Math.PI / 180) / 2 ** map.getZoom();
+    },
+  });
+  /** Runs only while there is something to move and this map is the one in sight. */
+  function run(now) {
+    frame = 0;
+    if (!document.body.classList.contains('topo')) return;
+    if (!zooming) glow.tick(now);
+    if (glow.moves) frame = requestAnimationFrame(run);
+  }
+  const wake = () => { if (!frame) frame = requestAnimationFrame(run); };
+  map.on('zoomstart', () => { zooming = true; shine.style.visibility = 'hidden'; });
+  map.on('zoomend', () => { zooming = false; shine.style.visibility = ''; wake(); });
+  map.on('move zoomend viewreset resize', () => { if (zooming || !glow.on) return; glow.moved(); glow.tick(performance.now()); });
+  /** The still part of it: a wide soft edge, a white one, and the line. Each is one path, so that where it is walked twice it is no darker. */
+  function drawGlow(legs) {
+    glow.set(legs); wake();
+    const kinds = { formed: [], route: [], unofficial: [], none: [] };
+    for (const { from: a, to: b, way } of legs) {
+      if (way) for (const p of way.parts) kinds[p.unofficial ? 'unofficial' : p.formed ? 'formed' : 'route'].push(p.points.map((q) => [q[0], q[1]]));
+      else kinds.none.push([[a.lat, a.lon], [b.lat, b.lon]]);
+    }
+    const tracks = [...kinds.formed, ...kinds.route, ...kinds.unofficial], add = (pts, opts) => { if (pts.length) L.polyline(pts, { color: GLOW, interactive: false, ...opts }).addTo(lines); };
+    add(tracks, { weight: 34, opacity: 0.2 });
+    add(tracks, { weight: 23, opacity: 0.38 });
+    add(tracks, { weight: 11, color: '#fff' });
+    add(kinds.formed, { weight: 6.5 });
+    add(kinds.route, { weight: 6.5, dashArray: '11 10' });
+    add(kinds.unofficial, { weight: 6.5, dashArray: '1 10' });
+    add(kinds.none, { weight: 12, opacity: 0.25 });
+    add(kinds.none, { weight: 3, dashArray: '3 8' });
+  }
 
   // ---- Position ----------------------------------------------------------
   let dot = null, ring = null;
@@ -318,13 +364,15 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     focus: (lat, lon) => centre([lat, lon], Math.max(map.getZoom(), 14)),
     frame: (points) => show(points.map((p) => [p[0], p[1]]), { most: 15 }),
     showTracks(tracks, faint = false) {
-      lines.clearLayers();
+      lines.clearLayers(); glow.set([]); wake();
       for (const t of tracks) { const pts = t.map((p) => [p[0], p[1]]); if (faint) L.polyline(pts, { renderer: brush, color: '#d6400f', weight: 1.5, opacity: 0.6, interactive: false }).addTo(lines); else line(pts); }
     },
     /** The walked tracks are the colour of a plan or a tramp, so they step aside while one is shown. */
     showWalked(on) { if (on) walked.addTo(map); else walked.remove(); },
-    showPlan(legs) {
+    /** walk: the legs of the plan that is open, in the order they are walked, which glow under the rest. */
+    showPlan(legs, walk = []) {
       lines.clearLayers();
+      drawGlow(walk);
       for (const { from: a, to: b, way, tint } of legs) {
         if (way) for (const p of way.parts) line(p.points, { ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
         else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#d6400f', weight: 2, dashArray: '3 8', interactive: false }).addTo(lines);
@@ -377,7 +425,9 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, 
     close: () => map.getZoom() >= 9.5,
     jump: (lat, lon) => map.setView([lat, lon], 15, { animate: false }),
     zoom: (by) => map.zoomIn(by),
-    resize: turner.size,
+    resize() { turner.size(); glow.moved(); wake(); },
+    /** The arrows of a plan start or stop moving, after a change to the settings. */
+    glowAgain() { glow.moved(); wake(); },
     /** Turns it a little further clockwise, or back to north up. */
     rotate: () => turner.by(Math.PI / 4),
     north: (jump) => turner.to(0, jump),
