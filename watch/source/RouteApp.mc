@@ -131,7 +131,7 @@ class HomeView extends WordsView {
         var letters = data["code"] as String;
         Application.Storage.setValue(KEY, data["key"] as String);
         _code = letters;
-        say("On the site, open a\nplan and choose Send\nto your watch.\nType this code:\n\n" + letters.substring(0, 3) + " " + letters.substring(3, 6));
+        say("On the site, open\na plan and choose\nSend to your watch.\nType this code:\n\n" + letters.substring(0, 3) + " " + letters.substring(3, 6));
         _timer.start(method(:look), LOOK_EVERY, false);
     }
 
