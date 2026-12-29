@@ -72,7 +72,7 @@ export function createCheck({ esc, plural, when, metres, hrs, addDays, isoDay, h
     busy = '';
     redraw();
   }
-  const shape = (p) => JSON.stringify(p.days.map((d) => d.legs.map((l) => [l.from, l.to])));
+  const shape = (p) => JSON.stringify(p.days.map((d) => d.legs.map((l) => [l.from, l.to, ...(l.via?.length ? [l.via] : [])])));
 
   /** Trips of the same length in the areas kept on this device, with weather better than this plan's. */
   async function swaps(p, { dayHours, pace }) {

@@ -42,7 +42,7 @@ import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
 import { timeEnds, timedBy, useTimes } from './guidetimes.js';
-import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours } from './network.js';
+import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours, tellTrack, turned } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
 import { createRoadends, carNote, endRow } from './roadends.js';
@@ -84,6 +84,7 @@ import { createThen } from './then.js';
 import { createWalks, kindOfWalk } from './walks.js';
 import { middleOfTrack, placeAt, placeWords } from './whereabouts.js';
 import { createPlacer } from './placer.js';
+import { createPicker, isBlank } from './picker.js';
 import { createTrail } from './trail.js';
 import { createGuided } from './guided.js';
 import { pointed } from './routes.js';
@@ -297,6 +298,7 @@ function draw() {
   show('paintHuts', isBagged, open?.hut?.id ?? null);
   if (open?.journey !== stepped) { stepped = open?.journey; explorers.drawMarks(); }
   show('setOpenEnd', (open?.end ?? open?.camp ?? open?.name ?? open?.fall ?? open?.dip ?? open?.bridge ?? open?.cave ?? open?.coast ?? open?.relic ?? open?.lost ?? open?.korero ?? open?.wreck ?? open?.tree ?? open?.strange ?? open?.secret ?? open?.water ?? open?.tide)?.id ?? null);
+  picker.check();
   trail.note();
 }
 let stepped; // the journey whose stops are on the maps
@@ -320,10 +322,11 @@ function go(open, tab = ui.tab) {
 /** The tramps of the area in view, and those filed under another whose map overlaps this one. */
 const trampsHere = () => { const here = hereId(); return state.tramps.filter((t) => t.region === ui.region || t.region === here || crosses(here, t.points)); };
 function drawLines() {
+  drawChosen();
   const j = ui.open?.joining;
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
   else if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
-  else if (openPlan()) show('showPlan', [...planLines(openPlan()), ...steep.linesOf(openPlan())]);
+  else if (openPlan()) show('showPlan', [...planLines(openPlan()), ...goingOn(openPlan()), ...steep.linesOf(openPlan())]);
   else if (ui.open?.footprint) show('showPlan', footLine());
   else if (ui.open?.walk) show('showPlan', walks.lines(ui.open.walk));
   else if (ui.open?.journey) show('showPlan', explorers.lines(ui.open.journey));
@@ -720,7 +723,7 @@ function hutView(h) {
 const newHuts = (p) => planHuts(p, nearHuts(p.region)).filter((x) => !isBagged(x.hut.id));
 function planCard(p) {
   const t = planTotals(p), fresh = newHuts(p).length;
-  const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start && when(p.start), fresh && plural(fresh, 'new hut')].filter(Boolean);
+  const bits = [plural(p.days.length, 'day'), t.total && hrs(t.total), p.start ? when(p.start) : 'no date yet', fresh && plural(fresh, 'new hut')].filter(Boolean);
   return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(bits.join(', '))}</small></button>`;
 }
 /** Parts of the site that are hidden, not removed. Set one to true to show it again. */
@@ -825,26 +828,28 @@ function planSummary(p) {
   const after = had + fresh.filter((x) => x.hut.region === p.region).length;
   return `<div class="figs"><div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>walking</span></div><div><b>${fresh.length}</b><span>new hut${fresh.length === 1 ? '' : 's'}</span></div><div><b>${after} of ${list.length}</b><span>afterwards</span></div></div>${p.days.length > 1 && all ? `<p class="waysum">In all, ${wayFacts(all)}.</p>` : ''}`;
 }
+let dating = ''; // the plan that is about to be given a date
 /** The mark beside a stop of a plan: a hut, a tent, or a plain dot. */
 function stopDot(name, region) {
   const at = findPlace(name, nearHuts(region)) ?? findPlace(name, campsOn(region));
   return !at ? '<i></i>' : at.camp ? TENT : HUT(isBagged(at.id));
 }
 function planView(p) {
-  const t = planTotals(p);
+  const t = planTotals(p), dated = !!p.start || dating === p.id;
   const stop = (i, j, k, l) => {
     return `<span class="dot">${stopDot(l[k], p.region)}</span><input list="places" data-leg="${i},${j},${k}" aria-label="${k === 'to' ? 'To' : 'From'}" placeholder="${k === 'to' ? 'Next stop' : 'Start from'}" value="${esc(l[k])}">`;
   };
   const days = p.days.map((d, i) => `<div class="day"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b data-daytotal="${i}">${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum" data-dayway="${i}">${dayFacts(p, i)}</small>
     <div class="stops">${d.legs.length ? `<div class="stop">${stop(i, 0, 'from', d.legs[0])}</div>` : ''}
-    ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small></div>`).join('')}</div>
+    ${d.legs.map((l, j) => `<div class="stop">${stop(i, j, 'to', l)}<input type="number" inputmode="decimal" min="0" max="24" step="0.25" data-leg="${i},${j},hours" aria-label="Hours" placeholder="hrs" value="${esc(l.hours)}"><button class="x" data-dropleg="${i},${j}" aria-label="Remove this stop">×</button><small class="way" data-way="${i},${j}">${wayNote(l, p.region)}</small>${tracksOf(l, p.region).map((x, k) => `<div class="along"><span>${x ? `${esc(x.name)}, ${x.heading}` : "A track that is no longer on the map"}</span>${x ? `<button class="alt" data-turntrack="${i},${j},${k}">Turn round</button>` : ''}<button class="x" data-droptrack="${i},${j},${k}" aria-label="Go without this track">×</button></div>`).join('')}</div>`).join('')}</div>
     <button class="link" data-addleg="${i}">Add a stop</button>${night.planLink(p, i, nearHuts(p.region))}</div>`).join('');
   return `<button class="back" data-back>All plans</button>
     <label for="p-name" style="margin-top:0">Name</label><input id="p-name" value="${esc(p.name)}" placeholder="Where are you off to?">
-    <label for="p-start">First day</label><input type="date" id="p-start" value="${p.start}">
+    <span class="flabel" id="p-when">First day</span><div class="seg" role="group" aria-labelledby="p-when"><button data-nodate aria-pressed="${!dated}">No date yet</button><button data-setdate aria-pressed="${dated}">Pick a date</button></div>
+    ${dated ? `<input type="date" id="p-start" aria-labelledby="p-when" value="${p.start}">` : ''}
     <div id="p-sum">${planSummary(p)}</div>
     <nav class="jump" aria-label="On this page"><button data-jump="p-days">Days</button><button data-jump="p-pins">On the way</button><button data-jump="p-ready">Get ready</button></nav>
-    <div id="p-warn">${warnPlan(p)}</div><div id="p-days">${days}</div>
+    <div id="p-warn">${warnPlan(p)}</div><div id="p-days"><button class="${isBlank(p) ? 'go' : 'alt'}" data-pickstops>Pick stops on the map</button>${days}</div>
     <button class="alt" data-addday>Add a day</button>
     <div id="p-pins">${alongPlan(p)}</div>${planEnds(p)}
     <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Transport, weather needs, ways out">${esc(p.notes)}</textarea>
@@ -1242,11 +1247,16 @@ function wayOf(l, region) {
   if (!networks[region]) return null;
   const near = nearPlaces(region), from = findPlace(l.from, near), to = findPlace(l.to, near);
   if (!from || !to) return null;
-  const key = `${region}|${from.id}|${to.id}`;
-  if (!ways.has(key)) ways.set(key, guided.whole(from, to, region, networks[region]) ?? findWay(networks[region], from.id, to.id));
+  const via = l.via ?? [], key = `${region}|${from.id}|${to.id}|${via.join()}`;
+  if (!ways.has(key)) ways.set(key, (via.length ? null : guided.whole(from, to, region, networks[region])) ?? findWay(networks[region], from.id, to.id, via));
   return ways.get(key);
 }
 const roundHours = (h) => Math.max(0.25, Math.round(h * 4) / 4);
+/** The hours for a leg: this person's own for it, or from the map. Their own are for the usual way, not one along chosen tracks. */
+function planHours(l, region) {
+  const known = !l.via?.length && state.times[legKey(l.from, l.to)], way = known ? null : wayOf(l, region);
+  return known || (way ? roundHours(way.hours * (myPace() ?? 1)) : '');
+}
 const upDown = (w) => `${metres(w.up)} up, ${metres(w.down)} down`;
 /** The distance, climb and descent of some legs together, or null when any of them has no way on the map. */
 function wayTotal(legs, region) {
@@ -1259,11 +1269,18 @@ const dayFacts = (p, i) => (p.days[i].legs.filter((l) => l.to).length > 1 ? wayF
 function wayNote(l, region) {
   const w = wayOf(l, region);
   if (!w) return '';
-  return `By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
+  return `${w.twiceKm > 0.1 ? `<b>${w.twiceKm.toFixed(1)} km is walked twice, as no other track joins up. Turning a track round may fix it.</b> ` : ''}By track: ${w.km.toFixed(1)} km, ${upDown(w)}, about ${hrs(roundHours(w.hours))}${w.routeKm - w.unofficialKm > 0.1 ? `. <b>${(w.routeKm - w.unofficialKm).toFixed(1)} km is a route, often unmarked</b>` : ''}${w.unofficialKm > 0.1 ? `. <b>${UNOFFICIAL(w.unofficialKm)}</b>` : ''}${timedBy(w) ? `. Rough or steep going, so the hours use ${timedBy(w)}` : ''}`;
 }
 function planLines(p) {
   const near = nearPlaces(p.region);
-  return p.days.flatMap((d) => d.legs).map((l) => ({ from: findPlace(l.from, near), to: findPlace(l.to, near), way: wayOf(l, p.region) })).filter(({ from, to }) => from && to && from !== to);
+  return p.days.flatMap((d) => d.legs).map((l) => ({ from: findPlace(l.from, near), to: findPlace(l.to, near), way: wayOf(l, p.region) })).filter(({ from, to, way }) => from && to && (from !== to || way));
+}
+/** The tracks chosen for a leg, told the way they are walked. Those no longer on the map are left out. */
+const tracksOf = (l, region) => (networks[region] ? (l.via ?? []).map((v) => tellTrack(networks[region], v)) : []);
+/** The way so far of legs that have tracks but no stop at the end yet. */
+function goingOn(p) {
+  const near = nearPlaces(p.region);
+  return networks[p.region] ? p.days.flatMap((d) => d.legs).filter((l) => l.via?.length && !l.to).map((l) => ({ from: findPlace(l.from, near), way: findWay(networks[p.region], findPlace(l.from, near)?.id, null, l.via) })).filter((x) => x.way) : [];
 }
 /** Every leg with its day and places, which are null when the name is not on the map. */
 function planLegs(p) {
@@ -1307,7 +1324,7 @@ async function tapGround(tap) {
   const mine = ++taps;
   if (pickTramp(tap)) return;
   const { lat, lon, reach } = tap;
-  if (!(look.land || look.rock || look.signal || look.iceage || look.steep) || placer.isPlacing()) return;
+  if (!(look.land || look.rock || look.signal || look.iceage || look.steep) || placer.isPlacing() || picker.isOn()) return;
   const which = flat() ? topo : map, lot = look.land ? access.spot(landAt([...lands.values()].filter(Boolean), lat, lon, reach), lat, lon) : '', bars = look.signal ? signal.spot([...signals.values()].filter(Boolean), lat, lon) : '', cold = look.iceage ? await iceAge.spot(lat, lon) : '', incline = look.steep ? steep.spot(lat, lon) : '', soon = cold + lot + incline + bars;
   if (mine !== taps) return;
   if (soon) which.tell(lat, lon, soon);
@@ -1376,7 +1393,7 @@ function showOff(p) {
 }
 const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, esc, hrs });
 function drawEnds() {
-  show('setEnds', look.ends ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
+  show('setEnds', look.ends || picker.isOn() ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
   map?.setRoads(look.ends ? ends.lines : []);
 }
 const campsites = createCamps({
@@ -1441,7 +1458,15 @@ async function recolour() {
 }
 // ---- Guided routes ---------------------------------------------------------
 const guided = createGuided({ esc, plural, metres, hrs, pace: myPace, near: nearPlaces, ui, keep, go, toast, changed: rerouted, way: (r) => { const net = networks[r.region]; return net?.mapped ? { mapped: net.mapped.has(r.id), there: findWay(net, `${r.id}/start`, `${r.id}/finish`), back: findWay(net, `${r.id}/finish`, `${r.id}/start`) } : null; } });
-const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []);
+let chosen = [], chosenKey = ''; // the tracks chosen for the open plan, which have arrows the way they are walked
+const drawGuided = () => show('setGuided', [...(look.guided ? guided.all().map((r) => ({ points: r.points, way: r.way, pointed: pointed(r), label: guided.label(r) })) : []), ...chosen]);
+function drawChosen() {
+  const p = openPlan(), legs = p && networks[p.region] ? p.days.flatMap((d) => d.legs).filter((l) => l.via?.length) : [], key = JSON.stringify(legs.map((l) => l.via));
+  if (key === chosenKey) return;
+  chosenKey = key;
+  chosen = legs.flatMap((l) => tracksOf(l, p.region)).filter(Boolean).map((t) => ({ points: t.points, way: 'one', pointed: true, label: `<b>${esc(t.name)}</b><br>In your plan, ${t.heading}` }));
+  drawGuided();
+}
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
   if (!r) return;
@@ -1839,6 +1864,10 @@ async function openHut(h) {
   if (ui.open?.hut === h) show('focus', h.lat, h.lon);
 }
 const pickHut = (h) => { if (placer.isPlacing()) return placer.choose(h); go({ hut: h }, 'huts'); show('focus', h.lat, h.lon); };
+// On the maps, a tap while a plan is open is for the plan.
+const tapHut = (h) => { if (placer.isPlacing() || !picker.tap(h)) pickHut(h); };
+const tapEnd = (end) => { if (placer.isPlacing() || !picker.tap(end, true)) pickEnd(end); };
+const tapCamp = (camp) => { if (placer.isPlacing() || (camp.closed && !picker.isOn()) || !picker.tap(camp, false, true)) pickCamp(camp); };
 const megabytes = (n) => (n < 995e6 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`);
 let saveTrouble = '';
 /** How the 3D maps, tracks and paintings of the kept areas are coming along, or nothing once they are all here. */
@@ -1919,7 +1948,7 @@ async function setTopo(on) {
   if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && picker.track(tap), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds(); drawCamps(); drawLand(); drawSignal(); iceAge.changed(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); steep.drawMarks(true); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks(); drawGuided();
@@ -2021,6 +2050,15 @@ async function keepArea(ids, on) {
   if (on) { navigator.storage?.persist?.().catch(() => {}); if (packs) await saveTopo(undefined, true); else await saveFiles().catch(() => {}); } else { await dropSpare(before); await dropFiles(ids[0]); }
   drawSaving();
 }
+
+// ---- Picking a plan's stops on the map --------------------------------------
+const picker = createPicker({
+  esc, hrs, plan: () => ui.open?.plan, need, areaName, setHeight: (h) => setHeight(h),
+  near: (region) => nearPlaces(region).filter((p) => !p.camp || !p.closed),
+  hoursOf: planHours, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
+  changed() { keep(); redrawHere(); drawLines(); },
+  turned() { show('tell'); drawEnds(); show('resize'); },
+});
 
 // ---- Photos --------------------------------------------------------------
 const placer = createPlacer({
@@ -2338,6 +2376,7 @@ function settle(id) {
 /** Goes to the area or map sheet a tramp is on, if the panel is not about it already. */
 /** Opens the tramp whose line was tapped on either map, or a list to choose from where several went the same way. False if there was none to open. */
 function pickTramp(tap) {
+  if (!placer.isPlacing() && picker.track(tap)) return true;
   const open = ui.open, shown = open?.tramp, coloured = look.tracks && look.walked;
   const found = () => trampsAt(state.tramps, tap, coloured ? painting.flatMap((r) => r.done ?? []) : []);
   if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return false; // their own lines are on the map
@@ -2558,6 +2597,15 @@ $('panel').addEventListener('click', async (e) => {
   if ('printsheet' in d) return printSheet(sheet);
   if (ui.open?.paper && paperMaps.press(d, ui.open.paper)) return;
   if (!plan) return;
+  if (d.turntrack || d.droptrack) {
+    const [i, j, k] = (d.turntrack ?? d.droptrack).split(',').map(Number), leg = plan.days[i].legs[j];
+    if (d.turntrack) leg.via[k] = turned(leg.via[k]); else leg.via.splice(k, 1);
+    leg.hours = leg.to ? planHours(leg, plan.region) : '';
+    keep(); redrawHere(); return drawLines();
+  }
+  if ('pickstops' in d) return picker.start(plan);
+  if ('nodate' in d) { dating = ''; plan.start = ''; keep(); return redrawHere(); }
+  if ('setdate' in d) { dating = plan.id; redrawHere(); $('p-start').focus({ preventScroll: true }); try { $('p-start').showPicker(); } catch { /* the box is there to press instead */ } return; }
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
   if ('watch' in d) return go({ watch: plan }, 'plan');
@@ -2613,8 +2661,8 @@ $('panel').addEventListener('input', (e) => {
     const [i, j, k] = el.dataset.leg.split(','), leg = plan.days[i].legs[j];
     leg[k] = k === 'hours' ? (+el.value > 0 ? +el.value : '') : el.value;
     if (k === 'to' && plan.days[i].legs[+j + 1]) plan.days[i].legs[+j + 1].from = el.value; // stops run on from each other
-    const known = state.times[legKey(leg.from, leg.to)];
-    if (k === 'hours' && leg.hours && findPlace(leg.from, nearPlaces(plan.region)) && findPlace(leg.to, nearPlaces(plan.region))) state.times[legKey(leg.from, leg.to)] = leg.hours;
+    const known = !leg.via?.length && state.times[legKey(leg.from, leg.to)];
+    if (k === 'hours' && leg.hours && !leg.via?.length && findPlace(leg.from, nearPlaces(plan.region)) && findPlace(leg.to, nearPlaces(plan.region))) state.times[legKey(leg.from, leg.to)] = leg.hours;
     else if (k !== 'hours' && !leg.hours && known) { leg.hours = known; $('body').querySelector(`[data-leg="${i},${j},hours"]`).value = known; }
     if (k !== 'hours') {
       const way = wayOf(leg, plan.region);
@@ -2651,7 +2699,7 @@ $('panel').addEventListener('change', (e) => {
   if (el.type === 'file') return takeChosen(el);
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (tides.change(el)) return;
-  if (el.id === 'p-start') { ui.open.plan.start = el.value; keep(); draw(); }
+  if (el.id === 'p-start') { dating = ui.open.plan.id; ui.open.plan.start = el.value; keep(); redrawHere(); }
   if (el.dataset.leg) {
     if (el.type !== 'number') el.parentElement.querySelector('.dot').innerHTML = stopDot(el.value, ui.open.plan.region);
     drawLines();
@@ -2902,7 +2950,7 @@ const COVERS = {
   viewer: [() => $('viewer').open, () => $('viewer').close()], reader: [() => reader.open, () => reader.close()],
   around: [() => !$('around').hidden, () => $('around').querySelector('.shut').click()], night: [() => !$('night').hidden, () => $('night').querySelector('.shut').click()],
   same: [() => !$('same').hidden, () => thenNow.shut()], film: [() => !$('film').hidden, () => $('film').querySelector('[data-cancel],[data-done]').click()], fly: [() => !!flying, () => endFly()],
-  saver: [() => document.body.classList.contains('saving'), () => saver.stop()], menu: [() => menu.isOpen(), () => menu.close()], placing: [() => placer.isPlacing(), () => placer.choose(null)],
+  saver: [() => document.body.classList.contains('saving'), () => saver.stop()], menu: [() => menu.isOpen(), () => menu.close()], placing: [() => placer.isPlacing(), () => placer.choose(null)], picking: [() => picker.isOn(), () => picker.stop()],
   tour: [() => tour.isOn(), () => tour.shut()],
 };
 let wasTopo = false;
@@ -3047,7 +3095,7 @@ const start3d = () => (map3d ??= open3d());
 async function open3d() {
   try {
     const { createMap } = await import('./map.js'); // a large part of the site, so the panel is drawn before it runs
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onIce: () => drawLines(), onPick: pickHut, onEnd: pickEnd, onCamp: pickCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onIce: () => drawLines(), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
     album.redrawMarks(); pins.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }

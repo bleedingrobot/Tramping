@@ -82,7 +82,7 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onTramp, onTrack, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -100,9 +100,9 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
   const tapped = ({ latlng: { lat, lng: lon } }) => { const m = 156543 * Math.cos(lat * Math.PI / 180) / 2 ** map.getZoom(); return { lat, lon, reach: 10 * m, gap: (points) => against(points, lat, lon).m / m }; };
   map.on('click', (e) => onTap(tapped(e)));
   /** A tap on a track is for the tramp that went along it. Where there is none, it says what the track is. */
-  function sayTrack(layer, label) {
-    const words = L.popup({ autoPanPaddingTopLeft: [20, 60] }).setContent(label);
-    return layer.on('click', (e) => { L.DomEvent.stop(e); if (!onTramp(tapped(e))) words.setLatLng(e.latlng).openOn(map); }).on('remove', () => words.close());
+  function sayTrack(layer, label, first = onTramp, room = {}) {
+    const words = L.popup({ autoPanPaddingTopLeft: [20, 60], ...room }).setContent(label);
+    return layer.on('click', (e) => { L.DomEvent.stop(e); if (!first(tapped(e))) words.setLatLng(e.latlng).openOn(map); }).on('remove', () => words.close());
   }
   const old = createSweep({ map, turner, height, tiles: (year) => new TopoLayer({ tileSize: 256 >> SHARP, maxNativeZoom: NATIVE - SHARP, minNativeZoom: WIDEST - SHARP, keepBuffer: 1, pane: 'old', year }) });
   const paths = L.layerGroup().addTo(map), walked = L.layerGroup().addTo(map), led = L.layerGroup().addTo(map), brush = L.canvas({ padding: 0.3, tolerance: 8 });
@@ -353,7 +353,7 @@ export function createTopo({ box, panel, icon, onTap, onTramp, onPick, onEnd, on
       for (const r of routes) {
         const pts = r.points.map((p) => [p[0], p[1]]);
         L.polyline(pts, { renderer: brush, color: '#fff', weight: 8, opacity: 0.8, interactive: false }).addTo(led);
-        L.polyline(pts, { renderer: brush, color: '#00606b', weight: 4 }).bindPopup(r.label, { autoPanPaddingTopLeft: [20, 60], autoPanPaddingBottomRight: [70, height() + 20] }).addTo(led);
+        sayTrack(L.polyline(pts, { renderer: brush, color: '#00606b', weight: 4 }), r.label, onTrack, { autoPanPaddingBottomRight: [70, height() + 20] }).addTo(led); // an open plan has the tap first
       }
       drawArrows();
     },

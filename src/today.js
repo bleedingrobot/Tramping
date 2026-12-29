@@ -254,7 +254,7 @@ export function createToday({ esc, plural, metres, hrs, huts, planLegs, hoursOf,
   async function drawProfile(p) {
     const { legs, mine, live } = dayFor(p);
     if (!legs.length || !legs.every((l) => l.way)) return;
-    const key = `${p.region}|${legs.map((l) => `${l.from.id}>${l.to.id}`).join()}`;
+    const key = `${p.region}|${legs.map((l) => `${l.from.id}>${l.to.id}>${l.way.km.toFixed(2)}`).join()}`;
     if (!shapes.has(key)) {
       const region = regionById(p.region), grid = await loadHeights(p.region).catch(() => null);
       if (!grid) return;

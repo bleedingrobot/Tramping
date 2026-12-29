@@ -158,10 +158,10 @@ export function joinRoutes(net, routes, stops) {
   }
 }
 
-/** The quickest way between two huts or road ends, or null when no open track joins them. */
-export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
-  const start = places[fromId], end = places[toId];
-  if (start === undefined || end === undefined || start === end) return null;
+const SHUN = 50; // hours: what doubling back on a chosen track is held to cost, so that a plan only does it when there is no other way
+/** The quickest steps from one junction to another, or null. shun holds tracks to keep off if there is any other way. */
+function quickest({ steps, beside = new Map() }, start, end, shun = []) {
+  if (start === end) return [];
   const best = new Map([[start, { cost: 0 }]]), open = new Set([start]);
   while (open.size) {
     let at = null;
@@ -169,14 +169,35 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
     if (at === end) break;
     open.delete(at);
     for (const step of [...(steps.get(at) ?? []), ...(beside.get(at) ?? [])]) {
-      const cost = best.get(at).cost + (step.cost ?? step.hours);
+      const cost = best.get(at).cost + (step.cost ?? step.hours) + (shun.length && shun.includes(step.e.cut?.of ?? step.e) ? SHUN : 0);
       if (cost < (best.get(step.to)?.cost ?? Infinity)) { best.set(step.to, { cost, from: at, step }); open.add(step.to); }
     }
   }
   if (!best.has(end)) return null;
   const way = [];
   for (let n = end; n !== start; n = best.get(n).from) way.unshift(best.get(n).step);
-  const sum = (f) => way.reduce((s, x) => s + f(x), 0);
+  return way;
+}
+/** The steps along the tracks chosen for a leg, in order, with the quickest way between them. Without an end it stops where the last one does. */
+function along(net, start, end, via) {
+  const chosen = via.map((v) => stepOf(net, v)).filter(Boolean), way = []; // one that has gone from the maps is left out
+  let at = start;
+  for (const [i, s] of chosen.entries()) {
+    const on = quickest(net, at, s.back ? s.e.b : s.e.a, [s.e, ...(i ? [chosen[i - 1].e] : [])]);
+    if (!on) return null;
+    way.push(...on, s);
+    at = s.to;
+  }
+  const last = end === undefined ? [] : quickest(net, at, end, chosen.length ? [chosen.at(-1).e] : []);
+  return last && [...way, ...last];
+}
+/** The quickest way between two huts or road ends, or null when no open track joins them. via holds tracks to go along on the way, and toId may then be null. */
+export function findWay(net, fromId, toId, via = []) {
+  const start = net.places[fromId], end = toId === null ? undefined : net.places[toId];
+  if (start === undefined || (end === undefined && !(toId === null && via.length)) || (start === end && !via.length)) return null;
+  const way = along(net, start, end, via);
+  if (!way?.length) return null;
+  const sum = (f) => way.reduce((s, x, i) => s + f(x, i), 0);
   return {
     parts: way.map((s) => ({ points: s.back ? [...s.e.points].reverse() : s.e.points, formed: isFormed(s.e.kind), unofficial: isUnofficial(s.e.kind), hours: s.hours, edge: s.e, turned: s.back, ...(s.e.guided && { guided: s.e.guided, back: s.back }) })),
     timed: [...new Set(way.flatMap((s) => Object.keys(s.timed ?? {})))].filter((no) => sum((s) => s.timed?.[no] ?? 0) >= 0.2), // the guide's sections that add 12 minutes or more, see src/guidetimes.js
@@ -185,7 +206,66 @@ export function findWay({ places, steps, beside = new Map() }, fromId, toId) {
     routeKm: sum((s) => (isFormed(s.e.kind) ? 0 : s.e.km)),
     unofficialKm: sum((s) => (isUnofficial(s.e.kind) ? s.e.km : 0)),
     names: [...new Set(way.map((s) => s.e.name).filter(Boolean))],
+    ...(via.length && { twiceKm: sum((s, i) => (way.findIndex((x) => (x.e.cut?.of ?? x.e) === (s.e.cut?.of ?? s.e)) < i ? s.e.km : 0)) }),
   };
+}
+
+// ---- Tracks chosen on the map for a plan ----------------------------------
+// One is kept as two points along it, in the order they are walked, [lat, lon, lat, lon], so that it is found again after the maps are made anew.
+const FOUND = 60, FINGER = 14; // metres a kept point may be from its track, and pixels a finger may be from it
+/** Every whole track a plan can follow, as the step that goes the way it is drawn. */
+const wholeTracks = (net) => [...[...net.steps.values()].flat(), ...[...net.beside.values()].flat().filter((s) => s.e.guided)].filter((s) => !s.back && !s.e.cut);
+const otherWay = (net, s) => [...(net.steps.get(s.to) ?? []), ...(net.beside.get(s.to) ?? [])].find((x) => x.e === s.e && x.back !== s.back) ?? null;
+function pointAt(points, share) {
+  let left = points.reduce((n, p, i) => n + (i ? apart(points[i - 1], p) : 0), 0) * share;
+  for (let i = 1; i < points.length; i++) {
+    const [p, q] = [points[i - 1], points[i]], d = apart(p, q);
+    if (d && left <= d) return [p[0] + (q[0] - p[0]) * left / d, p[1] + (q[1] - p[1]) * left / d];
+    left -= d;
+  }
+  return points.at(-1);
+}
+const walked = (s) => (s.back ? [...s.e.points].reverse() : s.e.points);
+/** How a chosen track is kept in a plan. */
+const keepTrack = (s) => [1 / 3, 2 / 3].flatMap((f) => pointAt(walked(s), f).map((x) => +x.toFixed(6)));
+/** The step a kept track stands for, or null if it is no longer on the map. */
+function stepOf(net, [aLat, aLon, bLat, bLon]) {
+  let best = null, least = FOUND;
+  for (const s of wholeTracks(net)) {
+    const a = nearestOn(s.e.points, aLat, aLon);
+    if (a.m >= least) continue;
+    const b = nearestOn(s.e.points, bLat, bLon), m = Math.max(a.m, b.m);
+    if (m < least) { least = m; best = b.i + b.f >= a.i + a.f ? s : otherWay(net, s); }
+  }
+  return best;
+}
+/** The track under a finger, { step }, or { closed: its line }, or null. tap: { lat, lon, reach, gap }, as in src/tap.js. */
+export function trackAt(net, { lat, lon, reach, gap }) {
+  const wide = Math.max(60, reach * 2), near = (points) => (nearestOn(points, lat, lon).m <= wide ? gap(points) : Infinity);
+  let px = FINGER, found = null;
+  const look = (points, what) => { const d = near(points); if (d < px) { px = d; found = what; } };
+  for (const step of wholeTracks(net)) look(step.e.points, { step });
+  for (const l of net.lines) if (l.kind === 'closed') look(l.points, { closed: l });
+  return found;
+}
+/** A tapped track as it is kept, going on from the stop and the tracks before it: from whichever of its ends is nearer. Null if no track leads there. */
+export function onward(net, fromId, via, step) {
+  const start = net.places[fromId], so = start === undefined ? null : along(net, start, undefined, via);
+  if (!so) return null;
+  const at = so.at(-1)?.to ?? start, other = otherWay(net, step);
+  const cost = (s) => quickest(net, at, s.back ? s.e.b : s.e.a, [s.e])?.reduce((n, x) => n + x.hours + (x.e === s.e || x.e.cut?.of === s.e ? SHUN : 0), 0) ?? Infinity;
+  const [a, b] = [cost(step), other ? cost(other) : Infinity];
+  return a === Infinity && b === Infinity ? null : keepTrack(b < a ? other : step);
+}
+export const turned = ([a, b, c, d]) => [c, d, a, b];
+export const sameTrack = (net, v, step) => stepOf(net, v)?.e === step.e;
+const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+/** What to say about a kept track the way it is walked: { name, heading, km, up, down, hours, points }, or null if it has gone from the map. */
+export function tellTrack(net, v) {
+  const s = stepOf(net, v);
+  if (!s) return null;
+  const points = walked(s), [p, q] = [points[0], points.at(-1)], turn = Math.atan2((q[1] - p[1]) * Math.cos(p[0] * Math.PI / 180), q[0] - p[0]) * 180 / Math.PI;
+  return { name: s.e.name || (isFormed(s.e.kind) ? 'Unnamed track' : 'Unnamed route'), heading: apart(p, q) < 50 ? 'round the loop' : `heading ${WINDS[(Math.round(turn / 45) + 8) % 8]}`, km: s.e.km, up: s.up, down: s.back ? s.e.up : s.e.down, hours: s.hours, points };
 }
 
 const CLAIM = 500; // metres: a track that meets the road this close to a listed road end starts from it
