@@ -163,6 +163,8 @@ Deploy the function by hand when `supabase/functions/share` changes, with JWT ch
 
 When someone opens the site and a plan is waiting, a pop-up (`#gift`) shows who sent it. **See the plan** opens a page to look it over before adding it. It comes up once per plan on each device, and waits while a flyby, the tour or anything else has the screen.
 
+`src/notify.js` adds a notification for when the site is closed, switched on per device under Settings, Sign-in, or from the pop-up. A new row in `plan_offers` makes the database call the function in `supabase/functions/push/`, which sends it through the browser's own push service, and `src/sw.js` shows it. The tables and functions are in `supabase/migrations/20261229090000_push.sql`. The function made its own signing keys, kept in `push_keys`: if they are ever lost, everyone has to turn notifications on again. Signing out turns them off on that device. An iPhone only allows them once the site is on the Home Screen. Deploy the function by hand when its folder changes, with JWT checking off, as the database calls it with a key from the vault.
+
 `planCopy` picks out what goes: name, area, first day, stops, tracks and hours, and the notes only if ticked. Rescue details, saved people and the gear list never go.
 
 The copies are in `plan_offers`, which no browser can read. The functions in `supabase/migrations/20261229030000_plan_offers.sql` are the only way in. People are who Google says they are (`auth.identities`), because someone can change their own details in `auth.users`. The list gives names, never addresses, and a plan sent to a typed address looks the same to the sender whether or not anyone has signed up with it, until that person adds it. Plan offers are left out of the nightly backup.
