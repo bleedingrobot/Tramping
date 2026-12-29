@@ -336,7 +336,7 @@ function drawLines() {
   else if (ui.open?.araroa || ui.open?.stage) { map?.showPlan(araroa.lines(ui.open, false)); topo?.showPlan(araroa.lines(ui.open, true)); }
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
-  else show('showTracks', trampsHere().map((t) => t.points), look.tracks && look.walked);
+  else show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked);
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
   steep.drawMarks();
 }
@@ -639,11 +639,14 @@ async function switched(k) {
   if (k === 'rock' && !look.rock) show('tell');
   if (k === 'signal') { drawSignal(); seeSignal([hereId()]); }
   if (k === 'iceage') iceAge.changed();
-  if (k === 'tracks' || k === 'walked') { drawRoutes(); drawLines(); }
+  // The orange comes from the recordings, so the two go off together, and it can't be on without them.
+  if (k === 'recorded') setLook('walked', look.recorded);
+  if (k === 'walked' && look.walked) setLook('recorded', true);
+  if (k === 'tracks' || k === 'walked' || k === 'recorded') { drawRoutes(); drawLines(); }
   if (k === 'ends') drawEnds();
   if (k === 'old') await switchOld();
   if (k === 'camps') drawCamps();
-  if (k === 'guided') drawGuided();
+  if (k === 'guided') { drawGuided(); drawRoutes(); }
   if (k === 'origins') names.drawMarks();
   if (k === 'falls') { falls.drawMarks(); names.drawMarks(); }
   if (k === 'waters') waters.drawMarks();
@@ -1485,7 +1488,8 @@ const once = (list) => {
 };
 function drawRoutes() {
   painted = recordings();
-  const list = !look.tracks ? [] : !look.walked ? routes : routes.map((r) => {
+  const shown = !look.tracks ? [] : routes.filter((r) => !((r.kind === 'guide' && !look.guided) || (r.kind === 'walked' && !look.recorded))); // so that what is left is really on a map
+  const list = !look.walked ? shown : shown.map((r) => {
     const { done, todo } = walkedOf(networks[r.region], painted).lines[r.line];
     return done.length ? { ...r, done, todo, label: `${r.label}<br><b>${todo.length ? 'You have walked part of this' : 'You have walked this'}</b>` } : r;
   });
@@ -1513,8 +1517,8 @@ const drawGuided = () => show('setGuided', look.guided ? guided.all().map((r) =>
 /** Opens a guided route's page and shows it on the map. */
 async function openRoute(r, lower = false) {
   if (!r) return;
-  if (Array.isArray(r)) { if (!look.guided) { setLook('guided', true); drawGuided(); } if (innerWidth <= 760) snap(stops()[0]); return show('frame', r.flatMap((x) => x.points)); } // the sections of one file
-  if (!look.guided) { setLook('guided', true); drawGuided(); }
+  if (Array.isArray(r)) { if (!look.guided) { setLook('guided', true); drawGuided(); drawRoutes(); } if (innerWidth <= 760) snap(stops()[0]); return show('frame', r.flatMap((x) => x.points)); } // the sections of one file
+  if (!look.guided) { setLook('guided', true); drawGuided(); drawRoutes(); }
   if (r.region !== ui.region) { ui.open = null; await setRegion(r.region); }
   if (ui.open?.groute !== r.id) go({ groute: r.id }, 'plan');
   if (lower && innerWidth <= 760) snap(stops()[0]);
@@ -1631,7 +1635,7 @@ function need(id) {
       joinUp(id);
       ends.learn(id, file.access);
       routes.push(...net.lines.map((e, line) => ({
-        region: id, line, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
+        region: id, line, kind: e.kind, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
         label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
       })));
       drawRoutes();
@@ -2420,7 +2424,9 @@ function settle(id) {
 /** Opens the tramp whose line was tapped on either map, or a list to choose from where several went the same way. False if there was none to open. */
 function pickTramp(tap) {
   if (!placer.isPlacing() && picker.track(tap)) return true;
-  const open = ui.open, shown = open?.tramp, coloured = look.tracks && look.walked;
+  const open = ui.open, shown = open?.tramp;
+  if (!look.recorded && !shown && !open?.joining) return false; // no tramp is on the map, so the tap is for the track
+  const coloured = look.tracks && look.walked;
   const found = () => trampsAt(state.tramps, tap, coloured ? painting.flatMap((r) => r.done ?? []) : []);
   if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return false; // their own lines are on the map
   if (open?.joining) {

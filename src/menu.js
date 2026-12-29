@@ -6,7 +6,8 @@ export const LAYERS = [
   ['Tracks', [
     ['tracks', 'All tracks', '<path d="M5 21c0-6 5-5 6-9s-2-6 3-9"/><path d="M17 21c0-5 3-6 3-10" stroke-dasharray="2.5 3"/>'],
     ['walked', 'Walked', '<path d="M4 20c6 0 3-7 8-7s3-8 8-8"/><circle cx="4" cy="20" r="1.5"/><circle cx="20" cy="5" r="1.5"/>'],
-    ['guided', 'Guided routes', '<path d="M3 12h16M14 7l5 5-5 5"/>'],
+    ['recorded', 'GPS recordings', '<path d="M3 19c4 0 3-6 7-6s3-5 6-6" stroke-dasharray="2.5 3"/><circle cx="18.5" cy="5.5" r="2.5"/>'],
+    ['guided', 'Route Guides', '<path d="M3 12h16M14 7l5 5-5 5"/>'],
   ]],
   ['Places', [
     ['names', 'Hut names', '<path d="M12 4 4 10.5h2.5V16h11v-5.5H20zM5 20h14"/>'],
