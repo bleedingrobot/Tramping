@@ -118,9 +118,11 @@ export function createPicker({ esc, hrs, plan, hoursOf, need, net, placeId, pace
     if (legs.some((l) => l.from && l.to && !l.hours)) need(region).then(() => { if (mine() !== p) return; fill(p, legs.filter((l) => legsIn(p).includes(l))); changed(); draw(); }, () => {}); // its tracks were still loading
     return true;
   }
+  /** The track of the open plan's area at a place, if there is one. */
+  function over(at) { const p = plan(), lines = p && net(p.region); return lines && trackAt(lines, at); }
   /** A tap on the ground. True if there was a track there and it was for the plan. The same track again turns it round. */
   function track(at) {
-    const p = plan(), lines = p && net(p.region), hit = lines && trackAt(lines, at);
+    const p = plan(), lines = p && net(p.region), hit = over(at);
     if (!hit) return false;
     if (!job) start(p);
     const tell = (say) => { job.say = say; draw(); return true; };
@@ -145,5 +147,5 @@ export function createPicker({ esc, hrs, plan, hoursOf, need, net, placeId, pace
     const same = box.querySelector('pickturn' in d ? '[data-pickturn]' : 'pickundo' in d ? '[data-pickundo]' : '[data-pickday]');
     (same.disabled ? box.querySelector('.go') : same).focus({ preventScroll: true });
   });
-  return { start, stop, tap, track, isOn: () => !!job, /** Call when the page has changed: leaves if the plan is no longer open. */ check() { if (job && !mine()) stop(); } };
+  return { start, stop, tap, track, over, isOn: () => !!job, /** Call when the page has changed: leaves if the plan is no longer open. */ check() { if (job && !mine()) stop(); } };
 }

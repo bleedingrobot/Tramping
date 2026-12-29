@@ -3,6 +3,7 @@ import { createPace } from './pace.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { onTwist } from './twist.js';
+import { onRest } from './hover.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -56,7 +57,7 @@ const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 
 const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the ground a map style uses, if not the dawn ones
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onHover, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); // the stencil is for drawGlow
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -1267,6 +1268,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
       dirty = true;
     },
   });
+  const tapAt = (at, e) => ({ lat: at.lat, lon: at.lon, reach: Math.min(200, at.far * 0.008), gap: (points) => gapTo(points, at, e.clientX, e.clientY) });
   // A tap on the ground, not the end of a drag or a pinch.
   let down = null;
   el.addEventListener('pointerdown', (e) => { down = down && e.pointerType === 'touch' && !e.isPrimary ? null : e; });
@@ -1275,7 +1277,12 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     down = null;
     if (from?.pointerId !== e.pointerId || e.button || Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 6 || e.timeStamp - from.timeStamp > 600 || !region || !height || fly || drift || filming) return;
     const at = under(e.clientX, e.clientY);
-    if (at) onTap({ lat: at.lat, lon: at.lon, reach: Math.min(200, at.far * 0.008), gap: (points) => gapTo(points, at, e.clientX, e.clientY) });
+    if (at) onTap(tapAt(at, e));
+  });
+  // A mouse over a line that can be clicked is an arrow, and a hand everywhere else.
+  onRest(el, (e) => {
+    const at = !e.buttons && region && height && !fly && !drift && !filming && under(e.clientX, e.clientY);
+    stage.classList.toggle('over', !!at && onHover(tapAt(at, e)));
   });
   // A drag, pinch or scroll that starts on a hut or sign moves the map as if it had started on the ground beside it.
   let held = null, dragged = false;

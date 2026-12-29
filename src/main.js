@@ -339,6 +339,7 @@ function plannedHere() {
   return plansToCome().filter(({ p }) => p.region === ui.region || p.region === here || networks[p.region]).map((x) => ({ ...x, legs: planLines(x.p).map((l) => ({ ...l, tint: x.tint })) }))
     .filter(({ p, legs }) => legs.length && (p.region === ui.region || p.region === here || pieces(legs).some((pts) => crosses(here, pts))));
 }
+let plansDrawn = []; // the planned tramps whose lines are on the maps
 function drawLines() {
   const j = ui.open?.joining;
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
@@ -351,7 +352,10 @@ function drawLines() {
   else if (ui.open?.araroa || ui.open?.stage) { map?.showPlan(araroa.lines(ui.open, false)); topo?.showPlan(araroa.lines(ui.open, true)); }
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
-  else show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, look.planned ? plannedHere().reverse().flatMap((x) => x.legs) : []); // the soonest on top
+  else {
+    plansDrawn = look.planned ? plannedHere() : [];
+    show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, [...plansDrawn].reverse().flatMap((x) => x.legs)); // the soonest on top
+  }
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
   steep.drawMarks();
 }
@@ -2055,7 +2059,7 @@ async function setTopo(on) {
   if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onHover: lineUnder, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     drawEnds(); drawCamps(); drawLand(); drawSignal(); iceAge.changed(); names.drawMarks(); waters.drawMarks(); falls.drawMarks(); dips.drawMarks(); bridges.drawMarks(); caves.drawMarks(); coast.drawMarks(); relics.drawMarks(); lost.drawMarks(); korero.drawMarks(); explorers.drawMarks(); steep.drawMarks(true); wrecks.drawMarks(); trees.drawMarks(); strange.drawMarks(); mystery.drawMarks(true); trout.drawMarks(); tides.drawMarks(); drawGuided();
@@ -2498,9 +2502,11 @@ function settle(id) {
   ui.gap = at ? id : null; ui.region = at ? nearestArea(at.lat, at.lon) : id; ui.moved = null;
 }
 /** Goes to the area or map sheet a tramp is on, if the panel is not about it already. */
+/** Whether the planned tramps on the map can be opened from the page that is open. */
+const plansOpen = () => look.planned && !ownLines() && !(ui.open?.groutes || ui.open?.groute || ui.open?.takeout || ui.open?.pin); // the last ones may be half filled in
 /** Opens the planned tramp whose line was tapped, or a list to choose from. False if there was none. */
 function pickPlanned({ gap }) {
-  if (!look.planned || ownLines() || ui.open?.groutes || ui.open?.groute || ui.open?.takeout || ui.open?.pin) return false; // the last ones may be half filled in
+  if (!plansOpen()) return false;
   const list = plansAt(plannedHere(), gap);
   if (!list.length) return false;
   show('tell');
@@ -2511,27 +2517,37 @@ function plannedView(ids) {
   const list = plansToCome().map((x) => x.p).filter((p) => ids.includes(p.id));
   return `<button class="back" data-back>All plans</button><h2>Planned along here</h2><p>${list.length === 1 ? 'One planned tramp goes' : `${list.length} planned tramps go`} this way. Choose one to open it.</p>${list.map(planCard).join('')}`;
 }
+/** The recorded tramps a tap would open, the latest first, or null where the page that is open leaves them alone. */
+function trampsUnder(tap) {
+  const open = ui.open, shown = open?.tramp;
+  if (!look.recorded && !shown && !open?.joining) return null; // no tramp is on the map, so the tap is for the track
+  const coloured = look.tracks && look.walked;
+  const found = () => trampsAt(state.tramps, tap, coloured ? painting.flatMap((r) => r.done ?? []) : []);
+  if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.path || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return null; // their own lines are on the map
+  if (open?.joining) {
+    const near = found();
+    return joinable(open.joining.t, state.tramps).filter((y) => near.includes(y));
+  }
+  if (open?.groutes || open?.groute || open?.takeout || open?.pin) return null; // these may be half filled in
+  if (shown && (flat() || !coloured)) return null; // the other tramps are not on the map
+  const list = found();
+  return list.length === 1 && list[0] === shown ? [] : list;
+}
 /** Opens the tramp whose line was tapped on either map, or a list to choose from where several went the same way. False if there was none to open. */
 function pickTramp(tap) {
   if (!placer.isPlacing() && (picker.track(tap) || pickPlanned(tap))) return true;
-  const open = ui.open, shown = open?.tramp;
-  if (!look.recorded && !shown && !open?.joining) return false; // no tramp is on the map, so the tap is for the track
-  const coloured = look.tracks && look.walked;
-  const found = () => trampsAt(state.tramps, tap, coloured ? painting.flatMap((r) => r.done ?? []) : []);
-  if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.path || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return false; // their own lines are on the map
-  if (open?.joining) {
-    const able = joinable(open.joining.t, state.tramps), x = able.find((y) => found().includes(y));
-    if (x) pickJoin(x);
+  const list = trampsUnder(tap);
+  if (list && ui.open?.joining) {
+    if (list.length) pickJoin(list[0]);
     return true; // a tap that misses must not leave this page
   }
-  if (open?.groutes || open?.groute || open?.takeout || open?.pin) return false; // these may be half filled in
-  if (shown && (flat() || !coloured)) return false; // the other tramps are not on the map
-  const list = found();
-  if (!list.length || (list.length === 1 && list[0] === shown)) return false;
+  if (!list?.length) return false;
   show('tell');
   if (list.length === 1) openTramp(list[0]); else go({ here: list }, 'tramps');
   return true;
 }
+/** Whether a click there would open or tell something about a line, for the mouse pointer. The topo map knows its own tracks and guided routes. */
+const lineUnder = (tap) => !placer.isPlacing() && !!(picker.over(tap) || (plansOpen() && plansAt(plansDrawn, tap.gap).length) || trampsUnder(tap)?.length || (!flat() && !picker.isOn() && trackLabel(tap)));
 async function openTramp(t) {
   const from = ui.open?.here?.includes(t) ? ui.open : null;
   await goThere(t);
@@ -3255,7 +3271,7 @@ const start3d = () => (map3d ??= open3d());
 async function open3d() {
   try {
     const { createMap } = await import('./map.js'); // a large part of the site, so the panel is drawn before it runs
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onIce: () => drawLines(), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onHover: lineUnder, onIce: () => drawLines(), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
     album.redrawMarks(); pins.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
