@@ -104,6 +104,7 @@ import { createMenus } from './menu.js';
 import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trackUnder, trampsAt } from './tap.js';
+import { createTrackPage } from './trackpage.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
 import { fullPicture, notHere, thumbUrl, waiting } from './photos.js';
@@ -162,7 +163,7 @@ const inSight = () => (flat() ? topo?.inSight() : map?.middle()) ?? { ...middleO
 function placeHere() {
   const id = hereId();
   if (!isGap(id)) return null;
-  const page = ui.open?.walk?.lines.flat() ?? ui.open?.tramp?.points, me = gps.follow && gps.here;
+  const page = ui.open?.walk?.lines.flat() ?? (ui.open?.path && trackPage.points(ui.open.path).flat()) ?? ui.open?.tramp?.points, me = gps.follow && gps.here;
   if (page) return placeAt(placeNames, ...Object.values(middleOfTrack(page)));
   const c = me ? { ...me, wide: Math.min(inSight().wide, 20000) } : inSight();
   return roomIn(regionById(id), c) > -15000 ? placeAt(placeNames, c.lat, c.lon, c.wide) : null;
@@ -282,7 +283,7 @@ function draw() {
   $('ticks').innerHTML = country ? '' : list.map((_, i) => HUT(i < n)).join('');
   for (const t of ['huts', 'plan', 'weather', 'tramps', 'explore']) $(`t-${t}`).setAttribute('aria-selected', (ui.tab === 'garmin' ? 'tramps' : ui.tab) === t); // Garmin is a page of the Tramps tab
   const open = ui.open;
-  const view = open?.areas ? areasPage() : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.paper ? paperMaps.view(open.paper) : open?.home ? homeView(open.home) : open?.give ? give.view(open.give) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.steep ? steep.view() : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
+  const view = open?.areas ? areasPage() : open?.path ? trackPage.view(open.path) : open?.journeys ? explorers.view() : open?.journey ? explorers.page(open.journey) : open?.settings ? settingsPage(open.settings) : open?.sos ? sos.view(open.sos) : open?.today ? today.view(open.today, today.current(state.plans).filter((p) => p !== open.today)) : open?.footprints ? footprints.page() : open?.footprint ? footprints.view(open.footprint) : open?.groutes ? guided.page() : open?.groute ? guided.view(open.groute) : open?.peek ? peekView(open.peek) : open?.ready ? readyView() : open?.gear ? gearView(open.gear) : open?.load ? food.view(open.load) : open?.check ? check.view(open.check) : open?.sheet ? sheetView(open.sheet) : open?.watch ? watchView(open.watch) : open?.paper ? paperMaps.view(open.paper) : open?.home ? homeView(open.home) : open?.give ? give.view(open.give) : open?.story ? storyView(open.story) : open?.book !== undefined ? bookView(open.book) : open?.print ? printView() : open?.year !== undefined ? yearView(open.year) : open?.photos ? album.view() : open?.pin ? pins.pinView(open.pin) : open?.pins ? pins.view(open.pins === true ? null : open.pins) : open?.spot ? birds.spotView() : open?.bird ? birds.birdView(open.bird, open.near) : open?.birdsAt ? birds.hutBirds(open.birdsAt) : open?.birds ? birds.view() : open?.leaf ? plants.leafView() : open?.plant ? plants.plantView(open.plant, open.near) : open?.plantsAt ? plants.hutPlants(open.plantsAt) : open?.plants ? plants.view() : open?.name ? names.view(open.name) : open?.names ? names.listView() : open?.fall ? falls.fallView(open.fall) : open?.falls ? falls.view() : open?.tide ? tides.tideView(open.tide) : open?.tides ? tides.view() : open?.dip ? dips.dipView(open.dip) : open?.cave ? caves.caveView(open.cave) : open?.dips ? dips.view() : open?.bridge ? bridges.bridgeView(open.bridge) : open?.bridges ? bridges.view() : open?.caves ? caves.view() : open?.coast ? coast.coastView(open.coast) : open?.coasts ? coast.view() : open?.relic ? relics.relicView(open.relic) : open?.relics ? relics.view() : open?.tree ? trees.treeView(open.tree) : open?.trees ? trees.view() : open?.lost ? lost.lostView(open.lost) : open?.losts ? lost.view() : open?.korero ? korero.storyView(open.korero) : open?.koreros ? korero.view() : open?.water ? trout.troutView(open.water) : open?.trouts ? trout.view() : open?.wreck ? wrecks.wreckView(open.wreck) : open?.wrecks ? wrecks.view() : open?.strange ? strange.taleView(open.strange) : open?.stranges ? strange.view() : open?.secret ? mystery.spotView(open.secret) : open?.secrets ? mystery.view() : open?.rock ? rocks.view(open.rock) : open?.rocks ? rocks.listView(open) : open?.iceage ? iceAge.view() : open?.lostbird ? iceAge.birdView(open.lostbird) : open?.badge ? badgeView(open.badge) : open?.badges ? badgesView() : open?.walks ? walks.view(open) : open?.walk ? walks.walkView(open.walk) : open?.walked ? walkedView() : open?.araroa ? araroa.view() : open?.stage ? araroa.stageView(open.stage) : open?.takeout ? album.takeoutView() : open?.next ? nextView() : open?.finish ? finish.view(ui.region) : open?.where ? where.view() : open?.end ? ends.endView(open.end) : open?.ends ? ends.endsView(ui.region) : open?.research ? research.view() : open?.land ? access.view([...lands.values()].find((l) => l)?.date) : open?.steep ? steep.view() : open?.signal ? signal.view([...signals.values()].find((s) => s)) : open?.alerts ? alerts.view(ui.region, REGIONS.find((r) => r.id === ui.region).long) : open?.camp ? campsites.campView(open.camp) : open?.camps ? campsites.view(ui.region) : open?.hut ? hutView(open.hut) : open?.plan ? planView(open.plan) : open?.joining ? joinView(open.joining) : open?.here ? hereView(open.here) : open?.tramp ? trampView(open.tramp)
     : { huts: hutList, plan: planList, weather: () => forecast.view(ui.region), tramps: trampList, garmin: garminView, explore: exploreView }[ui.tab]();
   $('panel').classList.toggle('deep', !!open);
   for (const id of new Set([ui.region, open?.tramp?.region, open?.hut?.region, open?.camp?.region, openPlan()?.region])) if (id && !networks[id]) need(id).catch(() => {});
@@ -334,12 +335,13 @@ function drawLines() {
   else if (openPlan()) show('showPlan', steep.linesOf(openPlan()), [...planLines(openPlan()), ...goingOn(openPlan())]);
   else if (ui.open?.footprint) show('showPlan', footLine());
   else if (ui.open?.walk) show('showPlan', walks.lines(ui.open.walk));
+  else if (ui.open?.path) show('showPlan', trackPage.lines(ui.open.path));
   else if (ui.open?.journey) show('showPlan', explorers.lines(ui.open.journey));
   else if (ui.open?.araroa || ui.open?.stage) { map?.showPlan(araroa.lines(ui.open, false)); topo?.showPlan(araroa.lines(ui.open, true)); }
   else if (ui.open?.finish) show('showPlan', finish.lines(ui.region));
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
   else show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked);
-  topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
+  topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
   steep.drawMarks();
 }
 
@@ -1590,7 +1592,7 @@ async function addHeights(rec) {
   const close = courseOf([{ from: { id: 1, lat: rec.points[0][0], lon: rec.points[0][1] }, to: { id: 2 }, leg: {}, way: { parts: [{ points: rec.points }] } }]).points; // far points would miss the hills between them
   rec.points = close.map((p) => [p[0], p[1], heightIn(grid, regionById(id), p[0], p[1])]);
 }
-for (const box of ['marks', 'topobox']) $(box).addEventListener('click', (e) => { const id = e.target.closest('[data-groute]')?.dataset.groute; if (id) { map?.tell(); openRoute(guided.find(id)); } });
+for (const box of ['marks', 'topobox']) $(box).addEventListener('click', (e) => { const d = e.target.closest('[data-groute],[data-path]')?.dataset; if (d?.path) openPath(d.path); else if (d) { map?.tell(); openRoute(guided.find(d.groute)); } });
 const kms = (n) => (n > 0 && n < 9.95 ? n.toFixed(1) : Math.round(n).toLocaleString('en-NZ'));
 const walkedSay = () => { const w = networks[ui.region] && walkedOf(networks[ui.region], recordings()); return w ? `${percent(w.done, w.km)}% of ${areaName(ui.region)}` : ''; };
 const walkedButton = () => (state.tramps.length ? `<button class="lines" data-walked><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M3 21c9 0 5-9 13-9s4 8 12 6 4-13 17-15M3 21h.01M45 3h.01"/></svg><span>Tracks walked<small id="walkedsay">${esc(walkedSay())}</small></span></button>` : '');
@@ -1666,7 +1668,7 @@ function need(id) {
       ends.learn(id, file.access);
       routes.push(...net.lines.map((e, line) => ({
         region: id, line, kind: e.kind, points: e.points, formed: isFormed(e.kind), unofficial: isUnofficial(e.kind),
-        label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction`,
+        label: `<b>${esc(e.name || kindName(e.kind))}</b>${e.name ? `<br>${kindName(e.kind)}` : ''}<br>${e.km.toFixed(1)} km to the next junction<br><button class="popgo" data-path="${id}|${line}">Open this track</button>`,
       })));
       drawRoutes();
       drawEnds();
@@ -2306,6 +2308,22 @@ async function openWalk(d) {
   if (ui.open?.walk === w) { drawLines(); show('frame', w.lines.flat()); }
 }
 
+// ---- A tapped track --------------------------------------------------------
+const trackPage = createTrackPage({
+  esc, kms, hrs, metres, ui, networks, huts, places, walks, alerts: () => alerts, pace: () => myPace(),
+  walked: (region, parts) => { const net = networks[region], w = walkedOf(net, recordings()); return parts.reduce((n, i) => n + w.lines[i].done.reduce((m, piece) => m + lineKm(piece), 0), 0); },
+});
+const lineKm = (points) => points.reduce((n, p, i) => n + (i ? distance(points[i - 1][0], points[i - 1][1], p[0], p[1]) : 0), 0) / 1000;
+/** Opens the page of a track, from the button in the words that a tap on it gives. */
+async function openPath(at) {
+  const [region, line] = at.split('|'), t = trackPage.find(region, +line);
+  if (!t) return;
+  show('tell');
+  await goThere({ region });
+  go({ path: t }, 'huts');
+  show('frame', trackPage.points(t).flat());
+}
+
 // ---- Follow the explorers --------------------------------------------------
 const explorers = createExplorers({
   esc, kms, ui, look, go, show, areaName, here: hereId, drawLines: () => drawLines(), goThere: (j) => goThere(j), fly: (j) => flyJourney(j),
@@ -2459,7 +2477,7 @@ function pickTramp(tap) {
   if (!look.recorded && !shown && !open?.joining) return false; // no tramp is on the map, so the tap is for the track
   const coloured = look.tracks && look.walked;
   const found = () => trampsAt(state.tramps, tap, coloured ? painting.flatMap((r) => r.done ?? []) : []);
-  if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return false; // their own lines are on the map
+  if (placer.isPlacing() || openPlan() || open?.story || open?.finish || open?.walk || open?.path || open?.journey || open?.footprint || open?.track || open?.araroa || open?.stage) return false; // their own lines are on the map
   if (open?.joining) {
     const able = joinable(open.joining.t, state.tramps), x = able.find((y) => found().includes(y));
     if (x) pickJoin(x);
@@ -2514,7 +2532,7 @@ async function wander(id) {
 }
 /** Tells the page that the map is in another area now. */
 function arrive(id) {
-  if (!ui.open || ui.open.hut || ui.open.end || ui.open.camp || ui.open.name || ui.open.walk || ui.open.walks || ui.open.journey || ui.open.araroa || ui.open.stage) moveIn(id); else ui.moved = id === (ui.gap ?? ui.region) ? null : id;
+  if (!ui.open || ui.open.hut || ui.open.end || ui.open.camp || ui.open.name || ui.open.walk || ui.open.walks || ui.open.path || ui.open.journey || ui.open.araroa || ui.open.stage) moveIn(id); else ui.moved = id === (ui.gap ?? ui.region) ? null : id;
   need(id).catch(() => {});
   skybar.moved();
   if (!ui.open || !$('body').contains(document.activeElement)) { const at = ui.open ? $('body').scrollTop : 0; draw(); $('body').scrollTop = at; } else need(id).catch(() => {});
@@ -3067,7 +3085,7 @@ const trail = createTrail({
     ui.open = view.open; ui.tab = view.tab; ui.msg = ''; forecastFor = null;
     const plan = ui.open?.peek ? null : openPlan(), tramp = ui.open?.tramp ?? ui.open?.story ?? ui.open?.joining?.t, pin = ui.open?.pin;
     if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end))) ui.open = null; // deleted since
-    const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? ui.open?.walk ?? ui.open?.journey ?? openPlan())?.region;
+    const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? openPlan())?.region;
     if (area && area !== (isGap(area) ? ui.gap : ui.region) && SHEETS.some((r) => r.id === area)) setRegion(area); else draw();
     $('body').scrollTop = view.top ?? 0;
     drawLines();
