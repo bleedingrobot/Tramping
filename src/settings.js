@@ -7,7 +7,7 @@ export const GROUPS = {
   map: ['names', 'waters', 'tracks', 'walked', 'guided', 'ends', 'camps', 'tides', 'falls', 'dips', 'bridges', 'trout', 'caves', 'coast', 'relics', 'lost', 'korero', 'wrecks', 'trees', 'strange', 'secrets', 'land', 'steep', 'signal', 'iceage', 'rock', 'rockmap', 'photos', 'pins', 'origins'],
   light: ['light', 'weather', 'rivers', 'moods'],
   huts: ['stamps', 'press', 'orange', 'skyline', 'stars', 'birds', 'lostbirds', 'plants', 'histories', 'footprints', 'reports', 'then'],
-  extras: ['today', 'climbs', 'memories', 'around', 'badges', 'explorers', 'araroa', 'year', 'lines'],
+  extras: ['today', 'climbs', 'glow', 'memories', 'around', 'badges', 'explorers', 'araroa', 'year', 'lines'],
   play: ['flyshots', 'music', 'stats', 'saver'],
   downloads: ['old'],
 };
