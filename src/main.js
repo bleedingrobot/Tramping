@@ -45,7 +45,7 @@ import { timeEnds, timedBy, useTimes } from './guidetimes.js';
 import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds, isFormed, isUnofficial, kindName, roadPlaces, walkHours, tellTrack, turned } from './network.js';
 import { newKm, percent, walkedOf, warm } from './walked.js';
 import { state, load, save, begin, backup, restore, newId, listen, CONDITIONS } from './store.js';
-import { createRoadends, carNote, endRow } from './roadends.js';
+import { createRoadends, carNote, endRow, SIGN } from './roadends.js';
 import { TENT, camps, campsOn, createCamps } from './camps.js';
 import { createAlbum, photoDay } from './album.js';
 import { createBack } from './back.js';
@@ -63,6 +63,7 @@ import { tripReports } from './trip-reports.js';
 import { createBirds } from './birds.js';
 import { createPlants } from './plants.js';
 import { createPins, pinsAlong } from './pins.js';
+import { createOwnEnds, fillPlaces, trackNotes } from './ownends.js';
 import { createNames } from './names.js';
 import { createFalls } from './falls.js';
 import { createWaters } from './waters.js';
@@ -436,7 +437,7 @@ function walkOf(t) {
 const namesButton = () => '<button class="lines" data-names><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M24 5C19 2 12 1.5 4 2v17c8-.5 15 0 20 3 5-3 12-3.5 20-3V2c-8-.5-15 0-20 3zv17M10 8q5-.2 9 1M10 13q5-.2 9 1M38 8q-5-.2-9 1M38 13q-5-.2-9 1"/></svg>Place name stories</button>';
 function medals() {
   const tramps = state.tramps.map(walkOf);
-  return badges({ huts, visits: state.visits, passes: tramps.flatMap((t) => t.passes), tramps, pins: state.pins, here: ui.region, bridges: bridges.all(), crossed: state.bridges });
+  return badges({ huts, visits: state.visits, passes: tramps.flatMap((t) => t.passes), tramps, pins: trackNotes(state.pins), here: ui.region, bridges: bridges.all(), crossed: state.bridges });
 }
 /** Shows any badge earned since `before` was worked out, once whatever is on the screen has gone. */
 function cheer(before, wait = 0) {
@@ -1355,7 +1356,7 @@ function planLegs(p) {
   return p.days.flatMap((d, day) => d.legs.map((leg) => ({ day, leg, from: findPlace(leg.from, near), to: findPlace(leg.to, near), way: wayOf(leg, p.region) })));
 }
 /** The track notes a plan passes, in order. */
-const metOn = (p) => (state.pins.length ? pinsAlong(state.pins, planLegs(p).filter((l) => l.from && l.to)) : []);
+const metOn = (p) => (state.pins.length ? pinsAlong(trackNotes(state.pins), planLegs(p).filter((l) => l.from && l.to)) : []);
 const pinsOn = (p) => pins.onPlan(metOn(p), p.days.length);
 /** Shows what has come in, unless someone is typing or has an alert open to read. */
 const research = createResearch({ esc, plural, when, isoDay, huts, areaName: (id) => REGIONS.find((r) => r.id === id).long });
@@ -1468,7 +1469,7 @@ function showOff(p) {
   if (innerWidth <= 760) snap(stops()[0]);
   show('frame', off.flatMap((s) => s.points));
 }
-const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, alerts: () => alerts, esc, hrs });
+const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: myPace, alerts: () => alerts, esc, hrs, own: { form: (end) => ownEnds.form(end), foot: () => ownEnds.foot(), addButton: () => ownEnds.addButton() } });
 function drawEnds() {
   show('setEnds', look.ends || picker.isOn() ? REGIONS.flatMap(({ id }) => ends.list(id)) : []);
   map?.setRoads(look.ends ? ends.lines : []);
@@ -1639,15 +1640,17 @@ function newTrack(t) {
 /** Puts an area's campsites and guided routes on its tracks. */
 function joinUp(id) {
   const routes = guided.list(id);
-  joinCamps(networks[id], [...campsOn(id), ...routeEnds(routes), ...timeEnds(id)]);
+  joinCamps(networks[id], [...campsOn(id), ...places.filter((p) => p.own && p.region === id), ...routeEnds(routes), ...timeEnds(id)]);
   joinRoutes(networks[id], routes, [...nearHuts(id), ...campsOn(id), ...timeEnds(id)]);
   useTimes(networks[id], id);
 }
 /** Takes in guided routes that have come, gone or been changed. */
 function rerouted() {
+  fillPlaces(places, state.pins);
+  ends.forget();
   for (const id of Object.keys(networks)) joinUp(id);
   ways.clear(); listed = '';
-  drawGuided(); drawLines();
+  drawGuided(); drawEnds(); drawLines();
 }
 const loading = new Map(); // area -> a promise of its tracks
 /** Loads an area's tracks, roads and road ends, once, and shows them. */
@@ -1857,7 +1860,7 @@ function synced(recordChanged) {
   if (!recordChanged) return;
   rerouted();
   const { peek, pin } = ui.open ?? {}, tramp = ui.open?.tramp ?? ui.open?.story ?? ui.open?.joining?.t, plan = peek ? null : openPlan(); // a suggestion being looked at is not in the record yet
-  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin))) { if (flying) endFly(); return go(null); }
+  if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end))) { if (flying) endFly(); return go(null); }
   if (!$('body').contains(document.activeElement)) draw(); // never redraw under someone's typing
   else { album.drawMarks(look.photos); pins.drawMarks(look.pins); show('paintHuts', isBagged, ui.open?.hut?.id ?? null); }
 }
@@ -2157,6 +2160,7 @@ const pins = createPins({
   celebrate: (change) => { const had = medals(); change(); cheer(had, 3600); },
   plansPast: (pin) => state.plans.filter((p) => metOn(p).some((x) => x.pin === pin)).map(planCard).join(''),
 });
+const ownEnds = createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, openEnd: pickEnd, sign: SIGN, changed: rerouted });
 $('pins').onclick = () => go({ pins: true, near: ui.open?.hut });
 
 // ---- Place name stories ----------------------------------------------------
@@ -2523,7 +2527,7 @@ $('panel').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset, plan = ui.open?.plan;
   if (share.press(d) || give.press(d) || pressShared(d)) return;
-  if (thenNow.press(b, ui.open?.hut) || album.press(b) || pins.press(b) || birds.press(b) || plants.press(b) || names.press(b) || falls.press(b) || dips.press(b) || bridges.press(b) || caves.press(b) || coast.press(b) || relics.press(b) || trees.press(b) || lost.press(b) || korero.press(b) || wrecks.press(b) || strange.press(b) || mystery.press(b) || trout.press(b) || rocks.press(b) || iceAge.press(b) || tides.press(b)) return;
+  if (thenNow.press(b, ui.open?.hut) || album.press(b) || pins.press(b) || ownEnds.press(b) || birds.press(b) || plants.press(b) || names.press(b) || falls.press(b) || dips.press(b) || bridges.press(b) || caves.press(b) || coast.press(b) || relics.press(b) || trees.press(b) || lost.press(b) || korero.press(b) || wrecks.press(b) || strange.press(b) || mystery.press(b) || trout.press(b) || rocks.press(b) || iceAge.press(b) || tides.press(b)) return;
   if (footprints.press(b)) return;
   if ('footshow' in d) { if (innerWidth <= 760) snap(stops()[0]); show('frame', footPoints(ui.open.footprint)); return; }
   if (d.walk) return openWalk(d);
@@ -2721,7 +2725,7 @@ $('panel').addEventListener('input', (e) => {
   else if (korero.input(el)) return;
   else if (trout.input(el)) return;
   else if (thenNow.input(el)) return;
-  else if (pins.input(el) || birds.input(el) || falls.input(el) || dips.input(el) || bridges.input(el) || caves.input(el) || coast.input(el) || relics.input(el) || trees.input(el)) { /* kept below */ }
+  else if (pins.input(el) || ownEnds.input(el) || birds.input(el) || falls.input(el) || dips.input(el) || bridges.input(el) || caves.input(el) || coast.input(el) || relics.input(el) || trees.input(el)) { /* kept below */ }
   else if (el.id === 'v-note') state.visits[hut.id].note = el.value;
   else if (el.id === 'v-company') { if (el.value) state.visits[hut.id].company = el.value; else delete state.visits[hut.id].company; }
   else if (el.id === 'td-names') return today.names(ui.open.today, el.value);
@@ -2778,6 +2782,7 @@ $('panel').addEventListener('change', (e) => {
   if (el.dataset.joinpick) { const id = el.dataset.joinpick; pickJoin(byId(state.tramps, id)); $('body').querySelector(`[data-joinpick="${id}"]`)?.focus({ preventScroll: true }); return; }
   if (el.dataset.garminPick) garmin.pick(el.dataset.garminPick, el.checked);
   if (el.dataset.grfield) { guided.edit(ui.open.groute, el.dataset.grfield, el.value); const at = $('body').scrollTop; draw(); $('body').scrollTop = ui.msg ? 0 : at; return; }
+  if (ownEnds.rename(el)) return;
   if (el.type === 'file') return takeChosen(el);
   if (el.id === 'wxplace') { forecast.choose(ui.region, el.value); draw(); return forecast.load(ui.region); }
   if (tides.change(el)) return;
@@ -3061,7 +3066,7 @@ const trail = createTrail({
     birds.hush();
     ui.open = view.open; ui.tab = view.tab; ui.msg = ''; forecastFor = null;
     const plan = ui.open?.peek ? null : openPlan(), tramp = ui.open?.tramp ?? ui.open?.story ?? ui.open?.joining?.t, pin = ui.open?.pin;
-    if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin))) ui.open = null; // deleted since
+    if ((plan && !state.plans.includes(plan)) || (tramp && !state.tramps.includes(tramp)) || (pin && !state.pins.includes(pin)) || (ui.open?.end?.own && !places.includes(ui.open.end))) ui.open = null; // deleted since
     const area = (ui.open?.hut ?? ui.open?.tramp ?? ui.open?.camp ?? ui.open?.walk ?? ui.open?.journey ?? openPlan())?.region;
     if (area && area !== (isGap(area) ? ui.gap : ui.region) && SHEETS.some((r) => r.id === area)) setRegion(area); else draw();
     $('body').scrollTop = view.top ?? 0;
@@ -3128,6 +3133,7 @@ async function start() {
   holdForNames();
   loadArt().then(() => { if (!ui.open || ui.open.hut) draw(); });
   try { await load(); } catch { toast('Nothing will be saved', 'This browser is blocking storage.'); }
+  fillPlaces(places, state.pins);
   if (begin()) save().catch(() => {});
   const walking = look.today && !location.hash ? today.current(state.plans).find((p) => REGIONS.some((r) => r.id === p.region)) : null;
   if (walking) { ui.region = walking.region; openToday(walking); } else draw();

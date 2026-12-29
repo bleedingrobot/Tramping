@@ -13,7 +13,7 @@ const ranges = Object.fromEntries(RANGES.map((r) => [r, JSON.parse(readFileSync(
 const places = [...huts, ...listed], networks = {};
 for (const r of RANGES) networks[r] = buildNetwork(ranges[r]);
 for (const r of RANGES) places.push(...roadPlaces(networks[r], r, huts.filter((h) => h.region === r), places));
-const ends = createRoadends({ places, networks, huts, access, pace: () => null, alerts: () => ({ atEnd: () => "" }), esc: String, hrs: (h) => `${h} h` });
+const ends = createRoadends({ places, networks, huts, access, pace: () => null, alerts: () => ({ atEnd: () => "" }), esc: String, hrs: (h) => `${h} h`, own: { form: () => '', foot: () => '', addButton: () => '' } });
 for (const r of RANGES) ends.learn(r, ranges[r].access);
 const hut = (name) => huts.find((h) => h.name === name);
 
@@ -44,7 +44,8 @@ test('listed road ends are complete and lead to real huts', () => {
     assert.ok(e.id.startsWith(`${e.region}/`) && ['any', '4wd', 'permit', 'permission', 'foot'].includes(e.car), e.id);
     for (const h of Object.keys(e.huts ?? {})) assert.ok(ids.has(h), h);
     if (e.go || e.notes || e.huts) assert.match(e.src, /^https:\/\/www\.(doc|kapiticoast)\.govt\.nz\//);
-    assert.ok(ranges[e.region].access.ends[e.id], `${e.name} has a road to it`);
+    // Those read later wait for scripts/bake_roads.py, which needs a LINZ key, for the length of the drive.
+    assert.ok(ranges[e.region].access.ends[e.id] || e.read, `${e.name} has a road to it`);
   }
   for (const h of Object.keys(access)) assert.ok(ids.has(h), h);
 });
@@ -76,4 +77,11 @@ test('a road end shows DOC\'s live alerts, by the names of the walks that start 
   let names;
   const page = createRoadends({ places, networks, huts, access, pace: () => null, alerts: () => ({ atEnd: (e, n) => { names = n; return `[alerts at ${e.id}]`; } }), esc: String, hrs: String }).endView(end);
   assert.match(page, /\[alerts at tararua\/holdsworth\]/); assert.ok(names.length);
+});
+
+test('a road end close to another is still shown when it is the only way to a hut', () => {
+  const net = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/kahurangi.json', import.meta.url)))), all = huts.filter((h) => h.region === 'kahurangi');
+  const near = [...all, ...roadPlaces(net, 'kahurangi', all, all)];
+  const page = createRoadends({ places: near, networks: { kahurangi: net }, huts, access, pace: () => null, alerts: () => ({ atEnd: () => '' }), esc: String, hrs: String });
+  assert.ok(page.forHut(hut('Kings Creek Hut')).some((x) => x.end.name.startsWith('Wangapeka River Road')));
 });

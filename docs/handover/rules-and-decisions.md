@@ -27,7 +27,7 @@ Hidden, not deleted. Don't bring them back unless asked. The switches are in `sr
 
 ## In progress on 29 December 2026
 - Separate switches to hide Route Guides lines and GPS recordings, so real tracks under them can be seen. Check whether it is merged.
-- North Mangahao Bivvy (Tararua) and Tauanui Hut (Aorangi) have no way in on the maps. For the bivvy, drawing a line from the research notes (Scotts Road, Punga Hut) was offered. No answer yet.
+- North Mangahao Bivvy (Tararua) and Tauanui Hut (Aorangi) have no way in on the maps, though the bivvy's page now names Scotts Road. For the bivvy, drawing a line from the research notes (Scotts Road, Punga Hut) was offered. No answer yet.
 - The monthly recheck of hut research still runs from the old account. Don't set up another until James2 says the old one is off.
 - Ice Age: the Southern Alps ice file is still to be added. See [guides-and-stories.md](guides-and-stories.md).
 

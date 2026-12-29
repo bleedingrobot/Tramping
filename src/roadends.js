@@ -16,7 +16,7 @@ export const driveTo = (end) => `https://www.google.com/maps/dir/?api=1&amp;dest
 /** A road end in a list: its name opens its page, and the car beside it the drive there. `say` is ready-made HTML. */
 export const endRow = (end, say, esc) => `<div class="endrow"><button class="trip" data-end="${esc(end.id)}"><strong>${esc(end.name)}</strong><small>${say}</small></button><a href="${driveTo(end)}" target="_blank" rel="noopener" aria-label="Drive to ${esc(end.name)} with Google Maps">${CAR}Drive</a></div>`;
 
-export function createRoadends({ places, networks, huts, access, pace, alerts, esc, hrs }) {
+export function createRoadends({ places, networks, huts, access, pace, alerts, esc, hrs, own }) {
   const roads = {}; // region -> { lines, ends }, once its tracks have loaded
   const served = new Map(); // road end id -> Map of hut id -> hours
   function hutsFrom(end) {
@@ -24,7 +24,8 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
       const net = networks[end.region], node = net?.places[end.id], out = new Map();
       if (!net) return out;
       if (node !== undefined) {
-        const best = reach(net, node, FAR);
+        // One that someone added is on the tracks as a campsite is, so its first steps are kept to one side.
+        const best = reach(end.own ? { steps: { get: (n) => [...(net.steps.get(n) ?? []), ...(net.beside.get(n) ?? [])] } } : net, node, FAR);
         for (const h of huts) { const at = net.places[h.id]; if (h.region === end.region && best.has(at) && at !== node) out.set(h.id, best.get(at).cost); }
       }
       served.set(end.id, out);
@@ -33,14 +34,17 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
   }
   const isHut = new Set(huts.map((h) => h.id));
   const lists = {};
-  /** Road ends in a range that lead to a hut. The ones with no access notes come from the map alone, the quickest of any that are close together. */
+  /** Road ends in a range that lead to a hut. The ones with no access notes come from the map alone: the quickest of any that are close together, and any other that is the only way to a hut. */
   function list(region) {
     if (lists[region]) return lists[region];
-    const here = places.filter((p) => p.region === region && !isHut.has(p.id)), kept = here.filter((p) => p.car);
+    const here = places.filter((p) => p.region === region && !isHut.has(p.id)), kept = here.filter((p) => p.car || p.own);
     const best = (p) => Math.min(...hutsFrom(p).values());
-    for (const p of here.filter((x) => !x.car && hutsFrom(x).size).sort((a, b) => best(a) - best(b))) {
-      if (kept.every((q) => distance(p.lat, p.lon, q.lat, q.lon) > APART)) kept.push(p);
+    const met = new Set(kept.filter((p) => !p.own).flatMap((p) => [...hutsFrom(p).keys()])), left = [];
+    const keep = (p) => { kept.push(p); for (const id of hutsFrom(p).keys()) met.add(id); };
+    for (const p of here.filter((x) => !x.car && !x.own && hutsFrom(x).size).sort((a, b) => best(a) - best(b))) {
+      if (kept.every((q) => q.own || distance(p.lat, p.lon, q.lat, q.lon) > APART)) keep(p); else left.push(p);
     }
+    for (const p of left) if ([...hutsFrom(p).keys()].some((id) => !met.has(id))) keep(p);
     if (networks[region]) lists[region] = kept;
     return kept;
   }
@@ -79,20 +83,20 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
   function endView(end) {
     const near = forEnd(end), note = carNote(end), walked = pastEnd(end), tracks = pages('DOC tracks from here', walked);
     return `<button class="back" data-ends>All road ends</button><h2>${esc(end.name)}</h2>${note ? `<p class="access"><b>${note}</b></p>` : ''}
-      ${drive(end)}${end.go ? `<p>${esc(end.go)}</p>` : ''}
+      ${end.own ? own.form(end) : ''}${drive(end)}${end.go ? `<p>${esc(end.go)}</p>` : ''}
       ${end.notes ? `<h3>Before you go</h3><ul class="why">${end.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${alerts().atEnd(end, walked.map((w) => w.name))}
-      ${end.car ? '' : `<p>This one comes from the Topo50 map. ${tracks ? 'Read the DOC pages below for how to get in, because the road may cross private land.' : 'We have no access notes for it, and it may cross private land, so check first.'}</p>`}
+      ${end.car || end.own ? '' : `<p>This one comes from the Topo50 map. ${tracks ? 'Read the DOC pages below for how to get in, because the road may cross private land.' : 'We have no access notes for it, and it may cross private land, so check first.'}</p>`}
       <a class="go drive" href="${driveTo(end)}" target="_blank" rel="noopener">Drive there with Google Maps</a>
       <button class="alt" data-planfrom="${esc(end.id)}" style="margin-top:8px">Plan a tramp from here</button>
       ${near.length ? `<h3>Huts from here</h3>${near.map((x) => `<button class="trip" data-hut="${x.hut.id}"><strong>${esc(x.hut.name)}</strong><small>${times(x)}</small></button>`).join('')}` : ''}
-      ${tracks}
-      <p><small>${end.lat.toFixed(5)}, ${end.lon.toFixed(5)}. ${end.src ? `Access notes from the ${doc(end.src, from(end.src))}, read on 24 December 2026. Roads close and rules change, so look again before you go. ` : ''}Google Maps needs reception; the rest of this page does not.</small></p>`;
+      ${tracks}${end.own ? own.foot() : ''}
+      <p><small>${end.lat.toFixed(5)}, ${end.lon.toFixed(5)}. ${end.src ? `Access notes from the ${doc(end.src, from(end.src))}, read on ${end.read ?? '24 December 2026'}. Roads close and rules change, so look again before you go. ` : ''}Google Maps needs reception; the rest of this page does not.</small></p>`;
   }
   function endsView(region) {
     const row = (p) => `<button class="trip" data-end="${esc(p.id)}"><strong>${esc(p.name)}</strong><small>${[carNote(p), forEnd(p).slice(0, 3).map((x) => esc(x.hut.name)).join(', ')].filter(Boolean).join('. ') || 'No hut within a day'}</small></button>`;
-    const all = list(region).sort((a, b) => a.name.localeCompare(b.name, 'en-NZ')), known = all.filter((p) => p.car), rest = all.filter((p) => !p.car);
-    return `<button class="back" data-tab="plan">All plans</button><h2>Road ends</h2>${known.map(row).join('')}
+    const all = list(region).sort((a, b) => a.name.localeCompare(b.name, 'en-NZ')), mine = all.filter((p) => p.own), known = all.filter((p) => p.car), rest = all.filter((p) => !p.car && !p.own);
+    return `<button class="back" data-tab="plan">All plans</button><h2>Road ends</h2>${own.addButton()}${mine.length ? `<h3>Added by you</h3>${mine.map(row).join('')}<h3>All others</h3>` : ''}${known.map(row).join('')}
       ${rest.length ? `<h3>From the map only</h3><p><small>We have no access notes of our own for these. Some may cross private land.</small></p>${rest.map(row).join('')}` : ''}`;
   }
   /** The roads to the road ends, for the 3D map. */
@@ -102,5 +106,7 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
     roads[region] = found;
     lines.push(...found.lines.map((l) => ({ region, surface: l.surface, points: decode(l.line) })));
   }
-  return { list, forHut, forEnd, hutSection, endView, endsView, lines, learn };
+  /** Works everything out again, after someone's own road ends have changed. */
+  function forget() { served.clear(); for (const id of Object.keys(lists)) delete lists[id]; }
+  return { list, forget, forHut, forEnd, hutSection, endView, endsView, lines, learn };
 }

@@ -3,6 +3,7 @@ import { state, newId } from './store.js';
 import { distance, regionOf } from './geo.js';
 import { nearestHut } from './near.js';
 import { position } from './placer.js';
+import { isOwn, trackNotes } from './ownends.js';
 
 const line = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
 // Things to be careful of are on amber diamonds, like road signs. Good things are on green rounds.
@@ -70,8 +71,8 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   const newest = (list) => [...list].sort((a, b) => b.seen.localeCompare(a.seen));
 
   function view(ids) {
-    if (ids) return `<button class="back" data-back>Done</button><h2>Track notes here</h2>${newest(state.pins.filter((p) => ids.includes(p.id))).map((p) => row(p)).join('')}`;
-    const mine = newest(state.pins.filter((p) => regionOfPin(p) === ui.region)), away = state.pins.length - mine.length;
+    if (ids) return `<button class="back" data-back>Done</button><h2>Track notes here</h2>${newest(trackNotes(state.pins).filter((p) => ids.includes(p.id))).map((p) => row(p)).join('')}`;
+    const mine = newest(trackNotes(state.pins).filter((p) => regionOfPin(p) === ui.region)), away = trackNotes(state.pins).length - mine.length;
     return `<button class="back" data-back>Done</button><h2>Track notes</h2><p>What did you find?</p>
       <div class="kinds">${KINDS.map(([id, name]) => `<button data-newpin="${id}">${pinSign({ kind: id })}<span>${name}</span></button>`).join('')}</div>
       <p><small>Works with no reception. You will see each note again when you plan a tramp past it.</small></p>
@@ -98,7 +99,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   /** The same in plain words, for the trip sheet. */
   const words = ({ pin, day, leg }) => `Day ${day + 1}, ${leg.from} to ${leg.to}: ${pinKind(pin).name.toLowerCase()}${pin.note ? `. ${pin.note.trim()}` : ''}${pin.seen ? ` (seen ${when(pin.seen)})` : ''}`;
   function atHut(h) {
-    const near = newest(state.pins.filter((p) => distance(p.lat, p.lon, h.lat, h.lon) < 1500));
+    const near = newest(trackNotes(state.pins).filter((p) => distance(p.lat, p.lon, h.lat, h.lon) < 1500));
     return near.length ? `<h3>Track notes near here</h3>${near.map((p) => row(p)).join('')}` : '';
   }
 
@@ -129,7 +130,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   /** Deals with a press on one of this file's buttons. False if it was not one. */
   function press(b) {
     const d = b.dataset, p = ui.open?.pin;
-    if (d.pin) { const to = state.pins.find((x) => x.id === d.pin); if (to) open(to); }
+    if (d.pin) { const to = state.pins.find((x) => x.id === d.pin); if (to && !isOwn(to)) open(to); }
     else if ('pins' in d) go({ pins: true });
     else if (d.newpin) add(d.newpin);
     else if (d.pinkind) { p.kind = d.pinkind; keep(); draw(); document.querySelector(`[data-pinkind="${d.pinkind}"]`)?.focus({ preventScroll: true }); }
@@ -151,7 +152,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   }
   /** From the map: one note, or several that sit on top of each other. */
   function pick(ids) {
-    const list = state.pins.filter((p) => ids.includes(p.id));
+    const list = trackNotes(state.pins).filter((p) => ids.includes(p.id));
     if (list.length === 1) open(list[0]); else if (list.length) go({ pins: ids });
   }
   /** Typing on a note's page. False if the field is not one of these. */
@@ -163,7 +164,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   }
   let marksFor = '';
   function drawMarks(on) {
-    const list = on ? state.pins : [], key = JSON.stringify(list.map((p) => [p.id, p.kind, p.lat, p.lon]));
+    const list = on ? trackNotes(state.pins) : [], key = JSON.stringify(list.map((p) => [p.id, p.kind, p.lat, p.lon]));
     if (key === marksFor) return;
     marksFor = key;
     show('setPins', list);

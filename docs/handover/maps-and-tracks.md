@@ -31,6 +31,7 @@ Worked out live and never stored. Claude's choices: vehicle tracks count, unoffi
 - No DOC access notes found for Mangleton, Comet, Yeomans, Opawe, Ngamoko, Manawatu River and Hinerua Extension roads (Ruahine), or Maude, Plymouth, Carrington and Auroa roads (Taranaki).
 - Approximate: the Tauanui forestry gate. The Ōtaki Forks sign is at Boielles Flat, and cars may have to stop before it.
 - Mokai Road: since 18 December 2026 DOC says not to follow the old orange triangles. Use the legal road.
+- Tararua, 30 December 2026: nine more from DOC's pages. Left out: Abbotts Creek and Kaipaitangata Road, as we found no sure place for the car, and Gladstone Road (Mill Block), which is beside Poulton Drive. The North Manakau Road marker is at DOC's closed campsite, so cars may have to stop before it. The Scotts Road marker is the locked gate, placed from a public listing.
 - "Kashmir Road" on the list is by the Daphne side road. Plans to Longview and Awatere start at "Kashmir Road car park".
 
 ## Old maps
