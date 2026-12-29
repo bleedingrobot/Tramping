@@ -62,9 +62,10 @@ export function addDay(plan) {
 /**
  * plan() is the plan whose page is open, or undefined. hoursOf(leg, region) gives the hours for a leg, or ''. need(region) loads its tracks,
  * and net(region) gives them once they are here. placeId(name, region) finds a stop.
+ * noTrack(leg, region) says whether its tracks are here and none joins the leg's stops.
  * near(region) are the places a plan there can use. changed() is called after each change, and turned() when this goes on or off.
  */
-export function createPicker({ esc, hrs, plan, hoursOf, need, net, placeId, pace, metres, near, areaName, changed, turned, setHeight }) {
+export function createPicker({ esc, hrs, plan, hoursOf, noTrack = () => false, need, net, placeId, pace, metres, near, areaName, changed, turned, setHeight }) {
   const box = $('picker');
   let job = null; // { id, past, say, tall }
   const mine = () => { const p = plan(); return job && p?.id === job.id ? p : null; }; // syncing can put a new copy of the plan in its place
@@ -113,9 +114,10 @@ export function createPicker({ esc, hrs, plan, hoursOf, need, net, placeId, pace
     if (!legs.length) { job.past.pop(); job.say = `${place.name} is already your last stop.`; draw(); return true; }
     job.say = '';
     for (const l of legs) if (l.via?.length) l.hours = '';
-    fill(p, legs);
+    const check = () => { const l = legs.find((x) => x.from && x.to && legsIn(p).includes(x) && noTrack(x, region)); if (l) job.say = `No known track from ${l.from} to ${l.to}. The dotted line only joins them, so don't follow it.`; };
+    fill(p, legs); check();
     changed(); draw();
-    if (legs.some((l) => l.from && l.to && !l.hours)) need(region).then(() => { if (mine() !== p) return; fill(p, legs.filter((l) => legsIn(p).includes(l))); changed(); draw(); }, () => {}); // its tracks were still loading
+    if (legs.some((l) => l.from && l.to && !l.hours)) need(region).then(() => { if (mine() !== p) return; fill(p, legs.filter((l) => legsIn(p).includes(l))); check(); changed(); draw(); }, () => {}); // its tracks were still loading
     return true;
   }
   /** The track of the open plan's area at a place, if there is one. */

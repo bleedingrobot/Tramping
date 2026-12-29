@@ -3,6 +3,7 @@
 import { distance } from './geo.js';
 import { still } from './low.js';
 
+export const BLANK = '#e8ecef'; // a stretch with no known track: only dots, in no colour that a way has
 export const GLOW = '#ff1b8d', EDGE = '#7a0040'; // a pink that no ground, track or layer of either map has, and the rim of an arrow
 const STEP = 120; // metres: the most between two points, so that the line follows the ground of the 3D map
 const HEAL = 200; // metres: a break this short in a stretch walked both ways is only where two pieces of track were cut
@@ -12,20 +13,21 @@ const BEAT = 1700, TICK = 30, REST = 1; // ms for an arrow to reach the place of
 /**
  * A walk as one line, in the order it is walked. legs: [{ from, to, way }] as for showPlan.
  * Gives { pts: [[lat, lon]], far, both, again, long }: far is the metres to each point, and the others are for the piece that ends at it:
- * whether it is also walked the other way, and whether it has been walked this way before.
+ * whether it is also walked the other way, whether it has been walked this way before, and, in `none`, whether no track is known there.
  */
 export function oneWalk(legs) {
-  const pts = [], both = [], again = [], far = [];
-  const line = legs.flatMap(({ from, to, way }) => (way ? way.parts.flatMap((p) => p.points) : from && to ? [[from.lat, from.lon], [to.lat, to.lon]] : [])).filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]);
+  const pts = [], both = [], again = [], far = [], none = [], blank = new Set(); // blank: the ends of straight lines
+  const straight = (from, to) => { const line = [[from.lat, from.lon], [to.lat, to.lon]]; blank.add(line[1]); return line; };
+  const line = legs.flatMap(({ from, to, way }) => (way ? way.parts.flatMap((p) => p.points) : from && to ? straight(from, to) : [])).filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]);
   const name = (p) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`, names = line.map(name), all = new Set(names.slice(1).map((n, i) => `${names[i]}>${n}`)), been = new Set();
   line.forEach((p, i) => {
-    if (!i) { pts.push([p[0], p[1]]); far.push(0); both.push(false); again.push(false); return; }
+    if (!i) { pts.push([p[0], p[1]]); far.push(0); both.push(false); again.push(false); none.push(false); return; }
     const a = line[i - 1], m = distance(a[0], a[1], p[0], p[1]), n = Math.max(1, Math.ceil(m / STEP)), key = `${names[i - 1]}>${names[i]}`, two = all.has(`${names[i]}>${names[i - 1]}`), old = been.has(key), start = far.at(-1);
     been.add(key);
-    for (let k = 1; k <= n; k++) { pts.push([a[0] + (p[0] - a[0]) * k / n, a[1] + (p[1] - a[1]) * k / n]); far.push(start + m * k / n); both.push(two); again.push(old); }
+    for (let k = 1; k <= n; k++) { pts.push([a[0] + (p[0] - a[0]) * k / n, a[1] + (p[1] - a[1]) * k / n]); far.push(start + m * k / n); both.push(two); again.push(old); none.push(blank.has(p)); }
   });
   for (let i = 1, last = 0; i < pts.length; i++) if (both[i]) { if (last && last < i - 1 && far[i - 1] - far[last] < HEAL) both.fill(true, last, i); last = i; }
-  return { pts, far, both, again, long: far.at(-1) ?? 0 };
+  return { pts, far, both, again, none, long: far.at(-1) ?? 0 };
 }
 /** The distance between arrows on the ground, in metres. It only ever doubles or halves, so they stay put as the map moves. */
 export const spacing = (mpp) => 2 ** Math.round(Math.log2(GAP * mpp));
@@ -76,7 +78,7 @@ export function createGlow({ canvas, size, place }) {
   }
   /** The same, with the way it is heading, and moved over to the left where the walk comes back this way. */
   function heading(d) {
-    if (!find(d)) return null;
+    if (!find(d) || walk.none[spot.i]) return null; // no arrows or light where there is no track to follow
     const { x, y, i } = spot, near = 7 * mpp;
     find(Math.max(0, d - near)); const ax = spot.x, ay = spot.y;
     find(Math.min(walk.long, d + near));

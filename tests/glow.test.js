@@ -27,6 +27,7 @@ test('a stretch walked the same way twice has one set of arrows', () => {
 test('stops with no track between them are joined by a straight line, and an empty plan is nothing', () => {
   const w = oneWalk([leg(A, B), { from: { lat: B[0], lon: B[1] }, to: { lat: C[0], lon: C[1] }, way: null }]);
   assert.deepEqual(w.pts.at(-1), C);
+  assert.deepEqual([w.none[pointAt(w.far, 400)], w.none[pointAt(w.far, w.long - 100)]], [false, true], 'and has no arrows');
   assert.equal(oneWalk([]).long, 0);
 });
 test('arrows keep about the same distance apart on the screen at any zoom', () => {

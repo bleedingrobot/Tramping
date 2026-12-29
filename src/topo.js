@@ -141,10 +141,12 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     L.polyline(pts, { color: '#d6400f', weight: 4 * wide, interactive: false, ...opts }).addTo(lines);
   };
 
+  /** Two stops, or more pairs of them, with no known track between: dots in no colour that a way has. */
+  function noTrack(pts) { for (const o of [{ color: '#fff', weight: 5, opacity: 0.7 }, { color: '#4a545c', weight: 3 }]) L.polyline(pts, { ...o, dashArray: '0.1 9', interactive: false }).addTo(lines); }
   function drawLegs(legs, wide = 1) {
     for (const { from: a, to: b, way, tint } of legs) {
       if (way) for (const p of way.parts) line(p.points, { wide, ...(tint && { color: tint }), ...(p.unofficial ? { dashArray: '1 8' } : p.formed ? {} : { dashArray: '7 7' }) });
-      else L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: tint ?? '#d6400f', weight: tint ? 3 : 2, dashArray: '3 8', interactive: false }).addTo(lines);
+      else noTrack([[a.lat, a.lon], [b.lat, b.lon]]);
     }
   }
 
@@ -189,8 +191,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     add(kinds.formed, { weight: 6.5 });
     add(kinds.route, { weight: 6.5, dashArray: '11 10' });
     add(kinds.unofficial, { weight: 6.5, dashArray: '1 10' });
-    add(kinds.none, { weight: 12, opacity: 0.25 });
-    add(kinds.none, { weight: 3, dashArray: '3 8' });
+    if (kinds.none.length) noTrack(kinds.none);
   }
 
   // ---- Position ----------------------------------------------------------
