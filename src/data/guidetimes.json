@@ -15,5 +15,12 @@
 {"region": "tararua", "no": "20.8", "from": [-40.78434, 175.37872], "to": "tararua/dracophyllum-hut", "there": 1.5},
 {"region": "remutaka", "no": "Papatahi Crossing", "by": "times from the track sign and from past parties on the Papatahi Crossing", "from": "remutaka/papatahi-hut", "to": "remutaka/wharepapa-hut", "there": 4.5, "back": 4.5},
 {"region": "remutaka", "no": "Papatahi Crossing", "by": "times from the track sign and from past parties on the Papatahi Crossing", "from": "remutaka/wharepapa-hut", "to": "rg-77-7/finish", "there": 4, "back": 4},
-{"region": "ruahine", "no": "Kiritaki Hut", "by": "DOC's time for Kumeti Road to Kiritaki Hut", "from": "ruahine/kumeti-road", "to": "ruahine/kiritaki-hut", "there": 5.5, "back": 5.5}
+{"region": "ruahine", "no": "Kiritaki Hut", "by": "DOC's time for Kumeti Road to Kiritaki Hut", "from": "ruahine/kumeti-road", "to": "ruahine/kiritaki-hut", "there": 5.5, "back": 5.5},
+{"region": "ruahine", "no": "Pohangina River", "by": "times from past parties in the Pohangina River", "from": "ruahine/mid-pohangina-hut", "to": "ruahine/ngamoko-hut", "there": 2.5, "back": 2.5},
+{"region": "ruahine", "no": "Pohangina River", "by": "times from past parties in the Pohangina River", "from": "ruahine/cattle-creek-hut", "to": "ruahine/mid-pohangina-hut", "there": 2.5, "back": 2.5},
+{"region": "ruahine", "no": "Piripiri Hut", "by": "a party's time between Ngamoko and Piripiri huts in February 2026", "from": "ruahine/ngamoko-hut", "to": "ruahine/piripiri-hut", "there": 5, "back": 5},
+{"region": "ruahine", "no": "Takapari Road", "by": "DOC's time for Takapari Road to Mid Pohangina Hut", "from": "ruahine/takapari-road", "to": "ruahine/mid-pohangina-hut", "there": 6.5, "back": 6.5},
+{"region": "ruahine", "no": "Pohangina River", "by": "times from past parties in the Pohangina River", "from": "ruahine/ngamoko-hut", "to": "ruahine/leon-kinvig-hut", "there": 4.5, "back": 4.5},
+{"region": "ruahine", "no": "Longview Hut", "by": "DOC's time between Longview and Mākāretu huts", "from": "ruahine/longview-hut", "to": "ruahine/makaretu-hut", "there": 4.5, "back": 4.5},
+{"region": "ruahine", "no": "Limestone Road", "by": "DOC's time for Limestone Road to Leon Kinvig Hut", "from": "ruahine/limestone-road", "to": "ruahine/leon-kinvig-hut", "there": 6, "back": 6}
 ]

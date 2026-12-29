@@ -273,3 +273,20 @@ test('the southern Ruahine joins up: Kumeti Road takes the hours DOC gives, and 
   const down = findWay(n, hut, 'rg-492-6/start');
   assert.ok(down.down > 600 && down.up < 320, 'down to No. 1 Line');
 });
+
+test('Stanfield Hut is reached from Tamaki West Road by Homes Ridge, not over the tops, and the river between the Pohangina huts takes the time it does', () => {
+  const routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'ruahine'), stops = [...campsOn('ruahine'), ...timeEnds('ruahine')], at = (id) => `ruahine/${id}`;
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/ruahine.json', import.meta.url))));
+  joinCamps(n, [...stops, ...routeEnds(routes)]);
+  joinRoutes(n, routes, [...huts.filter((h) => h.region === 'ruahine'), ...stops]);
+  useTimes(n, 'ruahine');
+  const ridge = findWay(n, at('tamaki-west-road'), at('stanfield-hut'));
+  assert.ok(ridge.km < 5.5 && ridge.up < 450 && ridge.up > ridge.down, `${ridge.km} km, ${ridge.up} m up`);
+  for (const [a, b, hours] of [['mid-pohangina-hut', 'ngamoko-hut', 2.5], ['cattle-creek-hut', 'mid-pohangina-hut', 2.5], ['ngamoko-hut', 'piripiri-hut', 5], ['takapari-road', 'mid-pohangina-hut', 6.5]]) for (const w of [findWay(n, at(a), at(b)), findWay(n, at(b), at(a))]) assert.equal(w.hours.toFixed(1), hours.toFixed(1), `${a} to ${b}`);
+  const bivvy = findWay(n, at('limestone-road'), at('toka-bivvy')), view = findWay(n, 'rg-2226-23/start', at('longview-hut'));
+  assert.ok(bivvy.km < 8 && Math.abs(bivvy.hours - 4.5) < 0.5, `along the tops to Toka Bivvy, not by the river: ${bivvy.km} km, ${bivvy.hours} h`);
+  assert.ok(view.km < 3.6 && view.up > 400, `${view.km} km from the Kashmir Road car park to Longview`);
+  assert.equal(findWay(n, at('longview-hut'), at('makaretu-hut')).hours.toFixed(1), '4.5');
+  const river = findWay(n, at('ngamoko-hut'), at('mid-pohangina-hut'));
+  assert.ok(river.down > river.up, 'down the river');
+});
