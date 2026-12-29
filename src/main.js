@@ -37,8 +37,10 @@ import { drawPrint, printPng } from './look/lineprint.js';
 import { yearsOf, tally, cardsFor, drawCard, cardPng } from './look/year.js';
 import { readRecording, isIn, joinDays, thin } from './tracks.js';
 import { measure, legsOf, hutVisits, findPlace, legKey, planTotals, planHuts, hutsPassed, hutLine } from './analyse.js';
-import { account, startSync, syncNow, syncSoon, holdSync, unsent, signIn, signOut, callGarmin, asMe } from './sync.js';
+import { account, startSync, syncNow, syncSoon, holdSync, unsent, signIn, signOut, callGarmin, callWatch, asMe } from './sync.js';
 import { createGarmin } from './garmin.js';
+import { createWatch } from './watch.js';
+import { fitCourse } from './fit.js';
 import { suggestTrips } from './suggest.js';
 import { createFinish } from './finish.js';
 import { createWhere } from './where.js';
@@ -295,6 +297,7 @@ function draw() {
   listPlaces(openPlan()?.region ?? ui.region);
   $('body').innerHTML = (ui.finding && !open && ui.tab === 'huts' ? '' : ui.gap && !open && ui.tab === 'huts' ? `${walks.nearby()}<h3>The nearest huts</h3><p>These are in <strong>${esc(areaName(ui.region))}</strong>.</p>` : ui.gap && !open && !['garmin', 'explore'].includes(ui.tab) ? `<p class="nearest">The nearest huts to ${esc(placeHere()?.name.replace(/^Near /, '') ?? areaName(ui.gap))} are in <strong>${esc(areaName(ui.region))}</strong>, shown here.</p>` : '') + view;
   if (!open && ui.tab === 'garmin') garmin.shown();
+  if (open?.watch) watchApp.shown();
   if (!open && ui.tab === 'weather' && forecastFor !== ui.region) { forecastFor = ui.region; forecast.load(ui.region); }
   if (open?.hut) jumpBar();
   drawExtras(open);
@@ -1348,21 +1351,41 @@ function watchView(p) {
   const all = courseFor(p), far = (c) => `${c.km.toFixed(1)} km`;
   const days = p.days.length > 1 ? p.days.map((_, i) => [i, courseFor(p, i)]).filter(([, c]) => c.points.length > 1) : [];
   if (all.points.length < 2) return `${back}<p>A course needs at least two places. Fill in where you start or finish in the plan first, such as a road end.</p>`;
-  return `${back}<p>Save the way as a GPX file and Garmin Connect makes it a course, which the watch can follow with no reception.</p>
-    ${careful.brief(p)}${courseGaps(all, 'The course is only a straight line here, so don\'t follow it on the ground')}
-    <button class="go" data-gpx="all">Save ${days.length > 1 ? 'the whole trip' : 'the course'}, ${far(all)}</button>
+  return `${back}${careful.brief(p)}${courseGaps(all, 'The course is only a straight line here, so don\'t follow it on the ground')}
     <p class="waysum">${esc(courseTotal(p))}</p>
-    ${days.length > 1 ? `<h3>Or a day at a time</h3><p>The watch then counts down to that night's hut.</p>${days.map(([i, c]) => `<button class="alt" data-gpx="${i}">Day ${i + 1}: ${esc(`${c.stops[0].name} to ${endOf(p, i)}`)}, ${far(c)}</button>`).join('')}` : ''}
-    <h3>On your phone</h3><ol><li>Save the course here.</li><li>Open the Files app, then Downloads, and tap the file. Choose Garmin Connect.</li><li>Pick hiking as the type and save it.</li><li>In the course, choose Send to Device and pick your watch, then sync.</li></ol>
-    <h3>On a computer</h3><p>Save it here, then use Import on the <a href="https://connect.garmin.com/modern/courses" target="_blank" rel="noopener">Garmin Connect courses page</a>.</p>
-    <p>Saving the file works without reception, but Garmin Connect needs a connection, so do this before you leave. The line comes from the map, not from someone's GPS, so carry a map as well.</p>`;
+    <h3>Straight to the watch</h3>${watchApp.view()}
+    <h3>As a file</h3><p>Save the way as a GPX file and Garmin Connect makes it a course, which the watch can follow with no reception.</p>
+    <button class="alt" data-gpx="all">Save ${days.length > 1 ? 'the whole trip' : 'the course'}, ${far(all)}</button>
+    ${days.length > 1 ? `<p>Or a day at a time. The watch then counts down to that night's hut.</p>${days.map(([i, c]) => `<button class="alt" data-gpx="${i}">${esc(dayLabel(p, i, c))}, ${far(c)}</button>`).join('')}` : ''}
+    <details><summary>How to open the file</summary><p><b>On your phone</b></p><ol><li>Save the course here.</li><li>Open the Files app, then Downloads, and tap the file. Choose Garmin Connect.</li><li>Pick hiking as the type and save it.</li><li>In the course, choose Send to Device and pick your watch, then sync.</li></ol>
+    <p><b>On a computer</b></p><p>Save it here, then use Import on the <a href="https://connect.garmin.com/modern/courses" target="_blank" rel="noopener">Garmin Connect courses page</a>.</p></details>
+    <p>Saving the file works without reception, but getting it to the watch either way needs a connection, so do this before you leave. The line comes from the map, not from someone's GPS, so carry a map as well.</p>`;
+}
+const dayLabel = (p, i, c) => `Day ${i + 1}: ${c.stops[0].name} to ${endOf(p, i)}`;
+/** What of the open plan can go to the watch: all of it, and each day when there are more than one. */
+function watchChoices() {
+  const p = ui.open?.watch;
+  if (!p || !networks[p.region]) return [];
+  const days = p.days.map((_, i) => [i, courseFor(p, i)]).filter(([, c]) => c.points.length > 1);
+  return [{ which: 'all', id: p.id, label: `${p.days.length > 1 ? 'the whole trip' : 'this plan'}, ${courseFor(p).km.toFixed(1)} km` },
+    ...(p.days.length > 1 ? days.map(([i, c]) => ({ which: String(i), id: `${p.id}-${i + 1}`, label: `${dayLabel(p, i, c)}, ${c.km.toFixed(1)} km` })) : [])];
+}
+/** The whole plan or one day of it, ready for the watch app. */
+async function watchRoute(which) {
+  const p = ui.open.watch, day = which === 'all' ? null : +which, title = p.name || 'Tramp', name = day === null ? title : `Day ${day + 1} ${title}`, course = courseFor(p, day);
+  const hours = planLegs(p).filter((l) => day === null || l.day === day).reduce((n, l) => n + (l.way?.hours ?? 0), 0);
+  return { id: day === null ? p.id : `${p.id}-${day + 1}`, name, km: course.km, fit: fitCourse({ name, course, hours, height: await heightsOf(p.region) }) };
+}
+/** height(lat, lon) for an area, giving null all over when its heights can't be had. */
+async function heightsOf(id) {
+  const grid = await loadHeights(id).catch(() => null), region = REGIONS.find((r) => r.id === id); // without them Garmin works out its own
+  return (lat, lon) => (grid ? heightIn(grid, region, lat, lon) : null);
 }
 /** Where a day finishes: the last stop on it that the map knows. */
 const endOf = (p, day) => planLegs(p).filter((l) => l.day === day && l.from && l.to).at(-1).to.name;
 async function saveCourse(p, which) {
-  const day = which === 'all' ? null : +which, name = `${p.name || 'Tramp'}${day === null ? '' : ` day ${day + 1}`}`, course = courseFor(p, day), region = REGIONS.find((r) => r.id === p.region);
-  const grid = await loadHeights(p.region).catch(() => null); // without the area's heights Garmin Connect works out its own
-  const text = gpxText({ name, course, total: courseTotal(p, day), height: (lat, lon) => (grid ? heightIn(grid, region, lat, lon) : null) });
+  const day = which === 'all' ? null : +which, name = `${p.name || 'Tramp'}${day === null ? '' : ` day ${day + 1}`}`, course = courseFor(p, day);
+  const text = gpxText({ name, course, total: courseTotal(p, day), height: await heightsOf(p.region) });
   download(new Blob([text], { type: 'application/gpx+xml' }), `${fileName(name)}.gpx`);
   toast('Course saved', 'Open it from your downloads with Garmin Connect.');
 }
@@ -1942,6 +1965,7 @@ function garminView() {
 const garmin = createGarmin({
   esc, plural, when, hrs, isoDay, places, account, toast, state: () => state, call: callGarmin, read: readRecording, add: (recs, notes) => addRecordings(recs, notes),
 });
+const watchApp = createWatch({ esc, plural, account, toast, call: callWatch, make: watchRoute, choices: watchChoices });
 const SYNC = { '': 'Signed in.', paused: 'Low battery mode has paused syncing. Changes are saved here and will sync when you turn it off.', renewing: 'Back online. Your changes are saved here and will sync in a minute or so.', busy: 'Syncing…', ok: 'Everything is up to date.', offline: 'You are offline. Changes are saved here and will sync when you are back in reception.', error: 'The last sync did not work. Your changes are safe on this device.' };
 function accountView() {
   if (account.email) return `<p>Signed in as ${esc(account.email)}. <span role="status">${SYNC[account.status]}</span></p><button class="alt" data-sync>Sync now</button><button class="link" data-signout>Sign out</button>`;
@@ -2855,6 +2879,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('topopause' in d) { paused = true; if (keepsAll()) stopFiles(); return packs.pauseSaving(); }
   if ('toposeen' in d) { await dropSeen(); return drawSaving(); }
   if (d.garmin) return garmin.click(d.garmin);
+  if (d.towatch || d.unsend || 'watchoff' in d) return watchApp.click(d);
   if ('sync' in d) return syncNow();
   if ('signout' in d) { await notify.leave(); return signOut(); }
   if (d.notify) return notify.turn(d.notify === 'on');
@@ -2905,6 +2930,7 @@ $('panel').addEventListener('click', async (e) => {
   if ('setdate' in d) { dating = plan.id; redrawHere(); $('p-start').focus({ preventScroll: true }); try { $('p-start').showPicker(); } catch { /* the box is there to press instead */ } return; }
   if ('gear' in d) { if (!plan.gear?.length) { plan.gear = startGear(plan, state.plans); keep(); } return go({ gear: plan }, 'plan'); }
   if ('sheet' in d) return go({ sheet: plan }, 'plan');
+  if ('watch' in d) watchApp.opened();
   if ('watch' in d) return go({ watch: plan }, 'plan');
   if ('papermaps' in d) return go({ paper: plan }, 'plan');
   if ('give' in d) { go({ give: plan }, 'plan'); return give.refresh(true); }
@@ -3032,6 +3058,7 @@ $('panel').addEventListener('submit', (e) => {
   if (e.target.id === 'giveform') { document.activeElement?.blur(); return give.send(ui.open.give); }
   if (e.target.id === 'tellform') { if (tell.add(ui.open.home)) redrawHere(); return; }
   if (e.target.id === 'garminkey') return garmin.link($('gkey').value);
+  if (e.target.id === 'watchcode') return watchApp.link($('wcode').value);
   const name = $('gearname')?.value.trim();
   if (!name) return;
   ui.open.gear.gear.push({ name, packed: false });
