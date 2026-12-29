@@ -4,5 +4,16 @@
     "deploymentEnabled": {
       "claude/**": false
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/watch/(.*)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.ant.fit"
+        }
+      ]
+    }
+  ]
 }
