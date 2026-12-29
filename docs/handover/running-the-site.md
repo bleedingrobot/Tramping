@@ -9,7 +9,7 @@
 ## Supabase
 - Use only the project named "Tramping". Leave every other project alone.
 - Free projects pause after about a week unused. Whether the nightly job prevents that is unproven.
-- Functions (`garmin`, `share`, `doc-alerts`, `backup`, `push`) must be redeployed by hand when their folder changes.
+- Functions (`garmin`, `share`, `doc-alerts`, `backup`, `push`, `watch`) must be redeployed by hand when their folder changes.
 - A new kind of synced item needs the constraint `items_kind_check` widened **before** the code goes live, or the whole sync fails. Copy `supabase/migrations/20261227070000_dips.sql`: it adds to the existing list, so parallel work doesn't undo itself.
 - After a failed sign-in renewal, Supabase waits 60 seconds, so syncing starts about a minute after reception returns.
 - Secrets live only in Supabase, never in the repository or a chat.
@@ -20,7 +20,7 @@ README "Nightly backup" has how to check and restore. Ask James2 what to restore
 ## Garmin
 - Someone pastes their own Garmin key into the site after signing in. Keys last up to a year, and Garmin emails before they expire.
 - Garmin answers 400 to a search with its area filter, so the function lists everything and the site filters.
-- The personal key is read-only, so it can't push courses to a watch.
+- The personal key is read-only, so it can't push courses to a watch. The Hut Tracker watch app does that instead: see `watch/README.md`.
 
 ## DOC alerts
 - They come through the `doc-alerts` function, at most once an hour. The DOC key is a function secret. A 403 means the key isn't subscribed to that API.
