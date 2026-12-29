@@ -50,6 +50,8 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
     return [at(r.points[0]) ?? r.from, at(r.points.at(-1)) ?? r.to];
   }
   const time = (h) => hrs(Math.max(0.25, Math.round(h * (pace() ?? 1) * 4) / 4));
+  /** Under the notes: the page a route came from. A section has no page of its own, so its link is to the whole route's. */
+  const guidePage = (r) => (r.src ? `<p><a href="${r.src}" target="_blank" rel="noopener">${r.set ? 'The full route this section is from' : 'This route'}, on NZ Route Guides</a>. That link needs reception.</p>` : '');
   const row = (one) => { const r = planned(one); return `<button class="groute" data-groute="${r.id}">${sign(r)}<span><strong>${esc(r.name)}</strong><small>${r.km.toFixed(1)} km, about ${time(r.hours)}. ${r.way ? `<b>${WAYS[r.way][0]}</b>` : 'Direction not said'}</small></span></button>`; };
   const button = (region) => `<button class="lines" data-groutes>${ICON}<span>Guided routes<small>${list(region).length ? `${list(region).length} here, with which way to go` : 'Add one from NZ Route Guides'}</small></span></button>`;
   /** Sections that came in one file, under its name. */
@@ -75,6 +77,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
       <div class="figs"><div><b>${r.km.toFixed(1)} km</b><span>long</span></div><div><b>${r.tall ? metres(r.up) : '–'}</b><span>up</span></div><div><b>${r.tall ? metres(r.down) : '–'}</b><span>down</span></div></div>
       <div class="grway"><span>${from}</span>${sign(r)}<span>${to}</span></div>
       <p><b>${WAYS[r.way][0]}${r.way ? '.' : ': one way or either?'}</b> ${WAYS[r.way][r.way || r.notes ? 1 : 2]}${r.why ? ` ${esc(r.why)}` : ''}</p>
+      ${guidePage(r)}
       <p>About ${time(r.hours)} this way, and ${time(r.back)} the other way${r.way === 'one' ? ' if you had to turn back' : ''}.${timedBy(r) ? ` It is rough or steep going, so these hours use ${timedBy(r)}.` : ''}</p>
       ${r.rough ? `<p class="access"><b>The line is approximate.</b> ${/drawn on (?:a |the )?map/i.test(r.notes) ? 'It was drawn on a map, not recorded on the ground' : 'Its points are far apart, so it cuts corners'}, so don\'t follow it to the metre.</p>` : ''}
       <button class="go" data-grplan="${r.id}">Plan this route</button><button class="alt" data-grshow="${r.id}">Show it on the map</button>

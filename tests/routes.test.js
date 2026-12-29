@@ -317,3 +317,10 @@ test('Island Forks Hut is reached up the river from Waitewaewae Hut, and over th
   assert.ok(west.up > 500 && west.up > west.down, 'up to Mick');
   assert.ok(roads.some((r) => findWay(n, r.id, hut)?.names.includes('Mick Track')), 'and from a road by the Mick Track');
 });
+
+test('every route from NZ Route Guides has the page it came from, and only lines this site drew have none', () => {
+  for (const r of given.map(cleanRoute)) {
+    if (r.src) assert.match(r.src, /^https:\/\/www\.routeguides\.co\.nz\/routes\/-?\d+$/, r.id);
+    else assert.match(r.why, /not from the file|drawn by this site/, `${r.id} has no page and does not say why`);
+  }
+});
