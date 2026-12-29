@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import data from '../src/data/waters.json' with { type: 'json' };
-import { AGAIN, boxesOf, choose, linesOf, reach, unpack, upright } from '../src/waters.js';
+import { AGAIN, boxesOf, choose, linesOf, reach, roadNames, unpack, upright } from '../src/waters.js';
 import { distance } from '../src/geo.js';
 import { REST, fresh } from '../src/steady.js';
 
@@ -54,4 +55,14 @@ test('a name that was taken down stays down for a moment', () => {
 test('a slanted name covers a row of small boxes', () => {
   const b = boxesOf({ name: 'Waiohine River', kind: 'river' }, 100, 100, 45);
   assert.ok(b.length > 3 && b.every(([x0, y0, x1, y1]) => Math.abs((x0 + x1) - (y0 + y1)) < 1e-6));
+});
+
+const area = (id) => JSON.parse(readFileSync(new URL(`../public/range/${id}.json`, import.meta.url)));
+test('roads are named where they are, on their own area only', () => {
+  const roads = roadNames('ruahine', area('ruahine').access.names), mangleton = roads.filter((w) => w.name === 'Mangleton Road');
+  assert.ok(mangleton.some((w) => distance(w.lat, w.lon, -39.6661, 176.2903) < 5000));
+  for (const w of roads) assert.ok(w.region === 'ruahine' && w.kind === 'road' && w.turn >= 0 && w.turn < 180 && w.km > 0, w.name);
+  assert.deepEqual(linesOf(mangleton[0]), ['Mangleton Road']);
+  assert.ok(reach(mangleton[0]) < 20000);
+  assert.deepEqual(roadNames('ruahine'), []);
 });

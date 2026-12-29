@@ -519,8 +519,9 @@ details summary{min-height:46px;display:flex;align-items:center;cursor:pointer;f
 @media(max-width:760px){.jump{top:-12px;margin:0 -16px 8px;padding:8px 16px}}
 .wname{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .wname span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font:italic 600 14px/17px var(--h);letter-spacing:.03em;color:#d9f1fa;text-shadow:0 0 2px #0b2c3a,0 0 2px #0b2c3a,0 0 4px #0b2c3a,0 0 5px #0b2c3ab0}
-.wname.lake span{font-size:15px}.wname.sea span{letter-spacing:.14em;font-size:15px}
+.wname.road span{font-style:normal;color:#f3e6c4;text-shadow:0 0 2px #2a2018,0 0 2px #2a2018,0 0 4px #2a2018,0 0 5px #2a2018b0}.wname.lake span{font-size:15px}.wname.sea span{letter-spacing:.14em;font-size:15px}
 :is([data-map=sun],[data-map=treasure]) .wname span,.waterpin .wname span{color:#0c4a80;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 5px #fff}
+:is([data-map=sun],[data-map=treasure]) .wname.road span{color:#3b2f25}
 [data-dark=on] .waterpin .wname span{color:#a9dcf2;text-shadow:0 0 2px #000,0 0 2px #000,0 0 4px #000}
 .saving .wname,.fly .wname{display:none!important}
 /* Then and now */

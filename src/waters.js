@@ -1,24 +1,30 @@
 // The names of rivers, lakes and the sea, written along the water as on a printed map.
-// src/data/waters.json is baked by scripts/waters.py, which says what each number is.
+// src/data/waters.json is baked by scripts/waters.py, which says what each number is. The 3D map writes its roads' names the same way.
 import { steady } from './steady.js';
 
 export const AGAIN = 260; // pixels between two places where one river's name shows
 const TIGHT = 3; // pixels: how much more room a name needs to go up than to stay up
 const LONGEST = 20; // letters on a line of a lake's or the sea's name, before it goes on under itself
 
+/** The places for one name along its river or road. */
+const alongside = ([name, km, ...at], kind) => Array.from({ length: at.length / 3 }, (_, n) => n * 3).map((i) => ({ name, kind, km, lat: (at[i] + (i && at[0])) / 1e4, lon: (at[i + 1] + (i && at[1])) / 1e4, turn: at[i + 2] }));
+/** The same for the roads of one area, from the "names" that scripts/roadnames.py bakes. They only show on that area's map, which draws those roads. */
+export const roadNames = (region, names = []) => names.flatMap((n) => alongside(n, 'road')).map((w) => Object.assign(w, { region }));
+/** Whether a name lies along a line, and so stays on one line itself. */
+const slanted = (w) => w.kind === 'river' || w.kind === 'road';
+
 /** Every place a name can go: { name, kind, km, lat, lon, turn }, where turn is null for a name that lies flat. */
 export function unpack({ rivers, lakes, sea }) {
-  const out = [];
-  for (const [name, km, ...at] of rivers) for (let i = 0; i < at.length; i += 3) out.push({ name, kind: 'river', km, lat: (at[i] + (i && at[0])) / 1e4, lon: (at[i + 1] + (i && at[1])) / 1e4, turn: at[i + 2] });
+  const out = rivers.flatMap((r) => alongside(r, 'river'));
   for (const [kind, list] of [['lake', lakes], ['sea', sea]]) for (const [name, km, ...at] of list) for (let i = 0; i < at.length; i += 2) out.push({ name, kind, km, lat: (at[i] + (i && at[0])) / 1e4, lon: (at[i + 1] + (i && at[1])) / 1e4, turn: null });
   return out;
 }
-/** How far off, in metres, a name can be read from: big water from a long way, a side stream only from close by. */
-export const reach = ({ kind, km }) => (kind === 'river' ? 5000 + km * 1200 : kind === 'lake' ? 5000 + km * 24000 : km * 7000);
+/** How far off, in metres, a name can be read from: big water from a long way, a side stream or a road only from close by. */
+export const reach = ({ kind, km }) => (kind === 'river' ? 5000 + km * 1200 : kind === 'road' ? 9000 + Math.min(km, 30) * 300 : kind === 'lake' ? 5000 + km * 24000 : km * 7000);
 
 /** The lines a name is written on. A river's stays on one, to lie along the water. */
 export function linesOf({ name, kind }) {
-  if (kind === 'river') return [name];
+  if (slanted({ kind })) return [name];
   const lines = [], halves = name.split(' / ');
   halves.forEach((half, i) => {
     let line = '';
@@ -32,9 +38,9 @@ export const upright = (deg) => { const d = ((deg % 180) + 180) % 180; return d 
 
 /** What a name covers on the screen, as [left, top, right, bottom, null] boxes: a slanted one as a row of small ones. */
 export function boxesOf(w, x, y, deg) {
-  const lines = w.lines ??= linesOf(w), size = w.kind === 'river' ? 7 : w.kind === 'lake' ? 7.4 : 9.4;
+  const lines = w.lines ??= linesOf(w), size = slanted(w) ? 7 : w.kind === 'lake' ? 7.4 : 9.4;
   const half = Math.max(...lines.map((l) => l.length)) * size / 2 + 3;
-  if (w.kind !== 'river') { const h = lines.length * 8.5 + 2; return [[x - half, y - h, x + half, y + h, null]]; }
+  if (!slanted(w)) { const h = lines.length * 8.5 + 2; return [[x - half, y - h, x + half, y + h, null]]; }
   const a = deg * Math.PI / 180, n = Math.max(1, Math.ceil(half / 9)), out = [];
   for (let i = 0; i <= n; i++) { const t = -half + 9 + (2 * half - 18) * i / n, bx = x + Math.cos(a) * t, by = y + Math.sin(a) * t; out.push([bx - 9, by - 9, bx + 9, by + 9, null]); }
   return out;

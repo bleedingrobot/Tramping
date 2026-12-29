@@ -205,6 +205,8 @@ People can add their own, from the Plan page, the top of the Campsites list, or 
 
 `choose` in `src/waters.js` decides which names go up, for both maps. Huts and signs come first, and a river that already shows its name on another sign is left out. On the 3D map a name behind a hill is hidden (`behindHill` in `src/map.js`). The topo map has its own print, so names are only added to it below zoom 11.5, where that is too small to read. Names take no taps and stay out of flybys and videos.
 
+The rivers' lines on the 3D map are OpenStreetMap's, and only the longer ones. `scripts/creeks.py` adds a line from LINZ for every other stream that has its name on the map, as `creeks` in `public/range/<area>.json`. Without one, a name such as Sentry Box Stream lies on bare ground and the road beside it is taken for the stream. There are thousands, so they are lighter to draw and fade out by 26 km (`src/look/rivers.js`). Run it again after `waters.py` or `nature/bake.py`.
+
 ## Tides
 
 `src/data/crossings.json` is written by hand. Each place has the rule from its DOC page (`src`, read on `checked`), in one of three forms:
@@ -400,7 +402,7 @@ To bring in a newer copy, save the guide's pages as `scripts/footprints.py` desc
 
 The roads in are in the `access` part of `public/range/<area>.json`, from Topo50. Other places where a mapped track meets a road are offered too, marked as having no access notes. LINZ draws footbridges as short roads, so `scripts/roads.py` leaves out roads that go nowhere. Of those close together only the quickest is shown, plus any that is the only way to a hut.
 
-An entry's `read` is the day its page was read, when that is not 24 December 2026. After adding any, run `scripts/bake_roads.py` for their areas, which needs a LINZ key, to get their drive and draw their roads. Until then their pages leave out the distance.
+An entry's `read` is the day its page was read, when that is not 24 December 2026. After adding any, run `scripts/bake_roads.py` for their areas, which needs a LINZ key, to get their drive and draw their roads, then `scripts/roadnames.py` to write the roads' names along them on the 3D map (`names` in `access`, written like the rivers'). Until then their pages leave out the distance.
 
 `src/ownends.js` lets someone add their own, from the Plan page, the top of the Road ends list, or a plan whose start is not on the map, which then starts there. The cross starts on what the map already shows, and the locate button takes it to where the person is. Each is a track note of the kind `roadend`, its name on the first line of the note, so it needs nothing new in the database. Within 300 m of a mapped track, plans start from it with walking times. Only the person who added it sees it. Road ends and campsites someone added always show on both maps, even with those layers off, and stand to one side of a hut or climb sign that has their place.
 
@@ -497,6 +499,7 @@ python scripts/join_tracks.py                    # short missing pieces, always 
 LINZ_KEY=... python scripts/bake_gaps.py         # tracks and main roads of the sheets in gaps.json, after bake_terrain.py
 python scripts/bake_steep.py                     # steepness and the heights along tracks, after bake_gaps.py as well
 LINZ_KEY=... python scripts/bake_roads.py        # after bake_tracks.py, or after changing roadends.json
+LINZ_KEY=... python scripts/roadnames.py         # the names along those roads, always after bake_roads.py or bake_gaps.py
 python scripts/nature/scan.py && python scripts/nature/bake.py   # rivers and peaks, after bake_terrain.py
 python scripts/bake_land.py                      # about 1,500 requests the first time, then needs no key; delete .cache/land for newer data
 python scripts/bake_signal.py <file> <date>        # phone signal, after bake_land.py, from a file to download by hand; see the script
@@ -518,6 +521,7 @@ LINZ_KEY=... python scripts/falls.py gaz.csv      # waterfalls, after the tracks
 LINZ_KEY=... python scripts/bridges.py            # swingbridges and cableways, after the tracks and day walks
 python scripts/tides.py                          # tide tables, needed again before the end of 2028
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
+LINZ_KEY=... python scripts/creeks.py             # lines for the named streams that have none, after both of those
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
 LINZ_KEY=... python scripts/coast.py              # lighthouses and shipwrecks
 LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings and mines, after the day walks

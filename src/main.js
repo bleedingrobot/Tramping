@@ -1513,7 +1513,7 @@ const ends = createRoadends({ places, networks, huts, access: hutAccess, pace: m
 function drawEnds() {
   const every = look.ends || picker.isOn();
   show('setEnds', REGIONS.flatMap(({ id }) => ends.list(id)).filter((e) => every || e.own)); // one's own always show
-  map?.setRoads(look.ends ? ends.lines : []);
+  map?.setRoads(look.ends ? ends.lines : [], look.ends ? ends.written : []);
 }
 const campsites = createCamps({
   esc, plural, metres, hrs, huts, areaName, thingsThere: whatIsThere, readOn: CLOSED_AT, alerts,

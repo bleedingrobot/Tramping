@@ -9,7 +9,7 @@ const got = new Map();
  */
 const address = (id) => `${import.meta.env?.BASE_URL ?? '/'}range/${id}.json${globalThis.trackFiles?.[id] ?? ''}`;
 
-/** { places, edges, roads, access: { lines, ends }, streams, peaks } for one area. Throws if it is not on this device and there is no reception. */
+/** { places, edges, roads, access: { lines, ends, names }, streams, creeks, peaks } for one area. Throws if it is not on this device and there is no reception. */
 export function loadRange(id) {
   if (!got.has(id)) {
     const job = grab(address(id)).then((r) => { if (!r.ok) throw new Error('The tracks did not load'); return r.json(); });

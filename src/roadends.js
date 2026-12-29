@@ -3,6 +3,7 @@ import walks from './data/walks.json' with { type: 'json' };
 import { distance } from './geo.js';
 import { decode } from './network.js';
 import { reach } from './suggest.js';
+import { roadNames } from './waters.js';
 
 const APART = 2500; // metres
 const FAR = 9; // hours: a longer way in needs a night somewhere first
@@ -100,13 +101,14 @@ export function createRoadends({ places, networks, huts, access, pace, alerts, e
       ${rest.length ? `<h3>From the map only</h3><p><small>We have no access notes of our own for these. Some may cross private land.</small></p>${rest.map(row).join('')}` : ''}`;
   }
   /** The roads to the road ends, for the 3D map. */
-  const lines = [];
+  const lines = [], written = []; // and what to write along them
   /** Takes in the roads of an area once its file has loaded. */
   function learn(region, found) {
     roads[region] = found;
     lines.push(...found.lines.map((l) => ({ region, surface: l.surface, points: decode(l.line) })));
+    written.push(...roadNames(region, found.names));
   }
   /** Works everything out again, after someone's own road ends have changed. */
   function forget() { served.clear(); for (const id of Object.keys(lists)) delete lists[id]; }
-  return { list, forget, forHut, forEnd, hutSection, endView, endsView, lines, learn };
+  return { list, forget, forHut, forEnd, hutSection, endView, endsView, lines, written, learn };
 }
