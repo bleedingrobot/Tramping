@@ -1,5 +1,6 @@
 // The guided routes pages, and what a plan says about the routes it follows. The rules are in routes.js.
 import given from './data/guided.json' with { type: 'json' };
+import pages from './data/guidepages.json' with { type: 'json' };
 import { state, newId } from './store.js';
 import { distance, regionOf } from './geo.js';
 import { timedBy } from './guidetimes.js';
@@ -50,8 +51,12 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
     return [at(r.points[0]) ?? r.from, at(r.points.at(-1)) ?? r.to];
   }
   const time = (h) => hrs(Math.max(0.25, Math.round(h * (pace() ?? 1) * 4) / 4));
-  /** Under the notes: the page a route came from. A section has no page of its own, so its link is to the whole route's. */
-  const guidePage = (r) => (r.src ? `<p><a href="${r.src}" target="_blank" rel="noopener">${r.set ? 'The full route this section is from' : 'This route'}, on NZ Route Guides</a>. That link needs reception.</p>` : '');
+  const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  /** Route Guides has a page for each stretch, but a file names only one of them. So a section has its page only where it was matched to one (guidepages.json), and none otherwise. */
+  const guidePage = (r) => {
+    const on = pages[r.id]?.map(([n, title]) => link(`https://www.routeguides.co.nz/routes/${n}`, title)) ?? (r.src && !r.set ? [link(r.src, r.name)] : []);
+    return on.length ? `<p>On NZ Route Guides: ${on.join(', then ')}. ${on.length > 1 ? 'Those links need' : 'That link needs'} reception.</p>` : '';
+  };
   const row = (one) => { const r = planned(one); return `<button class="groute" data-groute="${r.id}">${sign(r)}<span><strong>${esc(r.name)}</strong><small>${r.km.toFixed(1)} km, about ${time(r.hours)}. ${r.way ? `<b>${WAYS[r.way][0]}</b>` : 'Direction not said'}</small></span></button>`; };
   const button = (region) => `<button class="lines" data-groutes>${ICON}<span>Guided routes<small>${list(region).length ? `${list(region).length} here, with which way to go` : 'Add one from NZ Route Guides'}</small></span></button>`;
   /** Sections that came in one file, under its name. */
@@ -83,7 +88,7 @@ export function createGuided({ esc, plural, metres, hrs, pace, near, ui, keep, g
       <button class="go" data-grplan="${r.id}">Plan this route</button><button class="alt" data-grshow="${r.id}">Show it on the map</button>
       ${r.notes ? `<h3>The guide</h3><div class="grnotes">${r.notes.split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
       ${r.set ? `<h3>Meets</h3>${list(r.region).filter((x) => x.set === r.set && x !== r && [r.points[0], r.points.at(-1)].some((p) => [x.points[0], x.points.at(-1)].some((q) => distance(p[0], p[1], q[0], q[1]) < 60))).map(row).join('') || '<p>No other section.</p>'}` : ''}
-      ${r.src ? `<p><small>Line${r.notes ? ' and words' : ''}: ${r.by ? `${esc(r.by)}, ` : ''}<a href="${r.src}" target="_blank" rel="noopener">NZ Route Guides</a>, used with permission.</small></p>` : ''}
+      ${r.src ? `<p><small>Line${r.notes ? ' and words' : ''}: ${r.by ? `${esc(r.by)}, ` : ''}${link('https://www.routeguides.co.nz', 'NZ Route Guides')}, used with permission.</small></p>` : ''}
       <h3>Which way round?</h3><div class="seg four" role="group" aria-label="Which way round">${Object.entries(WAYS).map(([k, [name]]) => `<button data-grset="${k || 'none'}" aria-pressed="${r.way === k}">${name}</button>`).join('')}</div>
       ${r.way === 'one' || r.way === 'better' ? `<label for="gr-why">Why?</label><input id="gr-why" data-grfield="why" value="${esc(r.why)}" placeholder="Steep scree, easier to climb than to go down" maxlength="1000">` : ''}
       <button class="alt" data-grturn>Swap the start and finish</button>

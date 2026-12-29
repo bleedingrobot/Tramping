@@ -318,9 +318,13 @@ test('Island Forks Hut is reached up the river from Waitewaewae Hut, and over th
   assert.ok(roads.some((r) => findWay(n, r.id, hut)?.names.includes('Mick Track')), 'and from a road by the Mick Track');
 });
 
-test('every route from NZ Route Guides has the page it came from, and only lines this site drew have none', () => {
-  for (const r of given.map(cleanRoute)) {
-    if (r.src) assert.match(r.src, /^https:\/\/www\.routeguides\.co\.nz\/routes\/-?\d+$/, r.id);
-    else assert.match(r.why, /not from the file|drawn by this site/, `${r.id} has no page and does not say why`);
-  }
+test('each route from NZ Route Guides links to its own page, not to the one page its file names', () => {
+  const pages = JSON.parse(readFileSync(new URL('../src/data/guidepages.json', import.meta.url))), routes = given.map(cleanRoute);
+  for (const id of Object.keys(pages)) assert.ok(routes.some((r) => r.id === id && r.src), `${id} is a route from Route Guides`);
+  for (const on of Object.values(pages)) for (const [n, title] of on) assert.ok(n > 0 && title.includes(' to '));
+  assert.deepEqual(routes.filter((r) => r.src && !pages[r.id]).map((r) => r.id), ['rg-2226-2'], 'only this one has no sure match');
+  const of = (id) => pages[id].map(([n]) => n);
+  assert.deepEqual([of('rg-2226-1'), of('rg-2226-10'), of('rg-671-1'), of('rg-671-5'), of('rg-494-4')], [[2226], [2227], [671], [674], [31, 32]]);
+  // The title names the hut at an end that is a hut, unless the page is for a longer or shorter stretch.
+  for (const id of ['rg-2659-1', 'rg-2275-14', 'rg-462-12', 'rg-671-7']) { const r = routes.find((x) => x.id === id); assert.ok([r.from, r.to].some((n) => pages[id][0][1].includes(n.replace(/ Hut$/, ''))), id); }
 });
