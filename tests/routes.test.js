@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildNetwork, findWay, joinCamps, joinRoutes, routeEnds } from '../src/network.js';
+import { buildNetwork, findWay, joinCamps, joinRoutes, roadPlaces, routeEnds } from '../src/network.js';
 import { against, arrows, cleanRoute, endsIn, facing, pointed, readNotes, routeFrom, sections, routesOn, setNotes, turnRound, wholeWay } from '../src/routes.js';
 import { readRecording } from '../src/tracks.js';
 import { timeEnds, timedBy, useTimes } from '../src/guidetimes.js';
@@ -289,4 +289,19 @@ test('Stanfield Hut is reached from Tamaki West Road by Homes Ridge, not over th
   assert.equal(findWay(n, at('longview-hut'), at('makaretu-hut')).hours.toFixed(1), '4.5');
   const river = findWay(n, at('ngamoko-hut'), at('mid-pohangina-hut'));
   assert.ok(river.down > river.up, 'down the river');
+});
+
+test('the central and northern Ruahine joins up, by the short ways and not long detours, with the hours DOC and past parties give', () => {
+  const at = (id) => `ruahine/${id}`, routes = given.map(cleanRoute).map(facing).filter((r) => r.region === 'ruahine'), stops = [...campsOn('ruahine'), ...timeEnds('ruahine')], near = huts.filter((h) => h.region === 'ruahine');
+  const n = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/ruahine.json', import.meta.url))));
+  roadPlaces(n, 'ruahine', near, JSON.parse(readFileSync(new URL('../src/data/roadends.json', import.meta.url))));
+  joinCamps(n, [...stops, ...routeEnds(routes)]);
+  joinRoutes(n, routes, [...near, ...stops]);
+  useTimes(n, 'ruahine');
+  for (const [a, b, km] of [['kashmir-road', 'daphne-hut', 7], ['wakarara-road', 'barlow-hut', 7.5], ['upper-makaroro-hut', 'kylie-bivvy', 5], ['ruahine-corner-hut', 'upper-makaroro-hut', 11], ['aranga-hut', 'kylie-bivvy', 10], ['rockslide-hut', 'aranga-hut', 7], ['waterfall-hut', 'crow-hut', 12], ['no-mans-ruahine-hut', 'dead-dog-hut', 6], ['no-mans-ruahine-hut', 'no-mans-end', 11]]) {
+    const w = findWay(n, at(a), at(b)), back = findWay(n, at(b), at(a));
+    assert.ok(w?.km < km, `${a} to ${b}: ${w?.km} km`);
+    assert.ok(Math.abs(w.up - back.down) < 5 && Math.abs(w.down - back.up) < 5, `${a} to ${b}: the climb going is the descent coming back`);
+  }
+  for (const [a, b, hours] of [['triangle-hut', 'iron-gate-hut', 2.5], ['north-block-road', 'hinerua-hut', 6], ['waterfall-hut', 'smiths-stream-hut', 7.5], ['iron-bark-hut', 'colenso-hut', 5.5], ['barlow-hut', 'upper-makaroro-hut', 5]]) assert.equal(findWay(n, at(a), at(b)).hours.toFixed(1), hours.toFixed(1), `${a} to ${b}`);
 });
