@@ -39,20 +39,24 @@ export function fillPlaces(places, pins) {
   }
 }
 
-export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, changed, openEnd, sign }) {
+export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, changed, openEnd, startAt, sign }) {
   const pinOf = (end) => state.pins.find((p) => p.id === end?.own), tidy = (n) => +n.toFixed(6);
   const box = `<div class="placing-pin">${sign}</div>`;
   const onArea = (at) => !!regionOf([[at.lat, at.lon]]) || (toast('Not saved there', 'That spot is outside the hut areas, so plans could not use it.'), false);
 
   const addButton = () => '<button class="alt" data-addend>Add a road end</button><p><small>For one that is missing. Works with no reception.</small></p>';
+  /** For a plan whose start is not on the map: what is added becomes its start, if it has none that is on the map. */
+  const startLink = () => '<button class="link" data-addend style="display:block">Start not listed? Add a road end</button>';
+  let addedFor = null; // { own, plan }: the road end just added from a plan, to go back to it
   /** The part of a road end's page that only one's own has. */
   function form(end) {
     const pin = pinOf(end);
     if (!pin) return '';
     const { name, notes } = readNote(pin.note);
+    const back = addedFor?.own === end.own && state.plans.includes(addedFor.plan);
     return `<p>You added this road end. Only you can see it.</p>
       <label for="own-name">Name</label><input id="own-name" maxlength="${NAME}" value="${esc(name)}" autocomplete="off">
-      <label for="own-notes">Notes</label><textarea id="own-notes" placeholder="How to get there, where to park, whose land it crosses">${esc(notes)}</textarea>`;
+      <label for="own-notes">Notes</label><textarea id="own-notes" placeholder="How to get there, where to park, whose land it crosses">${esc(notes)}</textarea>${back ? '<button class="go" data-ownplan style="margin-top:14px">Back to your plan</button>' : ''}`;
   }
   const foot = () => '<div class="pick" style="margin-top:22px"><button class="alt" data-ownmove>Move it</button><button class="alt" data-owngone>Remove it</button></div>';
 
@@ -69,8 +73,10 @@ export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, 
     state.pins.push(pin); changed();
     const end = places.find((p) => p.own === pin.id);
     pin.note = end.name; keep(); // the name it was given, if there was one like it already
+    const plan = from?.plan, used = !!plan && startAt(plan, end);
+    addedFor = plan ? { own: pin.id, plan } : null;
     await openEnd(end);
-    toast('Road end added', 'Give it a name.');
+    toast('Road end added', used ? 'Your plan starts there. Give it a name.' : 'Give it a name.');
     const field = document.getElementById('own-name');
     field?.focus(); field?.select();
   }
@@ -84,6 +90,7 @@ export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, 
   function press(b) {
     const d = b.dataset, end = ui.open?.end;
     if ('addend' in d) add();
+    else if ('ownplan' in d) go({ plan: addedFor.plan }, 'plan');
     else if ('ownmove' in d) move(end);
     else if ('owngone' in d) {
       if (!confirm('Remove this road end? Plans that use it keep its name, but lose the way from it.')) return true;
@@ -112,5 +119,5 @@ export function createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, 
     document.querySelector('#body h2').textContent = end.name;
     return true;
   }
-  return { addButton, form, foot, press, input, rename };
+  return { addButton, startLink, form, foot, press, input, rename };
 }
