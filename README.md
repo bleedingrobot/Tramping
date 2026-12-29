@@ -56,7 +56,7 @@ The map has six buttons on a phone, plus old maps while the topo map is open. A 
 - **Layers** (`src/menu.js`): something drawn on the map. Add it to `LAYERS` as well as the switches below.
 - **More:** a tool used from anywhere, such as naming a bird. Its buttons are in `#moremenu` in `index.html`.
 - **Explore tab** (`exploreView` in `src/main.js`): something to read or look through. A switch that hides a sign on the map leaves its page there.
-- **Plan tab** and a plan's own page: what helps to prepare. A plan shows what could stop the trip above its days, and the rest under them.
+- **Plan tab** and a plan's own page: what helps to prepare. A plan shows what could stop the trip above its days, and the rest under them. Each plan in the list names every hut it stops at or goes within 150 m of, in walking order (`hutsPassed` in `src/analyse.js`). "New huts" counts only its stops. With three plans or more in an area, they can be filtered by days, walking hours, new huts and whether a date is set (`picked` in `src/planned.js`).
 
 The Huts and Plan tabs start with the hut list and the plans, so put nothing long above those. Adding tramps from Garmin or a file is a page of the Tramps tab. A hut's page has a row of buttons to its parts, made from its headings by `PARTS` in `src/main.js`.
 

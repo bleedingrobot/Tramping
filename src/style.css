@@ -47,7 +47,8 @@ ul{list-style:none;margin:0;padding:0}
 .row strong{font:600 19px/1.15 var(--h);display:block}.row small,small{font-size:14px;color:var(--dim)}
 .trip{display:block;width:100%;padding:0 0 14px;margin:0 0 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}
 .plandot{display:inline-block;width:.6em;height:.6em;margin-right:.35em;border-radius:50%;background:var(--tint);border:2px solid #fff8e6;box-shadow:0 0 0 1px var(--line)}
-.trip strong{font:700 25px/1.1 var(--h);display:block;overflow-wrap:anywhere}.trip svg{width:100%;height:64px;display:block;margin-top:8px}
+.trip strong{font:700 25px/1.1 var(--h);display:block;overflow-wrap:anywhere}.trip .onhuts{display:block;margin-top:3px;color:var(--tus);line-height:1.35}.trip svg{width:100%;height:64px;display:block;margin-top:8px}
+.planpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}.planpick select{width:100%;min-height:46px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--bush2);font:600 17px var(--h);cursor:pointer}.planpick .on{border-color:var(--tus)}.picked{margin:0 0 14px}
 .back{min-height:44px;margin:-8px 0 4px;padding:0;background:none;border:0;color:var(--dim);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin:14px 0}.figs b{display:block;font:700 28px/1.1 var(--h)}.figs span{font-size:14px;color:var(--dim)}
 .go,.alt{width:100%;border-radius:4px;cursor:pointer}

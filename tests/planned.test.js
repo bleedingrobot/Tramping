@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOURS, soonestFirst, pieces, planRank, plansAt, toCome } from '../src/planned.js';
+import { COLOURS, soonestFirst, pieces, planRank, plansAt, toCome, WALKING, picked } from '../src/planned.js';
 
 const plan = (id, start, n = 1, region = 'tararua') => ({ id, start, region, days: Array.from({ length: n }, () => ({ legs: [] })) });
 const today = '2026-12-30', ids = (list) => list.map((p) => p.id);
@@ -27,4 +27,15 @@ test('a tap finds every plan along the same track, and none far from it', () => 
 });
 test('a leg with no mapped track is a straight line', () => {
   assert.deepEqual(pieces([{ from: { lat: 1, lon: 2 }, to: { lat: 3, lon: 4 }, way: null }]), [[[1, 2], [3, 4]]]);
+});
+
+test('plans are filtered by days, walking, new huts and dates, all at once', () => {
+  const of = { days: 3, hours: 10.5, fresh: 2, dated: false };
+  assert.ok(picked({}, of));
+  assert.ok(picked({ days: '3', walking: '15', only: 'new' }, of));
+  assert.ok(!picked({ days: '2' }, of));
+  assert.ok(!picked({ days: '3', walking: '10' }, of));
+  assert.ok(picked({ only: 'undated' }, of) && !picked({ only: 'dated' }, of));
+  assert.ok(!picked({ only: 'new' }, { ...of, fresh: 0 }));
+  for (const hours of [0.75, 5, 5.25, 10, 15, 40]) assert.equal(WALKING.filter(([v]) => picked({ walking: v }, { ...of, hours })).length, 1); // each plan with hours is in one band
 });

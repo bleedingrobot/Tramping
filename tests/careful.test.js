@@ -6,6 +6,7 @@ import { cleanRoute, facing, wholeWay } from '../src/routes.js';
 import { campsOn } from '../src/camps.js';
 import { timeEnds, useTimes } from '../src/guidetimes.js';
 import { createCareful, headline, ownPieces, partsOff } from '../src/careful.js';
+import { hutLine, hutsPassed } from '../src/analyse.js';
 import { sheetText } from '../src/sheet.js';
 import { cleanTrip, homeHtml } from '../src/home.js';
 import given from '../src/data/guided.json' with { type: 'json' };
@@ -106,4 +107,17 @@ test('the warning goes with the trip sheet and a shared link', () => {
   const html = homeHtml(clean);
   assert.ok(html.includes('not official tracks') && html.includes('Mangapuaka') && !html.includes('<img src=x>'));
   assert.ok(!homeHtml(cleanTrip({ ...trip, checks: undefined })).includes('hp-checks'));
+});
+
+test('a plan names each hut it stops at or goes past, once, in walking order', () => {
+  const here = huts.filter((h) => h.region === 'tararua'), at = (id) => here.find((h) => h.id === `tararua/${id}`);
+  const go = (a, b) => ({ day: 0, from: at(a), to: at(b), way: findWay(net('tararua'), `tararua/${a}`, `tararua/${b}`) });
+  const out = go('powell-hut', 'jumbo-hut'), back = go('jumbo-hut', 'powell-hut');
+  assert.deepEqual(hutsPassed([out, back], here).map((h) => h.id), ['tararua/powell-hut', 'tararua/jumbo-hut']);
+  assert.deepEqual(hutsPassed([go('field-hut', 'powell-hut')], here).map((h) => h.name), ['Field Hut', 'Penn Creek Hut', 'Maungahuka Hut', 'Mid Waiohine Hut', 'Powell Hut']);
+  // with no track, or the tracks not here yet, only the huts at the ends
+  assert.deepEqual(hutsPassed([{ ...go('field-hut', 'powell-hut'), way: null }], here).map((h) => h.name), ['Field Hut', 'Powell Hut']);
+  assert.equal(hutLine([at('powell-hut')]), 'Powell Hut');
+  assert.equal(hutLine([at('powell-hut'), at('jumbo-hut')]), 'Powell, Jumbo');
+  assert.deepEqual(hutsPassed([{ from: { name: 'A road' }, to: null, way: null }], here), []);
 });
