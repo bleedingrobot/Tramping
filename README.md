@@ -363,6 +363,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 To see what is mapped under other lines, Layers has **GPS recordings** and **Route Guides**. Each hides every copy of its lines: the recorded tramps, their orange and the `walked` kind, or the guided routes and the `guide` kind. Plans still use them. The orange goes off and on with the recordings, as it comes from them.
 
+**Planned tramps.** `src/planned.js`. The switch in Layers, off to begin with, draws every plan still to come in the area in view, each in its own colour, with plans someone has sent that are waiting for an answer. Plans with no date count, and those that are over do not. A tap opens the plan, or a list where several go the same way. They step aside while a page with lines of its own is open, such as one plan. It works offline, but a plan someone sends has to arrive first.
+
 **A track's page.** `src/trackpage.js`. The button in a tapped track's words opens it: the length, highest point and hours each way, how much is walked, DOC's alerts, DOC's walks along it, and the huts and road ends on it. Pieces with one name that carry on from each other are one track, and one with no name is only the piece tapped. Hours for the whole are left out where it branches, loops or is closed, as there is no one way along it. DOC's day walks go by their lines. The site has no lines for DOC's longer trips, so those go by the same name, or are listed apart as going to a hut on the track.
 
 ## Guided routes

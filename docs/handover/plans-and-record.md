@@ -6,6 +6,9 @@ Claude's choices: with a plan open, a tap on a hut adds it straight away; the st
 ## The glowing plan
 Hot pink is kept for this alone. Only plans glow, not tramps or guided routes. The purple climbs lie over the pink, so a steep plan looks more purple.
 
+## Planned tramps on the map
+Claude's choices: off until switched on, plans with no date are shown, and a plan someone has sent shows before it is added. Other people's plans never show unless they have been sent.
+
 ## Trip totals
 Any new export of a plan should use `src/totals.js`. Legs with no mapped track are left out of distance and climb, and the words say so.
 

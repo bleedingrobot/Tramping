@@ -155,6 +155,8 @@ export function createGive({ asMe, account, people, saveEmail, toast, redraw, kn
   }
   return {
     refresh, view, send, inbox,
+    /** The plans waiting for an answer, as they would be added. offer is what givelook takes. */
+    waiting() { settle(); return offers.map((o) => ({ ...o.data, id: copyId(o.id), offer: o.id, sender: o.sender })); },
     /** Opens one offer, from a press on its notification, as soon as it is here. */
     want(id) { wanted = id; return refresh(true); },
     note: (p) => { settle(); const n = sent.filter((r) => r.about === p.id).length; return n ? `Sent to ${n}` : 'With others on the site'; },
