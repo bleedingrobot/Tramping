@@ -255,7 +255,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
       return { w, deg, p, x: p.x, y: p.y, d: far, state: { on: false, off: -Infinity } };
     });
     const boxes = [...marks.keys()].map((id) => { const p = turner.toScreen(map.latLngToContainerPoint(marks.get(id).getLatLng())); return [p.x - 13, p.y - 13, p.x + 13, p.y + 13, null]; });
-    for (const b of document.querySelectorAll('#tools button, #lowbar')) { const r = b.getBoundingClientRect(); if (r.width) boxes.push([r.left, r.top, r.right, r.bottom, null]); }
+    for (const b of document.querySelectorAll('#tools button, #lowbar, #seek')) { const r = b.getBoundingClientRect(); if (r.width) boxes.push([r.left, r.top, r.right, r.bottom, null]); }
     for (const { w, deg, p, x, y } of choose(seen, boxes, { inside: [0, 0, size.width, size.height], most: innerWidth <= 760 ? 22 : 45, now: 0 })) {
       const el = write(w);
       slant(el, deg);
