@@ -124,7 +124,7 @@ To put things back as they were at a moment, run `select backup.restore('<user i
 
 `src/badges.js` works badges out from the record each time, so nothing about them is stored or synced. To add one, add a line there with a painting from `public/art` for its patch (`src/look/patches.js`). Season badges need a date: the date a hut was bagged, or a recorded tramp that passed it. Snow is not recorded anywhere, so June to August stands in for it.
 
-`src/pins.js` holds the track notes. A plan lists those within 250 m of its way or 400 m of a stop. `src/placer.js` is the map with a cross, shared with photos.
+`src/pins.js` holds the track notes. A plan lists those within 250 m of its way or 400 m of a stop. `src/placer.js` is the map with a cross, shared with photos. A track note starts on what the map already shows, and moves to where a phone is only if that is in view.
 
 ## Birds
 
