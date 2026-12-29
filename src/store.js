@@ -1,8 +1,9 @@
 import { cleanLoad } from './food.js';
 import { cleanRoute } from './routes.js';
+import { cleanEmail } from './tell.js';
 
 // The whole record is one object in this browser's IndexedDB.
-const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], guides: [], times: {}, birds: {}, falls: {}, dips: {}, caves: {}, coast: {}, relics: {}, plants: {}, trees: {}, finds: {}, bridges: {}, sync: null });
+const blank = () => ({ version: 1, visits: {}, plans: [], tramps: [], photos: [], pins: [], guides: [], times: {}, birds: {}, falls: {}, dips: {}, caves: {}, coast: {}, relics: {}, plants: {}, trees: {}, finds: {}, bridges: {}, people: {}, sync: null });
 let db = null, rev = '', channel = null; // rev: which saved copy of the record this page last read or wrote
 export let state = blank();
 
@@ -44,7 +45,7 @@ function swap(mode) {
 /** Takes every item that was changed later in another copy of the record. True if anything here changed. */
 export function takeIn(saved) {
   if (!saved?.sync || !state.sync) return false;
-  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins', guide: 'guides' }, maps = { visit: 'visits', time: 'times', bird: 'birds', fall: 'falls', dip: 'dips', cave: 'caves', coast: 'coast', relic: 'relics', plant: 'plants', tree: 'trees', find: 'finds', bridge: 'bridges' };
+  const theirs = itemsOf({ ...blank(), ...saved }), lists = { plan: 'plans', tramp: 'tramps', photo: 'photos', pin: 'pins', guide: 'guides' }, maps = { visit: 'visits', time: 'times', bird: 'birds', fall: 'falls', dip: 'dips', cave: 'caves', coast: 'coast', relic: 'relics', plant: 'plants', tree: 'trees', find: 'finds', bridge: 'bridges', person: 'people' };
   let news = false;
   for (const [key, [mark, at]] of Object.entries(saved.sync)) {
     const mine = state.sync[key];
@@ -109,6 +110,7 @@ export function itemsOf(s) {
   for (const [k, v] of Object.entries(s.trees)) out[`tree/${k}`] = v;
   for (const [k, v] of Object.entries(s.finds)) out[`find/${k}`] = v;
   for (const [k, v] of Object.entries(s.bridges)) out[`bridge/${k}`] = v;
+  for (const [k, v] of Object.entries(s.people)) out[`person/${k}`] = v;
   return out;
 }
 const sorted = (k, v) => (isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v);
@@ -131,7 +133,7 @@ export function stampEdits(now = Date.now()) {
 export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
   const key = `${kind}/${id}`;
   if (!(edited > (state.sync[key]?.[1] ?? -1))) return false;
-  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins, guide: state.guides }[kind], map = { visit: state.visits, time: state.times, bird: state.birds, fall: state.falls, dip: state.dips, cave: state.caves, coast: state.coast, relic: state.relics, plant: state.plants, tree: state.trees, find: state.finds, bridge: state.bridges }[kind];
+  const list = { plan: state.plans, tramp: state.tramps, photo: state.photos, pin: state.pins, guide: state.guides }[kind], map = { visit: state.visits, time: state.times, bird: state.birds, fall: state.falls, dip: state.dips, cave: state.caves, coast: state.coast, relic: state.relics, plant: state.plants, tree: state.trees, find: state.finds, bridge: state.bridges, person: state.people }[kind];
   if (!list && !map) return false;
   const i = list?.findIndex((x) => x.id === id);
   if (deleted) {
@@ -140,7 +142,7 @@ export function applyItem({ kind, id, data, edited, deleted }, hutIds) {
     return true;
   }
   const clean = blank(); // the same checks a backup file gets
-  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, birds: kind === 'bird' && { [id]: data }, falls: kind === 'fall' && { [id]: data }, dips: kind === 'dip' && { [id]: data }, caves: kind === 'cave' && { [id]: data }, coast: kind === 'coast' && { [id]: data }, relics: kind === 'relic' && { [id]: data }, plants: kind === 'plant' && { [id]: data }, trees: kind === 'tree' && { [id]: data }, finds: kind === 'find' && { [id]: data }, bridges: kind === 'bridge' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data], guides: kind === 'guide' && [data] }, hutIds);
+  merge(clean, { visits: kind === 'visit' && { [id]: data }, times: kind === 'time' && { [id]: data }, birds: kind === 'bird' && { [id]: data }, falls: kind === 'fall' && { [id]: data }, dips: kind === 'dip' && { [id]: data }, caves: kind === 'cave' && { [id]: data }, coast: kind === 'coast' && { [id]: data }, relics: kind === 'relic' && { [id]: data }, plants: kind === 'plant' && { [id]: data }, trees: kind === 'tree' && { [id]: data }, finds: kind === 'find' && { [id]: data }, bridges: kind === 'bridge' && { [id]: data }, people: kind === 'person' && { [id]: data }, plans: kind === 'plan' && [data], tramps: kind === 'tramp' && [data], photos: kind === 'photo' && [data], pins: kind === 'pin' && [data], guides: kind === 'guide' && [data] }, hutIds);
   const item = itemsOf(clean)[key];
   if (item === undefined) return false;
   if (map) map[id] = item;
@@ -185,7 +187,7 @@ export function restore(text, hutIds) {
   return merge(state, d, hutIds);
 }
 function merge(into, d, hutIds) {
-  let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0, guides = 0, falls = 0, dips = 0, caves = 0, coast = 0, relics = 0, plants = 0, trees = 0, finds = 0, bridges = 0;
+  let huts = 0, plans = 0, tramps = 0, pins = 0, birds = 0, guides = 0, falls = 0, dips = 0, caves = 0, coast = 0, relics = 0, plants = 0, trees = 0, finds = 0, bridges = 0, people = 0;
   for (const [id, v] of Object.entries(isObj(d.visits) ? d.visits : {})) {
     if (!hutIds.has(id) || into.visits[id] || !isObj(v)) continue;
     into.visits[id] = { date: day(v.date), note: str(v.note) };
@@ -199,6 +201,7 @@ function merge(into, d, hutIds) {
     if (!isObj(p) || !Array.isArray(p.days) || into.plans.some((q) => q.id === p.id)) continue;
     const extra = Object.fromEntries(['party', 'contact', 'car', 'overdue', 'due', 'alarm'].map((k) => [k, k === 'due' || k === 'alarm' ? moment(p[k]) : str(p[k], 1000)]).filter(([, v]) => v));
     if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true, ...(g.g >= 0 && g.g <= 50000 && { g: +g.g }) })).filter((g) => g.name);
+    if (Array.isArray(p.tell) && p.tell.length) extra.tell = p.tell.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 50); // the saved people it goes to
     if (isObj(p.load)) extra.load = cleanLoad(p.load);
     into.plans.push({
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
@@ -286,5 +289,10 @@ function merge(into, d, hutIds) {
     into.bridges[k] = { date: day(v.date) };
     bridges++;
   }
-  return { huts, plans, tramps, pins, birds, guides, falls, dips, caves, coast, relics, plants, trees, finds, bridges };
+  for (const [k, v] of Object.entries(isObj(d.people) ? d.people : {})) {
+    if (into.people[k] || !isObj(v) || !/^[a-z0-9]{6,40}$/.test(k) || !cleanEmail(v.email)) continue;
+    into.people[k] = { email: cleanEmail(v.email), name: str(v.name, 100) };
+    people++;
+  }
+  return { huts, plans, tramps, pins, birds, guides, falls, dips, caves, coast, relics, plants, trees, finds, bridges, people };
 }

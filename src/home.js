@@ -22,6 +22,14 @@ export function usualTimes(plan) {
   const last = addDay(plan.start, plan.days.length - 1), due = plan.due || `${last}T18:00`;
   return { due, alarm: plan.alarm || (plan.due ? `${due.slice(0, 11)}23:00` : `${last}T21:00`) };
 }
+/** Gives a plan another first day. Times already set move with it, and the usual ones fill in where there are none that fit. */
+export function moveStart(plan, start) {
+  const from = plan.start, day = (x) => Date.parse(`${x}T00:00Z`), by = Math.round((day(start) - day(from)) / 864e5);
+  plan.start = start;
+  if (!DAY.test(start) || start < '2000') return; // the year is still being typed
+  if (DAY.test(from) && from >= '2000') for (const k of ['due', 'alarm']) if (TIME.test(plan[k] ?? '')) plan[k] = addDay(plan[k].slice(0, 10), by) + plan[k].slice(10);
+  if (!plan.due || !plan.alarm || plan.due.slice(0, 10) < addDay(start, plan.days.length - 1) || plan.alarm <= plan.due) Object.assign(plan, usualTimes({ start, days: plan.days }));
+}
 /** Three weeks past the time to worry: a link must never run out while someone may still be needing it. */
 export const tripEnds = (alarm) => Date.parse(`${alarm}:00+12:00`) + 21 * 864e5;
 

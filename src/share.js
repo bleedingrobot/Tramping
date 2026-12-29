@@ -120,15 +120,25 @@ export function createShare({ toast, redraw, prepare }) {
     } catch (e) { if (e.name !== 'AbortError') toast('Not copied', 'Press and hold the link to copy it.'); }
   }
 
-  /** The part of a page that makes, sends and turns off its link. data is what the link would show now. */
-  function box(kind, about, data) {
+  /** Makes the link, or sends the latest to it. Returns its row, or null if it could not be done, after saying why. */
+  async function make(kind) {
+    busy = 'Making it…'; redraw();
+    try {
+      const { about, data, ends, note } = await prepare(kind), fresh = !find(kind, about), row = await send(kind, about, data, ends);
+      toast(fresh ? 'The link is ready' : 'The link is up to date', note ?? '');
+      return row;
+    } catch (e) { toast('No link was made', e.say ?? trouble(e)); return null; } finally { busy = ''; redraw(); }
+  }
+  /** The part of a page that makes, sends and turns off its link. data is what the link would show now. aside: the page has a bigger button of its own. */
+  function box(kind, about, data, aside = false) {
+    const go = aside ? 'alt' : 'go';
     const row = find(kind, about), who = kind === 'trip' ? 'the person at home' : 'the people you want to read it';
     if (!account.email) return `<div class="linkbox"><p>Sign in with Google to make a link. Until then nothing leaves this device.</p><button class="alt" data-settings="account">Go to sign in</button></div>`;
-    if (!row) return `<div class="linkbox"><button class="go" data-linkmake="${kind}"${busy ? ' disabled' : ''}>${busy || 'Make the link'}</button><p><small>Anyone who has the link can open it without signing in, so send it only to ${who}. You can turn it off at any time.</small></p></div>`;
+    if (!row) return `<div class="linkbox"><button class="${go}" data-linkmake="${kind}"${busy ? ' disabled' : ''}>${busy || (aside ? 'Just make the link' : 'Make the link')}</button><p><small>Anyone who has the link can open it without signing in, so send it only to ${who}. You can turn it off at any time.</small></p></div>`;
     const stale = row.mark !== markOf(data);
     return `<div class="linkbox live"><p><b>${stale ? 'The link shows an older version' : 'The link is on'}</b><br><a href="${esc(addressOf(row))}" target="_blank" rel="noopener">${esc(addressOf(row).replace(/^https?:\/\//, ''))}</a></p>
-      ${stale ? `<button class="go" data-linkmake="${kind}"${busy ? ' disabled' : ''}>${busy || 'Send your changes to it'}</button>` : ''}
-      <button class="${stale ? 'alt' : 'go'}" data-linksend="${row.id}">${navigator.share && matchMedia('(pointer:coarse)').matches ? 'Send the link' : 'Copy the link'}</button>
+      ${stale ? `<button class="${go}" data-linkmake="${kind}"${busy ? ' disabled' : ''}>${busy || 'Send your changes to it'}</button>` : ''}
+      <button class="${stale ? 'alt' : go}" data-linksend="${row.id}">${navigator.share && matchMedia('(pointer:coarse)').matches ? 'Send the link' : 'Copy the link'}</button>
       <button class="link danger" data-linkoff="${row.id}">Turn off the link</button>
       <p><small>${row.ends ? `It turns itself off on ${esc(tellTime(nzTime(row.ends)).split(' at ')[0])}.` : 'It stays on until you turn it off.'}</small></p></div>`;
   }
@@ -148,15 +158,9 @@ export function createShare({ toast, redraw, prepare }) {
       if (r && confirm('Turn off this link? It stops working for everyone who has it. A new one will have a different address.')) off(r).then(() => { toast('Link turned off', 'What it showed has been deleted from the site.'); redraw(); }, (e) => toast('The link is still on', trouble(e)));
       return true;
     }
-    busy = 'Making it…'; redraw();
-    (async () => {
-      const { about, data, ends, note } = await prepare(d.linkmake);
-      const fresh = !find(d.linkmake, about);
-      await send(d.linkmake, about, data, ends);
-      toast(fresh ? 'The link is ready' : 'The link is up to date', note ?? '');
-    })().catch((e) => toast('No link was made', e.say ?? trouble(e))).finally(() => { busy = ''; redraw(); });
+    make(d.linkmake);
     return true;
   }
   addEventListener('online', () => setTimeout(() => low.on || refresh(true), 3000));
-  return { box, all, press, drop, refresh, find, outAt, sayOut, count: () => { settle(); return list.filter(live).length; } };
+  return { box, all, press, make, busy: () => !!busy, drop, refresh, find, outAt, sayOut, count: () => { settle(); return list.filter(live).length; } };
 }
