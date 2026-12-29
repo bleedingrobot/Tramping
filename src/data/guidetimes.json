@@ -22,5 +22,14 @@
 {"region": "ruahine", "no": "Takapari Road", "by": "DOC's time for Takapari Road to Mid Pohangina Hut", "from": "ruahine/takapari-road", "to": "ruahine/mid-pohangina-hut", "there": 6.5, "back": 6.5},
 {"region": "ruahine", "no": "Pohangina River", "by": "times from past parties in the Pohangina River", "from": "ruahine/ngamoko-hut", "to": "ruahine/leon-kinvig-hut", "there": 4.5, "back": 4.5},
 {"region": "ruahine", "no": "Longview Hut", "by": "DOC's time between Longview and Mākāretu huts", "from": "ruahine/longview-hut", "to": "ruahine/makaretu-hut", "there": 4.5, "back": 4.5},
-{"region": "ruahine", "no": "Limestone Road", "by": "DOC's time for Limestone Road to Leon Kinvig Hut", "from": "ruahine/limestone-road", "to": "ruahine/leon-kinvig-hut", "there": 6, "back": 6}
+{"region": "ruahine", "no": "Limestone Road", "by": "DOC's time for Limestone Road to Leon Kinvig Hut", "from": "ruahine/limestone-road", "to": "ruahine/leon-kinvig-hut", "there": 6, "back": 6},
+{"region": "ruahine", "no": "Triangle Hut", "by": "DOC's time between Triangle and Iron Gate huts", "from": "ruahine/triangle-hut", "to": "ruahine/iron-gate-hut", "there": 2.5, "back": 2.5},
+{"region": "ruahine", "no": "Hinerua Hut", "by": "DOC's time for North Block Road to Hinerua Hut", "from": "ruahine/north-block-road", "to": "ruahine/hinerua-hut", "there": 6, "back": 6},
+{"region": "ruahine", "no": "Waikamaka Hut", "by": "DOC's time between Waipawa Forks and Waikamaka huts", "from": "ruahine/waipawa-forks-hut", "to": "ruahine/waikamaka-hut", "there": 3.75, "back": 3.75},
+{"region": "ruahine", "no": "Waterfall Hut", "by": "a pair's time between Waterfall and Smiths Stream huts in November 2026", "from": "ruahine/waterfall-hut", "to": "ruahine/smiths-stream-hut", "there": 7.5, "back": 7.5},
+{"region": "ruahine", "no": "Iron Bark Hut", "by": "DOC's times between Otukota, Iron Bark and Colenso huts", "from": "ruahine/otukota-hut", "to": "ruahine/iron-bark-hut", "there": 3, "back": 3},
+{"region": "ruahine", "no": "Iron Bark Hut", "by": "DOC's times between Otukota, Iron Bark and Colenso huts", "from": "ruahine/iron-bark-hut", "to": "ruahine/colenso-hut", "there": 5.5, "back": 5.5},
+{"region": "ruahine", "no": "Poutaki Hut", "by": "DOC's time for Leatherwood Road to Poutaki Hut", "from": "ruahine/leatherwood-road", "to": "ruahine/poutaki-hut", "there": 2.5, "back": 2.5},
+{"region": "ruahine", "no": "Parks Peak", "by": "times from past parties between Upper Makaroro and Parks Peak huts", "from": "ruahine/upper-makaroro-hut", "to": "ruahine/parks-peak-hut", "there": 2, "back": 2.75},
+{"region": "ruahine", "no": "Makaroro River", "by": "a pair's time in the Makaroro River in January 2017", "from": "ruahine/upper-makaroro-hut", "to": "ruahine/barlow-hut", "there": 5, "back": 5}
 ]
