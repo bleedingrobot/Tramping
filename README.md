@@ -359,6 +359,8 @@ A photo's place, time and caption sync with the rest of the record (`src/album.j
 
 `src/walked.js` works out which stretches of the network the recordings cover. Nothing is stored, so new track lines or tramps show up by themselves. A recording counts for a mapped line up to 60 m away, unless another line fits it much better, and stretches shorter than 200 m are taken as crossings. Vehicle tracks and routes count towards an area's total. Closed tracks and unofficial routes do not. The limits were checked against James2's own recordings.
 
+To see what is mapped under other lines, Layers has **GPS recordings** and **Route Guides**. Each hides every copy of its lines: the recorded tramps, their orange and the `walked` kind, or the guided routes and the `guide` kind. Plans still use them. The orange goes off and on with the recordings, as it comes from them.
+
 ## Guided routes
 
 `src/routes.js` holds the rules. A GPX file has its points in order but does not say which way the guide's words go, or whether the other way is safe. So `way` is `one`, `better`, `either` or empty for "not said", and is only ever set by a person: never guess it. The routes in `src/data/guided.json` are all `either`: James2 said on 29 December 2026 that these tracks are always fine both ways, and a file's order is only the way the GPS went. `why` is for warnings. Pasting the guide's words turns the route round if their "From A to B" goes the other way from the file. `joinRoutes` in `src/network.js` puts routes on the network for plans. Going against a one way route costs a plan so much that it is only used when nothing else joins the stops, and plans and trip sheets warn whenever they go against the arrows. Trip ideas don't use guided routes.
