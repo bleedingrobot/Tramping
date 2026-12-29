@@ -81,6 +81,7 @@ test('a road end shows DOC\'s live alerts, by the names of the walks that start 
 
 test('a road end close to another is still shown when it is the only way to a hut', () => {
   const net = buildNetwork(JSON.parse(readFileSync(new URL('../public/range/kahurangi.json', import.meta.url)))), all = huts.filter((h) => h.region === 'kahurangi');
+  for (const e of listed) delete net.places[e.id]; // as it was from the map alone
   const near = [...all, ...roadPlaces(net, 'kahurangi', all, all)];
   const page = createRoadends({ places: near, networks: { kahurangi: net }, huts, access, pace: () => null, alerts: () => ({ atEnd: () => '' }), esc: String, hrs: String });
   assert.ok(page.forHut(hut('Kings Creek Hut')).some((x) => x.end.name.startsWith('Wangapeka River Road')));
