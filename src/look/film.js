@@ -218,7 +218,7 @@ export function createFilm({ box, map, download, trouble, begin, ended, music = 
         const parts = [];
         const stream = cv.captureStream(30);
         if (player) { stream.addTrack(player.track()); player.play(tune.id).catch(() => {}); } // loaded already
-        rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 7e6, ...(player && { audioBitsPerSecond: 160000 }) });
+        rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6, ...(player && { audioBitsPerSecond: 160000 }) });
         rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
         rec.onstop = () => { const blob = new Blob(parts, { type: type.split(';')[0] }); if (blob.size) finish(blob); else { finish(null); trouble('The video did not save', 'Try again, or use another browser.'); } };
         rec.onerror = () => { finish(null); trouble('The video stopped', 'Try again, or use another browser.'); };
