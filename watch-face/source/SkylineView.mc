@@ -59,7 +59,7 @@ class SkylineView extends WatchUi.WatchFace {
     private function drawAsleep(dc as Dc) as Void {
         var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
         dc.drawBitmap(shift[0], 207 + shift[1], _asleep as BitmapResource);
-        dc.setColor(0x9A9A9A, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0xC8C8C8, Graphics.COLOR_TRANSPARENT);
         dc.drawText(233 + shift[0], 142 + shift[1], _thinFont as FontResource, clock(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
@@ -142,7 +142,7 @@ class SkylineView extends WatchUi.WatchFace {
         if (shape == 0) {
             return; // a new moon can't be seen
         }
-        var noon = (sun[0] + sun[1]) / 2;
+        var noon = sun[0] + (sun[1] - sun[0]) / 2; // adding the two together is too big a number for the watch
         var angle = (now - noon).toDouble() / Sun.DAY - month; // turns past the moon's highest point
         angle = angle - Math.round(angle);
         if (angle < -0.25 || angle > 0.25) {
@@ -246,18 +246,23 @@ class SkylineView extends WatchUi.WatchFace {
         if (info != null && info.currentLocation != null) {
             var at = (info.currentLocation as Position.Location).toDegrees();
             if (at[0].abs() < 90 && at[1].abs() < 180 && (at[0] != 0 || at[1] != 0)) {
-                var known = Application.Storage.getValue(PLACE);
+                var known = saved();
                 // Save it only after a move of about 10 km, as saving takes power.
-                if (!(known instanceof Array) || (at[0] - (known[0] as Double)).abs() > 0.1 || (at[1] - (known[1] as Double)).abs() > 0.1) {
+                if (known == null || (at[0] - known[0]).abs() > 0.1 || (at[1] - known[1]).abs() > 0.1) {
                     Application.Storage.setValue(PLACE, [at[0], at[1]]);
                 }
                 return [at[0], at[1]];
             }
         }
-        var last = Application.Storage.getValue(PLACE);
-        if (last instanceof Array) {
-            return [last[0] as Double, last[1] as Double];
+        var last = saved();
+        return last == null ? [HOME[0], HOME[1]] : last;
+    }
+
+    private function saved() as [Double, Double]? {
+        var place = Application.Storage.getValue(PLACE);
+        if (!(place instanceof Array) || place.size() != 2) {
+            return null;
         }
-        return [HOME[0], HOME[1]];
+        return [place[0] as Double, place[1] as Double];
     }
 }

@@ -56,11 +56,21 @@ def arc(im):
     return im
 
 
+def grain(im):
+    """Fits a picture to the screen's 65,536 colours with a fine grain, so that the sky has no bands."""
+    a = np.asarray(im).astype(float)
+    r = np.random.default_rng(1)
+    noise = r.random(a.shape[:2]) + r.random(a.shape[:2]) - 1  # the same for all three colours, so it isn't speckled
+    for k, levels in enumerate((31, 63, 31)):
+        a[..., k] = np.round((np.round(a[..., k] / 255 * levels + noise * .5)).clip(0, levels) * 255 / levels)
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def pictures():
     ground = scene()
     for name, (look, lit) in FRAMES.items():
         im = arc(fore(paint(ground, look), {**look, "n": HUT[name]}, lit))
-        im.resize((SIZE, SIZE), Image.LANCZOS).save(OUT / f"drawables/{name}.png", optimize=True)
+        grain(im.resize((SIZE, SIZE), Image.LANCZOS)).save(OUT / f"drawables/{name}.png", optimize=True)
     asleep(ground[0])
 
 
@@ -144,7 +154,7 @@ def icon():
     ImageDraw.Draw(m).ellipse([0, 0, 239, 239], fill=255)
     out = Image.new("RGB", (240, 240))
     out.paste(im, (0, 0), m)
-    out.resize((60, 60), Image.LANCZOS).save(OUT / "drawables/icon.png")
+    out.resize((65, 65), Image.LANCZOS).save(OUT / "drawables/icon.png")
 
 
 if __name__ == "__main__":
