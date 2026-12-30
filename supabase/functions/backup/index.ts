@@ -16,7 +16,7 @@ Deno.serve(createBackupHandler({
     const { error } = await db.rpc('backup_photos_done', { key, result });
     if (error) throw error;
   },
-  list: (bucket: string) => r2.list(R2_NAME[bucket]),
+  list: (bucket: string) => r2.list(R2_NAME[bucket]).catch((e: Error) => { throw new Error(`${R2_NAME[bucket]}: ${e.message}`); }),
   copy: (name: string, from: string, to: string) => r2.copy(name, R2_NAME[from], R2_NAME[to]),
   async bring(name: string, bucket: string) {
     const { data, error } = await db.storage.from(OLD_NAME[bucket]).download(name);

@@ -30,7 +30,8 @@ export function createR2({ account, id, secret, fetch: get = fetch, now = Date.n
     return `https://${host}${path}?${q}&X-Amz-Signature=${hex(await hmac(key, ['AWS4-HMAC-SHA256', at, scope, await sha(request)].join('\n')))}`;
   }
   async function ask(method, bucket, name, { headers, query, body } = {}) {
-    const res = await get(await sign(method, bucket, name, { headers, query, secs: 300 }), { method, headers, body });
+    const { 'content-length': _, ...sent } = headers ?? {}; // signed, but fetch fills it in by itself
+    const res = await get(await sign(method, bucket, name, { headers, query, secs: 300 }), { method, headers: sent, body });
     if (!res.ok) { const why = /<Code>([^<]*)/.exec(await res.text().catch(() => ''))?.[1]; throw new Error(`R2 said ${res.status} ${why ?? ''}`.trim()); }
     return res;
   }
@@ -47,7 +48,7 @@ export function createR2({ account, id, secret, fetch: get = fetch, now = Date.n
         if (!next) return all;
       }
     },
-    async put(bucket, name, body) { await ask('PUT', bucket, name, { headers: { 'content-type': 'image/jpeg' }, body }); },
+    async put(bucket, name, body) { await ask('PUT', bucket, name, { headers: { 'content-type': 'image/jpeg', 'content-length': body.byteLength }, body }); },
     async remove(bucket, name) { await ask('DELETE', bucket, name); },
     /** Copies one file between buckets without it leaving Cloudflare. */
     async copy(name, from, to) {
