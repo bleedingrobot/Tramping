@@ -12,6 +12,7 @@ A hut bagging and tramp planning site for all of New Zealand, live at https://tr
 - `src/store.js` holds a person's record, `src/sync.js` syncs it, `src/sw.js` and `src/packs.js` keep things offline.
 - Other features have their own file in `src/`, with a comment at the top saying what it does.
 - `src/data/` is built-in data, `public/` baked maps and art, `scripts/` makes both, `supabase/` the database and functions.
+- `watch/` is the Garmin app that takes routes, `watch-face/` a Garmin watch face.
 
 ## Which README section to read
 Don't read the whole README. Find the heading with `grep -n '^## ' README.md` and read that section only.
