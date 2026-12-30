@@ -1,7 +1,7 @@
 // The pictures themselves. What is known about each photo (place, time, caption) is in the record in store.js;
 // its two sizes of JPEG are kept here, in their own database, and copied to private online storage when signed in.
 const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
-let opening = null, online = null; // online: { client, uid } while signed in
+let opening = null, online = null; // online: { client, uid, call } while signed in
 
 function open() {
   opening ??= (() => {
@@ -68,14 +68,55 @@ export async function forgetPhoto(id) {
 }
 
 // ---- Showing one ---------------------------------------------------------
-const thumbs = new Map(), path = (uid, id, small) => `${uid}/${id}${small ? '-s' : ''}.jpg`;
+const thumbs = new Map(), file = (id, small) => `${id}${small ? '-s' : ''}.jpg`, path = (uid, id, small) => `${uid}/${file(id, small)}`;
+// Pictures are in Cloudflare R2. The site's photos function gives an address for each one, which it does for many at a time.
+// Until it has its keys it says 'not-ready', and Supabase's own storage, where they were before, is used instead.
+let asking = null;
+function addressOf(name) {
+  if (!asking || asking.names.size >= 200) {
+    const mine = asking = { names: new Set() }, { call } = online;
+    mine.urls = new Promise((ok) => setTimeout(ok, 30)).then(async () => {
+      if (asking === mine) asking = null;
+      return (await (await call({ act: 'get', names: [...mine.names] })).json()).urls;
+    });
+  }
+  asking.names.add(name);
+  return asking.urls.then((urls) => urls[name]);
+}
+async function fetched(id, small) {
+  const { client, uid } = online;
+  try {
+    const res = await fetch(await addressOf(file(id, small)));
+    if (res.ok) return await res.blob();
+  } catch { /* try the old place */ }
+  return (await client.storage.from('photos').download(path(uid, id, small))).data;
+}
+async function send(name, blob) {
+  const { client, uid, call } = online;
+  let url;
+  try { ({ url } = await (await call({ act: 'put', names: [name], size: blob.size })).json()); } catch (e) {
+    if (e.message !== 'not-ready') throw e;
+    const { error } = await client.storage.from('photos').upload(`${uid}/${name}`, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (error && `${error.statusCode}` !== '409') throw error; // 409: it got there last time
+    return;
+  }
+  const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+  if (!res.ok) throw new Error(`Photo not sent: ${res.status}`);
+}
+async function unsend(id) {
+  const { client, uid, call } = online, names = [file(id, false), file(id, true)];
+  try { await call({ act: 'remove', names }); } catch (e) { if (e.message !== 'not-ready') throw e; }
+  const { error } = await client.storage.from('photos').remove(names.map((n) => `${uid}/${n}`)); // a copy may still be in the old place
+  if (error) throw error;
+}
+
 async function picture(id, small) {
   const key = small ? 'thumb' : 'full', had = await get(id);
   if (had?.[key]) return had[key];
   if (!online) return null;
-  const { data } = await online.client.storage.from('photos').download(path(online.uid, id, small));
+  const { uid } = online, data = await fetched(id, small);
   if (!data) return null;
-  await put({ sent: online.uid, ...await get(id), id, [key]: data }).catch(() => {}); // a full disk should not stop it showing
+  await put({ sent: uid, ...await get(id), id, [key]: data }).catch(() => {}); // a full disk should not stop it showing
   return data;
 }
 /** An address for the small picture, or '' if it is not on this device and cannot be fetched now. */
@@ -90,7 +131,8 @@ export function thumbUrl(id) {
 export const fullPicture = (id) => picture(id, false).catch(() => null);
 
 // ---- Syncing the pictures ------------------------------------------------
-export function photosOnline(client, uid) { online = uid ? { client, uid } : null; }
+/** call(body) asks the site's photos function as the signed-in person. */
+export function photosOnline(client, uid, call) { online = uid ? { client, uid, call } : null; }
 const all = async () => wait((await store('readonly')).getAll());
 /** How many are still only on this device. */
 export const waiting = async (ids) => (await all()).filter((e) => e.full && ids.has(e.id) && e.sent !== online?.uid).length;
@@ -106,21 +148,17 @@ export async function notHere(ids) {
  * A picture that is in neither has only just been added, perhaps in another tab, so it is left alone.
  */
 export async function syncPictures(ids, gone, onSent) {
-  const { client, uid } = online, box = client.storage.from('photos');
+  const { uid } = online;
   const list = (await all()).map(({ id, sent, full, thumb }) => ({ id, sent, mine: !!full, dropped: !full && !thumb }));
   for (const { id, sent, mine, dropped } of list) {
     if (online?.uid !== uid) return;
     if (!ids().has(id)) {
       if (!dropped && !gone(id)) continue;
-      const { error } = await box.remove([path(uid, id, false), path(uid, id, true)]);
-      if (error) throw error;
+      await unsend(id);
       await drop(id);
     } else if (mine && sent !== uid) {
       const e = await get(id);
-      for (const small of [true, false]) {
-        const { error } = await box.upload(path(uid, id, small), small ? e.thumb : e.full, { contentType: 'image/jpeg', cacheControl: '31536000' });
-        if (error && `${error.statusCode}` !== '409') throw error; // 409: it got there last time
-      }
+      for (const small of [true, false]) await send(file(id, small), small ? e.thumb : e.full);
       if (await get(id)) await put({ ...await get(id), sent: uid });
       onSent();
     }
