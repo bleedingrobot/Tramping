@@ -85,7 +85,7 @@ const SignalLayer = L.GridLayer.extend({
   },
 });
 
-export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onTurn, onPhotos, onPins, setThumb }) {
+export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onDrag, onMove, onLook, onTurn, onPhotos, onPins, setThumb }) {
   // The panel covers part of the map, so "the middle" is the middle of what can be seen.
   const height = () => (document.body.classList.contains('placing') ? 0 : parseFloat(panel.style.getPropertyValue('--ph')) || panel.offsetHeight); // where it is heading, if it is still moving
   const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5, center: [-40.8, 175.4], zoom: 10 });
@@ -267,6 +267,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
       L.marker([w.lat, w.lon], { pane: 'waters', interactive: false, keyboard: false, icon: L.divIcon({ className: 'waterpin', html: el, iconSize: [0, 0], iconAnchor: [p.x - x, p.y - y] }) }).addTo(written);
     }
   }
+  map.on('move zoomend resize', () => onLook());
   map.on('moveend', () => { drawHuts(); drawNames(); drawWaters(); onMove(inView()); });
   const n = 2 ** 20, at = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
   const boxOf = (r) => L.latLngBounds(at(r.x0, r.y0), at(r.x0 + r.w, r.y0 + r.h));
@@ -447,6 +448,16 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
     setPhotos(list) { photos = list; drawPhotos(); },
     setPins(list) { pins = list; drawPins(); },
     middle: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng, zoom: map.getZoom() }; },
+    /** Whether any of a line is on the part of the screen the panel leaves clear. */
+    sees(points) {
+      const { width: w, height: h } = turner.screen(), phone = innerWidth <= 760, left = phone ? 0 : panel.offsetWidth, foot = phone ? h - height() : h;
+      const at = points.map((p) => turner.toScreen(map.latLngToContainerPoint([p[0], p[1]])));
+      return at.some((q, i) => {
+        const a = at[i - 1] ?? q, n = Math.min(200, Math.max(1, Math.ceil(a.distanceTo(q) / 20))); // a long straight piece can cross the screen with both ends off it
+        for (let k = 1; k <= n; k++) { const x = a.x + (q.x - a.x) * k / n, y = a.y + (q.y - a.y) * k / n; if (x > left && x < w && y > 0 && y < foot) return true; }
+        return false;
+      });
+    },
     /** The place in the middle of what the panel leaves in sight, and how many metres of land are in view. */
     inSight() {
       const at = (x, y) => map.containerPointToLatLng(turner.toBox([x, y])), c = at(...middle()), { width: w, height: h } = turner.screen();
