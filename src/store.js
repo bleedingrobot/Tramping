@@ -203,6 +203,7 @@ function merge(into, d, hutIds) {
     if (Array.isArray(p.gear)) extra.gear = p.gear.filter(isObj).slice(0, 300).map((g) => ({ name: str(g.name, 100), packed: g.packed === true, ...(g.g >= 0 && g.g <= 50000 && { g: +g.g }) })).filter((g) => g.name);
     if (Array.isArray(p.tell) && p.tell.length) extra.tell = p.tell.filter((x) => typeof x === 'string' && /^[a-z0-9]{6,40}$/.test(x)).slice(0, 50); // the saved people it goes to
     if (isObj(p.load)) extra.load = cleanLoad(p.load);
+    if (day(p.done)) extra.done = p.done; // the day it was marked completed
     into.plans.push({
       ...extra, id: str(p.id, 40) || newId(), name: str(p.name, 200), region: str(p.region, 20), start: day(p.start), notes: str(p.notes),
       days: p.days.filter(isObj).map((x) => ({

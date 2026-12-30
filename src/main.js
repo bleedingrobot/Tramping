@@ -109,7 +109,7 @@ import { createTour, isNew } from './tour.js';
 import { nearestHut } from './near.js';
 import { trackUnder, trampsAt } from './tap.js';
 import { createMapKey, markGuides } from './mapkey.js';
-import { pieces, plansAt, soonestFirst, toCome, WALKING, picked } from './planned.js';
+import { pieces, plansAt, soonestFirst, toCome, WALKING, picked, notDone, unfinished } from './planned.js';
 import { createTrackPage } from './trackpage.js';
 import { aheadTimes, isFresh } from './ahead.js';
 import { countFiles, dropFiles, nudgeFiles, saveFiles, savingFiles, stopFiles } from './offline.js';
@@ -740,7 +740,7 @@ function whatIsThere(has) {
 const SHAPE = { good: 'Good', fair: 'Fair', rough: 'Rough' };
 function hutView(h) {
   const v = state.visits[h.id];
-  const plans = state.plans.filter((p) => planHuts(p, nearHuts(p.region)).some((x) => x.hut === h));
+  const through = state.plans.filter((p) => planHuts(p, nearHuts(p.region)).some((x) => x.hut === h)), plans = notDone(through), done = through.filter((p) => p.done);
   const tramps = state.tramps.filter((t) => visitsOf(t).some((x) => x.hut === h));
   const sky = look.skyline ? '<section id="skyline"><h3>The view from here</h3><div class="view"></div><small>Drawing the view…</small></section>' : '', stand = look.around ? '<button class="alt" data-around>Look around from here</button>' : '';
   return `<button class="back" data-back>All huts</button><h2>${esc(h.name)}</h2>
@@ -765,7 +765,7 @@ function hutView(h) {
     ${birds.atHut(h)}${plants.atHut(h)}${sky}${stand}${night.section(h)}
     ${album.hutPhotos(h)}
     ${plans.length ? `<h3>In your plans</h3>${plans.map(planCard).join('')}` : ''}
-    ${tramps.length ? `<h3>Tramps through here</h3>${tramps.map((t) => trampCard(t)).join('')}` : ''}`;
+    ${tramps.length || done.length ? `<h3>Tramps through here</h3>${finishedCards(tramps, done)}` : ''}`;
 }
 
 // ---- Plans ---------------------------------------------------------------
@@ -795,7 +795,7 @@ function planFilter(mine, pick) {
   return `<div class="planpick">${box('days', 'Number of days', 'Any days', long.map((n) => [n, plural(n, 'day')]))}${box('walking', 'Walking time', 'Any hours', WALKING)}${box('only', 'Huts and dates', 'All plans', [['new', 'New huts'], ['dated', 'Date set'], ['undated', 'No date yet']])}</div>`;
 }
 function planList() {
-  const mine = soonestFirst(state.plans.filter((p) => p.region === ui.region), isoDay(new Date())), n = alerts.count(ui.region);
+  const mine = soonestFirst(notDone(state.plans).filter((p) => p.region === ui.region), isoDay(new Date())), n = alerts.count(ui.region);
   const { pick, on } = planPick(), some = on ? mine.filter((p) => picked(pick, { days: p.days.length, hours: planTotals(p).total, fresh: newHuts(p).length, dated: !!p.start })) : mine, shown = ui.allPlans || on ? some : some.slice(0, PLANS_FIRST);
   return `${give.inbox()}${today.button(state.plans)}${outNow()}<button class="go" data-newplan>Plan a tramp</button><div class="pick" style="margin-top:8px"><button class="alt" data-addend>Add a road end</button><button class="alt" data-addcamp>Add a campsite</button></div>
     <h3>Your plans</h3>${mine.length >= PLANS_TO_SORT || on ? planFilter(mine, pick) : ''}${on ? `<p class="picked" role="status">${some.length ? `${some.length} of ${plural(mine.length, 'plan')}` : 'No plans match.'} <button class="link inline" data-unpick>Show them all</button></p>` : ''}${shown.map(planCard).join('') || (on ? '' : '<p>No plans for this area yet. Start with a road end and add a leg for each hut.</p>')}${some.length > shown.length ? `<button class="alt" data-allplans>Show all ${mine.length} plans</button>` : ''}
@@ -894,7 +894,7 @@ function dusk(p, i, hours) {
 }
 async function openAPlan(p) {
   if (p.region !== ui.region && REGIONS.some((r) => r.id === p.region)) await setRegion(p.region);
-  go({ plan: p }, 'plan');
+  go({ plan: p }, p.done ? 'tramps' : 'plan');
   const l = planLines(p).flatMap((x) => [x.from, x.to]); if (l.length) show('frame', l.map((x) => [x.lat, x.lon]));
 }
 let dating = ''; // the plan that is about to be given a date
@@ -903,7 +903,22 @@ function stopDot(name, region) {
   const at = findPlace(name, nearHuts(region)) ?? findPlace(name, campsOn(region));
   return !at ? '<i></i>' : at.camp ? TENT : HUT(isBagged(at.id));
 }
+/** A plan marked completed: what was done, to read rather than change. */
+function doneView(p) {
+  const t = planTotals(p), legs = p.days.flatMap((d) => d.legs), all = legTotal(legs, p.region), { note } = legWords(legs, p.region), stops = planHuts(p, nearHuts(p.region)).length;
+  const days = p.days.map((d, i) => `<div class="pday"><div class="dayhead"><h3>Day ${i + 1}${p.start ? `<small> ${esc(when(addDays(p.start, i)))}</small>` : ''}</h3><b>${t.days[i] ? hrs(t.days[i]) : ''}</b></div><small class="waysum">${esc(dayFacts(p, i))}</small>
+    <ol class="peek">${d.legs.length ? `<li>${esc(d.legs[0].from)}</li>` : ''}${d.legs.map((l) => `<li>${esc(l.to)}</li>`).join('')}</ol></div>`).join('');
+  return `<button class="back" data-back>All tramps</button><h2>${esc(p.name || 'Untitled plan')}</h2><small>${esc(`Completed plan, ${doneWhen(p)}`)}</small>${outNow()}
+    <div class="figs">${all.ways ? `<div><b>${all.km.toFixed(1)} km</b><span>distance</span></div><div><b>${metres(all.up)}</b><span>climb</span></div><div><b>${metres(all.down)}</b><span>descent</span></div>` : ''}<div><b>${t.total ? hrs(t.total) : '0 h'}</b><span>planned walking</span></div><div><b>${stops}</b><span>hut${stops === 1 ? '' : 's'}</span></div></div>${note ? `<p class="waysum">${esc(note)}</p>` : ''}
+    ${all.ways ? '<button class="alt flyplan" data-flyplan>Fly this tramp</button>' : ''}
+    <p><small>Distances and hours are from the plan, not a recording.</small></p>
+    ${days}
+    <label for="p-notes">Notes</label><textarea id="p-notes" placeholder="How it went">${esc(p.notes)}</textarea>
+    <button class="alt" data-undoneplan>Move back to my plans</button>
+    <button class="link danger" data-delplan>Delete this tramp</button>`;
+}
 function planView(p) {
+  if (p.done) return doneView(p);
   const t = planTotals(p), dated = !!p.start || dating === p.id;
   const stop = (i, j, k, l) => {
     return `<span class="dot">${stopDot(l[k], p.region)}</span><input list="places" data-leg="${i},${j},${k}" aria-label="${k === 'to' ? 'To' : 'From'}" placeholder="${k === 'to' ? 'Next stop' : 'Start from'}" value="${esc(l[k])}">`;
@@ -935,7 +950,8 @@ function planView(p) {
       ${FOOD_AND_FUEL ? tile('data-food', '<path d="M4 11h16l-1.5 9h-13zM8 11c0-5 8-5 8 0"/>', 'Food and fuel', p.load ? plural(p.load.people, 'person').replace('persons', 'people') : '') : ''}
     </div>
     <div style="height:14px"></div>
-    <button class="go" data-doneplan>Done it: bag these huts</button>
+    <button class="go" data-doneplan>Plan completed</button>
+    <p><small>Bags its huts and moves it to your finished tramps, on the Tramps tab.</small></p>
     <button class="link danger" data-delplan>Delete this plan</button>`;
 }
 // ---- Go or no-go ---------------------------------------------------------
@@ -978,7 +994,7 @@ const atAddress = () => { if (location.hash === '#weather') go(null, 'weather');
 // ---- Getting ready to go ---------------------------------------------------
 const soon = () => { // plans with a day still to come that the forecast reaches
   const today = isoDay(new Date()), last = addDays(today, DAYS_AHEAD - 1);
-  const due = state.plans.filter((p) => p.start && p.start <= last && addDays(p.start, p.days.length - 1) >= today && REGIONS.some((r) => r.id === p.region));
+  const due = notDone(state.plans).filter((p) => p.start && p.start <= last && addDays(p.start, p.days.length - 1) >= today && REGIONS.some((r) => r.id === p.region));
   for (const p of due) if (!networks[p.region]) need(p.region).catch(() => {}); // some road ends are only known once the tracks are here
   return due.filter((p) => planLines(p).length);
 };
@@ -1816,18 +1832,22 @@ function createPlan(hut = null, end = null) {
   state.plans.unshift(p);
   keep(); go({ plan: p }, 'plan');
 }
+/** Marks a plan completed: its huts are bagged, and it moves from the plans to the finished tramps. */
 function finishPlan(p) {
+  if (isBlank(p)) return toast('No stops yet', 'Add where you went first.');
+  const today = isoDay(new Date());
+  if (!p.start && !confirm('This plan has no date, so its huts will be bagged without one. Mark it completed anyway? To add a date, cancel and pick the first day.')) return;
+  if (unfinished(p, today) && !confirm(`This plan runs until ${when(addDays(p.start, p.days.length - 1))}. Mark it completed already?`)) return;
   const news = newHuts(p), before = medals();
   // Huts bagged before get another visit, unless this trip is already counted. Without a date there is no telling.
   const back = !p.start ? [] : planHuts(p, nearHuts(p.region)).map(({ hut, day }) => ({ hut, date: addDays(p.start, day) }))
     .filter(({ hut, date }) => isBagged(hut.id) && !beenTo(hut.id).some((x) => x.date && sameTrip(x.date, date)));
   back.forEach(({ hut, date }) => (state.visits[hut.id].again ??= []).push({ date }));
-  if (!news.length && !back.length) return toast('Nothing new to bag', p.start ? 'You already have every hut in this plan.' : 'You already have every hut in this plan. Add a start date to count it as another visit.');
   news.forEach(({ hut, day }) => { state.visits[hut.id] = { date: p.start ? addDays(p.start, day) : '', note: '' }; });
-  keep(); draw();
+  p.done = today;
+  keep(); go({ plan: p }, 'tramps');
   const names = (list) => list.map((x) => x.hut.name).join(', ');
-  if (news.length) toast(`${plural(news.length, 'hut')} bagged`, `${names(news)}${back.length ? `. Another visit to ${names(back)}` : ''}`);
-  else toast('Another visit counted', names(back));
+  toast('Moved to your finished tramps', [news.length && `${plural(news.length, 'hut')} bagged: ${names(news)}`, back.length && `Another visit to ${names(back)}`].filter(Boolean).join('. '));
   cheer(before, 3600);
 }
 
@@ -1919,12 +1939,21 @@ function trampCard(t, area = '') {
   return `<button class="trip" data-tramp="${esc(t.id)}"><strong>${esc(t.name)}</strong><small>${esc([area, spanOf(t), `${m.km.at(-1).toFixed(1)} km`, m.moving.at(-1) && hrs(m.moving.at(-1) / 3600)].filter(Boolean).join(', '))}</small>
     ${d ? `<svg viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L340 64L0 64Z" class="fillp"/><path d="${d}" fill="none" stroke="#f2622e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>`;
 }
+/** When a completed plan was walked, or when it was marked if it had no date. */
+const doneWhen = (p) => (!p.start ? `marked completed ${when(p.done)}` : p.days.length > 1 ? `${when(p.start)} to ${when(addDays(p.start, p.days.length - 1))}` : when(p.start));
+function doneCard(p) {
+  const t = planTotals(p), past = hutsPassed(planLegs(p), nearHuts(p.region));
+  return `<button class="trip" data-plan="${esc(p.id)}"><strong>${esc(p.name || 'Untitled plan')}</strong><small>${esc(['Completed plan', doneWhen(p), plural(p.days.length, 'day'), t.total && `${hrs(t.total)} planned`].filter(Boolean).join(', '))}</small>${past.length ? `<small class="onhuts">${past.length > 1 ? 'Huts' : 'Hut'}: ${esc(hutLine(past))}</small>` : ''}</button>`;
+}
+/** Recorded tramps and completed plans together, the latest first. */
+const finishedCards = (tramps, done) => [...tramps.map((t) => [t.date, () => trampCard(t)]), ...done.map((p) => [p.start || p.done, () => doneCard(p)])].sort(([a], [b]) => b.localeCompare(a)).map(([, card]) => card()).join('');
 function trampList() {
+  const done = state.plans.filter((p) => p.done && p.region === ui.region);
   const latest = (list) => list.sort((a, b) => b.date.localeCompare(a.date)), mine = latest(state.tramps.filter((t) => t.region === ui.region));
   // Walks on the sheets between the hut areas are listed whichever area is open, as there is no hut list to find them from.
   const away = latest(state.tramps.filter((t) => isGap(t.region))).sort((a, b) => (b.region === ui.gap) - (a.region === ui.gap));
   const others = away.length ? `<h3>Away from the hut areas</h3>${away.map((t) => trampCard(t, nameOfTramp(t) || areaName(t.region))).join('')}` : '';
-  return runsNow().slice(0, 3).map(runCard).join('') + (state.tramps.length ? `<div class="pick addtramp"><button class="alt" data-tab="garmin">Add a tramp</button><button class="alt" data-walked>Tracks walked</button></div>` : '') + (ui.gap ? others : '') + (ui.gap && others && mine.length ? `<h3>${esc(areaName(ui.region))}</h3>` : '') + (mine.map((t) => trampCard(t)).join('') || (ui.gap && others ? '' : `<p>No tramps recorded in this area yet. Add one from Garmin and it will show here, ready to replay.</p>${state.tramps.length ? '' : '<button class="go" data-tab="garmin">Add from Garmin</button>'}`)) + (ui.gap ? '' : others);
+  return runsNow().slice(0, 3).map(runCard).join('') + (state.tramps.length ? `<div class="pick addtramp"><button class="alt" data-tab="garmin">Add a tramp</button><button class="alt" data-walked>Tracks walked</button></div>` : done.length ? '<button class="alt" style="margin-bottom:18px" data-tab="garmin">Add a tramp</button>' : '') + (ui.gap ? others : '') + (ui.gap && others && (mine.length || done.length) ? `<h3>${esc(areaName(ui.region))}</h3>` : '') + (finishedCards(mine, done) || (ui.gap && others ? '' : `<p>No tramps recorded in this area yet. Add one from Garmin and it will show here, ready to replay. Plans you mark completed come here too.</p>${state.tramps.length ? '' : '<button class="go" data-tab="garmin">Add from Garmin</button>'}`)) + (ui.gap ? '' : others);
 }
 function trampView(t) {
   const { m, legs } = facts(t), timed = m.moving.at(-1) > 0;
@@ -2267,7 +2296,7 @@ async function keepArea(ids, on) {
 
 // ---- Picking a plan's stops on the map --------------------------------------
 const picker = createPicker({
-  esc, hrs, plan: () => ui.open?.plan, need, areaName, setHeight: (h) => setHeight(h),
+  esc, hrs, plan: () => (ui.open?.plan?.done ? undefined : ui.open?.plan), need, areaName, setHeight: (h) => setHeight(h),
   near: (region) => nearPlaces(region).filter((p) => !p.camp || !p.closed),
   hoursOf: planHours, noTrack, net: (region) => networks[region], placeId: (name, region) => findPlace(name, nearPlaces(region))?.id, pace: () => myPace() ?? 1, metres,
   changed() { keep(); redrawHere(); drawLines(); },
@@ -2295,7 +2324,7 @@ $('leaf').onclick = () => plants.openLeaf();
 const pins = createPins({
   esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion,
   celebrate: (change) => { const had = medals(); change(); cheer(had, 3600); },
-  plansPast: (pin) => state.plans.filter((p) => metOn(p).some((x) => x.pin === pin)).map(planCard).join(''),
+  plansPast: (pin) => notDone(state.plans).filter((p) => metOn(p).some((x) => x.pin === pin)).map(planCard).join(''),
 });
 const ownEnds = createOwnEnds({ esc, ui, places, keep, go, toast, show, placer, openEnd: pickEnd, openCamp: pickCamp, startAt: startPlanAt, stopAt: stopPlanAt, signs: { roadend: SIGN, campsite: TENT }, changed: rerouted,
   plansAt: (spot) => state.plans.filter((p) => findPlace(spot.name, nearPlaces(p.region)) === spot),
@@ -2940,7 +2969,8 @@ $('panel').addEventListener('click', async (e) => {
   if ('addday' in d) { plan.days.push({ legs: [{ from: plan.days.at(-1)?.legs.at(-1)?.to ?? '', to: '', hours: '' }] }); keep(); return draw(); }
   if (d.dropleg) { const [i, j] = d.dropleg.split(',').map(Number); const gone = plan.days[i].legs.splice(j, 1)[0], next = plan.days[i].legs[j]; if (next) next.from = gone.from; if (!plan.days[i].legs.length && plan.days.length > 1) plan.days.splice(i, 1); keep(); draw(); return drawLines(); }
   if ('doneplan' in d) return finishPlan(plan);
-  if ('delplan' in d && confirm(`Delete this plan?${share.find('trip', plan.id) ? ' The link for someone at home stops working too.' : ''}`)) { share.drop('trip', plan.id); state.plans.splice(state.plans.indexOf(plan), 1); keep(); go(null); }
+  if ('undoneplan' in d) { delete plan.done; keep(); go({ plan }, 'plan'); return toast('Back in your plans', 'Its huts stay bagged.'); }
+  if ('delplan' in d && confirm(`${plan.done ? 'Delete this tramp? Bagged huts stay bagged.' : 'Delete this plan?'}${share.find('trip', plan.id) ? ' The link for someone at home stops working too.' : ''}`)) { share.drop('trip', plan.id); state.plans.splice(state.plans.indexOf(plan), 1); keep(); go(null); }
 });
 
 $('panel').addEventListener('input', (e) => {

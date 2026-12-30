@@ -77,6 +77,8 @@ A tap on a track sends the plan along it, junction to junction, before the next 
 
 A plan's `start` is '' when it has no date, which every page that uses it allows for.
 
+**Plan completed**, at the foot of a plan, bags its huts and sets `done` to the day it was pressed (`finishPlan` in `src/main.js`). The plan stays in the record and syncs as before, but leaves the plan list, the planned tramps on the maps, Today and Get ready to go (`notDone` in `src/planned.js`), and is listed by date with the recorded tramps on the Tramps tab. Its page there is to read, with notes that can still be written, and **Move back to my plans** undoes it, leaving the huts bagged. If someone at home still has a live link, the finished page keeps the I'm out safe button.
+
 ### The open plan on the maps
 
 The plan that is open glows pink on both maps, with arrows running the way it is walked and a light that goes from start to finish (`src/glow.js`). `showPlan(legs, walk)` takes it as `walk`; anything in `legs`, such as the plan's climbs, is drawn over it. Keep that pink (`GLOW`) for this alone.

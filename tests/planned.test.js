@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOURS, soonestFirst, pieces, planRank, plansAt, toCome, WALKING, picked } from '../src/planned.js';
+import { COLOURS, soonestFirst, pieces, planRank, plansAt, toCome, WALKING, picked, notDone, unfinished } from '../src/planned.js';
+import { underWay } from '../src/today.js';
+import * as store from '../src/store.js';
 
 const plan = (id, start, n = 1, region = 'tararua') => ({ id, start, region, days: Array.from({ length: n }, () => ({ legs: [] })) });
 const today = '2026-12-30', ids = (list) => list.map((p) => p.id);
@@ -38,4 +40,27 @@ test('plans are filtered by days, walking, new huts and dates, all at once', () 
   assert.ok(picked({ only: 'undated' }, of) && !picked({ only: 'dated' }, of));
   assert.ok(!picked({ only: 'new' }, { ...of, fresh: 0 }));
   for (const hours of [0.75, 5, 5.25, 10, 15, 40]) assert.equal(WALKING.filter(([v]) => picked({ walking: v }, { ...of, hours })).length, 1); // each plan with hours is in one band
+});
+
+test('a plan marked completed leaves the plans, whatever its date', () => {
+  const list = [{ ...plan('a', '2027-01-01'), done: today }, { ...plan('b', ''), done: today }, plan('c', '2027-01-01')];
+  assert.deepEqual(ids(notDone(list)), ['c']);
+  assert.deepEqual(ids(toCome(list, today).map((x) => x.p)), ['c']);
+  assert.deepEqual(ids(underWay([{ ...plan('a', today), done: today }, plan('b', today)], today)), ['b']);
+});
+test('a plan is unfinished until its last day comes', () => {
+  assert.deepEqual([plan('a', '2026-12-29', 2), plan('b', '2026-12-30', 2), plan('c', '')].map((p) => unfinished(p, today)), [false, true, false]);
+});
+test('completed is kept by a backup and by syncing, and can be undone', () => {
+  const p = { ...plan('abc123', '2026-12-28', 2), done: today };
+  store.begin();
+  store.restore(JSON.stringify({ kind: 'tramping-record', plans: [p, { ...plan('bad123', ''), done: 'yes' }] }), new Set());
+  assert.equal(store.state.plans[0].done, today);
+  assert.ok(!('done' in store.state.plans[1]));
+  assert.equal(JSON.parse(store.backup()).plans[0].done, today);
+  const { done, ...open } = store.state.plans[0], held = store.state.plans[0];
+  assert.ok(store.applyItem({ kind: 'plan', id: 'abc123', data: open, edited: Date.now() + 1e6 }, new Set()));
+  assert.ok(!('done' in held));
+  assert.ok(store.applyItem({ kind: 'plan', id: 'abc123', data: { ...open, done }, edited: Date.now() + 2e6 }, new Set()));
+  assert.equal(held.done, today);
 });

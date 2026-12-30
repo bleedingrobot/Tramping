@@ -21,8 +21,8 @@ export function dayOf(plan, date) {
   const i = Math.round((Date.parse(date) - Date.parse(plan.start)) / 864e5);
   return i >= 0 && i < plan.days.length ? i : -1;
 }
-/** The plans with a day on this date, the one that started last first. */
-export const underWay = (plans, date) => plans.filter((p) => dayOf(p, date) >= 0).sort((a, b) => b.start.localeCompare(a.start));
+/** The plans with a day on this date and not marked completed, the one that started last first. */
+export const underWay = (plans, date) => plans.filter((p) => !p.done && dayOf(p, date) >= 0).sort((a, b) => b.start.localeCompare(a.start));
 
 /** How far along a leg's track a point is: { m: metres off it, left: the share of its walking time still to come }. */
 export function alongWay(way, lat, lon) {

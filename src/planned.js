@@ -5,8 +5,12 @@ export const COLOURS = ['#2f86e0', '#ffd21f', '#9a62dd', '#6fae2e', '#b0793f', '
 const FINGER = 14, TIE = 8; // pixels, as in src/tap.js
 
 const lastDay = (p) => { const d = new Date(`${p.start}T12:00Z`); d.setUTCDate(d.getUTCDate() + Math.max(0, p.days.length - 1)); return d.toISOString().slice(0, 10); };
-/** 0 for a plan under way or still to come, 1 for one with no date yet, 2 for one that is over. */
-export const planRank = (p, today) => (!p.start ? 1 : lastDay(p) >= today ? 0 : 2);
+/** The plans not marked completed. One that is has the day it was marked as `done`, and is listed with the tramps. */
+export const notDone = (plans) => plans.filter((p) => !p.done);
+/** Whether a plan's last day is still ahead. */
+export const unfinished = (p, today) => !!p.start && lastDay(p) > today;
+/** 0 for a plan under way or still to come, 1 for one with no date yet, 2 for one that is over or marked completed. */
+export const planRank = (p, today) => (p.done ? 2 : !p.start ? 1 : lastDay(p) >= today ? 0 : 2);
 /** Plans still to come first, the soonest at the top, then those with no date, then those that are over. */
 export function soonestFirst(plans, today) {
   const rank = (p) => planRank(p, today);
