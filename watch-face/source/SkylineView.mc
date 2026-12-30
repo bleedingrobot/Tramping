@@ -93,7 +93,7 @@ class SkylineView extends WatchUi.WatchFace {
             var next = Sun.times(now + Sun.DAY, place[0], place[1]);
             drawValue(dc, 335, next == null ? "--" : howLong(next[0] - now), "to sunrise");
         }
-        drawBattery(dc);
+        drawBottom(dc);
     }
 
     //! Which picture suits the light.
@@ -165,19 +165,45 @@ class SkylineView extends WatchUi.WatchFace {
         dc.drawText(x, 393, _labelFont as FontResource, label, middle);
     }
 
-    private function drawBattery(dc as Dc) as Void {
+    //! The bottom line: heart rate and battery, centred together.
+    private function drawBottom(dc as Dc) as Void {
+        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var font = _labelFont as FontResource;
         var stats = System.getSystemStats();
         var days = stats.batteryInDays;
-        var words = days >= 1 ? days.toNumber() + (days < 2 ? " day" : " days") : stats.battery.toNumber() + "%";
-        var width = dc.getTextWidthInPixels(words, _labelFont as FontResource);
-        var x = 233 - (width + 34) / 2;
+        var charge = days >= 1 ? days.toNumber() + (days < 2 ? " day" : " days") : stats.battery.toNumber() + "%";
+        var beats = heartRate();
+        var beatsWide = dc.getTextWidthInPixels(beats, font);
+        var x = 233 - (24 + beatsWide + 26 + 34 + dc.getTextWidthInPixels(charge, font)) / 2;
+
+        dc.setColor(0xFF5A46, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x + 5, 427, 5);
+        dc.fillCircle(x + 13, 427, 5);
+        dc.fillPolygon([[x, 429], [x + 18, 429], [x + 9, 439]]);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + 24, 430, font, beats, left);
+
+        x += 24 + beatsWide + 26;
         dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawRoundedRectangle(x, 424, 24, 13, 3);
         dc.fillRectangle(x + 25, 428, 2, 5);
-        dc.drawText(x + 34, 430, _labelFont as FontResource, words, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x + 34, 430, font, charge, left);
         dc.setColor(stats.battery > 20 ? 0x96D66E : 0xFF6A3C, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(x + 3, 427, Math.ceil(18 * stats.battery / 100).toNumber(), 7);
+    }
+
+    //! The heart rate now, or the last one the watch recorded in the past few minutes.
+    private function heartRate() as String {
+        var info = Activity.getActivityInfo();
+        if (info != null && info.currentHeartRate != null) {
+            return (info.currentHeartRate as Number).toString();
+        }
+        var last = ActivityMonitor.getHeartRateHistory(new Time.Duration(5 * MIN), true).next();
+        if (last != null && last.heartRate != null && last.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
+            return (last.heartRate as Number).toString();
+        }
+        return "--";
     }
 
     private function clock() as String {
