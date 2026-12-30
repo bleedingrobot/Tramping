@@ -118,7 +118,7 @@ export async function startSync(ids, onChange) {
     known = !!email;
     if (email !== account.email) { account.at = 0; try { localStorage.removeItem(DONE); } catch { /* storage blocked */ } }
     account.email = email;
-    photosOnline(client, session?.user.id ?? '');
+    photosOnline(client, session?.user.id ?? '', (body) => callAs('photos', { ...body, who: session.user.id }));
     account.status = '';
     changed(false);
     if (email) setTimeout(syncAlone); // calls made inside this callback would wait on it for ever

@@ -1,11 +1,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { createBackupHandler } from './handler.js';
+import { BACKUPS, createR2, PHOTOS } from '../photos/r2.js';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default, { auth: { persistSession: false } });
+const r2 = createR2({ account: Deno.env.get('R2_ACCOUNT_ID'), id: Deno.env.get('R2_KEY_ID'), secret: Deno.env.get('R2_SECRET') })!;
+const R2_NAME: Record<string, string> = { photos: PHOTOS, backups: BACKUPS }, OLD_NAME: Record<string, string> = { photos: 'photos', backups: 'photo-backups' };
 
 Deno.serve(createBackupHandler({
-  async todo(key: string) {
-    const { data, error } = await db.rpc('backup_photos_todo', { key });
+  async known(key: string) {
+    const { data, error } = await db.rpc('backup_photos_known', { key });
     if (error) throw error;
     return data;
   },
@@ -13,8 +16,11 @@ Deno.serve(createBackupHandler({
     const { error } = await db.rpc('backup_photos_done', { key, result });
     if (error) throw error;
   },
-  async copy(name: string, from: string, to: string) {
-    const { error } = await db.storage.from(from).copy(name, name, { destinationBucket: to });
+  list: (bucket: string) => r2.list(R2_NAME[bucket]),
+  copy: (name: string, from: string, to: string) => r2.copy(name, R2_NAME[from], R2_NAME[to]),
+  async bring(name: string, bucket: string) {
+    const { data, error } = await db.storage.from(OLD_NAME[bucket]).download(name);
     if (error) throw error;
+    await r2.put(R2_NAME[bucket], name, await data.arrayBuffer());
   },
 }));
