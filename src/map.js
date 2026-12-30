@@ -58,7 +58,7 @@ const HUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M12 
 const PICTURE = { swiss: 'swiss', treasure: 'plain' }; // the pictures of the ground a map style uses, if not the dawn ones
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function createMap({ stage, marks, onTap, onHover, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, setThumb, look }) {
+export function createMap({ stage, marks, onTap, onHover, onPick, onEnd, onCamp, onTide, onName, onFall, onDip, onBridge, onCave, onCoast, onRelic, onLost, onKorero, onStep, onWreck, onTree, onStrange, onSecret, onTrout, onPhotos, onPins, onWander, onSee, onDrag, onIce, onLook, setThumb, look }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); // the stencil is for drawGlow
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking holds everything up until each shader is ready
@@ -1135,6 +1135,19 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     if (a) add(a.x, a.z);
     return out;
   }
+  /** Whether any of a line is on the part of the screen the panel leaves clear, and not lost in the distance. */
+  function sees(points) {
+    if (!region || !height) return false;
+    const xyz = strip(points), far = scene.fog.far * 0.8;
+    for (let i = 0; i < xyz.length; i += 3) {
+      V.fromArray(xyz, i);
+      if (V.distanceTo(camera.position) > far) continue;
+      V.project(camera);
+      const x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
+      if (V.z < 1 && x > view.left && x < view.w && y > 0 && y < view.h - view.bottom) return true;
+    }
+    return false;
+  }
   const strips = new WeakMap(); // the points of a track -> { laid, xyz }, as all tracks are drawn again whenever another area's arrive
   /** The pieces of a track as it lies on the ground: both ends of each, one after the other. */
   function strip(points) {
@@ -1418,6 +1431,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     if (!still) glow.moved();
     glow.tick(now);
     if (still) return;
+    onLook();
     drawPins();
     if (filming) { filming.after(renderer.domElement, dt, pins.filter((p) => p.show).map((p) => ({ x: p.x, y: p.y, d: p.d, bagged: p.bagged, name: p.quiet ? '' : p.h.name })), dotAt()); return; }
     drawPhotos();
@@ -1431,5 +1445,5 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   requestAnimationFrame(loop);
   const setRivers = (on) => rivers.show(on).then(() => { dirty = true; }, () => {});
   setRivers(look.rivers);
-  return { glowAgain: glow.moved, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setPlanning, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, lean, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
+  return { glowAgain: glow.moved, sees, setStyle, setSky, setRivers, setRegion, setHuts, paintHuts, setPhotos, setPins, setLand, setSignal, setIceAge, iceTo, tell, setHere, setEnds, setPlanning, setCamps, setTides, setWaters, setNames, setFalls, setDips, setBridges, setCaves, setCoast, setRelics, setLost, setKorero, setSteps, setWrecks, setTrees, setStrange, setSecrets, setTrout, setOpenEnd, setRoads, showTracks, showPlan, setRoutes, setGuided, clearLines, wake, focus, frame, home, middle, zoom, rotate, tilt, pan, spin, resize, lean, tour, film, get light() { return sky.on; }, get turn() { return where().turn; }, fly: flyer };
 }

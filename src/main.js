@@ -349,14 +349,22 @@ function plannedHere() {
     .filter(({ p, legs }) => legs.length && (p.region === ui.region || p.region === here || pieces(legs).some((pts) => crosses(here, pts))));
 }
 let plansDrawn = []; // the planned tramps whose lines are on the maps
-/** Tells the key which plans' lines are on the maps. */
+/** The key tells only of the plans in the part of the map on the screen. keyed: [{ legs, lines, plan }], where plan is the name and colour of one shown among others. */
 const tellKey = createMapKey($('key'), (id) => guided.find(id));
+let keyed = [], looking = 0;
+function drawKey() {
+  const on = flat() ? topo : map, seen = on ? keyed.filter((x) => x.lines.some((pts) => on.sees(pts))) : [];
+  tellKey(seen.flatMap((x) => x.legs), seen.flatMap((x) => x.plan ?? []));
+}
+/** The map has moved. It can say so for every picture, so the key follows a few times a second. */
+const lookedAt = () => { if (keyed.length && !looking) looking = setTimeout(() => { looking = 0; drawKey(); }, 250); };
+const keyOf = (legs, plan) => ({ legs, plan, lines: pieces(legs.filter((l) => l.way || (l.from && l.to))) });
 function drawLines() {
   const j = ui.open?.joining;
-  let planned = []; // the legs the key is for
+  keyed = [];
   if (j) show('showTracks', [j.t, ...j.on].map((t) => t.points));
   else if (ui.open?.tramp ?? ui.open?.story) show('showTracks', [(ui.open.tramp ?? ui.open.story).points]);
-  else if (openPlan()) { planned = markGuides([...planLines(openPlan()), ...goingOn(openPlan())], guided.find); show('showPlan', steep.linesOf(openPlan()), planned); }
+  else if (openPlan()) { const legs = markGuides([...planLines(openPlan()), ...goingOn(openPlan())], guided.find); keyed = [keyOf(legs)]; show('showPlan', steep.linesOf(openPlan()), legs); }
   else if (ui.open?.footprint) show('showPlan', footLine());
   else if (ui.open?.walk) show('showPlan', walks.lines(ui.open.walk));
   else if (ui.open?.path) show('showPlan', trackPage.lines(ui.open.path));
@@ -366,11 +374,11 @@ function drawLines() {
   else if (ui.open?.walked && ui.open.track) show('showPlan', leftOf(ui.open.track));
   else {
     plansDrawn = look.planned ? plannedHere() : [];
-    planned = markGuides(plansDrawn.flatMap((x) => x.legs), guided.find);
+    keyed = plansDrawn.map(({ p, tint, legs }) => keyOf(markGuides(legs, guided.find), { name: p.name, tint }));
     show('showTracks', look.recorded ? trampsHere().map((t) => t.points) : [], look.tracks && look.walked, [...plansDrawn].reverse().flatMap((x) => x.legs)); // the soonest on top
   }
   topo?.showWalked(!(ui.open?.tramp ?? ui.open?.story ?? openPlan() ?? ui.open?.finish ?? ui.open?.walk ?? ui.open?.path ?? ui.open?.journey ?? ui.open?.footprint ?? ui.open?.araroa ?? ui.open?.stage));
-  tellKey(planned, planned.length && !openPlan() ? plansDrawn.map(({ p, tint }) => ({ name: p.name, tint })) : []);
+  drawKey();
   steep.drawMarks();
 }
 
@@ -2190,7 +2198,7 @@ async function setTopo(on) {
   if (low.on && packs) on = true; // the only map there is in low battery mode
   if (on && !topo) {
     const { createTopo } = await import('./topo.js');
-    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onHover: lineUnder, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
+    topo = createTopo({ box: $('topomap'), panel: $('panel'), icon: HUT, onTap: tapGround, onHover: lineUnder, onLook: lookedAt, onTramp: pickTramp, onTrack: (tap) => !placer.isPlacing() && (picker.track(tap) || pickPlanned(tap)), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onDrag: () => gps.loose(), onMove: rested, onTurn: (a) => { $('north').hidden = !a; $('north').firstElementChild.style.transform = `rotate(${a}rad)`; }, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb });
     topo.setHuts(huts);
     drawRoutes();
     topo.setPlanning(openPlan() ? [] : null);
@@ -3475,7 +3483,7 @@ const start3d = () => (map3d ??= open3d());
 async function open3d() {
   try {
     const { createMap } = await import('./map.js'); // a large part of the site, so the panel is drawn before it runs
-    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onHover: lineUnder, onIce: () => drawLines(), onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
+    map = createMap({ stage: $('stage'), marks: $('marks'), look, onTap: tapGround, onHover: lineUnder, onIce: () => drawLines(), onLook: lookedAt, onPick: tapHut, onEnd: tapEnd, onCamp: tapCamp, onTide: pickTide, onName: pickName, onFall: pickFall, onDip: pickDip, onBridge: pickBridge, onCave: pickCave, onCoast: pickCoast, onRelic: pickRelic, onLost: pickLost, onKorero: pickKorero, onStep: pickStep, onWreck: pickWreck, onTree: pickTree, onStrange: pickStrange, onSecret: pickSecret, onTrout: pickTrout, onPhotos: (ids) => album.look(ids, ids[0]), onPins: pins.pick, setThumb: album.setThumb, onWander: wander, onSee: rested, onDrag: () => gps.loose() });
     album.redrawMarks(); pins.redrawMarks();
     sunButton();
   } catch { $('load').textContent = 'This device cannot show the 3D map. Your huts and plans still work.'; return; }
