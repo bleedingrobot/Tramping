@@ -16,6 +16,7 @@ class TopoView extends WatchUi.WatchFace {
 
     var left as Reading;
     var right as Reading;
+    var lifted as Reading?; // the number that the watch's editor is drawing for itself
 
     private var _hut as Number = 0;
     private var _hands as Boolean = false;
@@ -77,8 +78,8 @@ class TopoView extends WatchUi.WatchFace {
         }
         left.font = font;
         right.font = font;
-        left.setLocation(left.locX, _hands ? 358 : 408);
-        right.setLocation(right.locX, _hands ? 358 : 408);
+        left.setLocation(left.locX, _hands ? 358 : 405);
+        right.setLocation(right.locX, _hands ? 358 : 405);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -101,19 +102,26 @@ class TopoView extends WatchUi.WatchFace {
         Readings.paint(dc, Graphics.COLOR_WHITE);
         if (_hands) {
             dc.drawText(C, 326, _dateFont as FontResource, Readings.date(now), MIDDLE);
-            left.draw(dc);
-            right.draw(dc);
+            drawReadings(dc);
             drawBeats(dc, 160, 382, 186, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawCharge(dc, 228, 385, 262, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawHands(dc);
         } else {
             dc.drawText(C, 337, _timeFont as FontResource, Readings.clock(), MIDDLE);
             Readings.paint(dc, _accent);
-            dc.drawText(C, 382, _dateFont as FontResource, Readings.date(now), MIDDLE);
-            left.draw(dc);
-            right.draw(dc);
+            dc.drawText(C, 380, _dateFont as FontResource, Readings.date(now), MIDDLE);
+            drawReadings(dc);
             drawBeats(dc, 103, 318, 112, 353, MIDDLE);
             drawCharge(dc, 341, 320, 354, 353, MIDDLE);
+        }
+    }
+
+    private function drawReadings(dc as Dc) as Void {
+        if (left != lifted) {
+            left.draw(dc);
+        }
+        if (right != lifted) {
+            right.draw(dc);
         }
     }
 

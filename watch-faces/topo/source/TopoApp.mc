@@ -30,6 +30,9 @@ class TopoEditor extends WatchUi.WatchFaceDelegate {
     }
 
     function onWatchFaceConfigEdited(options as { :configId as WatchFaceConfig.Id, :type as WatchFaceConfigType?, :committed as Boolean }) as Void {
+        if (options[:type] != WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION || options[:committed] == true) {
+            _view.lifted = null;
+        }
         var id = options[:configId] as WatchFaceConfig.Id?;
         if (id != null) {
             _view.useSettings(WatchFaceConfig.getSettings(id));
@@ -38,6 +41,8 @@ class TopoEditor extends WatchUi.WatchFaceDelegate {
 
     function getComplicationDrawable(which as WatchFaceConfig.ComplicationRef) as Drawable or ComplicationDrawableRef or Null {
         var reading = which.uniqueIdentifier == 2 ? _view.right : _view.left;
+        _view.lifted = reading;
+        WatchUi.requestUpdate();
         return new WatchUi.ComplicationDrawableRef({ :drawable => reading, :boundingBox => reading.box() });
     }
 
