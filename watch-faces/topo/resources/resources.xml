@@ -1,0 +1,82 @@
+<resources>
+  <strings>
+    <string id="AppName">Tararua Topo</string>
+    <string id="Powell">Powell</string>
+    <string id="PowellHands">Powell, hands</string>
+    <string id="Jumbo">Jumbo</string>
+    <string id="JumboHands">Jumbo, hands</string>
+    <string id="Kime">Kime</string>
+    <string id="KimeHands">Kime, hands</string>
+    <string id="Maungahuka">Maungahuka</string>
+    <string id="MaungahukaHands">Maungahuka, hands</string>
+    <string id="Arete">Arete</string>
+    <string id="AreteHands">Arete, hands</string>
+    <string id="TeMatawai">Te Matawai</string>
+    <string id="TeMatawaiHands">Te Matawai, hands</string>
+    <string id="Orange">Orange</string>
+    <string id="Red">Red</string>
+    <string id="Yellow">Yellow</string>
+    <string id="Green">Green</string>
+    <string id="Blue">Blue</string>
+    <string id="White">White</string>
+  </strings>
+  <drawables>
+    <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
+    <bitmap id="PowellDay" filename="drawables/powell_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="PowellNight" filename="drawables/powell_night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="JumboDay" filename="drawables/jumbo_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="JumboNight" filename="drawables/jumbo_night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="KimeDay" filename="drawables/kime_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="KimeNight" filename="drawables/kime_night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="MaungahukaDay" filename="drawables/maungahuka_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="MaungahukaNight" filename="drawables/maungahuka_night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="AreteDay" filename="drawables/arete_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="AreteNight" filename="drawables/arete_night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="TeMatawaiDay" filename="drawables/te_matawai_day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="TeMatawaiNight" filename="drawables/te_matawai_night.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="TimeFont" filename="fonts/time_small.fnt" antialias="true"/>
+  </fonts>
+  <!-- What can be changed on the watch, by holding the face. An even style number has hands. -->
+  <watchface-config>
+    <styles>
+      <style id="1" label="@Strings.Powell" default="true"/>
+      <style id="2" label="@Strings.PowellHands"/>
+      <style id="3" label="@Strings.Jumbo"/>
+      <style id="4" label="@Strings.JumboHands"/>
+      <style id="5" label="@Strings.Kime"/>
+      <style id="6" label="@Strings.KimeHands"/>
+      <style id="7" label="@Strings.Maungahuka"/>
+      <style id="8" label="@Strings.MaungahukaHands"/>
+      <style id="9" label="@Strings.Arete"/>
+      <style id="10" label="@Strings.AreteHands"/>
+      <style id="11" label="@Strings.TeMatawai"/>
+      <style id="12" label="@Strings.TeMatawaiHands"/>
+    </styles>
+    <data>
+      <complication id="1">
+        <type default="true">Complications.COMPLICATION_TYPE_ALTITUDE</type>
+        <type>Complications.COMPLICATION_TYPE_STEPS</type>
+        <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+        <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+        <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+      </complication>
+      <complication id="2">
+        <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+        <type default="true">Complications.COMPLICATION_TYPE_STEPS</type>
+        <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+        <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+        <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+      </complication>
+    </data>
+    <accentColors>
+      <color label="@Strings.Orange" default="true">0xF37021</color>
+      <color label="@Strings.Red">0xE8442E</color>
+      <color label="@Strings.Yellow">0xFFD23C</color>
+      <color label="@Strings.Green">0x7CC84A</color>
+      <color label="@Strings.Blue">0x4AB4F0</color>
+      <color label="@Strings.White">0xFFFFFF</color>
+    </accentColors>
+  </watchface-config>
+</resources>

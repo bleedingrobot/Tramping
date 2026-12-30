@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+  <iq:application entry="TopoApp" id="ff121577aee74eefa2a84ea5dca08edf" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.1.0" name="@Strings.AppName" type="watchface" version="0.1.0">
+    <iq:products>
+      <iq:product id="fenix9pro51mm"/>
+    </iq:products>
+    <iq:permissions>
+      <iq:uses-permission id="Positioning"/>
+      <iq:uses-permission id="ComplicationSubscriber"/>
+    </iq:permissions>
+    <iq:languages><iq:language>eng</iq:language></iq:languages>
+    <iq:barrels/>
+  </iq:application>
+</iq:manifest>

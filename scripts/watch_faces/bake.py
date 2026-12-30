@@ -1,7 +1,7 @@
-"""Bakes the pictures, numerals and icon for the watch face into watch-face/resources/.
+"""Bakes the pictures, numerals and icon for the skyline watch face into watch-faces/skyline/ and shared/.
 
     pip install numpy scipy pillow
-    python3 scripts/watch_face/bake.py <folder holding the BarlowCondensed .ttf files>
+    python3 scripts/watch_faces/bake.py <folder holding the BarlowCondensed .ttf files>
 
 Barlow Condensed is by Jeremy Tribby, SIL Open Font License, from github.com/google/fonts (ofl/barlowcondensed).
 """
@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from ridge import S, SC, fore, paint, scene
 
 SIZE = 466  # the fēnix 9 Pro 51 mm screen
-OUT = pathlib.Path(__file__).resolve().parents[2] / "watch-face/resources"
+OUT = pathlib.Path(__file__).resolve().parents[2] / "watch-faces/skyline/resources"
+SHARED = OUT.parents[1] / "shared/resources/fonts"
 FONTS = pathlib.Path(sys.argv[1])
 
 
@@ -121,8 +122,9 @@ def lights():
         glow(Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45).save(OUT / f"drawables/moon{i}.png")
 
 
-def font(name, file, size, chars):
+def font(name, file, size, chars, out=None):
     """One font in the BMFont form that Garmin's compiler reads."""
+    out = out or OUT / "fonts"
     f = ImageFont.truetype(str(FONTS / f"{file}.ttf"), size)
     up, down = f.getmetrics()
     x = y = row = 0
@@ -143,8 +145,8 @@ def font(name, file, size, chars):
     for ch, x, y, w, h, l, t, adv, raw in cells:
         d.text((x - l, y - raw), ch, font=f, fill=255, anchor="ls")
         lines.append(f"char id={ord(ch)} x={x} y={y} width={w} height={h} xoffset={l} yoffset={t} xadvance={adv} page=0 chnl=15")
-    sheet.save(OUT / f"fonts/{name}.png", optimize=True)
-    (OUT / f"fonts/{name}.fnt").write_text("\n".join(lines) + "\n")
+    sheet.save(out / f"{name}.png", optimize=True)
+    (out / f"{name}.fnt").write_text("\n".join(lines) + "\n")
     print(name, "line height", up + down, "base", up)
 
 
@@ -165,7 +167,7 @@ if __name__ == "__main__":
     icon()
     words = "".join(chr(c) for c in range(32, 127))
     font("time", "BarlowCondensed-SemiBold", 124, "0123456789:")
-    font("time_thin", "BarlowCondensed-Light", 124, "0123456789:")
+    font("time_thin", "BarlowCondensed-Light", 124, "0123456789:", SHARED)
     font("value", "BarlowCondensed-SemiBold", 34, words)
-    font("label", "BarlowCondensed-Medium", 21, words)
-    font("date", "BarlowCondensed-SemiBold", 25, words)
+    font("label", "BarlowCondensed-Medium", 21, words, SHARED)
+    font("date", "BarlowCondensed-SemiBold", 25, words, SHARED)

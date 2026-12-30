@@ -24,9 +24,6 @@
   </drawables>
   <fonts>
     <font id="TimeFont" filename="fonts/time.fnt" antialias="true"/>
-    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
     <font id="ValueFont" filename="fonts/value.fnt" antialias="true"/>
-    <font id="LabelFont" filename="fonts/label.fnt" antialias="true"/>
-    <font id="DateFont" filename="fonts/date.fnt" antialias="true"/>
   </fonts>
 </resources>

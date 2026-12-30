@@ -1,20 +1,13 @@
-import Toybox.Activity;
-import Toybox.ActivityMonitor;
-import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Position;
 import Toybox.System;
 import Toybox.Time;
-import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 // The Tararua skyline from the Masterton side, lit for the time of day, with the time and a few numbers.
 class SkylineView extends WatchUi.WatchFace {
     private const MIN = 60;
-    private const PLACE = "place"; // the last known [latitude, longitude]
-    private const HOME = [-40.95d, 175.66d]; // Masterton, until the watch knows where it is
     // Where the asleep picture moves each minute, so that no part of the screen stays lit.
     private const SHIFTS = [[0, 0], [10, 8], [-10, -8], [6, -14], [-6, 14]];
 
@@ -60,11 +53,11 @@ class SkylineView extends WatchUi.WatchFace {
         var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
         dc.drawBitmap(shift[0], 207 + shift[1], _asleep as BitmapResource);
         dc.setColor(0xC8C8C8, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(233 + shift[0], 142 + shift[1], _thinFont as FontResource, clock(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(233 + shift[0], 142 + shift[1], _thinFont as FontResource, Readings.clock(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawAwake(dc as Dc, now as Number) as Void {
-        var place = whereabouts();
+        var place = Readings.whereabouts();
         var sun = Sun.times(now, place[0], place[1]);
         dc.drawBitmap(0, 0, scene(now, sun));
 
@@ -77,21 +70,20 @@ class SkylineView extends WatchUi.WatchFace {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        var date = Gregorian.info(new Time.Moment(now), Time.FORMAT_MEDIUM);
-        dc.drawText(233, 72, _dateFont as FontResource, date.day_of_week + " " + date.day + " " + date.month, middle);
-        dc.drawText(233, 142, _timeFont as FontResource, clock(), middle);
+        dc.drawText(233, 72, _dateFont as FontResource, Readings.date(now), middle);
+        dc.drawText(233, 142, _timeFont as FontResource, Readings.clock(), middle);
 
-        drawValue(dc, 131, height(), "height");
-        drawValue(dc, 233, steps(), "steps");
+        drawValue(dc, 131, Readings.height(), "height");
+        drawValue(dc, 233, Readings.steps(), "steps");
         if (sun == null) {
             drawValue(dc, 335, "--", "to sunset");
         } else if (now < sun[0]) {
-            drawValue(dc, 335, howLong(sun[0] - now), "to sunrise");
+            drawValue(dc, 335, Readings.howLong(sun[0] - now), "to sunrise");
         } else if (now < sun[1]) {
-            drawValue(dc, 335, howLong(sun[1] - now), "to sunset");
+            drawValue(dc, 335, Readings.howLong(sun[1] - now), "to sunset");
         } else {
             var next = Sun.times(now + Sun.DAY, place[0], place[1]);
-            drawValue(dc, 335, next == null ? "--" : howLong(next[0] - now), "to sunrise");
+            drawValue(dc, 335, next == null ? "--" : Readings.howLong(next[0] - now), "to sunrise");
         }
         drawBottom(dc);
     }
@@ -126,7 +118,7 @@ class SkylineView extends WatchUi.WatchFace {
         return _scene as BitmapResource;
     }
 
-    //! The sun and moon follow the dotted path painted by scripts/watch_face/bake.py. Part 0 is its left end and 1 its right.
+    //! The sun and moon follow the dotted path painted by scripts/watch_faces/bake.py. Part 0 is its left end and 1 its right.
     private function drawOnArc(dc as Dc, light as BitmapResource, part as Float) as Void {
         var a = Math.PI * (1 - part);
         var x = 233 + 200 * Math.cos(a);
@@ -169,100 +161,16 @@ class SkylineView extends WatchUi.WatchFace {
     private function drawBottom(dc as Dc) as Void {
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         var font = _labelFont as FontResource;
-        var stats = System.getSystemStats();
-        var days = stats.batteryInDays;
-        var charge = days >= 1 ? days.toNumber() + (days < 2 ? " day" : " days") : stats.battery.toNumber() + "%";
-        var beats = heartRate();
+        var beats = Readings.heartRate();
+        var charge = Readings.battery();
         var beatsWide = dc.getTextWidthInPixels(beats, font);
         var x = 233 - (24 + beatsWide + 26 + 34 + dc.getTextWidthInPixels(charge, font)) / 2;
-
-        dc.setColor(0xFF5A46, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x + 5, 427, 5);
-        dc.fillCircle(x + 13, 427, 5);
-        dc.fillPolygon([[x, 429], [x + 18, 429], [x + 9, 439]]);
+        Readings.drawHeart(dc, x, 422);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + 24, 430, font, beats, left);
-
         x += 24 + beatsWide + 26;
+        Readings.drawBattery(dc, x, 424);
         dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(2);
-        dc.drawRoundedRectangle(x, 424, 24, 13, 3);
-        dc.fillRectangle(x + 25, 428, 2, 5);
         dc.drawText(x + 34, 430, font, charge, left);
-        dc.setColor(stats.battery > 20 ? 0x96D66E : 0xFF6A3C, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x + 3, 427, Math.ceil(18 * stats.battery / 100).toNumber(), 7);
-    }
-
-    //! The heart rate now, or the last one the watch recorded in the past few minutes.
-    private function heartRate() as String {
-        var info = Activity.getActivityInfo();
-        if (info != null && info.currentHeartRate != null) {
-            return (info.currentHeartRate as Number).toString();
-        }
-        var last = ActivityMonitor.getHeartRateHistory(new Time.Duration(5 * MIN), true).next();
-        if (last != null && last.heartRate != null && last.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
-            return (last.heartRate as Number).toString();
-        }
-        return "--";
-    }
-
-    private function clock() as String {
-        var t = System.getClockTime();
-        var hour = t.hour;
-        if (!System.getDeviceSettings().is24Hour) {
-            hour = hour % 12 == 0 ? 12 : hour % 12;
-        }
-        return hour + ":" + t.min.format("%02d");
-    }
-
-    private function howLong(seconds as Number) as String {
-        var minutes = (seconds + 59) / 60;
-        return minutes < 60 ? minutes + " min" : minutes / 60 + " h " + (minutes % 60).format("%02d");
-    }
-
-    private function height() as String {
-        var info = Activity.getActivityInfo();
-        var metres = info == null ? null : info.altitude;
-        if (metres == null) {
-            return "--";
-        }
-        if (System.getDeviceSettings().elevationUnits == System.UNIT_STATUTE) {
-            return Math.round(metres * 3.28084).toNumber() + " ft";
-        }
-        return Math.round(metres).toNumber() + " m";
-    }
-
-    private function steps() as String {
-        var n = ActivityMonitor.getInfo().steps;
-        if (n == null) {
-            return "--";
-        }
-        return n < 10000 ? n.toString() : n / 1000 + " " + (n % 1000).format("%03d");
-    }
-
-    //! Where the watch last knew it was. It never turns the GPS on, and the place never leaves the watch.
-    private function whereabouts() as [Double, Double] {
-        var info = Activity.getActivityInfo();
-        if (info != null && info.currentLocation != null) {
-            var at = (info.currentLocation as Position.Location).toDegrees();
-            if (at[0].abs() < 90 && at[1].abs() < 180 && (at[0] != 0 || at[1] != 0)) {
-                var known = saved();
-                // Save it only after a move of about 10 km, as saving takes power.
-                if (known == null || (at[0] - known[0]).abs() > 0.1 || (at[1] - known[1]).abs() > 0.1) {
-                    Application.Storage.setValue(PLACE, [at[0], at[1]]);
-                }
-                return [at[0], at[1]];
-            }
-        }
-        var last = saved();
-        return last == null ? [HOME[0], HOME[1]] : last;
-    }
-
-    private function saved() as [Double, Double]? {
-        var place = Application.Storage.getValue(PLACE);
-        if (!(place instanceof Array) || place.size() != 2) {
-            return null;
-        }
-        return [place[0] as Double, place[1] as Double];
     }
 }

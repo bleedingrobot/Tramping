@@ -35,6 +35,22 @@ module Sun {
         return [noon - half, noon + half];
     }
 
+    //! How long until the sun next sets or rises, in words.
+    function left(now as Number) as String {
+        var place = Readings.whereabouts();
+        var sun = times(now, place[0], place[1]);
+        if (sun == null) {
+            return "sunset --";
+        }
+        if (now >= sun[0] && now < sun[1]) {
+            return "sunset " + Readings.howLong(sun[1] - now);
+        }
+        if (now >= sun[1]) {
+            sun = times(now + DAY, place[0], place[1]);
+        }
+        return "sunrise " + (sun == null ? "--" : Readings.howLong(sun[0] - now));
+    }
+
     //! How far through its month the moon is: 0 new, 0.25 first quarter, 0.5 full.
     function moon(now as Number) as Double {
         var months = (now - 947182440).toDouble() / (29.530589d * DAY); // since the new moon of 6 January 2000
