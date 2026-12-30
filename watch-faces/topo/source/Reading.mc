@@ -6,13 +6,17 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 //! One of the two numbers at the bottom that can be changed. The words are worked out here, not taken from Garmin's
-//! complications, so that they read the same as on the other faces.
+//! complications, so that they read the same as on the other faces. Each keeps to its own side of the middle, so nothing
+//! has to be measured: the watch's editor draws a changed number before the face does.
 class Reading extends WatchUi.Drawable {
     var type as Complications.Type;
     var font as FontType = Graphics.FONT_XTINY;
 
-    function initialize(name as String, what as Complications.Type) {
-        Drawable.initialize({ :identifier => name });
+    private var _onLeft as Boolean;
+
+    function initialize(onLeft as Boolean, what as Complications.Type) {
+        Drawable.initialize({ :identifier => onLeft ? "left" : "right", :locX => onLeft ? 226 : 240 });
+        _onLeft = onLeft;
         type = what;
     }
 
@@ -33,12 +37,12 @@ class Reading extends WatchUi.Drawable {
 
     function draw(dc as Dc) as Void {
         dc.setColor(0xD6D6CC, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(locX, locY, font, words(), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(locX, locY, font, words(), (_onLeft ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_LEFT) | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function box() as Graphics.BoundingBox {
         var box = new Graphics.BoundingBox();
-        box.addRectangle(locX.toNumber() - 6, locY.toNumber() - 16, width.toNumber() + 12, 32);
+        box.addRectangle(_onLeft ? 114 : 236, locY.toNumber() - 16, 116, 32);
         return box;
     }
 }

@@ -29,8 +29,8 @@ class TopoView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        left = new Reading("left", Complications.COMPLICATION_TYPE_ALTITUDE);
-        right = new Reading("right", Complications.COMPLICATION_TYPE_STEPS);
+        left = new Reading(true, Complications.COMPLICATION_TYPE_ALTITUDE);
+        right = new Reading(false, Complications.COMPLICATION_TYPE_STEPS);
         useSettings(WatchFaceConfig.getSettings(null));
     }
 
@@ -39,6 +39,7 @@ class TopoView extends WatchUi.WatchFace {
         _thinFont = WatchUi.loadResource(Rez.Fonts.ThinFont) as FontResource;
         _labelFont = WatchUi.loadResource(Rez.Fonts.LabelFont) as FontResource;
         _dateFont = WatchUi.loadResource(Rez.Fonts.DateFont) as FontResource;
+        placeReadings();
     }
 
     //! Takes on what was picked in the watch's editor. Anything not picked stays as it was.
@@ -65,7 +66,19 @@ class TopoView extends WatchUi.WatchFace {
                 }
             }
         }
+        placeReadings();
         WatchUi.requestUpdate();
+    }
+
+    private function placeReadings() as Void {
+        var font = _hands ? _dateFont : _labelFont;
+        if (font == null) {
+            return; // not laid out yet
+        }
+        left.font = font;
+        right.font = font;
+        left.setLocation(left.locX, _hands ? 358 : 408);
+        right.setLocation(right.locX, _hands ? 358 : 408);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -88,7 +101,8 @@ class TopoView extends WatchUi.WatchFace {
         Readings.paint(dc, Graphics.COLOR_WHITE);
         if (_hands) {
             dc.drawText(C, 326, _dateFont as FontResource, Readings.date(now), MIDDLE);
-            drawReadings(dc, _dateFont as FontResource, 358);
+            left.draw(dc);
+            right.draw(dc);
             drawBeats(dc, 160, 382, 186, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawCharge(dc, 228, 385, 262, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawHands(dc);
@@ -96,7 +110,8 @@ class TopoView extends WatchUi.WatchFace {
             dc.drawText(C, 337, _timeFont as FontResource, Readings.clock(), MIDDLE);
             Readings.paint(dc, _accent);
             dc.drawText(C, 382, _dateFont as FontResource, Readings.date(now), MIDDLE);
-            drawReadings(dc, _labelFont as FontResource, 410);
+            left.draw(dc);
+            right.draw(dc);
             drawBeats(dc, 103, 318, 112, 353, MIDDLE);
             drawCharge(dc, 341, 320, 354, 353, MIDDLE);
         }
@@ -112,19 +127,6 @@ class TopoView extends WatchUi.WatchFace {
         Readings.drawBattery(dc, x, y);
         Readings.paint(dc, Graphics.COLOR_WHITE);
         dc.drawText(wordsX, wordsY, _dateFont as FontResource, Readings.battery(), how);
-    }
-
-    //! The two numbers side by side, centred together.
-    private function drawReadings(dc as Dc, font as FontResource, y as Number) as Void {
-        var gap = 18;
-        left.font = font;
-        right.font = font;
-        left.width = dc.getTextWidthInPixels(left.words(), font);
-        right.width = dc.getTextWidthInPixels(right.words(), font);
-        left.setLocation(C - (left.width + gap + right.width) / 2, y);
-        right.setLocation(left.locX + left.width + gap, y);
-        left.draw(dc);
-        right.draw(dc);
     }
 
     //! Pale from sunrise to sunset, dark for the rest. If the sun can't be worked out, it goes by the clock.
