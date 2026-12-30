@@ -10,7 +10,6 @@ import Toybox.WatchUi;
 
 // A map of the tops around a hut, pale by day and dark by night, with hands or digital time.
 class TopoView extends WatchUi.WatchFace {
-    private const C = 233; // the middle of the screen
     private const SHIFTS = [[0, 0], [10, 8], [-10, -8], [6, -14], [-6, 14]];
     private const MIDDLE = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
@@ -18,6 +17,7 @@ class TopoView extends WatchUi.WatchFace {
     var right as Reading;
     var lifted as Reading?; // the number that the watch's editor is drawing for itself
 
+    private var _middle as Number = Fit.px(233);
     private var _hut as Number = 0;
     private var _hands as Boolean = false;
     private var _accent as Number = 0xF37021;
@@ -78,8 +78,9 @@ class TopoView extends WatchUi.WatchFace {
         }
         left.font = font;
         right.font = font;
-        left.setLocation(left.locX, _hands ? 358 : 405);
-        right.setLocation(right.locX, _hands ? 358 : 405);
+        var y = Fit.px(_hands ? 358 : 405);
+        left.setLocation(left.locX, y);
+        right.setLocation(right.locX, y);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -98,18 +99,18 @@ class TopoView extends WatchUi.WatchFace {
     private function drawAwake(dc as Dc, now as Number) as Void {
         dc.drawBitmap(0, 0, map(now));
         Readings.paint(dc, _accent);
-        dc.fillRectangle(43, 299, 380, 3);
+        dc.fillRectangle(Fit.px(43), Fit.px(299), Fit.px(380), 3);
         Readings.paint(dc, Graphics.COLOR_WHITE);
         if (_hands) {
-            dc.drawText(C, 326, _dateFont as FontResource, Readings.date(now), MIDDLE);
+            dc.drawText(_middle, Fit.px(326), _dateFont as FontResource, Readings.date(now), MIDDLE);
             drawReadings(dc);
             drawBeats(dc, 160, 382, 186, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawCharge(dc, 228, 385, 262, 391, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             drawHands(dc);
         } else {
-            dc.drawText(C, 337, _timeFont as FontResource, Readings.clock(), MIDDLE);
+            dc.drawText(_middle, Fit.px(337), _timeFont as FontResource, Readings.clock(), MIDDLE);
             Readings.paint(dc, _accent);
-            dc.drawText(C, 380, _dateFont as FontResource, Readings.date(now), MIDDLE);
+            dc.drawText(_middle, Fit.px(380), _dateFont as FontResource, Readings.date(now), MIDDLE);
             drawReadings(dc);
             drawBeats(dc, 103, 318, 112, 353, MIDDLE);
             drawCharge(dc, 341, 320, 354, 353, MIDDLE);
@@ -126,15 +127,15 @@ class TopoView extends WatchUi.WatchFace {
     }
 
     private function drawBeats(dc as Dc, x as Number, y as Number, wordsX as Number, wordsY as Number, how as Number) as Void {
-        Readings.drawHeart(dc, x, y);
+        Readings.drawHeart(dc, Fit.px(x), Fit.px(y));
         Readings.paint(dc, Graphics.COLOR_WHITE);
-        dc.drawText(wordsX, wordsY, _dateFont as FontResource, Readings.heartRate(), how);
+        dc.drawText(Fit.px(wordsX), Fit.px(wordsY), _dateFont as FontResource, Readings.heartRate(), how);
     }
 
     private function drawCharge(dc as Dc, x as Number, y as Number, wordsX as Number, wordsY as Number, how as Number) as Void {
-        Readings.drawBattery(dc, x, y);
+        Readings.drawBattery(dc, Fit.px(x), Fit.px(y));
         Readings.paint(dc, Graphics.COLOR_WHITE);
-        dc.drawText(wordsX, wordsY, _dateFont as FontResource, Readings.battery(), how);
+        dc.drawText(Fit.px(wordsX), Fit.px(wordsY), _dateFont as FontResource, Readings.battery(), how);
     }
 
     //! Pale from sunrise to sunset, dark for the rest. If the sun can't be worked out, it goes by the clock.
@@ -155,10 +156,10 @@ class TopoView extends WatchUi.WatchFace {
         return _map as BitmapResource;
     }
 
-    //! A hand's outline, turned by an angle and moved across and down.
+    //! A hand's outline, fitted to the screen, turned by an angle and moved across and down.
     private function turned(shape as Array<[Numeric, Numeric]>, angle as Double, x as Number, y as Number) as Array<Graphics.Point2D> {
-        var s = Math.sin(angle);
-        var c = Math.cos(angle);
+        var s = Math.sin(angle) * Fit.size();
+        var c = Math.cos(angle) * Fit.size();
         var out = [] as Array<Graphics.Point2D>;
         for (var i = 0; i < shape.size(); i++) {
             var p = shape[i];
@@ -185,24 +186,24 @@ class TopoView extends WatchUi.WatchFace {
         var shapes = [hourShape(), minuteShape()];
         dc.setFill(Graphics.createColor(100, 0, 0, 0));
         for (var i = 0; i < 2; i++) {
-            dc.fillPolygon(turned(shapes[i], turn[i], C + 4, C + 6));
+            dc.fillPolygon(turned(shapes[i], turn[i], _middle + 4, _middle + 6));
         }
         for (var i = 0; i < 2; i++) {
-            var hand = turned(shapes[i], turn[i], C, C);
+            var hand = turned(shapes[i], turn[i], _middle, _middle);
             Readings.paint(dc, _accent);
             dc.fillPolygon(hand);
             Readings.paint(dc, 0x3C1606);
             dc.setPenWidth(2);
             outline(dc, hand);
-            var stripe = turned(i == 0 ? [[0, 30], [0, 82]] : [[0, 40], [0, 146]], turn[i], C, C);
+            var stripe = turned(i == 0 ? [[0, 30], [0, 82]] : [[0, 40], [0, 146]], turn[i], _middle, _middle);
             Readings.paint(dc, 0xFFF0DC);
             dc.setPenWidth(3);
             dc.drawLine(stripe[0][0], stripe[0][1], stripe[1][0], stripe[1][1]);
         }
         Readings.paint(dc, _accent);
-        dc.fillCircle(C, C, 13);
+        dc.fillCircle(_middle, _middle, Fit.px(13));
         Readings.paint(dc, 0x1A1E1C);
-        dc.fillCircle(C, C, 10);
+        dc.fillCircle(_middle, _middle, Fit.px(10));
     }
 
     private function outline(dc as Dc, points as Array<Graphics.Point2D>) as Void {
@@ -216,8 +217,8 @@ class TopoView extends WatchUi.WatchFace {
     //! Wrist down: black but for the time and the hut's name, moved a little each minute to look after the screen.
     private function drawAsleep(dc as Dc) as Void {
         var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
-        var x = C + shift[0];
-        var y = C + shift[1];
+        var x = _middle + shift[0];
+        var y = _middle + shift[1];
         if (_hands) {
             var turn = angles();
             Readings.paint(dc, _accent);
@@ -226,10 +227,10 @@ class TopoView extends WatchUi.WatchFace {
             outline(dc, turned(minuteShape(), turn[1], x, y));
         } else {
             Readings.paint(dc, 0xC8C8C8);
-            dc.drawText(x, y - 20, _thinFont as FontResource, Readings.clock(), MIDDLE);
+            dc.drawText(x, y - Fit.px(20), _thinFont as FontResource, Readings.clock(), MIDDLE);
         }
         var names = [Rez.Strings.Powell, Rez.Strings.Jumbo, Rez.Strings.Kime, Rez.Strings.Maungahuka, Rez.Strings.Arete, Rez.Strings.TeMatawai];
         Readings.paint(dc, 0x9C5A34);
-        dc.drawText(x, y + (_hands ? 150 : 60), _dateFont as FontResource, WatchUi.loadResource(names[_hut]) as String, MIDDLE);
+        dc.drawText(x, y + Fit.px(_hands ? 150 : 60), _dateFont as FontResource, WatchUi.loadResource(names[_hut]) as String, MIDDLE);
     }
 }

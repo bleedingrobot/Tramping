@@ -21,7 +21,8 @@ from dem import grid, xy
 from ridge import noise
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "watch-faces/topo/resources"
+OUT = ROOT / "watch-faces/topo/sizes"
+SIZES = (390, 416, 454, 466)  # the screens whose watches have the editor this face needs
 FONTS = pathlib.Path(sys.argv[1])
 S = 932  # drawn at twice the size
 ZOOM = 14
@@ -113,10 +114,15 @@ def hut_map(hut, huts, tracks, look):
         t, big = math.radians(q * 6), q % 5 == 0
         ends = [(466 + math.sin(t) * k * 2, 466 - math.cos(t) * k * 2) for k in (214 if big else 220, 226)]
         d.line(ends, fill=(240, 236, 220) if big else (130, 136, 124), width=6 if big else 2)
-    im = im.resize((466, 466), Image.LANCZOS)
-    keep = im.crop((0, PANEL + 1, 466, 466))  # no grain on the plain part, which keeps the file small
+    return im
+
+
+def fitted(im, size):
+    im = im.resize((size, size), Image.LANCZOS)
+    top = math.ceil((PANEL + 1) * size / 466)
+    keep = im.crop((0, top, size, size))  # no grain on the plain part, which keeps the file small
     im = bake.grain(im)
-    im.paste(keep, (0, PANEL + 1))
+    im.paste(keep, (0, top))
     return im
 
 
@@ -127,8 +133,10 @@ if __name__ == "__main__":
     for name in HUTS:
         hut = next(h for h in huts if h["name"] == name + " Hut")
         for when, look in (("day", DAY), ("night", NIGHT)):
-            hut_map(hut, huts, tracks, look).save(OUT / f"drawables/{name.lower().replace(' ', '_')}_{when}.png", optimize=True)
-    im = Image.open(OUT / "drawables/powell_day.png").crop((133, 60, 333, 260)).resize((260, 260), Image.LANCZOS)
+            im = hut_map(hut, huts, tracks, look)
+            for size in SIZES:
+                fitted(im, size).save(OUT / f"{size}/drawables/{name.lower().replace(' ', '_')}_{when}.png", optimize=True)
+    im = Image.open(OUT / "466/drawables/powell_day.png").crop((133, 60, 333, 260)).resize((260, 260), Image.LANCZOS)
     d = ImageDraw.Draw(im)
     d.line([(130, 130), (62, 92)], fill=(243, 112, 33), width=20)
     d.line([(130, 130), (214, 70)], fill=(243, 112, 33), width=16)
@@ -137,5 +145,5 @@ if __name__ == "__main__":
     ImageDraw.Draw(m).ellipse([0, 0, 259, 259], fill=255)
     out = Image.new("RGB", (260, 260))
     out.paste(im, (0, 0), m)
-    out.resize((65, 65), Image.LANCZOS).save(OUT / "drawables/icon.png")
-    bake.font("time_small", "BarlowCondensed-Bold", 78, "0123456789:", OUT / "fonts")
+    out.resize((65, 65), Image.LANCZOS).save(ROOT / "watch-faces/topo/resources/drawables/icon.png")
+    bake.fonts(OUT, "time_small", "BarlowCondensed-Bold", 78, "0123456789:", SIZES)

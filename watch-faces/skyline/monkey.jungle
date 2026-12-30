@@ -1,3 +1,8 @@
 project.manifest = manifest.xml
 base.sourcePath = source;../shared/source
-base.resourcePath = resources;../shared/resources
+base.resourcePath = resources
+round-360x360.resourcePath = $(base.resourcePath);sizes/360;../shared/sizes/360
+round-390x390.resourcePath = $(base.resourcePath);sizes/390;../shared/sizes/390
+round-416x416.resourcePath = $(base.resourcePath);sizes/416;../shared/sizes/416
+round-454x454.resourcePath = $(base.resourcePath);sizes/454;../shared/sizes/454
+round-466x466.resourcePath = $(base.resourcePath);sizes/466;../shared/sizes/466

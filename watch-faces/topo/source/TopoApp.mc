@@ -48,10 +48,10 @@ class TopoEditor extends WatchUi.WatchFaceDelegate {
 
     function onTap(tap as ClickEvent) as Boolean {
         var at = tap.getCoordinates();
-        if (at[1] < 300) {
+        if (at[1] < Fit.px(300)) {
             return false;
         }
-        setSelectedComplication(at[0] < 233 ? 1 : 2);
+        setSelectedComplication(at[0] < Fit.px(233) ? 1 : 2);
         return true;
     }
 }

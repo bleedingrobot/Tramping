@@ -75,29 +75,35 @@ module Readings {
         return days >= 1 ? days.toNumber() + (days < 2 ? " day" : " days") : stats.battery.toNumber() + "%";
     }
 
-    //! Sets the colour for words, lines and shapes. A fill colour, once set, wins over setColor, so set both.
+    //! Sets the colour for words, lines and shapes. A fill colour, once set, wins over setColor, so set both. Some
+    //! watches have no fill colour, and use this one for shapes as well.
     function paint(dc as Dc, colour as Number) as Void {
         dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
-        dc.setFill(0xFF000000 | colour);
+        if (dc has :setFill) {
+            dc.setFill(0xFF000000 | colour);
+        }
     }
 
-    //! A heart 18 wide and 17 high, from its top left corner.
+    //! A heart 18 wide and 17 high, from its top left corner. This and the battery are given in pixels.
     function drawHeart(dc as Dc, x as Number, y as Number) as Void {
+        var r = Fit.px(5);
         paint(dc, 0xFF5A46);
-        dc.fillCircle(x + 5, y + 5, 5);
-        dc.fillCircle(x + 13, y + 5, 5);
-        dc.fillPolygon([[x, y + 7], [x + 18, y + 7], [x + 9, y + 17]]);
+        dc.fillCircle(x + r, y + r, r);
+        dc.fillCircle(x + Fit.px(13), y + r, r);
+        dc.fillPolygon([[x, y + Fit.px(7)], [x + Fit.px(18), y + Fit.px(7)], [x + Fit.px(9), y + Fit.px(17)]]);
     }
 
     //! A battery 27 wide and 13 high, from its top left corner, filled as far as the watch's own is.
     function drawBattery(dc as Dc, x as Number, y as Number) as Void {
         var charge = System.getSystemStats().battery;
+        var wide = Fit.px(24);
+        var high = Fit.px(13);
         paint(dc, 0xB4B4B4);
         dc.setPenWidth(2);
-        dc.drawRoundedRectangle(x, y, 24, 13, 3);
-        dc.fillRectangle(x + 25, y + 4, 2, 5);
+        dc.drawRoundedRectangle(x, y, wide, high, 3);
+        dc.fillRectangle(x + wide + 1, y + 4, 2, high - 8);
         paint(dc, charge > 20 ? 0x96D66E : 0xFF6A3C);
-        dc.fillRectangle(x + 3, y + 3, Math.ceil(18 * charge / 100).toNumber(), 7);
+        dc.fillRectangle(x + 3, y + 3, Math.ceil((wide - 6) * charge / 100).toNumber(), high - 6);
     }
 
     //! Where the watch last knew it was, or Masterton. It never turns the GPS on, and the place never leaves the watch.

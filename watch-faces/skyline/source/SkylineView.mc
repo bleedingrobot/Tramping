@@ -51,9 +51,9 @@ class SkylineView extends WatchUi.WatchFace {
 
     private function drawAsleep(dc as Dc) as Void {
         var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
-        dc.drawBitmap(shift[0], 207 + shift[1], _asleep as BitmapResource);
+        dc.drawBitmap(shift[0], Fit.px(207) + shift[1], _asleep as BitmapResource);
         dc.setColor(0xC8C8C8, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(233 + shift[0], 142 + shift[1], _thinFont as FontResource, Readings.clock(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(Fit.px(233) + shift[0], Fit.px(142) + shift[1], _thinFont as FontResource, Readings.clock(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawAwake(dc as Dc, now as Number) as Void {
@@ -70,8 +70,8 @@ class SkylineView extends WatchUi.WatchFace {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.drawText(233, 72, _dateFont as FontResource, Readings.date(now), middle);
-        dc.drawText(233, 142, _timeFont as FontResource, Readings.clock(), middle);
+        dc.drawText(Fit.px(233), Fit.px(72), _dateFont as FontResource, Readings.date(now), middle);
+        dc.drawText(Fit.px(233), Fit.px(142), _timeFont as FontResource, Readings.clock(), middle);
 
         drawValue(dc, 131, Readings.height(), "height");
         drawValue(dc, 233, Readings.steps(), "steps");
@@ -121,8 +121,8 @@ class SkylineView extends WatchUi.WatchFace {
     //! The sun and moon follow the dotted path painted by scripts/watch_faces/bake.py. Part 0 is its left end and 1 its right.
     private function drawOnArc(dc as Dc, light as BitmapResource, part as Float) as Void {
         var a = Math.PI * (1 - part);
-        var x = 233 + 200 * Math.cos(a);
-        var y = 218 - 188 * Math.sin(a);
+        var x = Fit.size() * (233 + 200 * Math.cos(a));
+        var y = Fit.size() * (218 - 188 * Math.sin(a));
         dc.drawBitmap(Math.round(x).toNumber() - light.getWidth() / 2, Math.round(y).toNumber() - light.getHeight() / 2, light);
     }
 
@@ -152,9 +152,9 @@ class SkylineView extends WatchUi.WatchFace {
     private function drawValue(dc as Dc, x as Number, value as String, label as String) as Void {
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, 366, _valueFont as FontResource, value, middle);
+        dc.drawText(Fit.px(x), Fit.px(366), _valueFont as FontResource, value, middle);
         dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, 393, _labelFont as FontResource, label, middle);
+        dc.drawText(Fit.px(x), Fit.px(393), _labelFont as FontResource, label, middle);
     }
 
     //! The bottom line: heart rate and battery, centred together.
@@ -164,13 +164,15 @@ class SkylineView extends WatchUi.WatchFace {
         var beats = Readings.heartRate();
         var charge = Readings.battery();
         var beatsWide = dc.getTextWidthInPixels(beats, font);
-        var x = 233 - (24 + beatsWide + 26 + 34 + dc.getTextWidthInPixels(charge, font)) / 2;
-        Readings.drawHeart(dc, x, 422);
+        var toBeats = Fit.px(24);
+        var toBattery = toBeats + beatsWide + Fit.px(26);
+        var toCharge = toBattery + Fit.px(34);
+        var x = Fit.px(233) - (toCharge + dc.getTextWidthInPixels(charge, font)) / 2;
+        Readings.drawHeart(dc, x, Fit.px(422));
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + 24, 430, font, beats, left);
-        x += 24 + beatsWide + 26;
-        Readings.drawBattery(dc, x, 424);
+        dc.drawText(x + toBeats, Fit.px(430), font, beats, left);
+        Readings.drawBattery(dc, x + toBattery, Fit.px(424));
         dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + 34, 430, font, charge, left);
+        dc.drawText(x + toCharge, Fit.px(430), font, charge, left);
     }
 }

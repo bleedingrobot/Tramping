@@ -15,7 +15,7 @@ class Reading extends WatchUi.Drawable {
     private var _onLeft as Boolean;
 
     function initialize(onLeft as Boolean, what as Complications.Type) {
-        Drawable.initialize({ :identifier => onLeft ? "left" : "right", :locX => onLeft ? 226 : 240 });
+        Drawable.initialize({ :identifier => onLeft ? "left" : "right", :locX => Fit.px(onLeft ? 226 : 240) });
         _onLeft = onLeft;
         type = what;
     }
@@ -42,7 +42,7 @@ class Reading extends WatchUi.Drawable {
 
     function box() as Graphics.BoundingBox {
         var box = new Graphics.BoundingBox();
-        box.addRectangle(_onLeft ? 98 : 236, locY.toNumber() - 16, 132, 32);
+        box.addRectangle(Fit.px(_onLeft ? 98 : 236), locY.toNumber() - Fit.px(16), Fit.px(132), Fit.px(32));
         return box;
     }
 }

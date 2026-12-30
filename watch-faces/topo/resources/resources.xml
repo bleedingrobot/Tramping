@@ -22,22 +22,7 @@
   </strings>
   <drawables>
     <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
-    <bitmap id="PowellDay" filename="drawables/powell_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="PowellNight" filename="drawables/powell_night.png" packingFormat="png" dithering="none"/>
-    <bitmap id="JumboDay" filename="drawables/jumbo_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="JumboNight" filename="drawables/jumbo_night.png" packingFormat="png" dithering="none"/>
-    <bitmap id="KimeDay" filename="drawables/kime_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="KimeNight" filename="drawables/kime_night.png" packingFormat="png" dithering="none"/>
-    <bitmap id="MaungahukaDay" filename="drawables/maungahuka_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="MaungahukaNight" filename="drawables/maungahuka_night.png" packingFormat="png" dithering="none"/>
-    <bitmap id="AreteDay" filename="drawables/arete_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="AreteNight" filename="drawables/arete_night.png" packingFormat="png" dithering="none"/>
-    <bitmap id="TeMatawaiDay" filename="drawables/te_matawai_day.png" packingFormat="png" dithering="none"/>
-    <bitmap id="TeMatawaiNight" filename="drawables/te_matawai_night.png" packingFormat="png" dithering="none"/>
   </drawables>
-  <fonts>
-    <font id="TimeFont" filename="fonts/time_small.fnt" antialias="true"/>
-  </fonts>
   <!-- What can be changed on the watch, by holding the face. An even style number has hands. -->
   <watchface-config>
     <styles>

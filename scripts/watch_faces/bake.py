@@ -14,9 +14,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from ridge import S, SC, fore, paint, scene
 
-SIZE = 466  # the fēnix 9 Pro 51 mm screen
-OUT = pathlib.Path(__file__).resolve().parents[2] / "watch-faces/skyline/resources"
-SHARED = OUT.parents[1] / "shared/resources/fonts"
+FULL = 466  # the fēnix 9 Pro 51 mm screen, which everything is laid out for
+SIZES = (360, 390, 416, 454, FULL)  # the screens these fit, in pixels across
+FACES = pathlib.Path(__file__).resolve().parents[2] / "watch-faces"
+OUT = FACES / "skyline/sizes"
 FONTS = pathlib.Path(sys.argv[1])
 
 
@@ -71,7 +72,8 @@ def pictures():
     ground = scene()
     for name, (look, lit) in FRAMES.items():
         im = arc(fore(paint(ground, look), {**look, "n": HUT[name]}, lit))
-        grain(im.resize((SIZE, SIZE), Image.LANCZOS)).save(OUT / f"drawables/{name}.png", optimize=True)
+        for n in SIZES:
+            grain(im.resize((n, n), Image.LANCZOS)).save(OUT / f"{n}/drawables/{name}.png", optimize=True)
     asleep(ground[0])
 
 
@@ -89,7 +91,8 @@ def asleep(hit):
     for a in (50, 77):
         d.rectangle([hx + a, hy - 33, hx + a + 21, hy - 16], fill=(255, 196, 96))
     top = int(np.min([y for _, y in line])) // 2 - 6
-    im.resize((SIZE, SIZE), Image.LANCZOS).crop((0, top, SIZE, 332)).save(OUT / "drawables/asleep.png", optimize=True)
+    for n in SIZES:
+        im.resize((n, n), Image.LANCZOS).crop((0, round(top * n / FULL), n, round(332 * n / FULL))).save(OUT / f"{n}/drawables/asleep.png", optimize=True)
     print("asleep picture starts at y", top)
 
 
@@ -97,17 +100,19 @@ def lights():
     """The sun, and seven shapes of the moon as they look from the south: it fills from the left."""
     n = 72
     k = 8
-    def glow(shape, tint, soft, strength):
+    def glow(name, shape, tint, soft, strength):
         big = shape.resize((n * k, n * k))
         halo = np.asarray(big.filter(ImageFilter.GaussianBlur(soft * k))).astype(float) * strength
         a = np.maximum(halo, np.asarray(big)).clip(0, 255)
         out = np.zeros((n * k, n * k, 4))
         out[..., :3], out[..., 3] = tint, a
-        return Image.fromarray(out.astype(np.uint8), "RGBA").resize((n, n), Image.LANCZOS)
+        for s in SIZES:
+            m = round(n * s / FULL / 2) * 2
+            Image.fromarray(out.astype(np.uint8), "RGBA").resize((m, m), Image.LANCZOS).save(OUT / f"{s}/drawables/{name}.png")
     c, r = n * k / 2, 15 * k
     disc = Image.new("L", (n * k, n * k))
     ImageDraw.Draw(disc).ellipse([c - r, c - r, c + r, c + r], fill=255)
-    glow(disc, (255, 219, 150), 8, .9).save(OUT / "drawables/sun.png")
+    glow("sun", disc, (255, 219, 150), 8, .9)
     r = 13 * k
     yy, xx = np.mgrid[0:n * k, 0:n * k] + .5
     u, v = (xx - c) / r, (yy - c) / r
@@ -119,12 +124,16 @@ def lights():
         lit = inside & ((u < -bend) if phase < .5 else (u > bend))
         if phase == .5:
             lit = inside
-        glow(Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45).save(OUT / f"drawables/moon{i}.png")
+        glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45)
 
 
-def font(name, file, size, chars, out=None):
+def fonts(folder, name, file, size, chars, sizes=SIZES):
+    for n in sizes:
+        font(folder / f"{n}/fonts", name, file, round(size * n / FULL), chars)
+
+
+def font(out, name, file, size, chars):
     """One font in the BMFont form that Garmin's compiler reads."""
-    out = out or OUT / "fonts"
     f = ImageFont.truetype(str(FONTS / f"{file}.ttf"), size)
     up, down = f.getmetrics()
     x = y = row = 0
@@ -151,23 +160,22 @@ def font(name, file, size, chars, out=None):
 
 
 def icon():
-    im = Image.open(OUT / "drawables/sunset.png").crop((250, 215, 420, 385)).resize((240, 240), Image.LANCZOS)
+    im = Image.open(OUT / f"{FULL}/drawables/sunset.png").crop((250, 215, 420, 385)).resize((240, 240), Image.LANCZOS)
     m = Image.new("L", (240, 240))
     ImageDraw.Draw(m).ellipse([0, 0, 239, 239], fill=255)
     out = Image.new("RGB", (240, 240))
     out.paste(im, (0, 0), m)
-    out.resize((65, 65), Image.LANCZOS).save(OUT / "drawables/icon.png")
+    out.resize((65, 65), Image.LANCZOS).save(FACES / "skyline/resources/drawables/icon.png")
 
 
 if __name__ == "__main__":
-    for d in ("drawables", "fonts"):
-        (OUT / d).mkdir(parents=True, exist_ok=True)
     pictures()
     lights()
     icon()
     words = "".join(chr(c) for c in range(32, 127))
-    font("time", "BarlowCondensed-SemiBold", 124, "0123456789:")
-    font("time_thin", "BarlowCondensed-Light", 124, "0123456789:", SHARED)
-    font("value", "BarlowCondensed-SemiBold", 34, words)
-    font("label", "BarlowCondensed-Medium", 21, words, SHARED)
-    font("date", "BarlowCondensed-SemiBold", 25, words, SHARED)
+    shared = FACES / "shared/sizes"
+    fonts(OUT, "time", "BarlowCondensed-SemiBold", 124, "0123456789:")
+    fonts(shared, "time_thin", "BarlowCondensed-Light", 124, "0123456789:")
+    fonts(OUT, "value", "BarlowCondensed-SemiBold", 34, words)
+    fonts(shared, "label", "BarlowCondensed-Medium", 21, words)
+    fonts(shared, "date", "BarlowCondensed-SemiBold", 25, words)
