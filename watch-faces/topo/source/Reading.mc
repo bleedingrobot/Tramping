@@ -42,7 +42,7 @@ class Reading extends WatchUi.Drawable {
 
     function box() as Graphics.BoundingBox {
         var box = new Graphics.BoundingBox();
-        box.addRectangle(_onLeft ? 114 : 236, locY.toNumber() - 16, 116, 32);
+        box.addRectangle(_onLeft ? 98 : 236, locY.toNumber() - 16, 132, 32);
         return box;
     }
 }
