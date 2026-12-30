@@ -13,7 +13,7 @@ Deno.serve(createShareHandler({
   },
   async drop(id: string) { await db.from('shares').delete().eq('id', id); },
   async sign(paths: string[]) {
-    const out: Record<string, string> = {}, there = await r2?.list(PHOTOS, `${paths[0].split('/')[0]}/`); // all from one person
+    const out: Record<string, string> = {}, there = await r2?.list(PHOTOS, `${paths[0].split('/')[0]}/`).catch(() => null); // all from one person
     for (const p of paths) if (there?.has(p)) out[p] = await r2!.sign('GET', PHOTOS, p);
     const rest = paths.filter((p) => !out[p]);
     if (!rest.length) return out;
