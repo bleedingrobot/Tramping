@@ -32,6 +32,7 @@ export const LAYERS = [
     ['korero', 'Māori stories', '<path d="M3 4.5h18v12h-9.5L7 20.5v-4H3zM6.5 13l4-5 2.5 3 1.5-1.8 3 3.8"/>'],
     ['photos', 'Photos', '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],
     ['pins', 'Track notes', '<path d="M12 2.5 21.5 12 12 21.5 2.5 12zM12 7.5v5.5M12 16v.3"/>'],
+    ['huntpins', 'My hunting', '<path d="M10.5 21v-5C6 15.5 3.5 11.5 4 4.5M4.3 9.5 8 6M13.5 21v-5c4.5-.5 7-4.5 6.5-11.5M19.7 9.5 16 6M10.5 21h3"/>'],
   ]],
   ['Colour the ground', [
     ['land', 'Access land', '<path d="M3 20V7M21 20V7M3 10h18M3 15h18M8 10v5M16 10v5"/>'],

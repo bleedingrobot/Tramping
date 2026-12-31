@@ -1023,7 +1023,7 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
   }
   function drawPhotos() {
     drawStuck(prints, 46, [21, 60], makePrint, (_, n) => (n > 1 ? `${n} photos` : 'Photo'));
-    drawStuck(flags, 26, [17, 40], makeFlag, (p, n) => (n > 1 ? `${n} track notes` : pinKind(p).name));
+    drawStuck(flags, 26, [17, 40], makeFlag, (p, n) => (n > 1 ? `${n} notes` : pinKind(p).name));
   }
 
   function clearLines() {
