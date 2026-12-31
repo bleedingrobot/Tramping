@@ -455,6 +455,8 @@ An optional layer, off until it is switched on in Layers, Settings or from the P
 
 `scripts/bake_hunt.py` builds `public/hunt/<area>.json` for every map, the sheets included, from DOC's recreational hunting areas and the web page each one points to. To refresh, delete `.cache/hunt` and run it. Where DOC's map and page disagree, the stricter is used. DOC asks that its data is shown with the date it was taken, and rules change, so the wording always sends people to DOC. Keep it that way.
 
+**My hunting.** `src/huntlog.js`. A person's own hunts (day, animals seen and got, notes, photos) and private spots, from the More menu. They are track notes of the kinds `hunt` and `huntspot`, so they save, sync and back up like the rest and work offline. `trackNotes` in `src/ownends.js` leaves them out, which keeps them out of plans, trip sheets, badges and anything shared, so use it for any new list of notes. Photos taken at a spot are ordinary photos, and can show in a shared tramp. The switch `huntpins` hides them on both maps.
+
 ## Phone signal
 
 An optional layer like the one for access land, off until it is switched on in Settings or from the Plan tab. Stripes show where a phone is likely to have a signal and dots where it is possible, drawn alike on both maps and in the key, and a tap says how far off the nearest is. Hut pages say whether to expect one, and plans say where each day's way has it, whether or not the layer is on. `src/signal.js` holds all of it.

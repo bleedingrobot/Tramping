@@ -3,6 +3,7 @@
 import { state, newId } from './store.js';
 import { distance, regionOf } from './geo.js';
 import { position } from './placer.js';
+import { isHunt } from './huntlog.js';
 import { areasOver, camps, setOwnCamps } from './camps.js';
 
 const SORTS = {
@@ -11,8 +12,8 @@ const SORTS = {
 };
 const sortOf = (place) => SORTS[place.camp ? 'campsite' : 'roadend'];
 export const isOwn = (pin) => Object.hasOwn(SORTS, pin.kind);
-/** The track notes, without the road ends and campsites kept among them. */
-export const trackNotes = (pins) => pins.filter((p) => !isOwn(p));
+/** The track notes, without the road ends, campsites, hunts and private hunting spots kept among them. */
+export const trackNotes = (pins) => pins.filter((p) => !isOwn(p) && !isHunt(p));
 const NEAR = 300; // metres: one this close to a mapped track is joined to it
 const NAME = 80;
 

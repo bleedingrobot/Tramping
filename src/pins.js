@@ -4,6 +4,7 @@ import { distance, regionOf } from './geo.js';
 import { nearestHut } from './near.js';
 import { position } from './placer.js';
 import { isOwn, trackNotes } from './ownends.js';
+import { createHuntLog, HUNT_KINDS, isHunt } from './huntlog.js';
 
 const line = (d) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
 // Things to be careful of are on amber diamonds, like road signs. Good things are on green rounds.
@@ -17,8 +18,8 @@ export const KINDS = [
   ['water', 'Water', 'good', '<path d="M12 5.5c3 3.9 4.5 6.1 4.5 8.2a4.5 4.5 0 0 1-9 0c0-2.1 1.5-4.3 4.5-8.2z"/>'],
   ['other', 'Something else', 'plain', `${line('M7.5 16.5 8.5 13l6.5-6.5 2.5 2.5L11 15.5z')}`],
 ];
-const BY = Object.fromEntries(KINDS.map(([id, name, tone, art]) => [id, { id, name, tone, art }]));
-const BACK = { warn: '<rect class="b" x="4.3" y="4.3" width="15.4" height="15.4" rx="2.4" transform="rotate(45 12 12)"/>', good: '<circle class="b" cx="12" cy="12" r="10"/>', plain: '<rect class="b" x="2.5" y="2.5" width="19" height="19" rx="4"/>' };
+const BY = Object.fromEntries([...KINDS, ...HUNT_KINDS].map(([id, name, tone, art]) => [id, { id, name, tone, art }]));
+const BACK = { warn: '<rect class="b" x="4.3" y="4.3" width="15.4" height="15.4" rx="2.4" transform="rotate(45 12 12)"/>', good: '<circle class="b" cx="12" cy="12" r="10"/>', hunt: '<circle class="b" cx="12" cy="12" r="10.5"/>', plain: '<rect class="b" x="2.5" y="2.5" width="19" height="19" rx="4"/>' };
 export const pinKind = (p) => BY[p.kind] ?? BY.other;
 export const pinSign = (p) => { const k = pinKind(p); return `<svg viewBox="0 0 24 24" class="psign ${k.tone}" aria-hidden="true">${BACK[k.tone]}<g fill="currentColor">${k.art}</g></svg>`; };
 
@@ -55,7 +56,7 @@ export function pinsAlong(pins, legs) {
   return out;
 }
 
-export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion, plansPast, celebrate }) {
+export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go, toast, show, placer, album, setRegion, plansPast, celebrate, look }) {
   const today = () => isoDay(new Date());
   const regionOfPin = (p) => regionOf([[p.lat, p.lon]]);
   const daysOld = (p) => (p.seen ? Math.round((Date.parse(today()) - Date.parse(p.seen)) / 864e5) : Infinity);
@@ -68,10 +69,12 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   function row(p, lead = '') {
     return `<button class="pinrow" data-pin="${p.id}">${pinSign(p)}<span><strong>${esc(pinKind(p).name)}</strong><small>${esc([lead || where(p), seenText(p)].join('. '))}${daysOld(p) > OLD && p.seen ? '. <b>Over a year old</b>' : ''}</small>${p.note ? `<em>${esc(p.note)}</em>` : ''}</span></button>`;
   }
+  const log = createHuntLog({ esc, plural, when, where, today, look, sign: pinSign, pins: () => state.pins, photos: (p) => album.pinPhotos(p) });
+  const shown = (ids) => state.pins.filter((p) => ids.includes(p.id) && !isOwn(p));
   const newest = (list) => [...list].sort((a, b) => b.seen.localeCompare(a.seen));
 
   function view(ids) {
-    if (ids) return `<button class="back" data-back>Done</button><h2>Track notes here</h2>${newest(trackNotes(state.pins).filter((p) => ids.includes(p.id))).map((p) => row(p)).join('')}`;
+    if (ids) return `<button class="back" data-back>Done</button><h2>Notes here</h2>${newest(shown(ids)).map((p) => (isHunt(p) ? log.row(p) : row(p))).join('')}`;
     const mine = newest(trackNotes(state.pins).filter((p) => regionOfPin(p) === ui.region)), away = trackNotes(state.pins).length - mine.length;
     return `<button class="back" data-back>Done</button><h2>Track notes</h2><p>What did you find?</p>
       <div class="kinds">${KINDS.map(([id, name]) => `<button data-newpin="${id}">${pinSign({ kind: id })}<span>${name}</span></button>`).join('')}</div>
@@ -80,6 +83,7 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
       ${away ? `<p><small>${plural(away, 'more note')} in other areas.</small></p>` : ''}`;
   }
   function pinView(p) {
+    if (isHunt(p)) return log.page(p);
     const k = pinKind(p), plans = plansPast(p);
     return `<button class="back" data-pins>All track notes</button>
       <div class="pinhead">${pinSign(p)}<div><h2>${esc(k.name)}</h2><small>${esc(where(p))}</small></div></div>
@@ -106,19 +110,25 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   const tidy = (n) => +n.toFixed(6);
   const box = (kind) => `<div class="placing-pin">${pinSign({ kind })}</div>`;
   async function add(kind) {
-    const from = ui.open, near = from?.near ?? null, phone = matchMedia('(pointer:coarse)').matches;
+    const hunting = isHunt({ kind }), from = ui.open, near = from?.near ?? null, phone = matchMedia('(pointer:coarse)').matches;
     const here = phone ? position() : null;
     let at = await placer.open({ top: box(kind), put: 'Put it here', at: near, still: !near, here: near ? null : here });
     if (at === undefined) { // no topo map on this device, so the best there is is where the person stands
-      toast('Finding where you are', 'The topo map is not on this device, so the note goes where you are now.');
+      toast('Finding where you are', 'The topo map is not on this device, so it goes where you are now.');
       at = await (here ?? position());
       if (!at) return toast('Not added', 'There is no topo map here and no position yet. Try again in the open.');
     }
     if (!at) return go(from);
-    const pin = { id: newId(), kind, lat: tidy(at.lat), lon: tidy(at.lon), note: '', seen: today() };
+    const pin = { id: newId(), kind, lat: tidy(at.lat), lon: tidy(at.lon), note: '', seen: kind === 'huntspot' ? '' : today(), ...(kind === 'hunt' && { hunt: [] }) };
     celebrate(() => { state.pins.push(pin); keep(); });
     open(pin);
-    toast('Track note added', where(pin));
+    toast(hunting ? `${pinKind(pin).name} added` : 'Track note added', where(pin));
+  }
+  /** A hunt at a private spot, with no need to find it on the map again. */
+  function logAt({ lat, lon }) {
+    const pin = { id: newId(), kind: 'hunt', lat, lon, note: '', seen: today(), hunt: [] };
+    state.pins.push(pin); keep(); go({ pin });
+    toast('Hunt added', where(pin));
   }
   async function move(p) {
     const at = await placer.open({ top: box(p.kind), at: p });
@@ -131,14 +141,18 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   function press(b) {
     const d = b.dataset, p = ui.open?.pin;
     if (d.pin) { const to = state.pins.find((x) => x.id === d.pin); if (to && !isOwn(to)) open(to); }
+    else if ('huntlog' in d) go({ huntlog: true });
+    else if ('huntfrom' in d) logAt(p);
+    else if (log.change(p, d)) { keep(); draw(); document.querySelector(d.beast ? `[data-beast="${d.beast}"]` : `[data-tally="${d.tally}"]`)?.focus({ preventScroll: true }); }
     else if ('pins' in d) go({ pins: true });
     else if (d.newpin) add(d.newpin);
     else if (d.pinkind) { p.kind = d.pinkind; keep(); draw(); document.querySelector(`[data-pinkind="${d.pinkind}"]`)?.focus({ preventScroll: true }); }
     else if ('pinstill' in d) { p.seen = today(); keep(); draw(); toast('Date updated', 'Seen today'); }
     else if ('pinmove' in d) move(p);
     else if ('pingone' in d) {
-      if (!confirm('Remove this track note from the map and your plans?')) return true;
-      state.pins.splice(state.pins.indexOf(p), 1); keep(); go({ pins: true });
+      const hunt = isHunt(p);
+      if (!confirm(hunt ? `Remove this ${pinKind(p).name.toLowerCase()} for good?` : 'Remove this track note from the map and your plans?')) return true;
+      state.pins.splice(state.pins.indexOf(p), 1); keep(); go(hunt ? { huntlog: true } : { pins: true });
     } else return false;
     return true;
   }
@@ -152,22 +166,23 @@ export function createPins({ esc, plural, when, isoDay, huts, ui, keep, draw, go
   }
   /** From the map: one note, or several that sit on top of each other. */
   function pick(ids) {
-    const list = trackNotes(state.pins).filter((p) => ids.includes(p.id));
+    const list = shown(ids);
     if (list.length === 1) open(list[0]); else if (list.length) go({ pins: ids });
   }
   /** Typing on a note's page. False if the field is not one of these. */
   function input(el) {
     const p = ui.open?.pin;
+    if (log.input(p, el)) return true;
     if (!p || !/^pin-(note|seen)$/.test(el.id)) return false;
     p[el.id.slice(4)] = el.value;
     return true;
   }
   let marksFor = '';
-  function drawMarks(on) {
-    const list = on ? trackNotes(state.pins) : [], key = JSON.stringify(list.map((p) => [p.id, p.kind, p.lat, p.lon]));
+  function drawMarks(on, hunts) {
+    const list = [...(on ? trackNotes(state.pins) : []), ...(hunts ? state.pins.filter(isHunt) : [])], key = JSON.stringify(list.map((p) => [p.id, p.kind, p.lat, p.lon]));
     if (key === marksFor) return;
     marksFor = key;
     show('setPins', list);
   }
-  return { view, pinView, onPlan, words, atHut, press, input, pick, drawMarks, redrawMarks: () => { marksFor = ''; } };
+  return { view, pinView, huntView: log.view, onPlan, words, atHut, press, input, pick, drawMarks, redrawMarks: () => { marksFor = ''; } };
 }
