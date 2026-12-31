@@ -16,6 +16,7 @@ from ridge import S, SC, fore, paint, scene
 
 FULL = 466  # the fēnix 9 Pro 51 mm screen, which everything is laid out for
 SIZES = (360, 390, 416, 454, FULL)  # the screens these fit, in pixels across
+PLAIN = (390, 416)  # sizes where some watches can't blend a glow, so the sun and moon have none
 FACES = pathlib.Path(__file__).resolve().parents[2] / "watch-faces"
 OUT = FACES / "skyline/sizes"
 FONTS = pathlib.Path(sys.argv[1])
@@ -108,7 +109,12 @@ def lights():
         out[..., :3], out[..., 3] = tint, a
         for s in SIZES:
             m = round(n * s / FULL / 2) * 2
-            Image.fromarray(out.astype(np.uint8), "RGBA").resize((m, m), Image.LANCZOS).save(OUT / f"{s}/drawables/{name}.png")
+            light = Image.fromarray(out.astype(np.uint8), "RGBA").resize((m, m), Image.LANCZOS)
+            light.save(OUT / f"{s}/drawables/{name}.png")
+            if s in PLAIN:
+                a = np.full((m, m, 4), (*tint, 0), np.uint8)
+                a[..., 3] = (np.asarray(shape.resize((m, m), Image.LANCZOS)) > 127) * 255
+                Image.fromarray(a).save(OUT / f"{s}-plain/drawables/{name}.png", optimize=True)
     c, r = n * k / 2, 15 * k
     disc = Image.new("L", (n * k, n * k))
     ImageDraw.Draw(disc).ellipse([c - r, c - r, c + r, c + r], fill=255)
