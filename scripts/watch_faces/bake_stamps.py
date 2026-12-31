@@ -14,9 +14,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import bake
 from art import S, arr, fonts, icon, noise, pic, save, xx, yy
 
-HUTS = json.loads((bake.FACES.parent / "src/data/huts.json").read_text())
+HUTS = json.loads((bake.ROOT / "src/data/huts.json").read_text())
 HUTS = {h["id"]: h for h in (HUTS if isinstance(HUTS, list) else HUTS["huts"])}
-ART = bake.FACES.parent / "public/art/huts/tararua"
+ART = bake.ROOT / "public/art/huts"
+RANGE, TOWN = "tararua", "MASTERTON"
 PAPER, DESK, MARK = (244, 236, 216), (44, 58, 51), (24, 24, 34)
 RED, BLUE, GREEN, BROWN = (122, 40, 44), (30, 54, 96), (28, 82, 60), (96, 62, 34)
 STAMPS = [("powell-hut", GREEN), ("kime-hut", RED), ("maungahuka-hut", BLUE), ("jumbo-hut", BROWN), ("arete-hut", BLUE), ("te-matawai-hut", GREEN),
@@ -62,7 +63,7 @@ def postmark():
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=7)
     f = ImageFont.truetype(str(bake.FONTS / "Jost[wght].ttf"), 40)
     f.set_variation_by_axes([700])
-    for words, top in (("MASTERTON", 1), ("N.Z.", -1)):
+    for words, top in ((TOWN, 1), ("N.Z.", -1)):
         for i, c in enumerate(words):
             a = (i - (len(words) - 1) / 2) * .22
             one = Image.new("L", (80, 80))
@@ -76,7 +77,7 @@ def postmark():
 
 def stamp(hut, ink):
     p = Image.new("RGB", (WIDE, HIGH), PAPER)
-    a = arr(Image.open(ART / f"{hut}.webp").convert("RGB").crop((14, 0, 474, 318)).resize((484, 335), Image.LANCZOS))
+    a = arr(Image.open(ART / f"{RANGE}/{hut}.webp").convert("RGB").crop((14, 0, 474, 318)).resize((484, 335), Image.LANCZOS))
     grey = a @ np.array((.3, .59, .11))
     a = a * .74 + np.array(ink) * .10 + np.array(PAPER) * .16
     lines = .5 + .5 * np.sin(np.arange(335) * math.pi / 2)[:, None]  # engraved, where it is dark
@@ -85,8 +86,8 @@ def stamp(hut, ink):
     d = ImageDraw.Draw(p)
     d.rectangle([38, 38, 521, 372], outline=ink, width=3)
     d.rectangle([31, 31, 528, 442], outline=ink, width=2)
-    name = HUTS[f"tararua/{hut}"]["name"]
-    height = f"{HUTS[f'tararua/{hut}']['alt']} m"
+    name = HUTS[f"{RANGE}/{hut}"]["name"]
+    height = f"{HUTS[f'{RANGE}/{hut}']['alt']} m"
     size = 44
     while lettering(size).getlength(name.upper()) + lettering(size).getlength(height) > 440:
         size -= 1
@@ -123,7 +124,7 @@ def asleep():
     return out
 
 
-if __name__ == "__main__":
+def make():
     table, mark = desk(), postmark()
     save("stamps", "desk", table)
     save("stamps", "asleep", asleep(), False)
@@ -133,7 +134,11 @@ if __name__ == "__main__":
             k = n / S
             left, top, right, foot = (round(v * k) for v in BOX)
             bake.grain(im.resize((n, n), Image.LANCZOS)).crop((left, top, right, foot)).save(bake.FACES / f"stamps/sizes/{n}/drawables/hut{i}.png", optimize=True)
-        if hut == "kime-hut":
+        if i == 1:
             icon("stamps", im, (180, 110, 660, 590))
     fonts("stamps", size=88, weight=300)
     bake.fonts(bake.FACES / "stamps/sizes", "mark", "Jost[wght]", 14, "".join(chr(c) for c in range(32, 127)), weight=700)
+
+
+if __name__ == "__main__":
+    make()

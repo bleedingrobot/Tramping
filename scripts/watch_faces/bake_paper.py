@@ -21,6 +21,7 @@ from ridge import noise
 S = 932  # drawn at twice the size
 ZOOM, SCALE = 13, .62
 STEP = 95  # metres of height to each sheet of paper
+CONTOURS = (1130, 1320)  # metres, for a lowered wrist
 INK = (250, 244, 230)
 LOOKS = {  # paper colours, from the valleys to the tops
     "day": [(0, (16, 44, 48)), (.25, (28, 82, 78)), (.48, (84, 134, 108)), (.68, (176, 184, 132)), (.85, (236, 214, 164)), (1, (252, 242, 220))],
@@ -69,7 +70,7 @@ def paper(e, look, words, marks):
 def asleep(e, clear):
     """For when the wrist is down: black, but for two contours around the tops, clear of the time if it is in numbers."""
     steep = np.hypot(*np.gradient(e)) + .05
-    im = sum(np.clip(1.6 - np.abs(e - h) / steep, 0, 1)[..., None] * np.array(c, float) for h, c in ((1130, (56, 77, 67)), (1320, (120, 99, 67))))
+    im = sum(np.clip(1.6 - np.abs(e - h) / steep, 0, 1)[..., None] * np.array(c, float) for h, c in zip(CONTOURS, ((56, 77, 67), (120, 99, 67))))
     yy, xx = np.mgrid[0:S, 0:S]
     im *= (np.hypot(xx - 466, yy - 466) < 430)[..., None]
     if clear:

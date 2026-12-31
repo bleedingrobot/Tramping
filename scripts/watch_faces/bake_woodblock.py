@@ -12,9 +12,17 @@ from PIL import Image, ImageDraw
 from art import S, arr, blur, fonts, icon, noise, pic, save, topline, xx, yy
 from ridge import scene
 
-G=scene(half=11,ex=2.3,horizon=640);hit,dist,alt,gx,gy=G
+VIEW = dict(half=11, ex=2.3, horizon=640)
 far=(6500,9000,13000,19000,42000)
-T=[topline(hit,dist,f) for f in far]
+SNOW=None # where it starts in metres, and its colours in the light and shade by each look
+
+
+def look_out():
+    global hit,dist,alt,gx,gy,T
+    hit,dist,alt,gx,gy=scene(**VIEW)
+    T=[topline(hit,dist,f) for f in far]
+
+
 LOOK={'dawn':dict(sky=[(96,120,164),(236,176,170),(252,224,190)],land=[((52,70,88),(36,46,72)),((96,104,124),(62,74,104)),((150,136,150),(102,102,134)),((198,164,164),(146,130,156)),((230,190,178),(188,154,166))],sun=((240,120,84),(240,330),70),mist=(252,224,204),hill=((56,72,66),(34,46,56)),win=(255,206,96)),
 'day':dict(sky=[(30,66,112),(128,168,186),(238,226,196)],land=[((38,78,74),(24,52,60)),((74,116,104),(44,82,88)),((116,150,140),(74,112,122)),((160,182,172),(112,146,156)),((198,206,190),(158,178,180))],sun=None,mist=(240,230,204),hill=((58,88,54),(34,58,46)),win=(40,50,60)),
 'dusk':dict(sky=[(56,52,104),(206,96,84),(250,192,110)],land=[((52,48,76),(34,32,58)),((92,66,96),(62,48,82)),((142,84,102),(98,64,96)),((190,110,104),(138,82,102)),((224,146,112),(184,108,104))],sun=((214,62,44),(676,300),84),mist=(250,206,150),hill=((44,46,58),(28,28,46)),win=(255,206,96)),
@@ -34,6 +42,9 @@ def draw(k):
         dep=(yy-T[i][None]);f=np.clip((dep-20)/(90+18*i),0,1)[...,None]*((.62 if i else .3));im=np.where(on[...,None],im*(1-f)+np.array(L['mist'],float)*f,im)
         w=(2.6-.32*i)*(1+.35*noise(1,S,1,14,i)[0]);s=np.hypot(1,np.gradient(T[i]));line=(np.abs(dep)/s<w[None])
         im=np.where(line[...,None],ink*(1-.13*i)+np.array(hi)*.13*i,im)
+    if SNOW:
+        up,colours=SNOW;w=(np.clip((alt-up+90*noise(S,S,14,5,77)+700*sh)/40,0,1)*hit)[...,None];cold=np.where(shade[...,None],np.array(colours[k][0],float),np.array(colours[k][1],float))
+        edge=(np.abs(yy-T[4][None])/np.hypot(1,np.gradient(T[4]))<2.0)[...,None];im=np.where(edge,im,im*(1-w)+cold*w)
     # drifting bands of mist with round ends, as the old prints have
     I=pic(im);
     M=Image.new('L',(S*2,S*2));d=ImageDraw.Draw(M)
@@ -68,8 +79,7 @@ def draw(k):
     # wood grain and uneven ink
     g=np.sin((yy+18*noise(S,S,22,190,7)+30*np.exp(-((xx-250)/90)**2-((yy-200)/50)**2))/2.6)
     a*=(1+.022*g+.022*noise(S,S,1,34,8)+.018*noise(S,S,1,1,9))[...,None]
-    return pic(a)#(I,466,714,t,F('ShipporiMincho-Regular.ttf',158),L['text']);info(I,816,860,L['text'])
-    return I
+    return pic(a)
 
 
 def asleep():
@@ -87,7 +97,8 @@ def asleep():
     return im.resize((S, S), Image.LANCZOS)
 
 
-if __name__ == "__main__":
+def make():
+    look_out()
     for name in LOOK:
         im = draw(name)
         save("woodblock", name, im)
@@ -95,3 +106,7 @@ if __name__ == "__main__":
             icon("woodblock", im, (440, 200, 900, 660))
     save("woodblock", "asleep", asleep(), False)
     fonts("woodblock", "ShipporiMincho-Regular", 79, None)
+
+
+if __name__ == "__main__":
+    make()

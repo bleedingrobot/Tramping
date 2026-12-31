@@ -1,0 +1,12 @@
+<resources>
+  <drawables>
+    <bitmap id="Sun" filename="drawables/sun.png" dithering="none"/>
+    <bitmap id="Moon1" filename="drawables/moon1.png" dithering="none"/>
+    <bitmap id="Moon2" filename="drawables/moon2.png" dithering="none"/>
+    <bitmap id="Moon3" filename="drawables/moon3.png" dithering="none"/>
+    <bitmap id="Moon4" filename="drawables/moon4.png" dithering="none"/>
+    <bitmap id="Moon5" filename="drawables/moon5.png" dithering="none"/>
+    <bitmap id="Moon6" filename="drawables/moon6.png" dithering="none"/>
+    <bitmap id="Moon7" filename="drawables/moon7.png" dithering="none"/>
+  </drawables>
+</resources>

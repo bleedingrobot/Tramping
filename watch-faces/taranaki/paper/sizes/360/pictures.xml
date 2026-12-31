@@ -1,0 +1,11 @@
+<resources>
+  <drawables>
+    <bitmap id="Day" filename="drawables/day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Golden" filename="drawables/golden.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Night" filename="drawables/night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Asleep" filename="drawables/asleep.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="WordsFont" filename="fonts/words.fnt" antialias="true"/>
+  </fonts>
+</resources>
