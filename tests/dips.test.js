@@ -35,17 +35,20 @@ test('places that are closed or dangerous are not offered', () => {
 });
 test('LAWA\'s spots have a name, a kind, a council and a link, and no results', () => {
   const spots = unpackLawa(lawa), all = together(list, lawa);
-  assert.ok(spots.length > 100);
+  assert.ok(spots.length > 800);
   assert.equal(all.length, dips.length + spots.length);
   assert.equal(new Set(all.map((d) => d.key)).size, all.length);
   assert.equal(all.filter((d) => d.lawa).length, spots.length + Object.keys(lawa.same).length);
   for (const s of lawa.spots) assert.equal(s.length, 10);
   for (const d of all.filter((x) => x.lawa)) {
     assert.match(d.key, /^\d{6}-\d{7,9}$/);
-    assert.ok(d.name && !/CISH/.test(d.name) && ['beach', 'river', 'lake'].includes(d.lawa.kind) && / Council$/.test(d.lawa.council), d.key);
+    assert.ok(d.name && !/CISH|@|^\d+$/.test(d.name) && ['beach', 'river', 'lake'].includes(d.lawa.kind) && / Council$|^Environment /.test(d.lawa.council), d.key);
     assert.match(d.lawa.link, /^https:\/\/www\.lawa\.org\.nz\/explore-data\/(swimming|[a-z-]+\/swimming\/[a-z0-9-]+\/swimsite)$/);
     assert.ok(d.region === null ? d.alt === null : onMap(d.region, d.lat, d.lon) && d.alt >= 0, d.key);
   }
+});
+test('beaches DOC calls dangerous stay out of LAWA\'s spots too', () => {
+  for (const [name, lat, lon] of [['Rarawa', -34.72, 173.082], ['Spirits Bay', -34.425, 172.859], ['Tāpotupotu', -34.438, 172.715], ['Uretiti', -35.958, 174.467]]) assert.ok(!lawa.spots.some((s) => distance(s[3], s[4], lat, lon) < 1000), name);
 });
 test('Auckland\'s spots are the swimming ones, not every place its water is tested', () => {
   const names = lawa.spots.map((s) => s[1]);

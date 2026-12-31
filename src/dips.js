@@ -67,7 +67,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
     return `<ul>${cut.map((d) => row(d, ui.open.all && d.region ? esc(areaName(d.region)) : '')).join('')}</ul>${some.length ? '' : '<p>None match.</p>'}${some.length > cut.length ? `<button class="alt" data-dipmore>Show all ${some.length}</button>` : ''}`;
   }
   const CREDIT = 'Hot springs: Toitū Te Whenua Land Information New Zealand, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Bathing and swimming: Department of Conservation, CC BY 4.0, and OpenStreetMap.';
-  const LAWA = '<a href="https://www.lawa.org.nz/explore-data/swimming" target="_blank" rel="noopener">Land, Air, Water Aotearoa (LAWA)</a>';
+  const lawaCredit = (who) => `Tested swimming spots: data sourced from <a href="https://www.lawa.org.nz/" target="_blank" rel="noopener">LAWA (Land, Air, Water Aotearoa)</a> and ${who}, used with LAWA's permission. LAWA's data is <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> unless it says otherwise. Some names have been changed.`;
   function view() {
     const all = ui.open.all, head = `<button class="back" data-back>Done</button><h2>Hot springs and swimming ${all ? 'in New Zealand' : `in ${esc(areaName(here()))}`}</h2>`;
     if (!list) { load(); return `${head}<p role="status">Loading the list…</p>`; }
@@ -79,7 +79,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
       <div class="seg wrap">${seg.map(([k, t]) => `<button data-dipshow="${k}" aria-pressed="${(ui.open.which ?? 'all') === k}">${t}</button>`).join('')}</div>
       ${ui.open.which === 'past' ? `<p>Your recorded tramps went within ${PAST} m of these. Tick the ones you stopped at.</p>` : ''}
       <div id="diplist">${rows()}</div>${wide}
-      <p><small>The swimming spots are ones that councils test, or that DOC or OpenStreetMap mention, so many good ones are missing. Tested does not mean clean: look a place up on LAWA before you swim. Tested spots: ${LAWA} and the regional councils. ${CREDIT}</small></p>`;
+      <p><small>The swimming spots are ones that councils test, or that DOC or OpenStreetMap mention, so many good ones are missing. Tested does not mean clean: look a place up on LAWA before you swim. ${lawaCredit('LAWA partner agencies')} ${CREDIT}</small></p>`;
   }
   function dipView(d) {
     const v = state.dips[d.key], went = passed(d);
@@ -100,7 +100,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
       ${went.length ? `<h3>Tramps past here</h3>${went.map((x) => card(x.t)).join('')}` : ''}
       ${near.length ? `<h3>Huts nearby</h3><div class="mine">${near.map(({ x }) => `<button data-hut="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       ${next.length ? `<h3>Others near here</h3><ul>${next.map(({ x, m }) => row(x, `${far(m)} away`)).join('')}</ul>` : ''}
-      <p><small>${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}. ${d.lawa ? `Tested swimming spot: ${LAWA} and ${esc(d.lawa.council)}. ` : ''}${d.lawa && !d.about ? '' : CREDIT}</small></p>`;
+      <p><small>${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}. ${d.lawa ? `${lawaCredit(esc(d.lawa.council))} ` : ''}${d.lawa && !d.about ? '' : CREDIT}</small></p>`;
   }
   /** For a hut's page: the closest few. */
   function atHut(h) {
