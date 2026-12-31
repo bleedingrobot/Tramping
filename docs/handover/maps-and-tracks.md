@@ -56,6 +56,13 @@ Written by hand in `src/turn.js`, because leaflet-rotate is GPL-3.0. It leans on
 ## Public access land
 Data dated 2 December 2026, updated monthly by the Outdoor Access Commission, CC BY 4.0. To refresh, delete `.cache/land` and run `bake_land.py`. Colour is never a promise, and no colour means "ask first", never "forbidden".
 
+## Hunting areas
+- Taken from DOC on 31 December 2026: 1,917 areas and about 930 pages. Refresh before the roar (March and April) each year, or sooner. Nothing does this by itself.
+- 75 of DOC's page links were dead, so those areas say DOC does not give the animals or dog rules.
+- DOC is changing some data addresses during 2026. The hunting layer had already been renamed.
+- The licence on DOC's published item is CC BY 4.0, and it says it covers permitted, restricted and prohibited areas. An older note inside the layer says only permitted areas should be passed on. We show all three, as DOC publishes all three and leaving out "no hunting" would be unsafe.
+- Hunt logs, private spots and runs were ideas only. James2 asked for the layer.
+
 ## Phone signal
 - The Commerce Commission's coverage files mark whole land parcels, so every forest park comes out as no signal. Don't use them inside parks. There, signal is worked out from line of sight to towers on OpenStreetMap: likely within 15 km, possible from 15 to 35 km.
 - If someone reports real signal, or none, adjust those distances.

@@ -347,7 +347,7 @@ a.go.drive{color:var(--hutink)}a.drive{display:flex;align-items:center;justify-c
 .saving #night{display:none}
 
 /* Public access land */
-html:not([data-land=on]) .landcredit,html:not([data-iceage=on]) .icecredit,html:not([data-signal=on]) .signalcredit{display:none}
+html:not([data-land=on]) .landcredit,html:not([data-hunting=on]) .huntcredit,html:not([data-iceage=on]) .icecredit,html:not([data-signal=on]) .signalcredit{display:none}
 .lot{display:inline-block;width:18px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--c) 55%,#fff);border:2px solid var(--c);vertical-align:-3px;margin-right:8px;flex:none}
 .landkey{list-style:none;padding:0;margin:0}.landkey li{display:flex;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule)}.landkey .lot{margin-top:3px}.landkey b{display:block;font:600 19px/1.2 var(--h)}.landkey small{display:block}
 .offland{padding:12px 14px;margin:14px 0;background:var(--bush2);border-left:4px solid var(--hut);border-radius:3px;color:var(--tus)}.offland h3{margin:0 0 6px}.offland ul{margin:0 0 6px;padding-left:18px;list-style:disc}.offland p{margin:0}
@@ -357,6 +357,12 @@ html:not([data-land=on]) .landcredit,html:not([data-iceage=on]) .icecredit,html:
 #marks .landtip::after{content:"";position:absolute;left:calc(50% + var(--tip,0px) - 8px);top:100%;border:8px solid transparent;border-top-color:#fffdf6;border-bottom:0}
 #marks .landtip>button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:#10241a;font-size:24px}
 .saving .landtip,.fly .landtip,.filming .landtip{display:none}
+/* Hunting areas */
+.lot.striped{background:repeating-linear-gradient(135deg,var(--c) 0 2.4px,color-mix(in srgb,var(--c) 35%,#fff) 2.4px 6px)}
+.huntfacts{margin:0 0 8px}.huntfacts div{display:flex;gap:8px;padding:3px 0}.huntfacts dt{flex:0 0 62px;font:600 16px/1.35 var(--h);color:#43574a}.huntfacts dd{margin:0}
+.huntlinks{display:flex;flex-wrap:wrap;gap:0 18px;margin:0!important}.huntlinks a{display:inline-flex;align-items:center;min-height:44px;color:#8c2c06;font:600 17px var(--h)}
+.landtip hr{border:0;border-top:1px solid #10241a33;margin:10px 0}.landtip>div:has(.huntlinks){max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px){#marks .landtip>div:has(.huntlinks){max-height:min(46vh,calc(100dvh - var(--ph,56dvh) - 108px))}}
 /* What rock is this? */
 html[data-rock=off][data-rockmap=off] .rockcredit{display:none}
 .rockmore{min-height:44px;padding:0;border:0;background:none;color:#8c2c06;font:600 17px var(--h);text-decoration:underline;cursor:pointer}

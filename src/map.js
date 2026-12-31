@@ -361,9 +361,9 @@ uniform sampler2D landMap, signalMap; uniform float landOn, signalOn, signalPen;
     V.copy(place(tip.lat, tip.lon, 20)).project(camera);
     const seen = V.z < 1 && Math.abs(V.x) < 1.1 && Math.abs(V.y) < 1.1, half = tip.el.offsetWidth / 2 + 8, x = (V.x + 1) / 2 * view.w, y = (1 - V.y) / 2 * view.h;
     tip.el.style.visibility = seen ? '' : 'hidden';
-    const at = Math.min(view.w - half, Math.max(view.left + half, x));
+    const narrow = innerWidth <= 760, at = Math.min(view.w - half - (narrow ? 56 : 0), Math.max(view.left + half, x)); // on a phone, clear of the buttons down the side and the search above
     tip.el.style.setProperty('--tip', `${x - at}px`);
-    tip.el.style.transform = `translate(${at.toFixed(1)}px,${Math.max(tip.el.offsetHeight + 18, y).toFixed(1)}px) translate(-50%,calc(-100% - 10px))`;
+    tip.el.style.transform = `translate(${at.toFixed(1)}px,${Math.max(tip.el.offsetHeight + (narrow ? 72 : 18), y).toFixed(1)}px) translate(-50%,calc(-100% - 10px))`;
   }
   /** The place on the ground under a point of the screen, or null for the sky. */
   function under(px, py) {
