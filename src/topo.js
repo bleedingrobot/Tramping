@@ -335,7 +335,7 @@ export function createTopo({ box, panel, icon, onTap, onHover, onTramp, onTrack,
   function drawPins() {
     flags.clearLayers();
     for (const g of gather(pins.map((p) => ({ ...map.project([p.lat, p.lon]), p })), 26)) {
-      const all = g.items.map((x) => x.p), first = all[0], name = all.length > 1 ? `${all.length} track notes` : pinKind(first).name;
+      const all = g.items.map((x) => x.p), first = all[0], name = all.length > 1 ? `${all.length} notes` : pinKind(first).name;
       L.marker([first.lat, first.lon], { title: name, alt: name, icon: L.divIcon({ className: 'pinflag', html: `${pinSign(first)}${all.length > 1 ? `<b>${all.length}</b>` : ''}`, iconSize: [34, 34], iconAnchor: [17, 40] }), zIndexOffset: 300 })
         .on('click', () => onPins(all.map((x) => x.id))).addTo(flags);
     }

@@ -1,5 +1,6 @@
 import { cleanLoad } from './food.js';
 import { cleanRoute } from './routes.js';
+import { cleanBag } from './huntlog.js';
 import { cleanEmail } from './tell.js';
 
 // The whole record is one object in this browser's IndexedDB.
@@ -229,7 +230,7 @@ function merge(into, d, hutIds) {
   for (const p of Array.isArray(d.pins) ? d.pins : []) {
     if (!isObj(p) || !/^[a-z0-9]{6,40}$/.test(p.id) || into.pins.some((q) => q.id === p.id)) continue;
     if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) continue;
-    into.pins.push({ id: p.id, kind: /^[a-z]{1,20}$/.test(p.kind) ? p.kind : 'other', lat: p.lat, lon: p.lon, note: str(p.note), seen: day(p.seen) });
+    into.pins.push({ id: p.id, kind: /^[a-z]{1,20}$/.test(p.kind) ? p.kind : 'other', lat: p.lat, lon: p.lon, note: str(p.note), seen: day(p.seen), ...(p.kind === 'hunt' && { hunt: cleanBag(p.hunt) }) });
     pins++;
   }
   for (const r of Array.isArray(d.guides) ? d.guides : []) {

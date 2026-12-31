@@ -108,6 +108,7 @@ export function createHunt({ esc, when, look }) {
     return `<button class="back" data-back>Done</button><h2>Hunting areas</h2>
       <p>Where the Department of Conservation lets people hunt. If you are tramping, it also shows where you may meet hunters.</p>
       <button class="switch" role="switch" aria-checked="${look.hunting}" data-switch="hunting"><span>Show them on the maps<small>Tap a spot to see its animals, dog rules and permit</small></span><i></i></button>
+      <button class="alt" data-huntlog>My hunts and private spots</button>
       <h3>What the colours mean</h3><ul class="landkey">${Object.keys(KINDS).map((k) => `<li>${chip(k)}<span><b>${KINDS[k].name}</b><small>${KINDS[k].say}</small></span></li>`).join('')}</ul>
       <h3>No colour</h3><p>DOC does not list it, so it is not open to hunt on a DOC permit. On private land, ask the owner.</p>
       <p class="access"><b>Check with DOC before every hunt.</b> Areas close, rules change, and these edges can be some metres out, so do not judge a boundary by them.</p>

@@ -61,7 +61,7 @@ Data dated 2 December 2026, updated monthly by the Outdoor Access Commission, CC
 - 75 of DOC's page links were dead, so those areas say DOC does not give the animals or dog rules.
 - DOC is changing some data addresses during 2026. The hunting layer had already been renamed.
 - The licence on DOC's published item is CC BY 4.0, and it says it covers permitted, restricted and prohibited areas. An older note inside the layer says only permitted areas should be passed on. We show all three, as DOC publishes all three and leaving out "no hunting" would be unsafe.
-- Hunt logs, private spots and runs were ideas only. James2 asked for the layer.
+- Hunt logs and private spots came later the same day, also asked for by James2. They must never reach a shared plan, link or trip sheet. Recording runs and town maps were dropped: James2 says Garmin does that better.
 
 ## Phone signal
 - The Commerce Commission's coverage files mark whole land parcels, so every forest park comes out as no signal. Don't use them inside parks. There, signal is worked out from line of sight to towers on OpenStreetMap: likely within 15 km, possible from 15 to 35 km.
