@@ -184,9 +184,11 @@ class TopoView extends WatchUi.WatchFace {
     private function drawHands(dc as Dc) as Void {
         var turn = angles();
         var shapes = [hourShape(), minuteShape()];
-        dc.setFill(Graphics.createColor(100, 0, 0, 0));
-        for (var i = 0; i < 2; i++) {
-            dc.fillPolygon(turned(shapes[i], turn[i], _middle + 4, _middle + 6));
+        if (dc has :setFill) { // a soft shadow, where the watch can draw one
+            dc.setFill(Graphics.createColor(100, 0, 0, 0));
+            for (var i = 0; i < 2; i++) {
+                dc.fillPolygon(turned(shapes[i], turn[i], _middle + 4, _middle + 6));
+            }
         }
         for (var i = 0; i < 2; i++) {
             var hand = turned(shapes[i], turn[i], _middle, _middle);
