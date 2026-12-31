@@ -237,7 +237,11 @@ A plan is judged as if you set off at 8 am each day (`SET_OFF`) and walk without
 
 - A hot spring is only "soak" when a source says people bathe there. The rest carry a warning, and nothing guesses.
 - Beaches and rivers DOC calls dangerous are left out. So is Whakaari / White Island. Closed or private springs stay on the map and say so.
-- LAWA's list of tested swimming spots is not used: its terms allow personal use only, and anything more needs written permission.
+- `scripts/lawa.py` makes `src/data/lawa.json`, the spots that councils test, from LAWA's lists. LAWA gave permission in December 2026 for names, places, types and links, with credit to LAWA and the council on every spot. **Never show or save water quality results.** The page says that tested does not mean clean, and links to LAWA.
+- LAWA's own download has the rest of the country, and needs a person to fetch it, as the site checks for robots. It gives Northland's spots only as numbers, so `scripts/lawa.json` names those from LINZ's maps. Spots not tested in the last two summers are left out, and so are those at beaches DOC calls dangerous.
+- LAWA's lists don't give the address of each spot's page. The few we know are in `scripts/lawa.json`, and the rest link to LAWA's swimming page. Never guess one: the addresses don't always match the names.
+- Auckland's list also has river and lake sites tested for other reasons. `scripts/lawa.json` names the ones for swimming: LAWA marks them "(CISH)", or their ids sit among those of the swimming sites.
+- A LAWA spot within 300 m of one from DOC or OpenStreetMap is the same place: it keeps the old id and words, and gains the LAWA link.
 - `near` marks a place that is the campsite, hut or bay beside the water, not the water itself.
 - Visits are `state.dips`, item kind `dip`. A place keeps its `id` between runs because visits are stored by it.
 
@@ -542,6 +546,7 @@ python scripts/tides.py                          # tide tables, needed again bef
 LINZ_KEY=... python scripts/waters.py gaz.csv     # names of rivers, lakes and the sea
 LINZ_KEY=... python scripts/creeks.py             # lines for the named streams that have none, after both of those
 LINZ_KEY=... python scripts/dips.py               # hot springs and swimming spots, after the campsites
+python scripts/lawa.py auckland-sites.xlsx water-quality.xlsx   # LAWA's swimming spots, after dips.py
 LINZ_KEY=... python scripts/coast.py              # lighthouses and shipwrecks
 LINZ_KEY=... python scripts/relics.py             # old tramways, gold diggings and mines, after the day walks
 python scripts/trees.py                            # giant and famous trees, needs no key
@@ -559,6 +564,7 @@ python scripts/trees.py                            # giant and famous trees, nee
 - Tide tables: sourced from Toitū Te Whenua LINZ data, in the site's own format. These are not official tide tables. Rules for each place: Department of Conservation, and tramping.net.nz for the Gorge River mouth.
 - Glowworms and caves: Department of Conservation, CC BY 4.0, and the pages linked from each place. Places from the New Zealand Gazetteer, LINZ, CC BY 4.0, and © OpenStreetMap contributors, ODbL, from Overture Maps.
 - Hot springs and swimming spots: Topo50, LINZ, CC BY 4.0. Department of Conservation, CC BY 4.0. © OpenStreetMap contributors, ODbL, from Overture Maps.
+- Tested swimming spots (`src/data/lawa.json`): Land, Air, Water Aotearoa (LAWA) and LAWA partner agencies, with LAWA's permission. CC BY 4.0 unless LAWA says otherwise. Some names changed.
 - Lighthouses and shipwrecks: Topo50, LINZ, CC BY 4.0. Stories are in our own words from the sources named on each page.
 - Old tramways, gold diggings and mines: Department of Conservation, CC BY 4.0. Topo50, LINZ, CC BY 4.0. Facts about the Tararua ones: [Tararua Footprints](https://www.ttc.org.nz), with the Tararua Tramping Club's permission.
 - Giant and famous trees: facts from the [NZ Tree Register](https://www.treeregister.nz), the Department of Conservation and the other pages named on each tree, in our own words. Some positions © OpenStreetMap contributors, ODbL, from Overture Maps.

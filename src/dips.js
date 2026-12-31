@@ -1,5 +1,6 @@
 // Hot springs and swimming spots: where they are, what is known about getting in, the nearest track, and the ones someone has been to.
-// The list is src/data/dips.json, made by scripts/dips.py. It comes with the site, so it works with no reception.
+// The list is src/data/dips.json, made by scripts/dips.py, with LAWA's monitored swimming spots from src/data/lawa.json, made by scripts/lawa.py.
+// Both come with the site, so they work with no reception. LAWA's results are never shown here: each of its spots links to LAWA instead.
 // Visits are kept as state.dips, { spot id: { date } }.
 import { distance, onMap } from './geo.js';
 import { past } from './falls.js';
@@ -14,6 +15,10 @@ export const unpack = ([id, name, kind, lat, lon, alt, region, track, about, lin
   id: `dip/${id}`, key: id, dip: true, name, hot: kind !== 'swim', soak: kind === 'soak', lat, lon, alt, region, about, link, near: !!near,
   track: track ? { m: track[0], name: track[1], kind: track[2] } : null,
 });
+/** LAWA's spots: { spots, same }. spots are places of their own, and same holds what LAWA has on places that are already in dips.json, by id. */
+export const unpackLawa = ({ spots }) => spots.map(([id, name, kind, lat, lon, alt, region, track, council, link]) => ({ ...unpack([id, name, 'swim', lat, lon, alt, region, track, '', '', 0]), lawa: { kind, council, link } }));
+/** Both lists as one. */
+export const together = (dips, lawa) => [...dips.map(unpack).map((d) => { const x = lawa.same[d.key]; return x ? { ...d, lawa: { kind: x[0], council: x[1], link: x[2] } } : d; }), ...unpackLawa(lawa)];
 const what = (d) => (d.hot ? 'Hot spring' : 'Swimming spot');
 export const title = (d) => d.name || `${what(d)} with no name`;
 /** The ones people get into first, then by name, with the unnamed springs last. */
@@ -27,10 +32,12 @@ export const dipSign = (d) => `<svg viewBox="0 0 24 24" class="fallsign ${d.hot 
 
 export const HOT_CARE = 'Keep your head out of hot pools, and don\'t let the water up your nose: a rare but deadly infection, amoebic meningitis, gets in that way. Feel the water with a hand first, as it can scald and can change from day to day.';
 export const SWIM_CARE = 'Nobody watches the water here. Look for snags, depth and current before you get in, and stay out after rain, when rivers run fast and dirty.';
+export const BEACH_CARE = 'Don\'t count on anyone watching the water here. Look for rips, waves and rocks before you get in, and stay out after rain, when drains and streams wash dirt into the sea.';
+const careOf = (d) => (d.hot ? HOT_CARE : d.lawa?.kind === 'beach' ? BEACH_CARE : SWIM_CARE);
 
 export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, here, areaName, keep, go, goTo, redraw, redrawHere, show, card, toast, photos }) {
   let list = null, asked = null;
-  const load = () => (asked ??= import('./data/dips.json').then((d) => { list = d.default.map(unpack); drawMarks(); if (ui.open?.dips || ui.open?.hut) redraw(); }, () => { asked = null; }));
+  const load = () => (asked ??= Promise.all([import('./data/dips.json'), import('./data/lawa.json')]).then(([d, l]) => { list = together(d.default, l.default); drawMarks(); if (ui.open?.dips || ui.open?.hut) redraw(); }, () => { asked = null; }));
   function drawMarks() { show('setDips', look.dips && list ? list : []); }
 
   const boxes = new WeakMap(), met = new Map(); // key -> the tramps past it, until a tramp comes or goes
@@ -45,14 +52,14 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
   const far = (m) => (m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`);
   const nearTrack = (d) => (d.track ? `${far(d.track.m)} from ${d.track.name ? esc(d.track.name) : 'a track'}` : 'no track within 2 km');
   function row(d, more = '') {
-    const v = state.dips[d.key], say = [more, v ? (v.date ? `been, ${when(v.date)}` : 'been') : '', d.soak ? 'people bathe here' : d.name ? what(d).toLowerCase() : '', nearTrack(d)].filter(Boolean).join(' · ');
+    const v = state.dips[d.key], say = [more, v ? (v.date ? `been, ${when(v.date)}` : 'been') : '', d.soak ? 'people bathe here' : d.name ? `${what(d).toLowerCase()}${d.lawa ? `, ${d.lawa.kind}` : ''}` : '', nearTrack(d)].filter(Boolean).join(' · ');
     return `<li class="hut"><button class="tick" data-dipbeen="${d.key}" aria-pressed="${!!v}" aria-label="Been to ${esc(title(d))}">${dipSign(d)}</button>`
       + `<button class="row" data-dip="${d.key}"><span><strong>${esc(title(d))}</strong><small>${say[0].toUpperCase()}${say.slice(1)}</small></span></button></li>`;
   }
   const count = () => Object.keys(state.dips).length;
   const button = () => `<button class="lines" data-dips><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M12 2q-3 3 0 6t0 6M20 2q-3 3 0 6t0 6M28 2q-3 3 0 6t0 6M4 20q3.3-3 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0 6.6 0"/></svg><span>Hot springs and swimming${count() ? `<small>${count()} visited</small>` : ''}</span></button>`;
 
-  const SHOWN = { all: () => true, hot: (d) => d.hot, soak: (d) => d.soak, swim: (d) => !d.hot, been, past: (d) => !been(d) && passed(d).length > 0 };
+  const SHOWN = { all: () => true, hot: (d) => d.hot, soak: (d) => d.soak, swim: (d) => !d.hot, lawa: (d) => !!d.lawa, been, past: (d) => !been(d) && passed(d).length > 0 };
   const onHere = () => (list ?? []).filter((d) => onMap(here(), d.lat, d.lon));
   function rows() {
     const q = plain((ui.open.find ?? '').trim()), some = (ui.open.all ? list : onHere()).filter((d) => SHOWN[ui.open.which ?? 'all'](d) && (!q || plain(d.name).includes(q))).sort(inOrder);
@@ -60,18 +67,19 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
     return `<ul>${cut.map((d) => row(d, ui.open.all && d.region ? esc(areaName(d.region)) : '')).join('')}</ul>${some.length ? '' : '<p>None match.</p>'}${some.length > cut.length ? `<button class="alt" data-dipmore>Show all ${some.length}</button>` : ''}`;
   }
   const CREDIT = 'Hot springs: Toitū Te Whenua Land Information New Zealand, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Bathing and swimming: Department of Conservation, CC BY 4.0, and OpenStreetMap.';
+  const lawaCredit = (who) => `Tested swimming spots: data sourced from <a href="https://www.lawa.org.nz/" target="_blank" rel="noopener">LAWA (Land, Air, Water Aotearoa)</a> and ${who}, used with LAWA's permission. LAWA's data is <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> unless it says otherwise. Some names have been changed.`;
   function view() {
     const all = ui.open.all, head = `<button class="back" data-back>Done</button><h2>Hot springs and swimming ${all ? 'in New Zealand' : `in ${esc(areaName(here()))}`}</h2>`;
     if (!list) { load(); return `${head}<p role="status">Loading the list…</p>`; }
     const some = all ? list : onHere(), n = (f) => some.filter(f).length, wide = `<button class="alt" data-dipwide>${all ? 'Only this area' : 'All of New Zealand'}</button>`;
     if (!some.length) return `${head}<p>None are known here.</p>${wide}`;
-    const seg = [['all', 'All'], ['soak', 'Bathing'], ['hot', 'Hot springs'], ['swim', 'Swimming'], ['been', 'Visited'], ...(n(SHOWN.past) || ui.open.which === 'past' ? [['past', 'Walked past']] : [])];
+    const seg = [['all', 'All'], ['soak', 'Bathing'], ['hot', 'Hot springs'], ['swim', 'Swimming'], ['lawa', 'Water tested'], ['been', 'Visited'], ...(n(SHOWN.past) || ui.open.which === 'past' ? [['past', 'Walked past']] : [])];
     return `${head}<p>${[n(SHOWN.hot) && plural(n(SHOWN.hot), 'hot spring'), n(SHOWN.swim) && plural(n(SHOWN.swim), 'swimming spot')].filter(Boolean).join(' and ')}${n(been) ? `, and you have been to ${n(been)}` : ''}. ${look.dips ? 'Tap one here or on the map.' : 'Turn on Hot springs and swimming in Settings to see them on the map.'}</p>
       <input type="search" id="d-find" placeholder="Find a spot" aria-label="Find a hot spring or swimming spot by name" value="${esc(ui.open.find ?? '')}">
       <div class="seg wrap">${seg.map(([k, t]) => `<button data-dipshow="${k}" aria-pressed="${(ui.open.which ?? 'all') === k}">${t}</button>`).join('')}</div>
       ${ui.open.which === 'past' ? `<p>Your recorded tramps went within ${PAST} m of these. Tick the ones you stopped at.</p>` : ''}
       <div id="diplist">${rows()}</div>${wide}
-      <p><small>The swimming spots are ones DOC or OpenStreetMap mention, so many good ones are missing. ${CREDIT}</small></p>`;
+      <p><small>The swimming spots are ones that councils test, or that DOC or OpenStreetMap mention, so many good ones are missing. Tested does not mean clean: look a place up on LAWA before you swim. ${lawaCredit('LAWA partner agencies')} ${CREDIT}</small></p>`;
   }
   function dipView(d) {
     const v = state.dips[d.key], went = passed(d);
@@ -80,8 +88,9 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
     return `<button class="back" data-dips>All hot springs and swimming spots</button><h2>${esc(title(d))}</h2>
       <div class="figs"><div><b>${d.hot ? 'Hot' : 'Cold'}</b><span>${d.hot ? 'spring' : 'water'}</span></div>${d.alt === null ? '' : `<div><b>${metres(d.alt)}</b><span>altitude</span></div>`}${d.track ? `<div><b>${far(d.track.m)}</b><span>to a track</span></div>` : ''}</div>
       ${d.about ? `<p>${esc(d.about)}</p>` : ''}
+      ${d.lawa ? `<p class="access"><b>Is the water clean today?</b> ${esc(d.lawa.council)} tests the water here, but this site does not have the results, and some tested places are often unsafe. <a href="${esc(d.lawa.link)}" target="_blank" rel="noopener">${d.lawa.link.endsWith('/swimsite') ? 'See its page on LAWA' : 'Look it up on LAWA'}</a> before you swim. It needs a connection.</p>` : ''}
       ${d.hot && !d.soak ? '<p class="access"><b>Nothing here says you can bathe in it.</b> It may be scalding, tiny, or on private or Māori land.</p>' : ''}
-      <p class="access"><b>Before you get in.</b> ${d.hot ? HOT_CARE : SWIM_CARE}</p>
+      <p class="access"><b>Before you get in.</b> ${careOf(d)}</p>
       ${d.link ? `<p><a href="${esc(d.link)}" target="_blank" rel="noopener">DOC's page</a> has the latest on this place.</p>` : ''}
       ${v ? `<label for="d-date">When you were here</label><input type="date" id="d-date" value="${esc(v.date)}"><button class="alt" data-dipbeen="${d.key}">Not been here after all</button>` : `<button class="go" data-dipbeen="${d.key}">I have been here</button>`}
       ${photos(d)}
@@ -91,7 +100,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
       ${went.length ? `<h3>Tramps past here</h3>${went.map((x) => card(x.t)).join('')}` : ''}
       ${near.length ? `<h3>Huts nearby</h3><div class="mine">${near.map(({ x }) => `<button data-hut="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       ${next.length ? `<h3>Others near here</h3><ul>${next.map(({ x, m }) => row(x, `${far(m)} away`)).join('')}</ul>` : ''}
-      <p><small>${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}. ${CREDIT}</small></p>`;
+      <p><small>${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}. ${d.lawa ? `${lawaCredit(esc(d.lawa.council))} ` : ''}${d.lawa && !d.about ? '' : CREDIT}</small></p>`;
   }
   /** For a hut's page: the closest few. */
   function atHut(h) {
