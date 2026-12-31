@@ -133,14 +133,16 @@ def lights():
         glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45)
 
 
-def fonts(folder, name, file, size, chars, sizes=SIZES):
+def fonts(folder, name, file, size, chars, sizes=SIZES, **how):
     for n in sizes:
-        font(folder / f"{n}/fonts", name, file, round(size * n / FULL), chars)
+        font(folder / f"{n}/fonts", name, file, round(size * n / FULL), chars, **how)
 
 
-def font(out, name, file, size, chars):
-    """One font in the BMFont form that Garmin's compiler reads."""
+def font(out, name, file, size, chars, weight=None, apart=0):
+    """One font in the BMFont form that Garmin's compiler reads, with its letters set apart by some pixels."""
     f = ImageFont.truetype(str(FONTS / f"{file}.ttf"), size)
+    if weight:
+        f.set_variation_by_axes([weight])
     up, down = f.getmetrics()
     x = y = row = 0
     wide = 512
@@ -150,7 +152,7 @@ def font(out, name, file, size, chars):
         w, h = max(1, r - l), max(1, b - t)
         if x + w + 2 > wide:
             x, y, row = 0, y + row + 2, 0
-        cells.append((ch, x, y, w, h, l, t + up, round(f.getlength(ch)), t))
+        cells.append((ch, x, y, w, h, l, t + up, round(f.getlength(ch)) + apart, t))
         x, row = x + w + 2, max(row, h)
     sheet = Image.new("L", (wide, y + row + 1))
     d = ImageDraw.Draw(sheet)
