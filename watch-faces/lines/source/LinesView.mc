@@ -4,7 +4,7 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.WatchUi;
 
-// The Tararua Range as thin glowing lines, in colours that follow the sun.
+// The ridges of the Tararuas from above as thin glowing lines, in colours that follow the sun.
 class LinesView extends WatchUi.WatchFace {
     private const MIN = 60;
     private const MIDDLE = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -39,7 +39,7 @@ class LinesView extends WatchUi.WatchFace {
             var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
             dc.drawBitmap(shift[0], shift[1], picture(Rez.Drawables.Asleep));
             Readings.paint(dc, 0xCEC8BE);
-            dc.drawText(_middle + shift[0], Fit.px(99) + shift[1], _thinFont as FontResource, Readings.clock(), MIDDLE);
+            dc.drawText(_middle + shift[0], Fit.px(345) + shift[1], _thinFont as FontResource, Readings.clock(), MIDDLE);
         } else if (mode == System.DISPLAY_MODE_HIGH_POWER) {
             drawAwake(dc, Time.now().value());
         }
@@ -48,10 +48,10 @@ class LinesView extends WatchUi.WatchFace {
     private function drawAwake(dc as Dc, now as Number) as Void {
         dc.drawBitmap(0, 0, picture(look(now)));
         Readings.paint(dc, 0xC4C4CA);
-        dc.drawText(_middle, Fit.px(41), _dateFont as FontResource, Readings.date(now).toUpper(), MIDDLE);
+        dc.drawText(_middle, Fit.px(398), _dateFont as FontResource, Readings.date(now).toUpper(), MIDDLE);
         Readings.paint(dc, Graphics.COLOR_WHITE);
-        dc.drawText(_middle, Fit.px(99), _timeFont as FontResource, Readings.clock(), MIDDLE);
-        Readings.drawBeatsAndCharge(dc, _middle, Fit.px(405), _wordsFont as FontResource, 0xDCDCE2, 0xDCDCE2);
+        dc.drawText(_middle, Fit.px(345), _timeFont as FontResource, Readings.clock(), MIDDLE);
+        Readings.drawBeatsAndCharge(dc, _middle, Fit.px(423), _wordsFont as FontResource, 0xDCDCE2, 0xDCDCE2);
     }
 
     //! Which picture suits the light. If the sun can't be worked out, it goes by the clock.

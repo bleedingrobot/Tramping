@@ -97,14 +97,14 @@ def asleep(hit):
     print("asleep picture starts at y", top)
 
 
-def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246), behind=None):
+def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246), behind=None, halo=1):
     """The sun, and seven shapes of the moon as they look from the south: it fills from the left. Pictures n across, holding discs of these radii.
-    Behind is the usual sky by day and by night, which smooths the edges on watches that can't blend."""
+    Behind is the usual sky by day and by night, which smooths the edges on watches that can't blend. Halo is how strong the glow is."""
     k = 8
     def glow(name, shape, tint, soft, strength):
         big = shape.resize((n * k, n * k))
-        halo = np.asarray(big.filter(ImageFilter.GaussianBlur(soft * k))).astype(float) * strength
-        a = np.maximum(halo, np.asarray(big)).clip(0, 255)
+        around = np.asarray(big.filter(ImageFilter.GaussianBlur(soft * k))).astype(float) * strength * halo
+        a = np.maximum(around, np.asarray(big)).clip(0, 255)
         out = np.zeros((n * k, n * k, 4))
         out[..., :3], out[..., 3] = tint, a
         for s in SIZES:

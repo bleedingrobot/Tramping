@@ -13,6 +13,8 @@ import Toybox.Time.Gregorian;
 module Readings {
     const PLACE = "place"; // the last known [latitude, longitude]
 
+    var edge as Number = 0xB4B4B4; // the battery's outline, which a face on pale paper makes dark
+
     function clock() as String {
         var t = System.getClockTime();
         var hour = t.hour;
@@ -98,7 +100,7 @@ module Readings {
         var charge = System.getSystemStats().battery;
         var wide = Fit.px(24);
         var high = Fit.px(13);
-        paint(dc, 0xB4B4B4);
+        paint(dc, edge);
         dc.setPenWidth(2);
         dc.drawRoundedRectangle(x, y, wide, high, 3);
         dc.fillRectangle(x + wide + 1, y + 4, 2, high - 8);

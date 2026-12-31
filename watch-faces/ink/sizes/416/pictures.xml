@@ -1,0 +1,23 @@
+<resources>
+  <drawables>
+    <bitmap id="Dawn" filename="drawables/dawn.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Day" filename="drawables/day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Dusk" filename="drawables/dusk.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Night" filename="drawables/night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Asleep" filename="drawables/asleep.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Sun" filename="drawables/sun.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon1" filename="drawables/moon1.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon2" filename="drawables/moon2.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon3" filename="drawables/moon3.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon4" filename="drawables/moon4.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon5" filename="drawables/moon5.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon6" filename="drawables/moon6.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Moon7" filename="drawables/moon7.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="TimeFont" filename="fonts/time.fnt" antialias="true"/>
+    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
+    <font id="DateFont" filename="fonts/date.fnt" antialias="true"/>
+    <font id="WordsFont" filename="fonts/words.fnt" antialias="true"/>
+  </fonts>
+</resources>

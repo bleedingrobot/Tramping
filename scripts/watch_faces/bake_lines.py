@@ -1,11 +1,13 @@
-"""Bakes the range as thin glowing lines for the lines watch face, into watch-faces/lines/.
+"""Bakes the ridges of the Tararuas as thin glowing lines for the lines watch face, into watch-faces/lines/.
 
     pip install numpy scipy pillow
     python3 scripts/watch_faces/bake_lines.py <folder holding Jost[wght].ttf>
 
-Each line is the real height of the ground along one strip, 50 km from end to end beside the main range. The strips
-step back across the range from the Wairarapa side. Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ).
+The lines are the real ridges, seen from above with the Wairarapa side at the bottom. They are found by turning the
+ground upside down, so that ridges become rivers, and following the water: the more ground a ridge gathers, the brighter
+it is. The colour is its height. Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ).
 """
+import heapq
 import math
 
 import numpy as np
@@ -15,48 +17,68 @@ from scipy.ndimage import gaussian_filter as blur, map_coordinates
 import bake
 from dem import grid, xy
 
-W = 1864  # drawn at four times the size
+S = 932  # drawn at twice the size
 OUT = bake.FACES / "lines/sizes"
-LAT, LON, ZOOM, ALONG = -40.815, 175.42, 12, 32  # the middle of the range, and the way it runs in degrees from north
-STRIPS, NEAR, FAR = 30, 1504, 900  # how many lines, and where the first and last sit on the screen
-LOOKS = {  # colours from the nearest line to the furthest
-    "dawn": [(0, (255, 196, 120)), (.35, (255, 128, 104)), (.7, (190, 104, 190)), (1, (96, 110, 220))],
-    "day": [(0, (210, 236, 170)), (.5, (120, 214, 190)), (1, (90, 170, 240))],
-    "dusk": [(0, (255, 214, 110)), (.3, (255, 138, 72)), (.65, (226, 66, 96)), (1, (128, 60, 160))],
-    "night": [(0, (110, 130, 190)), (.5, (120, 150, 220)), (1, (200, 214, 255))],
+LAT, LON, ZOOM = -40.83, 175.40, 12  # the middle of the range
+UP, METRES, MIDDLE = 302, 48, 400  # the bearing at the top, metres to a pixel, and how far down the middle sits
+yy, xx = np.mgrid[0:S, 0:S].astype(float)
+LOOKS = {  # colours from low to high
+    "dawn": [(0, (44, 48, 130)), (.35, (170, 64, 150)), (.65, (255, 120, 92)), (1, (255, 232, 176))],
+    "day": [(0, (10, 70, 90)), (.4, (30, 160, 150)), (.7, (150, 220, 170)), (1, (250, 250, 214))],
+    "dusk": [(0, (90, 24, 70)), (.35, (200, 44, 70)), (.65, (255, 128, 54)), (1, (255, 224, 130))],
+    "night": [(0, (24, 40, 90)), (.45, (66, 104, 180)), (.75, (150, 180, 236)), (1, (240, 246, 255))],
 }
 
 
-def strips():
-    ground, gx, gy = grid(-40.5, -41.15, 175.05, 175.85, ZOOM)
-    ground = blur(ground, 1.1)
+def ground():
+    land, gx, gy = grid(-40.35, -41.3, 174.85, 176.0, ZOOM)
+    land = blur(land, 1.2)
     metres = 156543.034 * math.cos(math.radians(LAT)) / 2 ** ZOOM
     px, py = xy(LAT, LON, ZOOM)
-    s, c = math.sin(math.radians(ALONG)), math.cos(math.radians(ALONG))
-    t = np.linspace(25000, -25000, W)
-    return [blur(map_coordinates(ground, [py - gy + (t * -c + d * s) / metres, px - gx + (t * s + d * c) / metres], order=1), 5)
-            for d in np.linspace(9500, -11000, STRIPS)]
+    across, up = (xx - S / 2) * METRES, (MIDDLE - yy) * METRES
+    s, c = math.sin(math.radians(UP)), math.cos(math.radians(UP))
+    east, north = across * c + up * s, up * c - across * s
+    return map_coordinates(land, [py - gy - north / metres, px - gx + east / metres], order=1, mode="nearest")
 
 
-def draw(heights, look, every=1, light=1.0):
-    im = Image.new("RGB", (W, W))
-    d = ImageDraw.Draw(im)
-    x = np.arange(W)
-    fade = np.exp(-((x - W / 2) / (W * .42)) ** 4)
-    for i in range(STRIPS - 1, -1, -every):
-        f = i / (STRIPS - 1)
-        y = NEAR + (FAR - NEAR) * f - (heights[i] - 250).clip(0) * .22 * fade
-        d.polygon([(0, W)] + list(zip(x.tolist(), y.tolist())) + [(W, W)], fill=(0, 0, 0))  # nearer ground hides what is behind
-        colour = np.array([np.interp(f, [p for p, _ in look], [q[k] for _, q in look]) for k in range(3)]) * light
-        for s in range(0, W - 6, 6):
-            tall = np.clip((heights[i][s] - 250) / 1100, 0, 1)
-            c = (colour * (.38 + .75 * tall) * fade[s] ** .8).clip(0, 255)
-            d.line([(x[q], y[q]) for q in (s, s + 3, s + 6)], fill=tuple(int(v) for v in c), width=5, joint="curve")
-    return im
+def gathered(land):
+    """How much ground drains through each point. Water is followed back up from the edges, lowest first, and goes
+    straight down into any hollow, so that each one drains along a single line."""
+    height = land.ravel().tolist()
+    seen, down, order, heap = bytearray(S * S), [-1] * (S * S), [], []
+    for i in range(S):
+        for k in (i, i + S * (S - 1), i * S, i * S + S - 1):
+            if not seen[k]:
+                seen[k] = 1
+                heapq.heappush(heap, (height[k], k))
+    while heap:
+        _, k = heapq.heappop(heap)
+        order.append(k)
+        y, x = divmod(k, S)
+        for v, u in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1), (y - 1, x - 1), (y - 1, x + 1), (y + 1, x - 1), (y + 1, x + 1)):
+            if 0 <= v < S and 0 <= u < S and not seen[v * S + u]:
+                seen[v * S + u] = 1
+                down[v * S + u] = k
+                heapq.heappush(heap, (height[v * S + u], v * S + u))
+    out = [1] * (S * S)
+    for k in reversed(order):
+        if down[k] >= 0:
+            out[down[k]] += out[k]
+    return np.array(out).reshape(S, S)
+
+
+def draw(land, ridges, look, least=3.0, glow=1.0, light=1.0):
+    strong = np.clip((np.log(ridges) - least) / (8.2 - least), 0, 1) ** 1.15 * np.clip((land - 140) / 260, 0, 1)
+    high = np.clip((land - 200) / 1150, 0, 1)
+    colour = np.stack([np.interp(high, [p for p, _ in look], [c[k] for _, c in look]) for k in range(3)], -1)
+    a = blur(strong, .9) * 1.7 + (blur(strong, 4) * .9 + blur(strong, 14) * .5) * glow
+    a *= 1 - np.clip((yy - 520) / 90, 0, 1)  # dark behind the time
+    a *= np.clip((474 - np.hypot(xx - S / 2, yy - S / 2)) / 40, 0, 1)
+    return Image.fromarray((colour * a[..., None] * light).clip(0, 255).astype(np.uint8))
 
 
 def icon(im):
-    im = im.crop((560, 800, 1360, 1600)).resize((260, 260), Image.LANCZOS)
+    im = im.crop((250, 130, 690, 570)).resize((260, 260), Image.LANCZOS)
     m = Image.new("L", im.size)
     ImageDraw.Draw(m).ellipse([0, 0, 259, 259], fill=255)
     out = Image.new("RGB", im.size)
@@ -65,17 +87,18 @@ def icon(im):
 
 
 if __name__ == "__main__":
-    heights = strips()
-    pictures = {name: draw(heights, look) for name, look in LOOKS.items()}
-    pictures["asleep"] = draw(heights, LOOKS["dawn"], every=3, light=.45)
-    icon(pictures["dawn"])
+    land = ground()
+    ridges = gathered(-land)
+    pictures = {name: draw(land, ridges, look) for name, look in LOOKS.items()}
+    pictures["asleep"] = draw(land, ridges, LOOKS["dawn"], 6.2, 0, .55)
+    icon(pictures["dusk"])
     for n in bake.SIZES:
         for d in ("drawables", "fonts"):
             (OUT / f"{n}/{d}").mkdir(parents=True, exist_ok=True)
         for name, im in pictures.items():
             im.resize((n, n), Image.LANCZOS).save(OUT / f"{n}/drawables/{name}.png", optimize=True)
     words = "".join(chr(c) for c in range(32, 127))
-    bake.fonts(OUT, "time", "Jost[wght]", 105, "0123456789:", weight=250)
-    bake.fonts(OUT, "time_thin", "Jost[wght]", 105, "0123456789:", weight=200)
-    bake.fonts(OUT, "date", "Jost[wght]", 18, words, weight=400, apart=3)
-    bake.fonts(OUT, "words", "Jost[wght]", 17, words, weight=450, apart=1)
+    bake.fonts(OUT, "time", "Jost[wght]", 95, "0123456789:", weight=250)
+    bake.fonts(OUT, "time_thin", "Jost[wght]", 95, "0123456789:", weight=200)
+    bake.fonts(OUT, "date", "Jost[wght]", 17, words, weight=450, apart=3)
+    bake.fonts(OUT, "words", "Jost[wght]", 16, words, weight=450, apart=1)
