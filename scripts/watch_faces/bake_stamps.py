@@ -58,18 +58,18 @@ def postmark():
     im = Image.new("L", (S * 2, S * 2))
     d = ImageDraw.Draw(im)
     cx, cy = RING[0] * 2, RING[1] * 2
-    for r in (172, 122):
+    for r in (184, 136):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=7)
     f = ImageFont.truetype(str(bake.FONTS / "Jost[wght].ttf"), 40)
     f.set_variation_by_axes([700])
     for words, top in (("MASTERTON", 1), ("N.Z.", -1)):
         for i, c in enumerate(words):
-            a = (i - (len(words) - 1) / 2) * .235
+            a = (i - (len(words) - 1) / 2) * .22
             one = Image.new("L", (80, 80))
             ImageDraw.Draw(one).text((40, 40), c, font=f, fill=255, anchor="mm")
-            im.paste(255, (int(cx + 147 * math.sin(a)) - 40, int(cy - 147 * math.cos(a) * top) - 40), one.rotate(-math.degrees(a) * top, Image.BICUBIC))
+            im.paste(255, (int(cx + 160 * math.sin(a)) - 40, int(cy - 160 * math.cos(a) * top) - 40), one.rotate(-math.degrees(a) * top, Image.BICUBIC))
     for i in range(4):
-        d.line([(x, cy - 40 + i * 42 + 11 * math.sin(x / 34)) for x in range(cx - 420, cx - 180, 6)], fill=255, width=6)
+        d.line([(x, cy - 40 + i * 42 + 11 * math.sin(x / 34)) for x in range(cx - 430, cx - 192, 6)], fill=255, width=6)
     worn = np.clip(.86 + .16 * noise(S, S, 2, 2, 12) + .1 * noise(S, S, 14, 14, 13), .35, .95)
     return np.asarray(im.resize((S, S), Image.LANCZOS)).astype(float) / 255 * worn
 
@@ -105,7 +105,7 @@ def whole(hut, ink, table, mark):
     shade.paste(p.getchannel("A"), (x + 7, y + 12))
     im = Image.composite(Image.new("RGB", (S, S)), im, shade.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * .62)))
     im.paste(p, (x, y), p)
-    near = np.clip((92 - np.hypot(xx - RING[0], yy - RING[1])) / 14, 0, 1)[..., None] * .62  # paler, so that the date can be read
+    near = np.clip((98 - np.hypot(xx - RING[0], yy - RING[1])) / 14, 0, 1)[..., None] * .62  # paler, so that the date can be read
     a = arr(im) * (1 - near) + np.array(PAPER) * near
     return pic(a * (1 - mark[..., None]) + np.array(MARK) * mark[..., None])
 
@@ -136,4 +136,4 @@ if __name__ == "__main__":
         if hut == "kime-hut":
             icon("stamps", im, (180, 110, 660, 590))
     fonts("stamps", size=88, weight=300)
-    bake.fonts(bake.FACES / "stamps/sizes", "mark", "Jost[wght]", 17, "".join(chr(c) for c in range(32, 127)), weight=700)
+    bake.fonts(bake.FACES / "stamps/sizes", "mark", "Jost[wght]", 14, "".join(chr(c) for c in range(32, 127)), weight=700)

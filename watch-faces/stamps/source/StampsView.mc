@@ -56,8 +56,8 @@ class StampsView extends WatchUi.WatchFace {
         var date = Gregorian.info(new Time.Moment(now), Time.FORMAT_MEDIUM);
         var mark = _markFont as FontResource;
         Readings.paint(dc, 0x18181E);
-        dc.drawText(Fit.px(318), Fit.px(89), mark, date.day_of_week.toString().toUpper(), MIDDLE);
-        dc.drawText(Fit.px(318), Fit.px(107), mark, date.day + " " + date.month.toString().toUpper(), MIDDLE);
+        dc.drawText(Fit.px(318), Fit.px(90), mark, date.day_of_week.toString().toUpper(), MIDDLE);
+        dc.drawText(Fit.px(318), Fit.px(105), mark, date.day + " " + date.month.toString().toUpper(), MIDDLE);
         Readings.paint(dc, 0xFAF2E0);
         dc.drawText(_middle, Fit.px(343), _timeFont as FontResource, Readings.clock(), MIDDLE);
         Readings.drawBeatsAndCharge(dc, _middle, Fit.px(406), _wordsFont as FontResource, 0xECE2CE, 0xECE2CE);
