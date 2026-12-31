@@ -88,7 +88,7 @@ export function createDips({ esc, plural, metres, when, huts, ui, look, tramps, 
     return `<button class="back" data-dips>All hot springs and swimming spots</button><h2>${esc(title(d))}</h2>
       <div class="figs"><div><b>${d.hot ? 'Hot' : 'Cold'}</b><span>${d.hot ? 'spring' : 'water'}</span></div>${d.alt === null ? '' : `<div><b>${metres(d.alt)}</b><span>altitude</span></div>`}${d.track ? `<div><b>${far(d.track.m)}</b><span>to a track</span></div>` : ''}</div>
       ${d.about ? `<p>${esc(d.about)}</p>` : ''}
-      ${d.lawa ? `<p class="access"><b>Is the water clean today?</b> ${esc(d.lawa.council)} tests the water here, but this site does not have the results, and some tested places are often unsafe. <a href="${esc(d.lawa.link)}" target="_blank" rel="noopener">${d.lawa.link.endsWith('/swimsite') ? 'See its page on LAWA' : 'Look it up on LAWA'}</a> before you swim. It needs a connection.</p>` : ''}
+      ${d.lawa ? `<p class="access"><b>Is the water clean today?</b> ${esc(d.lawa.council)} tests the water here, but this site does not have the results, and some tested places are often unsafe. <a href="${esc(d.lawa.link)}" target="_blank" rel="noopener">${d.lawa.link.endsWith('/explore-data/swimming') ? 'Look it up on LAWA' : 'See its page on LAWA'}</a> before you swim. It needs a connection.</p>` : ''}
       ${d.hot && !d.soak ? '<p class="access"><b>Nothing here says you can bathe in it.</b> It may be scalding, tiny, or on private or Māori land.</p>' : ''}
       <p class="access"><b>Before you get in.</b> ${careOf(d)}</p>
       ${d.link ? `<p><a href="${esc(d.link)}" target="_blank" rel="noopener">DOC's page</a> has the latest on this place.</p>` : ''}

@@ -10,7 +10,7 @@ The file holds:
   same    the spots that dips.json already has, { its id: [kind, council, link] }
 Never add water quality results: LAWA said yes to names, places, types and links, with credit to LAWA and the council.
 Spots not tested in the last two summers of the file are left out. scripts/lawa.json says which of Auckland's river and lake sites are for swimming (the rest are tested for other reasons), mends names,
-and names Northland's spots, which LAWA's file gives only as numbers, from the nearest place, river or lake on LINZ's maps.
+and names Northland's spots, which LAWA's file gives only as numbers, from LAWA's pages, or the nearest place, river or lake on LINZ's maps.
 Data: Land, Air, Water Aotearoa (LAWA) and its partner agencies, with LAWA's permission. CC BY 4.0 except where it says otherwise.
 """
 import json
