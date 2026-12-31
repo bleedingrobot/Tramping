@@ -9,6 +9,12 @@ Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pr
 - **Tararua Lines** (`lines/`): every real ridge of the range seen from above, as a glowing web whose colours follow the sun.
 - **Tararua Ink** (`ink/`): the skyline in brush and ink on paper, with a red sun that crosses the sky. The paper is dark at night.
 - **Tararua Bush** (`bush/`): a photo of a small waterfall on the Barra Track, in light that follows the sun, with hands.
+- **Tararua Woodblock** (`woodblock/`): a made-up hut under the real tops, as a Japanese-style print. Its windows are lit at dawn, dusk and night.
+- **Tararua Stained Glass** (`glass/`): made-up peaks and a sun in coloured glass and lead.
+- **Tararua Goblin Forest** (`goblin/`): made-up twisted, mossy beech trees, with glow-worms at night and with the wrist down.
+- **Tararua Hut Stamps** (`stamps/`): the site's own hut paintings as postage stamps, one of ten huts each day, with the date in the postmark.
+
+Woodblock, Stained Glass and Goblin Forest share one view, `shared/painted/PaintedView.mc`. A new face that is one picture for each part of the day needs only its pictures, fonts and the heights of its words.
 - **Tararua Paper** (`paper/`): the hills around Mitre as layers of cut paper, one for each 95 m of height, with hands. Green by day, plum and apricot around sunrise and sunset, blue by night.
 - **Tararua Paper Digital** (`paper-digital/`): the same cut paper around Mount Hector, with the time as big numbers of cream paper laid on top. Their soft shadow is a font of its own.
 - **Tararua Light** (`light/`): real photos that change with the sun. Blue ridges at dawn and by night, Mitre Peak by day with the time standing behind the summit, and Kāpiti Island at sunset.
@@ -27,4 +33,4 @@ To build one, see `watch/README.md` for the SDK and key:
 
 The app ids in the manifests and the signing key must stay the same, or updates won't reach people who have the face.
 
-Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Stars: Hipparcos, by way of d3-celestial (BSD 3-Clause, © 2015 Olaf Frohn). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby and Jost by Owen Earl, SIL Open Font License. Photos in Light: "Tararuas", "Mitre Peak - Tararua Range" and "Kāpiti Island" by [Geoff McKay](https://www.flickr.com/people/129472387@N07), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped, recoloured and darkened, with more sky added above Mitre. Photo in Bush: "Barra Track Mini-Waterfall", also by Geoff McKay, CC BY 2.0, cropped, recoloured and darkened.
+Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Stars: Hipparcos, by way of d3-celestial (BSD 3-Clause, © 2015 Olaf Frohn). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby and Jost by Owen Earl, Shippori Mincho by FONTDASU and Cormorant Garamond by Catharsis Fonts, SIL Open Font License. Photos in Light: "Tararuas", "Mitre Peak - Tararua Range" and "Kāpiti Island" by [Geoff McKay](https://www.flickr.com/people/129472387@N07), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped, recoloured and darkened, with more sky added above Mitre. Photo in Bush: "Barra Track Mini-Waterfall", also by Geoff McKay, CC BY 2.0, cropped, recoloured and darkened.
