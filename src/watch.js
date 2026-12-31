@@ -16,11 +16,11 @@ export function createWatch({ esc, plural, account, call, make, choices, toast }
 
   function inner() {
     if (account.email !== owner) { owner = account.email; linked = null; routes = []; trouble = ''; }
-    if (!account.email) return '<p>With the Hut Tracker watch app, a plan can go straight to a fēnix 9. Sign in from Settings to use it.</p>';
+    if (!account.email) return '<p>With the Hut Tracker watch app, a plan can go straight to a recent Garmin watch. Sign in from Settings to use it.</p>';
     const note = trouble ? `<div class="msg" role="alert"><p>${esc(trouble)}</p></div>` : '';
     if (busy) return `<p role="status">${esc(busy)}</p>`;
     if (linked === null) return note || '<p role="status">Checking for your watch…</p>';
-    if (!linked) return `${note}<p>With the Hut Tracker app on a fēnix 9, plans go to the watch with no file to move. The app is a private test for now.</p>
+    if (!linked) return `${note}<p>With the Hut Tracker app on a recent Garmin watch, plans go to it with no file to move. The app is a private test for now.</p>
       <ol><li>Open Hut Tracker on the watch, with your phone nearby. It shows a code.</li><li>Type the code here.</li></ol>
       <form id="watchcode"><label for="wcode">Code on the watch</label><input id="wcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" required><button class="go">Link the watch</button></form>`;
     const has = new Set(routes.map((r) => r.id));

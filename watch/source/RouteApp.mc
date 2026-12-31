@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.PersistedContent;
 import Toybox.System;
 import Toybox.Timer;
@@ -58,8 +59,36 @@ class WordsView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_SMALL, _words,
+        var fonts = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+        var size = 0;
+        while (size < fonts.size() - 1 && !fits(dc, fonts[size])) {
+            size++;
+        }
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, fonts[size], _words,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    //! Whether every line is inside the screen, which is narrower at the top and bottom when it is round.
+    private function fits(dc as Dc, font as Graphics.FontDefinition) as Boolean {
+        var radius = dc.getWidth() / 2, high = dc.getFontHeight(font);
+        var square = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE;
+        var top = -dc.getTextDimensions(_words, font)[1] / 2; // from the middle of the screen
+        var rest = _words as String?;
+        while (rest != null) {
+            var end = rest.find("\n");
+            var line = (end == null ? rest : rest.substring(0, end)) as String;
+            var off = top.abs() > (top + high).abs() ? top.abs() : (top + high).abs(); // the edge of the line furthest from the middle
+            if (off > dc.getHeight() / 2) {
+                return false;
+            }
+            var room = square ? radius : (off < radius ? Math.sqrt(radius * radius - off * off) : 0);
+            if (line.length() > 0 && dc.getTextWidthInPixels(line, font) / 2 > room) {
+                return false;
+            }
+            rest = end == null ? null : rest.substring(end + 1, rest.length());
+            top += high;
+        }
+        return true;
     }
 
     function say(words as String) as Void {
