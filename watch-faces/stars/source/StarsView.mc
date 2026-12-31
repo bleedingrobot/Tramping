@@ -68,7 +68,7 @@ class StarsView extends WatchUi.WatchFace {
         dc.drawBitmap(0, 0, sky(now));
         Readings.paint(dc, Graphics.COLOR_WHITE);
         dc.drawText(_middle, Fit.px(378), _timeFont as FontResource, Readings.clock(), MIDDLE);
-        Readings.paint(dc, 0xB4C2D6);
+        Readings.paint(dc, 0xD0DAEA);
         dc.drawText(_middle, Fit.px(417), _dateFont as FontResource, Readings.date(now).toUpper(), MIDDLE);
         Readings.drawBeatsAndCharge(dc, _middle, Fit.px(440), _wordsFont as FontResource, 0xDCE4F0, 0xDCE4F0);
     }
@@ -86,7 +86,7 @@ class StarsView extends WatchUi.WatchFace {
             var id = look(now);
             dc.drawBitmap(0, 0, picture(id));
             drawStars(dc, now, 0, 0, id == Rez.Drawables.Night ? ALL : BRIGHTER);
-            dc.drawBitmap(0, 0, WatchUi.loadResource(Rez.Drawables.Hills) as BitmapResource);
+            dc.drawBitmap(0, 0, WatchUi.loadResource(id == Rez.Drawables.Day ? Rez.Drawables.HillsDay : Rez.Drawables.Hills) as BitmapResource);
             _skyMinute = minute;
         }
         return _sky as BufferedBitmap;

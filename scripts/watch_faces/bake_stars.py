@@ -23,7 +23,7 @@ SPREAD = 4.15
 SKIES = {
     "night": [(0, (4, 8, 22)), (.3, (6, 14, 34)), (.62, (16, 38, 70))],
     "twilight": [(0, (10, 16, 46)), (.25, (30, 38, 84)), (.42, (104, 66, 104)), (.56, (214, 112, 84)), (.64, (248, 176, 104))],
-    "day": [(0, (8, 32, 72)), (.3, (18, 62, 112)), (.62, (72, 128, 164))],
+    "day": [(0, (3, 14, 40)), (.28, (8, 40, 84)), (.48, (34, 92, 134)), (.62, (146, 186, 196))],
 }
 
 
@@ -39,13 +39,15 @@ def stars():
     return out[::-1]  # the brightest last, on top
 
 
+HILLS = {"hills": ((3, 4, 8), (22, 34, 54)), "hills_day": ((5, 22, 34), (92, 136, 156))}  # near and far, by night and by day
+
+
 def hills():
     ridge.LAT, ridge.LON = -40.7165, 175.4660
     hit, dist, *_ = ridge.scene(c=181, half=15, ex=2.0, horizon=640, d0=1200)
     far = (1 - np.exp(-(dist - 1500) / 9000)).clip(0, 1)[..., None]
-    land = np.array([3, 4, 8.]) * (1 - far) + np.array([22, 34, 54.]) * far
     solid = blur(hit.astype(float), .8)
-    return hit, np.dstack([land, solid * 255])
+    return hit, {name: np.dstack([np.array(near, float) * (1 - far) + np.array(off, float) * far, solid * 255]) for name, (near, off) in HILLS.items()}
 
 
 def fitted(a, n):
@@ -88,11 +90,12 @@ if __name__ == "__main__":
     d.line([(x, float(y)) for x, y in enumerate(blur(top.astype(float), 1))], fill=(56, 78, 104, 255), width=3, joint="curve")
     at = np.arange(S) / S
     skies = {name: np.repeat(np.stack([np.interp(at, [p for p, _ in look], [c[k] for _, c in look]) for k in range(3)], -1)[:, None], S, 1) for name, look in SKIES.items()}
-    icon(skies["night"], land, points)
+    icon(skies["night"], land["hills"], points)
     for n in bake.SIZES:
         for d in ("drawables", "fonts"):
             (OUT / f"{n}/{d}").mkdir(parents=True, exist_ok=True)
-        cut(fitted(land, n)).save(OUT / f"{n}/drawables/hills.png", optimize=True)
+        for name, a in land.items():
+            cut(fitted(a, n)).save(OUT / f"{n}/drawables/{name}.png", optimize=True)
         cut(fitted(np.asarray(line).astype(float), n)).save(OUT / f"{n}/drawables/asleep.png", optimize=True)
         for name, sky in skies.items():
             bake.grain(Image.fromarray(sky.astype(np.uint8)).resize((n, n), Image.LANCZOS)).save(OUT / f"{n}/drawables/{name}.png", optimize=True)
