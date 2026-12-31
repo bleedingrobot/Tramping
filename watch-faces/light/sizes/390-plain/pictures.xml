@@ -1,0 +1,5 @@
+<resources>
+  <drawables>
+    <bitmap id="Peak" filename="drawables/peak.png" dithering="none"/>
+  </drawables>
+</resources>

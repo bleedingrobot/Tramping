@@ -10,7 +10,7 @@ import pathlib
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from ridge import S, SC, fore, paint, scene
 
@@ -97,9 +97,9 @@ def asleep(hit):
     print("asleep picture starts at y", top)
 
 
-def lights():
-    """The sun, and seven shapes of the moon as they look from the south: it fills from the left."""
-    n = 72
+def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246), behind=None):
+    """The sun, and seven shapes of the moon as they look from the south: it fills from the left. Pictures n across, holding discs of these radii.
+    Behind is the usual sky by day and by night, which smooths the edges on watches that can't blend."""
     k = 8
     def glow(name, shape, tint, soft, strength):
         big = shape.resize((n * k, n * k))
@@ -110,16 +110,21 @@ def lights():
         for s in SIZES:
             m = round(n * s / FULL / 2) * 2
             light = Image.fromarray(out.astype(np.uint8), "RGBA").resize((m, m), Image.LANCZOS)
-            light.save(OUT / f"{s}/drawables/{name}.png")
+            light.save(folder / f"{s}/drawables/{name}.png")
             if s in PLAIN:
+                (folder / f"{s}-plain/drawables").mkdir(parents=True, exist_ok=True)
                 a = np.full((m, m, 4), (*tint, 0), np.uint8)
-                a[..., 3] = (np.asarray(shape.resize((m, m), Image.LANCZOS)) > 127) * 255
-                Image.fromarray(a).save(OUT / f"{s}-plain/drawables/{name}.png", optimize=True)
-    c, r = n * k / 2, 15 * k
+                cover = np.asarray(shape.resize((m, m), Image.LANCZOS)) / 255
+                a[..., 3] = (cover > (.12 if behind else .5)) * 255
+                if behind:
+                    sky = np.array(behind[name != "sun"], float)
+                    a[..., :3] = sky + (np.array(tint) - sky) * cover[..., None]
+                Image.fromarray(a).save(folder / f"{s}-plain/drawables/{name}.png", optimize=True)
+    c, r = n * k / 2, sun * k
     disc = Image.new("L", (n * k, n * k))
     ImageDraw.Draw(disc).ellipse([c - r, c - r, c + r, c + r], fill=255)
-    glow("sun", disc, (255, 219, 150), 8, .9)
-    r = 13 * k
+    glow("sun", disc, sun_tint, 8, .9)
+    r = moon * k
     yy, xx = np.mgrid[0:n * k, 0:n * k] + .5
     u, v = (xx - c) / r, (yy - c) / r
     inside = u * u + v * v < 1
@@ -130,7 +135,7 @@ def lights():
         lit = inside & ((u < -bend) if phase < .5 else (u > bend))
         if phase == .5:
             lit = inside
-        glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45)
+        glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), moon_tint, 5, .45)
 
 
 def fonts(folder, name, file, size, chars, sizes=SIZES, **how):
@@ -138,17 +143,19 @@ def fonts(folder, name, file, size, chars, sizes=SIZES, **how):
         font(folder / f"{n}/fonts", name, file, round(size * n / FULL), chars, **how)
 
 
-def font(out, name, file, size, chars, weight=None, apart=0):
-    """One font in the BMFont form that Garmin's compiler reads, with its letters set apart by some pixels."""
+def font(out, name, file, size, chars, weight=None, apart=0, shadow=False):
+    """One font in the BMFont form that Garmin's compiler reads, with its letters set apart by some pixels. A shadow font
+    holds only the soft shadow that each letter of cut paper throws down and to the right."""
     f = ImageFont.truetype(str(FONTS / f"{file}.ttf"), size)
     if weight:
         f.set_variation_by_axes([weight])
     up, down = f.getmetrics()
     x = y = row = 0
-    wide = 512
+    wide = 1024 if shadow else 512
+    room = round(size * .14) if shadow else 0  # for the shadow to spread into
     cells = []
     for ch in chars:
-        l, t, r, b = f.getbbox(ch, anchor="ls")
+        l, t, r, b = (v + k * room for v, k in zip(f.getbbox(ch, anchor="ls"), (-1, -1, 1, 1)))
         w, h = max(1, r - l), max(1, b - t)
         if x + w + 2 > wide:
             x, y, row = 0, y + row + 2, 0
@@ -160,7 +167,13 @@ def font(out, name, file, size, chars, weight=None, apart=0):
              f"common lineHeight={up + down} base={up} scaleW={wide} scaleH={sheet.height} pages=1 packed=0 alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4",
              f'page id=0 file="{name}.png"', f"chars count={len(cells)}"]
     for ch, x, y, w, h, l, t, adv, raw in cells:
-        d.text((x - l, y - raw), ch, font=f, fill=255, anchor="ls")
+        if shadow:
+            cell = Image.new("L", (w, h))
+            ImageDraw.Draw(cell).text((-l, -raw), ch, font=f, fill=255, anchor="ls")
+            soft = lambda part: np.asarray(ImageChops.offset(cell, round(size * part * .7), round(size * part)).filter(ImageFilter.GaussianBlur(size * part * .7))).astype(float)
+            sheet.paste(Image.fromarray((soft(.045) * .62 + soft(.014) * .5).clip(0, 205).astype(np.uint8)), (x, y))
+        else:
+            d.text((x - l, y - raw), ch, font=f, fill=255, anchor="ls")
         lines.append(f"char id={ord(ch)} x={x} y={y} width={w} height={h} xoffset={l} yoffset={t} xadvance={adv} page=0 chnl=15")
     sheet.save(out / f"{name}.png", optimize=True)
     (out / f"{name}.fnt").write_text("\n".join(lines) + "\n")

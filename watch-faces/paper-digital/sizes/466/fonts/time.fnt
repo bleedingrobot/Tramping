@@ -1,0 +1,15 @@
+info face="time" size=144 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0
+common lineHeight=209 base=155 scaleW=512 scaleH=214 pages=1 packed=0 alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4
+page id=0 file="time.png"
+chars count=11
+char id=48 x=0 y=0 width=93 height=105 xoffset=0 yoffset=52 xadvance=93 page=0 chnl=15
+char id=49 x=95 y=0 width=71 height=103 xoffset=0 yoffset=52 xadvance=71 page=0 chnl=15
+char id=50 x=168 y=0 width=91 height=103 xoffset=0 yoffset=52 xadvance=91 page=0 chnl=15
+char id=51 x=261 y=0 width=86 height=105 xoffset=0 yoffset=52 xadvance=86 page=0 chnl=15
+char id=52 x=349 y=0 width=95 height=102 xoffset=0 yoffset=53 xadvance=95 page=0 chnl=15
+char id=53 x=0 y=107 width=89 height=103 xoffset=0 yoffset=54 xadvance=89 page=0 chnl=15
+char id=54 x=91 y=107 width=92 height=103 xoffset=0 yoffset=54 xadvance=92 page=0 chnl=15
+char id=55 x=185 y=107 width=83 height=101 xoffset=0 yoffset=54 xadvance=83 page=0 chnl=15
+char id=56 x=270 y=107 width=87 height=106 xoffset=0 yoffset=51 xadvance=87 page=0 chnl=15
+char id=57 x=359 y=107 width=92 height=104 xoffset=0 yoffset=51 xadvance=92 page=0 chnl=15
+char id=58 x=453 y=107 width=45 height=77 xoffset=0 yoffset=81 xadvance=45 page=0 chnl=15

@@ -1,0 +1,9 @@
+<resources>
+  <strings>
+    <string id="AppName">Tararua Stars</string>
+  </strings>
+  <drawables>
+    <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
+  </drawables>
+  <jsonData id="Stars" filename="stars.json"/>
+</resources>

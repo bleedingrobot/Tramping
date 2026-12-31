@@ -1,0 +1,14 @@
+<resources>
+  <drawables>
+    <bitmap id="Day" filename="drawables/day.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Golden" filename="drawables/golden.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Night" filename="drawables/night.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Asleep" filename="drawables/asleep.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="WordsFont" filename="fonts/words.fnt" antialias="true"/>
+    <font id="TimeFont" filename="fonts/time.fnt" antialias="true"/>
+    <font id="ShadowFont" filename="fonts/time_shadow.fnt" antialias="true"/>
+    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
+  </fonts>
+</resources>
