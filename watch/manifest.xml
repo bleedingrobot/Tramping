@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-  <iq:application entry="RouteApp" id="ffc83cf012784054b55164bfc96cd774" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0" name="@Strings.AppName" type="watch-app" version="0.2.0">
+  <iq:application entry="RouteApp" id="ffc83cf012784054b55164bfc96cd774" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0" name="@Strings.AppName" type="watch-app" version="0.3.0">
     <iq:products>
+      <iq:product id="fr265"/>
       <iq:product id="fenix943mm"/>
       <iq:product id="fenix947mm"/>
       <iq:product id="fenix9pro43mm"/>
