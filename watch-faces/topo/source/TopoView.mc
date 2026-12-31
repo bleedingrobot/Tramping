@@ -156,18 +156,6 @@ class TopoView extends WatchUi.WatchFace {
         return _map as BitmapResource;
     }
 
-    //! A hand's outline, fitted to the screen, turned by an angle and moved across and down.
-    private function turned(shape as Array<[Numeric, Numeric]>, angle as Double, x as Number, y as Number) as Array<Graphics.Point2D> {
-        var s = Math.sin(angle) * Fit.size();
-        var c = Math.cos(angle) * Fit.size();
-        var out = [] as Array<Graphics.Point2D>;
-        for (var i = 0; i < shape.size(); i++) {
-            var p = shape[i];
-            out.add([x + p[0] * c + p[1] * s, y + p[0] * s - p[1] * c]);
-        }
-        return out;
-    }
-
     private function hourShape() as Array<[Numeric, Numeric]> {
         return [[-7, -24], [7, -24], [10, 84], [0, 122], [-10, 84]];
     }
@@ -176,28 +164,20 @@ class TopoView extends WatchUi.WatchFace {
         return [[-5, -28], [5, -28], [6.5, 150], [0, 194], [-6.5, 150]];
     }
 
-    private function angles() as [Double, Double] {
-        var t = System.getClockTime();
-        return [Math.PI * (t.hour % 12 * 60 + t.min) / 360.0d, Math.PI * t.min / 30.0d];
-    }
-
     private function drawHands(dc as Dc) as Void {
-        var turn = angles();
+        var turn = Hands.angles();
         var shapes = [hourShape(), minuteShape()];
-        if (dc has :setFill) { // a soft shadow, where the watch can draw one
-            dc.setFill(Graphics.createColor(100, 0, 0, 0));
-            for (var i = 0; i < 2; i++) {
-                dc.fillPolygon(turned(shapes[i], turn[i], _middle + 4, _middle + 6));
-            }
+        for (var i = 0; i < 2; i++) {
+            Hands.shadow(dc, Hands.turned(shapes[i], turn[i], _middle + 4, _middle + 6));
         }
         for (var i = 0; i < 2; i++) {
-            var hand = turned(shapes[i], turn[i], _middle, _middle);
+            var hand = Hands.turned(shapes[i], turn[i], _middle, _middle);
             Readings.paint(dc, _accent);
             dc.fillPolygon(hand);
             Readings.paint(dc, 0x3C1606);
             dc.setPenWidth(2);
-            outline(dc, hand);
-            var stripe = turned(i == 0 ? [[0, 30], [0, 82]] : [[0, 40], [0, 146]], turn[i], _middle, _middle);
+            Hands.outline(dc, hand);
+            var stripe = Hands.turned(i == 0 ? [[0, 30], [0, 82]] : [[0, 40], [0, 146]], turn[i], _middle, _middle);
             Readings.paint(dc, 0xFFF0DC);
             dc.setPenWidth(3);
             dc.drawLine(stripe[0][0], stripe[0][1], stripe[1][0], stripe[1][1]);
@@ -208,25 +188,17 @@ class TopoView extends WatchUi.WatchFace {
         dc.fillCircle(_middle, _middle, Fit.px(10));
     }
 
-    private function outline(dc as Dc, points as Array<Graphics.Point2D>) as Void {
-        for (var i = 0; i < points.size(); i++) {
-            var a = points[i];
-            var b = points[(i + 1) % points.size()];
-            dc.drawLine(a[0], a[1], b[0], b[1]);
-        }
-    }
-
     //! Wrist down: black but for the time and the hut's name, moved a little each minute to look after the screen.
     private function drawAsleep(dc as Dc) as Void {
         var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
         var x = _middle + shift[0];
         var y = _middle + shift[1];
         if (_hands) {
-            var turn = angles();
+            var turn = Hands.angles();
             Readings.paint(dc, _accent);
             dc.setPenWidth(2);
-            outline(dc, turned(hourShape(), turn[0], x, y));
-            outline(dc, turned(minuteShape(), turn[1], x, y));
+            Hands.outline(dc, Hands.turned(hourShape(), turn[0], x, y));
+            Hands.outline(dc, Hands.turned(minuteShape(), turn[1], x, y));
         } else {
             Readings.paint(dc, 0xC8C8C8);
             dc.drawText(x, y - Fit.px(20), _thinFont as FontResource, Readings.clock(), MIDDLE);
