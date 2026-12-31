@@ -13,6 +13,7 @@ class PaperView extends WatchUi.WatchFace {
     private const SHIFTS = [[0, 0], [8, 6], [-8, -6], [5, -10], [-5, 10]];
 
     private var _middle as Number = Fit.px(233);
+    private var _wordsX as Number = Fit.px(255); // the middle of the words, over the dark valley
     private var _font as FontResource?;
     private var _picture as BitmapResource?;
     private var _pictureId as ResourceId?;
@@ -41,7 +42,7 @@ class PaperView extends WatchUi.WatchFace {
     private function drawAwake(dc as Dc, now as Number) as Void {
         dc.drawBitmap(0, 0, picture(light(now)));
         var middle = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        drawWords(dc, _middle, Fit.px(320), Readings.date(now), middle);
+        drawWords(dc, _wordsX, Fit.px(320), Readings.date(now), middle);
         drawBeatsAndCharge(dc);
         drawHands(dc);
     }
@@ -84,12 +85,14 @@ class PaperView extends WatchUi.WatchFace {
         var font = _font as FontResource;
         var beats = Readings.heartRate();
         var charge = Readings.battery();
-        var toBeats = Fit.px(24);
-        var toCharge = toBeats + dc.getTextWidthInPixels(beats, font) + Fit.px(16);
-        var x = _middle - (toCharge + dc.getTextWidthInPixels(charge, font)) / 2;
+        var toBeats = Fit.px(26);
+        var toBattery = toBeats + dc.getTextWidthInPixels(beats, font) + Fit.px(16);
+        var toCharge = toBattery + Fit.px(35);
+        var x = _wordsX - (toCharge + dc.getTextWidthInPixels(charge, font)) / 2;
         var y = Fit.px(346);
         Readings.drawHeart(dc, x, y - Fit.px(8));
         drawWords(dc, x + toBeats, y, beats, left);
+        Readings.drawBattery(dc, x + toBattery, y - Fit.px(6));
         drawWords(dc, x + toCharge, y, charge, left);
     }
 

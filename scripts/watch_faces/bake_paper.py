@@ -52,12 +52,13 @@ def paper(e, look):
         im = im * (1 - m[..., None]) + face * m[..., None]
     # a soft shade behind the words, which PaperView.mc draws here
     yy, xx = np.mgrid[0:S, 0:S]
-    shade = .5 * np.exp(-(np.abs((xx - 466) / 150) ** 3 + np.abs((yy - 666) / 62) ** 3))
+    shade = .58 * np.exp(-(np.abs((xx - 510) / 195) ** 3 + np.abs((yy - 666) / 62) ** 3))
     im = Image.fromarray((im * (1 - shade[..., None])).clip(0, 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
     for q in range(60):
         t, big = math.radians(q * 6), q % 5 == 0
-        d.line([(466 + math.sin(t) * k, 466 - math.cos(t) * k) for k in (418 if big else 434, 446)], fill=INK, width=5 if big else 2)
+        for off, colour in ((2, (22, 30, 30)), (0, INK)):  # a dark edge below keeps the marks clear of pale paper
+            d.line([(466 + off + math.sin(t) * k, 466 + off - math.cos(t) * k) for k in (418 if big else 430, 446)], fill=colour, width=5 if big else 3)
     return im
 
 
