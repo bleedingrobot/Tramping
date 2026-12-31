@@ -56,4 +56,22 @@ module Sun {
         var months = (now - 947182440).toDouble() / (29.530589d * DAY); // since the new moon of 6 January 2000
         return months - Math.floor(months);
     }
+
+    //! Which of eight shapes the moon has, from 0 for a new moon to 4 for a full one.
+    function moonShape(now as Number) as Number {
+        return Math.round(moon(now) * 8).toNumber() % 8;
+    }
+
+    //! How far across the sky the moon is, from 0 to 1, or null when it is down or too new to see. It trails the sun by
+    //! its share of the month, so a full moon rises about sunset. This is near enough for a picture, but can be an hour
+    //! or two from the real moonrise.
+    function moonPart(now as Number, sun as [Number, Number]) as Float? {
+        if (moonShape(now) == 0) {
+            return null;
+        }
+        var noon = sun[0] + (sun[1] - sun[0]) / 2; // adding the two together is too big a number for the watch
+        var angle = (now - noon).toDouble() / DAY - moon(now); // turns past the moon's highest point
+        angle = angle - Math.round(angle);
+        return angle < -0.25 || angle > 0.25 ? null : (angle * 2 + 0.5).toFloat();
+    }
 }

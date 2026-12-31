@@ -85,7 +85,7 @@ class SkylineView extends WatchUi.WatchFace {
             var next = Sun.times(now + Sun.DAY, place[0], place[1]);
             drawValue(dc, 335, next == null ? "--" : Readings.howLong(next[0] - now), "to sunrise");
         }
-        drawBottom(dc);
+        Readings.drawBeatsAndCharge(dc, Fit.px(233), Fit.px(430), _labelFont as FontResource, Graphics.COLOR_WHITE, 0xB4B4B4);
     }
 
     //! Which picture suits the light.
@@ -126,27 +126,19 @@ class SkylineView extends WatchUi.WatchFace {
         dc.drawBitmap(Math.round(x).toNumber() - light.getWidth() / 2, Math.round(y).toNumber() - light.getHeight() / 2, light);
     }
 
-    //! The moon trails the sun by its share of the month, so a full moon rises about sunset. This is near enough for a
-    //! picture, but can be an hour or two from the real moonrise.
     private function drawMoon(dc as Dc, now as Number, sun as [Number, Number]) as Void {
-        var month = Sun.moon(now);
-        var shape = Math.round(month * 8).toNumber() % 8;
-        if (shape == 0) {
-            return; // a new moon can't be seen
-        }
-        var noon = sun[0] + (sun[1] - sun[0]) / 2; // adding the two together is too big a number for the watch
-        var angle = (now - noon).toDouble() / Sun.DAY - month; // turns past the moon's highest point
-        angle = angle - Math.round(angle);
-        if (angle < -0.25 || angle > 0.25) {
+        var part = Sun.moonPart(now, sun);
+        if (part == null) {
             return;
         }
+        var shape = Sun.moonShape(now);
         if (_moon == null || _moonShape != shape) {
             var shapes = [Rez.Drawables.Moon1, Rez.Drawables.Moon2, Rez.Drawables.Moon3, Rez.Drawables.Moon4,
                 Rez.Drawables.Moon5, Rez.Drawables.Moon6, Rez.Drawables.Moon7];
             _moon = WatchUi.loadResource(shapes[shape - 1]) as BitmapResource;
             _moonShape = shape;
         }
-        drawOnArc(dc, _moon as BitmapResource, (angle * 2 + 0.5).toFloat());
+        drawOnArc(dc, _moon as BitmapResource, part);
     }
 
     private function drawValue(dc as Dc, x as Number, value as String, label as String) as Void {
@@ -155,24 +147,5 @@ class SkylineView extends WatchUi.WatchFace {
         dc.drawText(Fit.px(x), Fit.px(366), _valueFont as FontResource, value, middle);
         dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
         dc.drawText(Fit.px(x), Fit.px(393), _labelFont as FontResource, label, middle);
-    }
-
-    //! The bottom line: heart rate and battery, centred together.
-    private function drawBottom(dc as Dc) as Void {
-        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        var font = _labelFont as FontResource;
-        var beats = Readings.heartRate();
-        var charge = Readings.battery();
-        var beatsWide = dc.getTextWidthInPixels(beats, font);
-        var toBeats = Fit.px(24);
-        var toBattery = toBeats + beatsWide + Fit.px(26);
-        var toCharge = toBattery + Fit.px(34);
-        var x = Fit.px(233) - (toCharge + dc.getTextWidthInPixels(charge, font)) / 2;
-        Readings.drawHeart(dc, x, Fit.px(422));
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + toBeats, Fit.px(430), font, beats, left);
-        Readings.drawBattery(dc, x + toBattery, Fit.px(424));
-        dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x + toCharge, Fit.px(430), font, charge, left);
     }
 }

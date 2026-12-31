@@ -97,9 +97,8 @@ def asleep(hit):
     print("asleep picture starts at y", top)
 
 
-def lights():
-    """The sun, and seven shapes of the moon as they look from the south: it fills from the left."""
-    n = 72
+def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246)):
+    """The sun, and seven shapes of the moon as they look from the south: it fills from the left. Pictures n across, holding discs of these radii."""
     k = 8
     def glow(name, shape, tint, soft, strength):
         big = shape.resize((n * k, n * k))
@@ -110,16 +109,17 @@ def lights():
         for s in SIZES:
             m = round(n * s / FULL / 2) * 2
             light = Image.fromarray(out.astype(np.uint8), "RGBA").resize((m, m), Image.LANCZOS)
-            light.save(OUT / f"{s}/drawables/{name}.png")
+            light.save(folder / f"{s}/drawables/{name}.png")
             if s in PLAIN:
+                (folder / f"{s}-plain/drawables").mkdir(parents=True, exist_ok=True)
                 a = np.full((m, m, 4), (*tint, 0), np.uint8)
                 a[..., 3] = (np.asarray(shape.resize((m, m), Image.LANCZOS)) > 127) * 255
-                Image.fromarray(a).save(OUT / f"{s}-plain/drawables/{name}.png", optimize=True)
-    c, r = n * k / 2, 15 * k
+                Image.fromarray(a).save(folder / f"{s}-plain/drawables/{name}.png", optimize=True)
+    c, r = n * k / 2, sun * k
     disc = Image.new("L", (n * k, n * k))
     ImageDraw.Draw(disc).ellipse([c - r, c - r, c + r, c + r], fill=255)
-    glow("sun", disc, (255, 219, 150), 8, .9)
-    r = 13 * k
+    glow("sun", disc, sun_tint, 8, .9)
+    r = moon * k
     yy, xx = np.mgrid[0:n * k, 0:n * k] + .5
     u, v = (xx - c) / r, (yy - c) / r
     inside = u * u + v * v < 1
@@ -130,7 +130,7 @@ def lights():
         lit = inside & ((u < -bend) if phase < .5 else (u > bend))
         if phase == .5:
             lit = inside
-        glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), (224, 230, 246), 5, .45)
+        glow(f"moon{i}", Image.fromarray((lit * 255).astype(np.uint8)), moon_tint, 5, .45)
 
 
 def fonts(folder, name, file, size, chars, sizes=SIZES, **how):

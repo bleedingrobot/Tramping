@@ -106,6 +106,23 @@ module Readings {
         dc.fillRectangle(x + 3, y + 3, Math.ceil((wide - 6) * charge / 100).toNumber(), high - 6);
     }
 
+    //! The heart rate and the days of battery with their pictures, on one line around x.
+    function drawBeatsAndCharge(dc as Dc, x as Number, y as Number, font as FontType, beatsColour as Number, chargeColour as Number) as Void {
+        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var beats = heartRate();
+        var charge = battery();
+        var toBeats = Fit.px(24);
+        var toBattery = toBeats + dc.getTextWidthInPixels(beats, font) + Fit.px(26);
+        var toCharge = toBattery + Fit.px(34);
+        x -= (toCharge + dc.getTextWidthInPixels(charge, font)) / 2;
+        drawHeart(dc, x, y - Fit.px(8));
+        paint(dc, beatsColour);
+        dc.drawText(x + toBeats, y, font, beats, left);
+        drawBattery(dc, x + toBattery, y - Fit.px(6));
+        paint(dc, chargeColour);
+        dc.drawText(x + toCharge, y, font, charge, left);
+    }
+
     //! Where the watch last knew it was, or Masterton. It never turns the GPS on, and the place never leaves the watch.
     function whereabouts() as [Double, Double] {
         var last = saved();
