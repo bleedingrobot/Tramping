@@ -43,7 +43,7 @@ class PrintView extends WatchUi.WatchFace {
             var shift = SHIFTS[System.getClockTime().min % SHIFTS.size()] as Array<Number>;
             dc.drawBitmap(shift[0], shift[1], picture(Rez.Drawables.Asleep));
             Readings.paint(dc, 0xCEC8BE);
-            dc.drawText(_middle + shift[0], Fit.px(364) + shift[1], _thinFont as FontResource, Readings.clock(), MIDDLE);
+            dc.drawText(_middle + shift[0], Fit.px(368) + shift[1], _thinFont as FontResource, Readings.clock(), MIDDLE);
         } else if (mode == System.DISPLAY_MODE_HIGH_POWER) {
             drawAwake(dc, Time.now().value());
         }
@@ -66,9 +66,9 @@ class PrintView extends WatchUi.WatchFace {
             }
         }
         Readings.paint(dc, CREAM);
-        dc.drawText(_middle, Fit.px(364), _timeFont as FontResource, Readings.clock(), MIDDLE);
-        dc.drawText(_middle, Fit.px(411), _dateFont as FontResource, Readings.date(now).toUpper(), MIDDLE);
-        Readings.drawBeatsAndCharge(dc, _middle, Fit.px(434), _wordsFont as FontResource, CREAM, CREAM);
+        dc.drawText(_middle, Fit.px(368), _timeFont as FontResource, Readings.clock(), MIDDLE);
+        dc.drawText(_middle, Fit.px(415), _dateFont as FontResource, Readings.date(now).toUpper(), MIDDLE);
+        Readings.drawBeatsAndCharge(dc, _middle, Fit.px(437), _wordsFont as FontResource, CREAM, CREAM);
     }
 
     //! Which picture suits the light. If the sun can't be worked out, it goes by the clock.
@@ -98,7 +98,8 @@ class PrintView extends WatchUi.WatchFace {
         return _picture as BitmapResource;
     }
 
-    //! The sun and moon cross from left to right in an arc that stays clear of the tops. Part 0 is its left end.
+    //! The sun and moon cross from left to right in an arc over the tops. Its ends are near the suns in the dawn and dusk
+    //! pictures, so that the sun doesn't jump when the picture changes. Part 0 is its left end.
     private function drawLight(dc as Dc, id as ResourceId, part as Float) as Void {
         if (_light == null || _lightId != id) {
             _light = WatchUi.loadResource(id) as BitmapResource;
@@ -106,6 +107,6 @@ class PrintView extends WatchUi.WatchFace {
         }
         var light = _light as BitmapResource;
         var a = Math.PI * (1 - part);
-        dc.drawBitmap(Fit.px(233 + 150 * Math.cos(a)) - light.getWidth() / 2, Fit.px(146 - 76 * Math.sin(a)) - light.getHeight() / 2, light);
+        dc.drawBitmap(Fit.px(222 + 104 * Math.cos(a)) - light.getWidth() / 2, Fit.px(172 - 100 * Math.sin(a)) - light.getHeight() / 2, light);
     }
 }

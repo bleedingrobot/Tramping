@@ -46,7 +46,7 @@ def ridges():
 def spur():
     """The dark ground in front, with tussock and a hut, and where the hut's windows are."""
     x = np.arange(S)
-    top = 640 + 26 * np.sin((x - 120) / 210) + 10 * np.sin(x / 61 + 1) - 34 * np.exp(-((x - 690) / 120) ** 2)
+    top = 626 + 26 * np.sin((x - 120) / 210) + 10 * np.sin(x / 61 + 1) - 34 * np.exp(-((x - 690) / 120) ** 2)
     im = Image.new("L", (S * 2, S * 2))
     d = ImageDraw.Draw(im)
     d.polygon([(0, S * 2)] + [(int(a) * 2, b * 2) for a, b in zip(x, top)] + [(S * 2, S * 2)], fill=255)
@@ -82,7 +82,8 @@ def draw(p, tops, ground):
         f = i / (len(tops) - 1)
         top = tops[i][None, :]
         flat = near * (1 - f ** .75) + far * f ** .75
-        k = np.clip((yy - top) / (120 + 30 * f), 0, 1) ** 1.35 * (.86 * (.35 + .65 * min(1, f * 2)) if i else 0)
+        level = blur(tops[i], 45)[None, :]  # mist lies level, so it doesn't follow every notch in the tops
+        k = np.clip((yy - level) / (120 + 30 * f), 0, 1) ** 1.35 * (.86 * (.35 + .65 * min(1, f * 2)) if i else 0)
         k = k * (1 + 1.4 * blur(np.random.default_rng(i).standard_normal((S, S)), (7, 90), mode="wrap")).clip(.6, 1.2)
         face = flat * (1 - k[..., None]) + mist * k[..., None]
         edge = np.clip(1 - np.abs(yy - top - 1.5) / 1.6, 0, 1)[..., None] * .35
@@ -130,7 +131,7 @@ if __name__ == "__main__":
             bake.grain(im.resize((n, n), Image.LANCZOS)).save(OUT / f"{n}/drawables/{name}.png", optimize=True)
         if name == "dusk":
             icon(im)
-    bake.lights(OUT, 120, 29, (250, 246, 228), 24, (240, 238, 220))
+    bake.lights(OUT, 120, 29, (250, 246, 228), 24, (240, 238, 220), behind=((130, 182, 184), (20, 36, 70)))
     words = "".join(chr(c) for c in range(32, 127))
     bake.fonts(OUT, "time", "Jost[wght]", 88, "0123456789:", weight=300)
     bake.fonts(OUT, "time_thin", "Jost[wght]", 88, "0123456789:", weight=200)

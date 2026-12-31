@@ -1,0 +1,14 @@
+info face="time_bold" size=105 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0
+common lineHeight=153 base=113 scaleW=512 scaleH=155 pages=1 packed=0 alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4
+page id=0 file="time_bold.png"
+chars count=10
+char id=48 x=0 y=0 width=68 height=75 xoffset=0 yoffset=39 xadvance=68 page=0 chnl=15
+char id=49 x=70 y=0 width=52 height=75 xoffset=0 yoffset=38 xadvance=52 page=0 chnl=15
+char id=50 x=124 y=0 width=66 height=74 xoffset=0 yoffset=39 xadvance=66 page=0 chnl=15
+char id=51 x=192 y=0 width=63 height=76 xoffset=0 yoffset=38 xadvance=63 page=0 chnl=15
+char id=52 x=257 y=0 width=70 height=74 xoffset=0 yoffset=40 xadvance=70 page=0 chnl=15
+char id=53 x=329 y=0 width=65 height=74 xoffset=0 yoffset=40 xadvance=65 page=0 chnl=15
+char id=54 x=396 y=0 width=67 height=74 xoffset=0 yoffset=40 xadvance=67 page=0 chnl=15
+char id=55 x=0 y=78 width=61 height=73 xoffset=0 yoffset=40 xadvance=61 page=0 chnl=15
+char id=56 x=63 y=78 width=63 height=76 xoffset=0 yoffset=38 xadvance=63 page=0 chnl=15
+char id=57 x=128 y=78 width=67 height=74 xoffset=0 yoffset=39 xadvance=67 page=0 chnl=15

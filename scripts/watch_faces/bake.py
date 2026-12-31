@@ -97,8 +97,9 @@ def asleep(hit):
     print("asleep picture starts at y", top)
 
 
-def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246)):
-    """The sun, and seven shapes of the moon as they look from the south: it fills from the left. Pictures n across, holding discs of these radii."""
+def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246), behind=None):
+    """The sun, and seven shapes of the moon as they look from the south: it fills from the left. Pictures n across, holding discs of these radii.
+    Behind is the usual sky by day and by night, which smooths the edges on watches that can't blend."""
     k = 8
     def glow(name, shape, tint, soft, strength):
         big = shape.resize((n * k, n * k))
@@ -113,7 +114,11 @@ def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tin
             if s in PLAIN:
                 (folder / f"{s}-plain/drawables").mkdir(parents=True, exist_ok=True)
                 a = np.full((m, m, 4), (*tint, 0), np.uint8)
-                a[..., 3] = (np.asarray(shape.resize((m, m), Image.LANCZOS)) > 127) * 255
+                cover = np.asarray(shape.resize((m, m), Image.LANCZOS)) / 255
+                a[..., 3] = (cover > (.12 if behind else .5)) * 255
+                if behind:
+                    sky = np.array(behind[name != "sun"], float)
+                    a[..., :3] = sky + (np.array(tint) - sky) * cover[..., None]
                 Image.fromarray(a).save(folder / f"{s}-plain/drawables/{name}.png", optimize=True)
     c, r = n * k / 2, sun * k
     disc = Image.new("L", (n * k, n * k))
