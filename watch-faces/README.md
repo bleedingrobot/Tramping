@@ -1,15 +1,16 @@
 # Watch faces
 
-Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pro 51 mm (466 x 466). Both show heart rate and days of battery, and go almost black with the wrist down: Garmin turns the screen off if more than a tenth of its light is used then. Neither turns GPS on or sends anything anywhere.
+Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pro 51 mm (466 x 466). They show heart rate and days of battery, and go almost black with the wrist down: Garmin turns the screen off if more than a tenth of its light is used then. None turns GPS on or sends anything anywhere.
 
 - **Tararua Skyline** (`skyline/`): the tops from the Masterton side, drawn from real height data, with an orange hut in front. Eight pictures, from night through sunrise to nightfall, follow the real sunrise and sunset. The sun rides a dotted path, and the moon shows its real shape and roughly where it is.
 - **Tararua Topo** (`topo/`): a map around one of six huts, pale by day and dark by night, with hands or digital time. Holding the face opens the watch's editor, for the hut, the hands, the colour and the two numbers at the bottom.
+- **Tararua Paper** (`paper/`): the hills around Mitre as layers of cut paper, one for each 95 m of height, with hands. Green by day, plum and apricot around sunrise and sunset, blue by night.
 
-`shared/` holds what both use: the sun and moon (`Sun.mc`), worked out on the watch, the readings and the fonts. The pictures and numerals are made by `scripts/watch_faces/bake.py` and `bake_topo.py`.
+`shared/` holds what they share: the sun and moon (`Sun.mc`), worked out on the watch, the readings and the fonts. The pictures and numerals are made by `scripts/watch_faces/bake.py`, `bake_topo.py` and `bake_paper.py`.
 
 To add a hut to the topo face, add it to `HUTS` in `bake_topo.py`, two styles in `topo/resources/resources.xml`, two pictures in each `topo/sizes/*/pictures.xml`, and the lists in `TopoView.mc`, all in the same order.
 
-Everything is laid out on a screen 466 across, and `shared/source/Fit.mc` fits it to others. Pictures and fonts are baked for each size, in `sizes/`. Skyline fits all 51 round AMOLED watches with Connect IQ 5.0 or later. Seven of them can't blend a glow, so `sizes/390-plain` and `416-plain` give them a sun and moon without one. Topo fits only the 23 that have Garmin's on-watch editor, as that is the only way to pick its hut. To add a watch of a size already here, add its id to `manifest.xml`. A new size also needs a line in each `monkey.jungle`, its size in both bake scripts, and copies of `pictures.xml` and `fonts.xml`.
+Everything is laid out on a screen 466 across, and `shared/source/Fit.mc` fits it to others. Pictures and fonts are baked for each size, in `sizes/`. Skyline and Paper fit all 51 round AMOLED watches with Connect IQ 5.0 or later. Seven of them can't blend a glow, so `sizes/390-plain` and `416-plain` give them a sun and moon without one. Topo fits only the 23 that have Garmin's on-watch editor, as that is the only way to pick its hut. To add a watch of a size already here, add its id to `manifest.xml`. A new size also needs a line in each `monkey.jungle`, its size in the bake scripts, and copies of `pictures.xml` and `fonts.xml`.
 
 To build one, see `watch/README.md` for the SDK and key:
 
@@ -17,4 +18,4 @@ To build one, see `watch/README.md` for the SDK and key:
 
 The app ids in the manifests and the signing key must stay the same, or updates won't reach people who have the face.
 
-Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby, SIL Open Font License.
+Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby and Jost by Owen Earl, SIL Open Font License.
