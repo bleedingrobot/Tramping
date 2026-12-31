@@ -14,6 +14,8 @@ To build it you need Garmin's SDK, and the device files for each watch, which co
 
 Copy the `.prg` file to `GARMIN/Apps` on the watch. A beta in the store shows only for the account that uploaded it, so this is how anyone else gets the app.
 
+The list leaves out the small Instinct screens (E and 3 Solar), where the words do not fit, and watches that cannot save a course, such as the Venu 3 and Forerunner 55.
+
 To try it in the simulator without an account, see `watch/stand-in.mjs`.
 
 For Garmin's store, build with `-e -r -o HutTracker.iq` in place of `-d` and the `.prg`, and upload it as a new version of the beta. Raise the version in `manifest.xml` first. Every update needs the same signing key.
