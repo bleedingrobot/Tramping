@@ -8,6 +8,7 @@ Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pr
 - **Tararua Stars** (`stars/`): the real stars turning around the south celestial pole, above the hills south of Dundas, each with a trail of the last 80 minutes. The watch draws them once a minute from a list of 262 stars.
 - **Tararua Lines** (`lines/`): the range as 30 thin glowing lines of real heights, 50 km long, under a big thin time.
 - **Tararua Paper** (`paper/`): the hills around Mitre as layers of cut paper, one for each 95 m of height, with hands. Green by day, plum and apricot around sunrise and sunset, blue by night.
+- **Tararua Paper Digital** (`paper-digital/`): the same cut paper around Mount Hector, with the time as big numbers of cream paper laid on top. Their soft shadow is a font of its own.
 
 `shared/` holds what they share: the sun and moon (`Sun.mc`), worked out on the watch, the readings and the fonts. The pictures and numerals are made by `scripts/watch_faces/bake.py` for Skyline and a `bake_` script for each of the others.
 
