@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+  <iq:application entry="TopoApp" id="ff121577aee74eefa2a84ea5dca08edf" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.1.0" name="@Strings.AppName" type="watchface" version="0.2.0">
+    <iq:products>
+      <iq:product id="approachs7243mm"/>
+      <iq:product id="approachs7247mm"/>
+      <iq:product id="d2mach2"/>
+      <iq:product id="d2mach2pro"/>
+      <iq:product id="fenix843mm"/>
+      <iq:product id="fenix847mm"/>
+      <iq:product id="fenix8pro47mm"/>
+      <iq:product id="fenix943mm"/>
+      <iq:product id="fenix947mm"/>
+      <iq:product id="fenix9pro43mm"/>
+      <iq:product id="fenix9pro47mm"/>
+      <iq:product id="fenix9pro51mm"/>
+      <iq:product id="fenixe"/>
+      <iq:product id="fr170"/>
+      <iq:product id="fr170m"/>
+      <iq:product id="fr57042mm"/>
+      <iq:product id="fr57047mm"/>
+      <iq:product id="fr70"/>
+      <iq:product id="fr970"/>
+      <iq:product id="marq3"/>
+      <iq:product id="venu441mm"/>
+      <iq:product id="venu445mm"/>
+      <iq:product id="vivoactive6"/>
+    </iq:products>
+    <iq:permissions>
+      <iq:uses-permission id="Positioning"/>
+      <iq:uses-permission id="ComplicationSubscriber"/>
+    </iq:permissions>
+    <iq:languages><iq:language>eng</iq:language></iq:languages>
+    <iq:barrels/>
+  </iq:application>
+</iq:manifest>

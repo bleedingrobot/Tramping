@@ -1,0 +1,7 @@
+<resources>
+  <fonts>
+    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
+    <font id="LabelFont" filename="fonts/label.fnt" antialias="true"/>
+    <font id="DateFont" filename="fonts/date.fnt" antialias="true"/>
+  </fonts>
+</resources>
