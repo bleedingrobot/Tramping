@@ -1,0 +1,25 @@
+{
+"swim": ["ARC-10001", "ARC-10002", "ARC-10066", "ARC-10067", "ARC-10068", "ARC-10069", "LAWA-103439", "LAWA-103440", "LAWA-103628", "LAWA-103629", "LAWA-103630", "LAWA-104137", "LAWA-104138", "LAWA-104140"],
+"leave out": {"LAWA-103443": "Karaka Bay (Orama), which the file puts at the other Karaka Bay, in Glendowie. LAWA-103928 is the one at Orama"},
+"names": {
+  "ARC-10041": "Mulberry Grove",
+  "LAWA-103928": "Karaka Bay (Orama)",
+  "LAWA-104135": "Karaka Bay (Glendowie)",
+  "ARC-10067": "Piha South Lagoon",
+  "LAWA-103628": "Medlands Lagoon"
+},
+"pages": {
+  "ARC-10067": "auckland-region/swimming/piha-lagoon/swimsite",
+  "ARC-10001": "auckland-region/swimming/karekare-carpark/swimsite",
+  "ARC-10069": "auckland-region/swimming/bethells-lagoon/swimsite",
+  "ARC-10002": "auckland-region/swimming/lake-wainamu/swimsite",
+  "LAWA-102281": "auckland-region/swimming/takapuna-beach/swimsite",
+  "LAWA-103630": "auckland-region/swimming/orere-point-beach-reserve/swimsite",
+  "LAWA-102284": "auckland-region/swimming/weymouth-west/swimsite",
+  "ARC-10028": "auckland-region/swimming/kawakawa-bay/swimsite",
+  "ARC-10027": "auckland-region/swimming/karekare-beach/swimsite",
+  "LAWA-100746": "auckland-region/swimming/anchor-bay/swimsite",
+  "LAWA-100521": "auckland-region/swimming/waiake-bay/swimsite",
+  "LAWA-102274": "auckland-region/swimming/murrays-bay/swimsite"
+}
+}

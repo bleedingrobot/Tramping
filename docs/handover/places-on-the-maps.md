@@ -21,7 +21,7 @@ From LINZ Topo50, which leaves out small falls and gives no height for about hal
 The built-in ones are DOC's only. People can add their own (30 December 2026, asked for by James). Left out on purpose: nohoanga (for Ngāi Tahu whānui) and sites DOC doesn't mark as public.
 
 ## Hot springs and swimming spots
-- LAWA's list is not used: its terms need written permission. Don't use it before James2 confirms a yes.
+- LAWA's tested spots are used with its permission (December 2026): names, places, types and links only, never results, and always with credit.
 - Recheck Awakeri (closed in 2026) and Mōrere (closed for long stretches).
 
 ## Giant trees

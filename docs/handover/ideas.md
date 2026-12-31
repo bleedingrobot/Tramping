@@ -25,6 +25,6 @@ Don't build unless asked.
 - Hut research for the South Island
 
 ## Could help existing features
-- Written permission from LAWA (swimming spots) or Fish & Game (access maps)
+- Written permission from Fish & Game (access maps)
 - Paintings of the lost birds
 - Recordings that follow ground with no mapped line could fill gaps in the maps
