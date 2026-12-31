@@ -43,7 +43,7 @@ test('LAWA\'s spots have a name, a kind, a council and a link, and no results', 
   for (const d of all.filter((x) => x.lawa)) {
     assert.match(d.key, /^\d{6}-\d{7,9}$/);
     assert.ok(d.name && !/CISH|@|^\d+$/.test(d.name) && ['beach', 'river', 'lake'].includes(d.lawa.kind) && / Council$|^Environment /.test(d.lawa.council), d.key);
-    assert.match(d.lawa.link, /^https:\/\/www\.lawa\.org\.nz\/explore-data\/(swimming|[a-z%0-9A-F-]+-region\/(swimming\/[a-z%0-9A-F-]+(\/swimsite)?|coastal\/[a-z%0-9A-F-]+)\/?)$/);
+    assert.match(d.lawa.link, /^https:\/\/www\.lawa\.org\.nz\/explore-data\/(swimming|[a-z%0-9A-F_-]+-region\/(swimming\/[a-z%0-9A-F_-]+(\/swimsite)?|coastal\/[a-z%0-9A-F_-]+)\/?)$/);
     assert.ok(d.region === null ? d.alt === null : onMap(d.region, d.lat, d.lon) && d.alt >= 0, d.key);
   }
 });
