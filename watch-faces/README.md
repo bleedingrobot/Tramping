@@ -13,6 +13,8 @@ Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pr
 
 `shared/` holds what they share: the sun and moon (`Sun.mc`), worked out on the watch, the readings and the fonts. The pictures and numerals are made by `scripts/watch_faces/bake.py` for Skyline and a `bake_` script for each of the others.
 
+`store/` holds the pictures and words for each face's page in Garmin's store.
+
 To add a hut to the topo face, add it to `HUTS` in `bake_topo.py`, two styles in `topo/resources/resources.xml`, two pictures in each `topo/sizes/*/pictures.xml`, and the lists in `TopoView.mc`, all in the same order.
 
 Everything is laid out on a screen 466 across, and `shared/source/Fit.mc` fits it to others. Pictures and fonts are baked for each size, in `sizes/`. All but Topo fit the 51 round AMOLED watches with Connect IQ 5.0 or later. Seven of them can't blend a glow, so in Skyline and Print `sizes/390-plain` and `416-plain` give them a sun and moon without one, and in Light a peak with a hard edge. Topo fits only the 23 that have Garmin's on-watch editor, as that is the only way to pick its hut. To add a watch of a size already here, add its id to `manifest.xml`. A new size also needs a line in each `monkey.jungle`, its size in the bake scripts, and copies of `pictures.xml` and `fonts.xml`.
