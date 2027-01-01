@@ -8,6 +8,6 @@ class SpellApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new PaintedView(214, 266, 289, 0xFFF8E8)];
+        return [new PaintedView(207, 248, 271, 0xFFF8E8)];
     }
 }

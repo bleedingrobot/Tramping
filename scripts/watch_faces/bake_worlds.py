@@ -23,7 +23,7 @@ FACES = {  # name: (numerals, the look on its icon, the square of it that the ic
     "above": (OLD, "dusk", (110, 0, 822, 712)),
     "mark": (OLD, "day", (60, 0, 872, 812)),
     "eye": (OLD, "day", (190, 42, 742, 594)),
-    "spell": (("Marcellus-Regular", 68, None), "night", (0, 0, 932, 932)),
+    "spell": (("Marcellus-Regular", 60, None), "night", (0, 0, 932, 932)),
     "kraken": (OLD, "dusk", (110, 70, 820, 780)),
     "angel": (OLD, "night", (130, 60, 802, 732)),
     "ship": (("Jost[wght]", 84, 250), "night", (230, 60, 760, 590)),
