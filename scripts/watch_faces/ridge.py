@@ -14,6 +14,11 @@ rng=np.random.default_rng(4)
 def noise(h,w,sy,sx,seed=0):
     n=gf(np.random.default_rng(seed).standard_normal((h,w)),(sy,sx),mode='wrap');return (n-n.mean())/n.std()
 LAT,LON=-40.95,175.66
+SNOW=None # metres up where the snow starts, or None for bare tops
+def stand(lat,lon):
+    """Look from somewhere else."""
+    global LAT,LON
+    LAT,LON=lat,lon
 def scene(c=299,half=13.5,ex=2.35,horizon=690,d0=2500):
     px,py=xy(LAT,LON,Z);res=156543.034*math.cos(math.radians(LAT))/2**Z
     az=np.radians(np.linspace(c-half,c+half,S));h0=mc(A,[[py-Y],[px-X]],order=1)[0]+60
@@ -56,6 +61,9 @@ def paint(G,s):
     k=np.clip((alt-1050+noise(S,S,5,7,3)*55)/170,0,1)[...,None]
     f=np.clip((330-alt)/90,0,1)[...,None]
     alb=C(.20,.29,.17)*(1-k)+C(.66,.56,.34)*k;alb=alb*(1-f)+C(.42,.50,.26)*f
+    if SNOW:
+        rock=np.clip((alt-SNOW+250)/200,0,1)[...,None];alb=alb*(1-rock)+C(.42,.38,.36)*rock
+        snow=np.clip((alt-SNOW+noise(S,S,6,6,31)*110-260*np.hypot(gx,gy))/160,0,1)[...,None];alb=alb*(1-snow)+C(.96,.97,1.)*snow
     alb=alb*(1+noise(S,S,2,2,9)*.07)[...,None]
     land=alb*(s['light']*lam[...,None]*1.15+s['amb']*(.65+.35*n[...,2:]))*1.25
     hz=(1-np.exp(-(dist-2500)/15000))[...,None]*s['hz']*1.25

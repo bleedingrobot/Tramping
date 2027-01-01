@@ -1,0 +1,5 @@
+<resources>
+  <drawables>
+    <bitmap id="Glow" filename="drawables/glow.png" dithering="none"/>
+  </drawables>
+</resources>

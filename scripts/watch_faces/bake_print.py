@@ -17,6 +17,7 @@ S = 932  # drawn at twice the size
 OUT = bake.FACES / "print/sizes"
 C = lambda *v: np.array(v, float)
 BANDS = (5000, 7500, 10500, 14500, 20000, 30000)  # metres away
+VIEW = dict(half=14, ex=2.6, horizon=640)
 LOOKS = {
     "dawn": dict(sky=[(0, (38, 62, 104)), (.3, (150, 150, 168)), (.5, (244, 190, 160)), (.68, (252, 222, 184))], far=(186, 148, 160), near=(22, 40, 66), mist=(252, 226, 200), sun=(226, 72, 48), at=(240, 398, 62)),
     "day": dict(sky=[(0, (34, 104, 140)), (.35, (126, 186, 190)), (.68, (240, 234, 206))], far=(136, 176, 176), near=(16, 58, 60), mist=(242, 238, 214)),
@@ -35,7 +36,7 @@ LOOKS["nightfall"] = between(LOOKS["dusk"], LOOKS["night"], .6)
 
 
 def ridges():
-    hit, dist, *_ = scene(half=14, ex=2.6, horizon=640)
+    hit, dist, *_ = scene(**VIEW)
     out = []
     for far in BANDS:
         m = hit & (dist < far)
@@ -119,7 +120,7 @@ def icon(im):
     out.resize((65, 65), Image.LANCZOS).save(bake.FACES / "print/resources/drawables/icon.png")
 
 
-if __name__ == "__main__":
+def make():
     tops, ground = ridges(), spur()
     for n in bake.SIZES:
         for d in ("drawables", "fonts"):
@@ -137,3 +138,7 @@ if __name__ == "__main__":
     bake.fonts(OUT, "time_thin", "Jost[wght]", 88, "0123456789:", weight=200)
     bake.fonts(OUT, "date", "Jost[wght]", 17, words, weight=450, apart=3)
     bake.fonts(OUT, "words", "Jost[wght]", 16, words, weight=450, apart=1)
+
+
+if __name__ == "__main__":
+    make()

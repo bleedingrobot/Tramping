@@ -16,6 +16,7 @@ from ridge import noise, scene
 S = 932  # drawn at twice the size
 OUT = bake.FACES / "ink/sizes"
 BANDS = (7000, 9500, 13000, 18000, 30000)  # metres away
+VIEW = dict(half=14, ex=3.0, horizon=600)
 SUN, MOON, RADIUS = (206, 58, 34), (226, 214, 186), 28
 INK, PALE = (26, 30, 36), (196, 206, 216)
 LOOKS = {  # paper, ink, and where the rising or setting sun is
@@ -28,7 +29,7 @@ yy, xx = np.mgrid[0:S, 0:S].astype(float)
 
 
 def ridges():
-    hit, dist, *_ = scene(half=14, ex=3.0, horizon=600)
+    hit, dist, *_ = scene(**VIEW)
     out = []
     for i, far in enumerate(BANDS):
         m = hit & (dist < far)
@@ -98,7 +99,7 @@ def icon(im):
     out.resize((65, 65), Image.LANCZOS).save(bake.FACES / "ink/resources/drawables/icon.png")
 
 
-if __name__ == "__main__":
+def make():
     tops = ridges()
     for n in bake.SIZES:
         for d in ("drawables", "fonts"):
@@ -116,3 +117,7 @@ if __name__ == "__main__":
     bake.fonts(OUT, "time_thin", "Jost[wght]", 76, "0123456789:", weight=200)
     bake.fonts(OUT, "date", "Jost[wght]", 17, words, weight=500, apart=3)
     bake.fonts(OUT, "words", "Jost[wght]", 16, words, weight=500, apart=1)
+
+
+if __name__ == "__main__":
+    make()

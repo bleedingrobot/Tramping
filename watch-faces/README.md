@@ -13,11 +13,16 @@ Free Garmin watch faces for round AMOLED watches, first made for the fēnix 9 Pr
 - **Tararua Stained Glass** (`glass/`): made-up peaks and a sun in coloured glass and lead.
 - **Tararua Goblin Forest** (`goblin/`): made-up twisted, mossy beech trees, with glow-worms at night and with the wrist down.
 - **Tararua Hut Stamps** (`stamps/`): the site's own hut paintings as postage stamps, one of ten huts each day, with the date in the postmark.
+- **Tararua Moonrise** (`moonrise/`): a huge moon in its real shape behind the tops. It climbs while the moon is up, and waits half hidden the rest of the time.
+
+`taranaki/` holds Taranaki faces of the same kinds: Skyline, Ink, Print, Woodblock, Stained Glass, Lines, Paper, Stars, Hut Stamps and Moonrise. Each uses the code of the Tararua face of the same name and has only its own app id, name, pictures and fonts, so a fix to one is a fix to both, and both need an update in the store. `bake_taranaki.py` makes them. The mountain is the real one, except in Stained Glass.
 
 Woodblock, Stained Glass and Goblin Forest share one view, `shared/painted/PaintedView.mc`. A new face that is one picture for each part of the day needs only its pictures, fonts and the heights of its words.
 - **Tararua Paper** (`paper/`): the hills around Mitre as layers of cut paper, one for each 95 m of height, with hands. Green by day, plum and apricot around sunrise and sunset, blue by night.
 - **Tararua Paper Digital** (`paper-digital/`): the same cut paper around Mount Hector, with the time as big numbers of cream paper laid on top. Their soft shadow is a font of its own.
 - **Tararua Light** (`light/`): real photos that change with the sun. Blue ridges at dawn and by night, Mitre Peak by day with the time standing behind the summit, and Kāpiti Island at sunset.
+
+The vívoactive 5 has no setting for the height's units and always says feet, so Skyline follows its distance units there.
 
 `shared/` holds what they share: the sun and moon (`Sun.mc`), worked out on the watch, the readings and the fonts. The pictures and numerals are made by `scripts/watch_faces/bake.py` for Skyline and a `bake_` script for each of the others.
 
@@ -25,7 +30,7 @@ Woodblock, Stained Glass and Goblin Forest share one view, `shared/painted/Paint
 
 To add a hut to the topo face, add it to `HUTS` in `bake_topo.py`, two styles in `topo/resources/resources.xml`, two pictures in each `topo/sizes/*/pictures.xml`, and the lists in `TopoView.mc`, all in the same order.
 
-Everything is laid out on a screen 466 across, and `shared/source/Fit.mc` fits it to others. Pictures and fonts are baked for each size, in `sizes/`. All but Topo fit the 51 round AMOLED watches with Connect IQ 5.0 or later. Seven of them can't blend a glow, so in Skyline, Print and Ink `sizes/390-plain` and `416-plain` give them a sun and moon without one, and in Light a peak with a hard edge. Topo fits only the 23 that have Garmin's on-watch editor, as that is the only way to pick its hut. To add a watch of a size already here, add its id to `manifest.xml`. A new size also needs a line in each `monkey.jungle`, its size in the bake scripts, and copies of `pictures.xml` and `fonts.xml`.
+Everything is laid out on a screen 466 across, and `shared/source/Fit.mc` fits it to others. Pictures and fonts are baked for each size, in `sizes/`. All but Topo fit the 51 round AMOLED watches with Connect IQ 5.0 or later. Seven of them can't blend a glow, so in Skyline, Print, Ink and Moonrise `sizes/390-plain` and `416-plain` give them a sun and moon without one (Moonrise has no glow there), and in Light a peak with a hard edge. Topo fits only the 23 that have Garmin's on-watch editor, as that is the only way to pick its hut. To add a watch of a size already here, add its id to `manifest.xml`. A new size also needs a line in each `monkey.jungle`, its size in the bake scripts, and copies of `pictures.xml` and `fonts.xml`.
 
 To build one, see `watch/README.md` for the SDK and key:
 
@@ -33,4 +38,4 @@ To build one, see `watch/README.md` for the SDK and key:
 
 The app ids in the manifests and the signing key must stay the same, or updates won't reach people who have the face.
 
-Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Stars: Hipparcos, by way of d3-celestial (BSD 3-Clause, © 2015 Olaf Frohn). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby and Jost by Owen Earl, Shippori Mincho by FONTDASU and Cormorant Garamond by Catharsis Fonts, SIL Open Font License. Photos in Light: "Tararuas", "Mitre Peak - Tararua Range" and "Kāpiti Island" by [Geoff McKay](https://www.flickr.com/people/129472387@N07), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped, recoloured and darkened, with more sky added above Mitre. Photo in Bush: "Barra Track Mini-Waterfall", also by Geoff McKay, CC BY 2.0, cropped, recoloured and darkened.
+Heights: Terrain Tiles on AWS (Mapzen; NZ data from LINZ). Stars: Hipparcos, by way of d3-celestial (BSD 3-Clause, © 2015 Olaf Frohn). Tracks and huts: LINZ Topo50 and the Department of Conservation, CC BY 4.0. Numerals: Barlow Condensed by Jeremy Tribby and Jost by Owen Earl, Shippori Mincho by FONTDASU and Cormorant Garamond by Catharsis Fonts, SIL Open Font License. The moon in Moonrise is from NASA's Lunar Reconnaissance Orbiter (Wikimedia Commons, `Moon_nearside_LRO.jpg`). Photos in Light: "Tararuas", "Mitre Peak - Tararua Range" and "Kāpiti Island" by [Geoff McKay](https://www.flickr.com/people/129472387@N07), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped, recoloured and darkened, with more sky added above Mitre. Photo in Bush: "Barra Track Mini-Waterfall", also by Geoff McKay, CC BY 2.0, cropped, recoloured and darkened.

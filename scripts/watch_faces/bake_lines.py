@@ -21,6 +21,7 @@ S = 932  # drawn at twice the size
 OUT = bake.FACES / "lines/sizes"
 LAT, LON, ZOOM = -40.83, 175.40, 12  # the middle of the range
 UP, METRES, MIDDLE = 302, 48, 400  # the bearing at the top, metres to a pixel, and how far down the middle sits
+BOX = (-40.35, -41.3, 174.85, 176.0)
 yy, xx = np.mgrid[0:S, 0:S].astype(float)
 LOOKS = {  # colours from low to high
     "dawn": [(0, (44, 48, 130)), (.35, (170, 64, 150)), (.65, (255, 120, 92)), (1, (255, 232, 176))],
@@ -31,7 +32,7 @@ LOOKS = {  # colours from low to high
 
 
 def ground():
-    land, gx, gy = grid(-40.35, -41.3, 174.85, 176.0, ZOOM)
+    land, gx, gy = grid(*BOX, ZOOM)
     land = blur(land, 1.2)
     metres = 156543.034 * math.cos(math.radians(LAT)) / 2 ** ZOOM
     px, py = xy(LAT, LON, ZOOM)
@@ -86,9 +87,9 @@ def icon(im):
     out.resize((65, 65), Image.LANCZOS).save(bake.FACES / "lines/resources/drawables/icon.png")
 
 
-if __name__ == "__main__":
-    land = ground()
+def make(land, high=None):
     ridges = gathered(-land)
+    land = land if high is None else high  # what the colours and brightness go by
     pictures = {name: draw(land, ridges, look) for name, look in LOOKS.items()}
     pictures["asleep"] = draw(land, ridges, LOOKS["dawn"], 6.2, 0, .55)
     icon(pictures["dusk"])
@@ -102,3 +103,7 @@ if __name__ == "__main__":
     bake.fonts(OUT, "time_thin", "Jost[wght]", 95, "0123456789:", weight=200)
     bake.fonts(OUT, "date", "Jost[wght]", 17, words, weight=450, apart=3)
     bake.fonts(OUT, "words", "Jost[wght]", 16, words, weight=450, apart=1)
+
+
+if __name__ == "__main__":
+    make(ground())

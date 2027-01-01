@@ -64,7 +64,7 @@ def draw(k):
     return pic(a),e
 
 
-if __name__ == "__main__":
+def make():
     for name in LOOKS:
         im, lead = draw(name)
         save("glass", name, im)
@@ -75,3 +75,7 @@ if __name__ == "__main__":
             dim = np.stack([blur(arr(im)[..., k], 9) for k in range(3)], -1) * 1.1
             save("glass", "asleep", pic(dim * line.clip(0, 1)[..., None]), False)
     fonts("glass", size=85, weight=400)
+
+
+if __name__ == "__main__":
+    make()

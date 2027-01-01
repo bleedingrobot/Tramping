@@ -31,7 +31,7 @@ def stars():
     """The brighter stars that come over these hills, each packed in one number: how far round, how far from the pole,
     how bright (0 to 3, 3 the brightest) and whether it is a warm colour."""
     out = []
-    for ra, dec, mag, bv in struct.iter_unpack("<HhBB", (bake.FACES.parent / "src/data/sky/stars.bin").read_bytes()):
+    for ra, dec, mag, bv in struct.iter_unpack("<HhBB", (bake.ROOT / "src/data/sky/stars.bin").read_bytes()):
         mag, away = mag / 25 - 2, 90 + dec / 32767 * 90
         if mag < 4.3 and .8 < away < 66:
             bright = 3 if mag < 1.7 else 2 if mag < 2.7 else 1 if mag < 3.6 else 0
@@ -39,12 +39,12 @@ def stars():
     return out[::-1]  # the brightest last, on top
 
 
+VIEW = dict(c=181, half=15, ex=2.0, horizon=640)
 HILLS = {"hills": ((3, 4, 8), (22, 34, 54)), "hills_day": ((5, 22, 34), (92, 136, 156))}  # near and far, by night and by day
 
 
 def hills():
-    ridge.LAT, ridge.LON = -40.7165, 175.4660
-    hit, dist, *_ = ridge.scene(c=181, half=15, ex=2.0, horizon=640, d0=1200)
+    hit, dist, *_ = ridge.scene(**VIEW, d0=1200)
     far = (1 - np.exp(-(dist - 1500) / 9000)).clip(0, 1)[..., None]
     solid = blur(hit.astype(float), .8)
     return hit, {name: np.dstack([np.array(near, float) * (1 - far) + np.array(off, float) * far, solid * 255]) for name, (near, off) in HILLS.items()}
@@ -78,7 +78,7 @@ def icon(sky, land, points):
     out.resize((65, 65), Image.LANCZOS).save(bake.FACES / "stars/resources/drawables/icon.png")
 
 
-if __name__ == "__main__":
+def make():
     points = stars()
     print(len(points), "stars")
     (bake.FACES / "stars/resources/stars.json").write_text(json.dumps(points))
@@ -104,3 +104,8 @@ if __name__ == "__main__":
     bake.fonts(OUT, "time_thin", "Jost[wght]", 74, "0123456789:", weight=200)
     bake.fonts(OUT, "date", "Jost[wght]", 17, words, weight=450, apart=3)
     bake.fonts(OUT, "words", "Jost[wght]", 16, words, weight=450, apart=1)
+
+
+if __name__ == "__main__":
+    ridge.stand(-40.7165, 175.4660)
+    make()

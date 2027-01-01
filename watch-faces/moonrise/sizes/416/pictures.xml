@@ -1,0 +1,38 @@
+<resources>
+  <drawables>
+    <bitmap id="Sky" filename="drawables/sky.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hills" filename="drawables/hills.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Glow" filename="drawables/glow.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Asleep" filename="drawables/asleep.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High0" filename="drawables/high0.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High1" filename="drawables/high1.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High2" filename="drawables/high2.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High3" filename="drawables/high3.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High4" filename="drawables/high4.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High5" filename="drawables/high5.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High6" filename="drawables/high6.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High7" filename="drawables/high7.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High8" filename="drawables/high8.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High9" filename="drawables/high9.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High10" filename="drawables/high10.png" packingFormat="png" dithering="none"/>
+    <bitmap id="High11" filename="drawables/high11.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low0" filename="drawables/low0.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low1" filename="drawables/low1.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low2" filename="drawables/low2.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low3" filename="drawables/low3.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low4" filename="drawables/low4.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low5" filename="drawables/low5.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low6" filename="drawables/low6.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low7" filename="drawables/low7.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low8" filename="drawables/low8.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low9" filename="drawables/low9.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low10" filename="drawables/low10.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Low11" filename="drawables/low11.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="TimeFont" filename="fonts/time.fnt" antialias="true"/>
+    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
+    <font id="DateFont" filename="fonts/date.fnt" antialias="true"/>
+    <font id="WordsFont" filename="fonts/words.fnt" antialias="true"/>
+  </fonts>
+</resources>

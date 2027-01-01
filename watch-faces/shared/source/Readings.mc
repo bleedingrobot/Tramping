@@ -14,6 +14,7 @@ module Readings {
     const PLACE = "place"; // the last known [latitude, longitude]
 
     var edge as Number = 0xB4B4B4; // the battery's outline, which a face on pale paper makes dark
+    var heightLikeDistance as Boolean = false; // for a watch with no setting for the height's units
 
     function clock() as String {
         var t = System.getClockTime();
@@ -40,7 +41,8 @@ module Readings {
         if (metres == null) {
             return "--";
         }
-        if (System.getDeviceSettings().elevationUnits == System.UNIT_STATUTE) {
+        var settings = System.getDeviceSettings();
+        if ((heightLikeDistance ? settings.distanceUnits : settings.elevationUnits) == System.UNIT_STATUTE) {
             return Math.round(metres * 3.28084).toNumber() + " ft";
         }
         return Math.round(metres).toNumber() + " m";

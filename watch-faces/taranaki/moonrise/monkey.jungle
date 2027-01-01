@@ -1,0 +1,16 @@
+project.manifest = manifest.xml
+base.sourcePath = ../../moonrise/source;../../shared/source
+base.resourcePath = resources
+round-360x360.resourcePath = $(base.resourcePath);sizes/360
+round-390x390.resourcePath = $(base.resourcePath);sizes/390
+round-416x416.resourcePath = $(base.resourcePath);sizes/416
+round-454x454.resourcePath = $(base.resourcePath);sizes/454
+round-466x466.resourcePath = $(base.resourcePath);sizes/466
+# These can't show a see-through glow, so they have their own sun and moon
+descentg2.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+fr165.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+fr165m.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+fr70.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+instinct3amoled45mm.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+instinctcrossoveramoled.resourcePath = $(base.resourcePath);sizes/390;sizes/390-plain
+instinct3amoled50mm.resourcePath = $(base.resourcePath);sizes/416;sizes/416-plain

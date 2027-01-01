@@ -1,0 +1,19 @@
+<resources>
+  <drawables>
+    <bitmap id="Desk" filename="drawables/desk.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Asleep" filename="drawables/asleep.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut0" filename="drawables/hut0.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut1" filename="drawables/hut1.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut2" filename="drawables/hut2.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut3" filename="drawables/hut3.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut4" filename="drawables/hut4.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut5" filename="drawables/hut5.png" packingFormat="png" dithering="none"/>
+    <bitmap id="Hut6" filename="drawables/hut6.png" packingFormat="png" dithering="none"/>
+  </drawables>
+  <fonts>
+    <font id="TimeFont" filename="fonts/time.fnt" antialias="true"/>
+    <font id="ThinFont" filename="fonts/time_thin.fnt" antialias="true"/>
+    <font id="WordsFont" filename="fonts/words.fnt" antialias="true"/>
+    <font id="MarkFont" filename="fonts/mark.fnt" antialias="true"/>
+  </fonts>
+</resources>

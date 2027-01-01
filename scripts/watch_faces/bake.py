@@ -18,7 +18,10 @@ FULL = 466  # the fēnix 9 Pro 51 mm screen, which everything is laid out for
 SIZES = (360, 390, 416, 454, FULL)  # the screens these fit, in pixels across
 PLAIN = (390, 416)  # sizes where some watches can't blend a glow, so the sun and moon have none
 FACES = pathlib.Path(__file__).resolve().parents[2] / "watch-faces"
+ROOT = FACES.parent
 OUT = FACES / "skyline/sizes"
+VIEW = {}  # how ridge.py looks at the tops
+ASLEEP_TOP = 207  # how far down the picture for a lowered wrist starts. Keep in step with SkylineView.mc.
 FONTS = pathlib.Path(sys.argv[1])
 
 
@@ -70,7 +73,7 @@ def grain(im):
 
 
 def pictures():
-    ground = scene()
+    ground = scene(**VIEW)
     for name, (look, lit) in FRAMES.items():
         im = arc(fore(paint(ground, look), {**look, "n": HUT[name]}, lit))
         for n in SIZES:
@@ -91,10 +94,10 @@ def asleep(hit):
         d.line(p, fill=wall, width=3)
     for a in (50, 77):
         d.rectangle([hx + a, hy - 33, hx + a + 21, hy - 16], fill=(255, 196, 96))
-    top = int(np.min([y for _, y in line])) // 2 - 6
+    top = ASLEEP_TOP
+    assert min(y for _, y in line) // 2 > top
     for n in SIZES:
         im.resize((n, n), Image.LANCZOS).crop((0, round(top * n / FULL), n, round(332 * n / FULL))).save(OUT / f"{n}/drawables/asleep.png", optimize=True)
-    print("asleep picture starts at y", top)
 
 
 def lights(folder=OUT, n=72, sun=15, sun_tint=(255, 219, 150), moon=13, moon_tint=(224, 230, 246), behind=None, halo=1):
@@ -186,17 +189,26 @@ def icon():
     ImageDraw.Draw(m).ellipse([0, 0, 239, 239], fill=255)
     out = Image.new("RGB", (240, 240))
     out.paste(im, (0, 0), m)
-    out.resize((65, 65), Image.LANCZOS).save(FACES / "skyline/resources/drawables/icon.png")
+    out.resize((65, 65), Image.LANCZOS).save(OUT.parent / "resources/drawables/icon.png")
+
+
+def make(shared=True):
+    for n in SIZES:
+        for d in ("drawables", "fonts"):
+            (OUT / f"{n}/{d}").mkdir(parents=True, exist_ok=True)
+    pictures()
+    lights(OUT)
+    icon()
+    words = "".join(chr(c) for c in range(32, 127))
+    fonts(OUT, "time", "BarlowCondensed-SemiBold", 124, "0123456789:")
+    fonts(OUT, "value", "BarlowCondensed-SemiBold", 34, words)
+    if not shared:
+        return
+    folder = FACES / "shared/sizes"
+    fonts(folder, "time_thin", "BarlowCondensed-Light", 124, "0123456789:")
+    fonts(folder, "label", "BarlowCondensed-Medium", 21, words)
+    fonts(folder, "date", "BarlowCondensed-SemiBold", 25, words)
 
 
 if __name__ == "__main__":
-    pictures()
-    lights()
-    icon()
-    words = "".join(chr(c) for c in range(32, 127))
-    shared = FACES / "shared/sizes"
-    fonts(OUT, "time", "BarlowCondensed-SemiBold", 124, "0123456789:")
-    fonts(shared, "time_thin", "BarlowCondensed-Light", 124, "0123456789:")
-    fonts(OUT, "value", "BarlowCondensed-SemiBold", 34, words)
-    fonts(shared, "label", "BarlowCondensed-Medium", 21, words)
-    fonts(shared, "date", "BarlowCondensed-SemiBold", 25, words)
+    make()
