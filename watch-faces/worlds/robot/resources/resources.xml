@@ -1,0 +1,8 @@
+<resources>
+  <strings>
+    <string id="AppName">Giant Robot</string>
+  </strings>
+  <drawables>
+    <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
+  </drawables>
+</resources>
