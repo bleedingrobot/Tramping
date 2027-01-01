@@ -31,6 +31,12 @@ FACES = {  # name: (numerals, the look on its icon, the square of it that the ic
     "ring": (PLAIN, "dusk", (170, 10, 870, 710)),
     "hole": (("Jost[wght]", 85, 200), "day", (130, 20, 800, 690)),
     "suns": (COVER, "dusk", (110, 50, 770, 710)),
+    "robot": (PLAIN, "night", (210, 20, 690, 500)),
+    "city": (PLAIN, "dusk", (190, 60, 750, 620)),
+    "adrift": (("Jost[wght]", 84, 250), "night", (200, 40, 660, 500)),
+    "wormhole": (("Jost[wght]", 84, 250), "dusk", (226, 72, 706, 552)),
+    "cockpit": (("Jost[wght]", 75, 250), "dusk", (250, 60, 800, 610)),
+    "whale": (PLAIN, "night", (130, 20, 730, 620)),
 }
 
 if __name__ == "__main__":
