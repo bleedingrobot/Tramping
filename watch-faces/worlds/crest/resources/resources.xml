@@ -1,0 +1,8 @@
+<resources>
+  <strings>
+    <string id="AppName">Dragon Crest</string>
+  </strings>
+  <drawables>
+    <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
+  </drawables>
+</resources>
