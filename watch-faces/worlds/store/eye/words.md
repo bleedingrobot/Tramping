@@ -1,4 +1,4 @@
-# Dragon's Eye
+# Dragon Eye
 
 A dragon is awake, and it is looking at you.
 

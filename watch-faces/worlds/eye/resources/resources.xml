@@ -1,6 +1,6 @@
 <resources>
   <strings>
-    <string id="AppName">Dragon's Eye</string>
+    <string id="AppName">Dragon Eye</string>
   </strings>
   <drawables>
     <bitmap id="LauncherIcon" filename="drawables/icon.png"/>
